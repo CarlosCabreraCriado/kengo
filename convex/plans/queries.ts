@@ -7,8 +7,11 @@ import { assertCanAccessPlan } from "../_helpers/authorization";
 import { batchGetMap } from "../_helpers/batchGet";
 import { getDateOffsetInTz, getDiaSemana } from "../_helpers/datetime";
 import { getPatientToday, getPatientTz, TzCache } from "../_helpers/patientTz";
-import { getExpectedExercisesForPatientOnDate } from "../_helpers/expectedExercises";
-import { isPlanEnCurso } from "../_helpers/planStatus";
+import {
+  getExpectedExercisesForPatientOnDate,
+  loadPlanesPaciente,
+} from "../_helpers/expectedExercises";
+import { isPlanEnCurso, planHaContado } from "../_helpers/planStatus";
 
 function fullName(user: any): string {
   if (!user) return "";
@@ -35,9 +38,9 @@ async function attachUserNames(ctx: any, plans: any[]) {
 }
 
 // `sucesorExiste`: true si el plan tiene `planSucesor` y ese sucesor sigue
-// existiendo y no está cancelado. El cliente lo usa para no ofrecer "Ver
-// versión actual" hacia un plan borrado (cadena rota; el mantenimiento
-// nocturno la repara).
+// existiendo, en cualquier estado: una versión sucesora cancelada es el
+// último eslabón válido de un plan eliminado y se puede consultar. El cliente
+// lo usa para no ofrecer "Ver versión más reciente" hacia un plan borrado.
 async function loadSucesorExiste(
   ctx: any,
   plans: any[],
@@ -49,7 +52,7 @@ async function loadSucesorExiste(
   const out = new Map<Id<"plans">, boolean>();
   for (const p of plans) {
     const s = p.planSucesor ? sucesores.get(p.planSucesor) : undefined;
-    out.set(p._id, !!s && s.estado !== "cancelado");
+    out.set(p._id, !!s);
   }
   return out;
 }
@@ -404,6 +407,8 @@ export const getNextSessionForPatient = query({
       );
     const lookahead = args.maxDaysLookahead ?? 30;
     const tz = await getPatientTz(ctx, targetId);
+    // Se leen una vez: el bucle evalúa hasta `lookahead` días.
+    const planesPaciente = await loadPlanesPaciente(ctx, targetId);
 
     for (let offset = 1; offset <= lookahead; offset++) {
       const fecha = getDateOffsetInTz(tz, offset);
@@ -414,6 +419,7 @@ export const getNextSessionForPatient = query({
         fecha,
         diaSemana,
         targetClinicId,
+        planesPaciente,
       );
       if (expected.length === 0) continue;
 
@@ -440,17 +446,24 @@ export const getNextSessionForPatient = query({
 
 // ─── CHECK PLAN HAS ACTIVITY ───
 
+/**
+ * ¿Debe conservarse el plan en el historial al eliminarlo? Mismo criterio que
+ * `plans.mutations.remove`: tiene ejecuciones o ya contó como programado algún
+ * día pasado (esos días forman parte de la adherencia del paciente). El
+ * cliente lo usa para avisar de si el plan se cancelará o se borrará.
+ */
 export const checkPlanHasActivity = query({
   args: { planId: v.id("plans") },
   handler: async (ctx, args) => {
     const user = await getAuthenticatedUser(ctx);
-    await assertCanAccessPlan(ctx, user._id, args.planId);
+    const plan = await assertCanAccessPlan(ctx, user._id, args.planId);
 
     const anyExecution = await ctx.db
       .query("exerciseExecutions")
       .withIndex("by_planId", (q) => q.eq("planId", args.planId))
       .first();
+    if (anyExecution !== null) return true;
 
-    return anyExecution !== null;
+    return planHaContado(plan, await getPatientToday(ctx, plan.pacienteId));
   },
 });

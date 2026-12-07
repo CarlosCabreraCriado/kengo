@@ -178,6 +178,26 @@ export async function refreshSessionCounts(
   return counts;
 }
 
+/**
+ * Recalcula conteos y, si la sesión ya está cerrada, su `estado`, tras un
+ * cambio en los planes que afecte a su día (cierre de un plan hoy, reparación
+ * de datos). A diferencia de `closeImpl` no toca `motivoCierre`/`fechaFin`, no
+ * recomputa rollups ni dispara alertas: el caller se encarga del rollup del
+ * día. Una sesión `en_curso` solo refresca conteos (la cierra su flujo).
+ */
+export async function repairSessionCounts(
+  ctx: MutationCtx,
+  session: Doc<"sessions">,
+): Promise<void> {
+  if (session.fecha === undefined) return; // legacy sin fecha
+  const counts = await refreshSessionCounts(ctx, session);
+  if (session.estado === "en_curso") return;
+  const estado = computeEstadoSesion(counts);
+  if (estado !== session.estado) {
+    await ctx.db.patch(session._id, { estado });
+  }
+}
+
 export async function recomputeAggregatesAndCheckAutoCloseImpl(
   ctx: MutationCtx,
   sessionId: Id<"sessions">,

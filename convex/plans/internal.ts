@@ -15,6 +15,7 @@ import {
 } from "../_helpers/planChainRepair";
 import { _syncPatientActiveStateInClinic } from "../snapshots/internal";
 import { recomputeDayAndPropagateImpl } from "../rollups/internal";
+import { repairSessionCounts } from "../sessions/internal";
 
 /** Planes activos revisados por lote (paso `expirePlans` del mantenimiento). */
 const EXPIRE_BATCH = 100;
@@ -87,20 +88,36 @@ const RECOMPUTE_RANGE_BATCH = 10;
  * con `scheduler.runAfter(0)`. `recomputeDayAndPropagateImpl` es idempotente
  * y marca `stale` los rollups semanal/mensual (el mantenimiento los drena).
  *
- * Lo encola `afterPlanChainChange` cuando se restaura una versión anterior
- * de un plan: los días en que la versión eliminada estuvo vigente se
- * calcularon con sus esperados y deben regenerarse.
+ * Lo encola `afterPlanChainChange` cuando un plan que figuraba en rollups
+ * pasados se borra físicamente, y la migración `repairPlanClosures` tras
+ * corregir ventanas de planes.
+ *
+ * `refreshSessions`: además recalcula conteos y estado de las sesiones de
+ * cada día (`repairSessionCounts`), que guardan `totalEsperados` desnormalizado.
  */
 export const recomputePlanRange = internalMutation({
   args: {
     pacienteId: v.id("users"),
     desde: v.string(),
     hasta: v.string(),
+    refreshSessions: v.optional(v.boolean()),
   },
-  handler: async (ctx, { pacienteId, desde, hasta }): Promise<void> => {
+  handler: async (
+    ctx,
+    { pacienteId, desde, hasta, refreshSessions },
+  ): Promise<void> => {
     if (desde > hasta) return;
     const fechas = rangeOfDates(desde, hasta).slice(0, RECOMPUTE_RANGE_BATCH);
     for (const fecha of fechas) {
+      if (refreshSessions) {
+        const sesiones = await ctx.db
+          .query("sessions")
+          .withIndex("by_pacienteId_fecha", (q) =>
+            q.eq("pacienteId", pacienteId).eq("fecha", fecha),
+          )
+          .collect();
+        for (const sesion of sesiones) await repairSessionCounts(ctx, sesion);
+      }
       await recomputeDayAndPropagateImpl(ctx, pacienteId, fecha);
     }
     const ultima = fechas[fechas.length - 1];
@@ -110,7 +127,7 @@ export const recomputePlanRange = internalMutation({
       await ctx.scheduler.runAfter(
         0,
         internal.plans.internal.recomputePlanRange,
-        { pacienteId, desde: siguiente, hasta },
+        { pacienteId, desde: siguiente, hasta, refreshSessions },
       );
     }
   },
@@ -123,11 +140,11 @@ const REPAIR_BATCH = 100;
 
 /**
  * Detecta y repara cadenas de versiones rotas: planes `modificado` cuyo
- * `planSucesor` falta, no existe o está `cancelado`. Sin reparación, el
- * plan viejo queda invisible e inmutable para siempre (ver
- * `_helpers/planChainRepair.ts`). `plans.remove` ya restaura en caliente;
- * este paso es la red de seguridad para borrados fuera de la app y datos
- * anteriores al fix.
+ * `planSucesor` falta o ya no existe (un sucesor `cancelado` es un final
+ * válido). Re-enlaza con un heredero si lo hay; si no, CIERRA el predecesor
+ * como cancelado — nunca lo reactiva (ver `_helpers/planChainRepair.ts`).
+ * `plans.remove` ya lo hace en caliente; este paso es la red de seguridad
+ * para borrados fuera de la app.
  *
  * Mismo contrato de paginación que `expireOverduePlans`: devuelve `cursor`
  * mientras queden páginas. Loguea con `console.error` cuando repara algo
@@ -160,11 +177,14 @@ export const repairBrokenPlanChains = internalMutation({
         apply: true,
         migracion: "repairPlanChains/cron",
       });
+      // Cerrar no cambia días pasados del predecesor (su `fechaCierre` cae
+      // tras su ventana o es hoy), pero el sucesor borrado pudo figurar en
+      // rollups desde su inicio.
       await afterPlanChainChange(ctx, {
         pacienteId: pred.pacienteId,
         clinicId: pred.clinicId,
         today,
-        recomputeDesde: sucesor?.fechaInicio ?? pred.fechaFin,
+        recomputeDesde: pred.fechaFin ? addDaysToYMD(pred.fechaFin, 1) : undefined,
       });
       reparados.push(`${pred._id}:${motivo}:${out.accion}`);
     }

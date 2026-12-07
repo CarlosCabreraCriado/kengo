@@ -14,6 +14,9 @@ import {
   assertCapacidadPacientes,
 } from "../_helpers/capacity";
 import { _deletePatientSnapshotsForClinic } from "../snapshots/internal";
+import { closePlan } from "../_helpers/planLifecycle";
+import { getCurrentDateInTz } from "../_helpers/datetime";
+import { getPatientTz } from "../_helpers/patientTz";
 import { deleteConversationWithMessages } from "../conversations/helpers";
 
 const PUESTOS_FACTURABLES: ReadonlyArray<"fisio" | "admin"> = [
@@ -105,14 +108,20 @@ async function cascadeRemovePatient(
       q.eq("pacienteId", userId).eq("estado", "borrador"),
     )
     .collect();
+  // Cancelar = cerrar con `fechaCierre`: los planes dejan de contar desde hoy
+  // y los días pasados del paciente en la clínica se conservan.
+  const today = getCurrentDateInTz(await getPatientTz(ctx, userId));
+  let cerrados = 0;
   for (const p of planesActivos) {
     if (p.clinicId === clinicId) {
-      await ctx.db.patch(p._id, { estado: "cancelado" });
+      await closePlan(ctx, p, "cancelado", today);
+      cerrados += 1;
     }
   }
   for (const p of planesBorrador) {
     if (p.clinicId !== clinicId) continue;
-    if (options?.hardDeleteBorradores) {
+    // Un borrador con `fechaCierre` estuvo activo: tiene historial, no se borra.
+    if (options?.hardDeleteBorradores && p.fechaCierre === undefined) {
       const exes = await ctx.db
         .query("planExercises")
         .withIndex("by_planId", (q) => q.eq("planId", p._id))
@@ -120,8 +129,16 @@ async function cascadeRemovePatient(
       for (const e of exes) await ctx.db.delete(e._id);
       await ctx.db.delete(p._id);
     } else {
-      await ctx.db.patch(p._id, { estado: "cancelado" });
+      await closePlan(ctx, p, "cancelado", today);
     }
+  }
+  if (cerrados > 0) {
+    // Los esperados de hoy cambian: refrescar el rollup del día.
+    await ctx.scheduler.runAfter(
+      0,
+      internal.rollups.internal.recomputeDayAndPropagate,
+      { pacienteId: userId, fecha: today },
+    );
   }
 
   const conversacionesPaciente = await ctx.db

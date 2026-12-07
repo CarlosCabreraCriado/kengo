@@ -22,6 +22,8 @@ import type * as _helpers_patientTz from "../_helpers/patientTz.js";
 import type * as _helpers_pdfLayout from "../_helpers/pdfLayout.js";
 import type * as _helpers_permissions from "../_helpers/permissions.js";
 import type * as _helpers_planChainRepair from "../_helpers/planChainRepair.js";
+import type * as _helpers_planClosureRepair from "../_helpers/planClosureRepair.js";
+import type * as _helpers_planLifecycle from "../_helpers/planLifecycle.js";
 import type * as _helpers_planStatus from "../_helpers/planStatus.js";
 import type * as _helpers_planVersioning from "../_helpers/planVersioning.js";
 import type * as _helpers_rollupComputation from "../_helpers/rollupComputation.js";
@@ -132,7 +134,7 @@ import type * as migrations_purgeOrphanConversations from "../migrations/purgeOr
 import type * as migrations_recomputeOverlappingPlanVersions from "../migrations/recomputeOverlappingPlanVersions.js";
 import type * as migrations_repairAssignmentsFromPlans from "../migrations/repairAssignmentsFromPlans.js";
 import type * as migrations_repairExecutionClinicFromPlan from "../migrations/repairExecutionClinicFromPlan.js";
-import type * as migrations_repairOrphanPlanVersions from "../migrations/repairOrphanPlanVersions.js";
+import type * as migrations_repairPlanClosures from "../migrations/repairPlanClosures.js";
 import type * as migrations_repairSessionsIntegrity from "../migrations/repairSessionsIntegrity.js";
 import type * as migrations_repairTimezoneFechas from "../migrations/repairTimezoneFechas.js";
 import type * as migrations_setTambienEsPacienteForFisios from "../migrations/setTambienEsPacienteForFisios.js";
@@ -196,6 +198,8 @@ declare const fullApi: ApiFromModules<{
   "_helpers/pdfLayout": typeof _helpers_pdfLayout;
   "_helpers/permissions": typeof _helpers_permissions;
   "_helpers/planChainRepair": typeof _helpers_planChainRepair;
+  "_helpers/planClosureRepair": typeof _helpers_planClosureRepair;
+  "_helpers/planLifecycle": typeof _helpers_planLifecycle;
   "_helpers/planStatus": typeof _helpers_planStatus;
   "_helpers/planVersioning": typeof _helpers_planVersioning;
   "_helpers/rollupComputation": typeof _helpers_rollupComputation;
@@ -306,7 +310,7 @@ declare const fullApi: ApiFromModules<{
   "migrations/recomputeOverlappingPlanVersions": typeof migrations_recomputeOverlappingPlanVersions;
   "migrations/repairAssignmentsFromPlans": typeof migrations_repairAssignmentsFromPlans;
   "migrations/repairExecutionClinicFromPlan": typeof migrations_repairExecutionClinicFromPlan;
-  "migrations/repairOrphanPlanVersions": typeof migrations_repairOrphanPlanVersions;
+  "migrations/repairPlanClosures": typeof migrations_repairPlanClosures;
   "migrations/repairSessionsIntegrity": typeof migrations_repairSessionsIntegrity;
   "migrations/repairTimezoneFechas": typeof migrations_repairTimezoneFechas;
   "migrations/setTambienEsPacienteForFisios": typeof migrations_setTambienEsPacienteForFisios;

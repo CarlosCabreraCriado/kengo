@@ -11,15 +11,9 @@ import { Doc, Id } from "../_generated/dataModel";
 import { GenericQueryCtx } from "convex/server";
 import type { DataModel } from "../_generated/dataModel";
 import { DiaSemana } from "./datetime";
+import { planCuentaEnFecha } from "./planStatus";
 
 type DBCtx = GenericQueryCtx<DataModel>;
-
-/** Plan vigente: fechaInicio <= target <= fechaFin (si están definidas). */
-function isPlanVigente(plan: Doc<"plans">, target: string): boolean {
-  if (plan.fechaInicio && plan.fechaInicio > target) return false;
-  if (plan.fechaFin && plan.fechaFin < target) return false;
-  return true;
-}
 
 /**
  * Colapsa cadenas de versiones: descarta todo plan cuyo `planSucesor` también
@@ -38,52 +32,66 @@ export function dropSupersededVersions(
 }
 
 /**
- * Devuelve los planes (`activo`, `completado` o `modificado`) vigentes para
- * el paciente en la fecha indicada. Un plan completado o modificado puede
- * seguir teniendo registros de actividad si la fecha cae dentro de su
- * intervalo de vigencia: `modificado` indica que el plan fue reemplazado
- * por una nueva versión, pero las sesiones históricas siguen vinculadas a
- * él.
+ * Todos los planes del paciente (cualquier estado). Un paciente tiene decenas
+ * de planes como mucho; los bucles que evalúan muchos días seguidos
+ * (`getNextSessionForPatient`, días virtuales) lo cargan una vez y pasan el
+ * resultado a `getActivePlansForPatientOnDate` / `getExpectedExercises…`.
+ */
+export async function loadPlanesPaciente(
+  ctx: DBCtx,
+  pacienteId: Id<"users">,
+): Promise<Doc<"plans">[]> {
+  return await ctx.db
+    .query("plans")
+    .withIndex("by_pacienteId", (q) => q.eq("pacienteId", pacienteId))
+    .collect();
+}
+
+/**
+ * Parte pura de `getActivePlansForPatientOnDate`: aplica la regla canónica
+ * `planCuentaEnFecha`, colapsa versiones y filtra por clínica.
  *
  * Si se pasa `clinicId`, filtra los planes a los de esa clínica (criterio
  * de aislamiento multiclinica). Para preservar compatibilidad con planes
  * legacy sin `clinicId`, esos siguen entrando aunque se filtre — se asume
- * que ya están autorizados por el caller. Una vez completado el backfill
- * (D3 del plan) el caller puede confiar en el filtro estricto.
+ * que ya están autorizados por el caller.
+ */
+export function seleccionarPlanesQueCuentan(
+  planes: Doc<"plans">[],
+  target: string,
+  clinicId?: Id<"clinics">,
+): Doc<"plans">[] {
+  const cuentan = planes.filter((p) => planCuentaEnFecha(p, target));
+  const sinSuperseder = dropSupersededVersions(cuentan);
+  if (!clinicId) return sinSuperseder;
+  return sinSuperseder.filter(
+    (p) => p.clinicId === undefined || p.clinicId === clinicId,
+  );
+}
+
+/**
+ * Devuelve los planes que cuentan como programados para el paciente en la
+ * fecha indicada según la regla canónica `planCuentaEnFecha`
+ * (`_helpers/planStatus.ts`): activos, completados y versiones históricas
+ * dentro de su ventana, y planes cerrados (cancelado/borrador con
+ * `fechaCierre`) hasta el día de su cierre. Un plan completado o cancelado a
+ * mano deja de contar desde su `fechaCierre`, aunque su `fechaFin`
+ * planificada sea posterior.
+ *
+ * `planes` (opcional): planes del paciente ya cargados con
+ * `loadPlanesPaciente`, para no releerlos en bucles de varios días.
  */
 export async function getActivePlansForPatientOnDate(
   ctx: DBCtx,
   pacienteId: Id<"users">,
   target: string,
   clinicId?: Id<"clinics">,
+  planes?: Doc<"plans">[],
 ): Promise<Doc<"plans">[]> {
-  const [activos, completados, modificados] = await Promise.all([
-    ctx.db
-      .query("plans")
-      .withIndex("by_pacienteId_estado", (q) =>
-        q.eq("pacienteId", pacienteId).eq("estado", "activo"),
-      )
-      .collect(),
-    ctx.db
-      .query("plans")
-      .withIndex("by_pacienteId_estado", (q) =>
-        q.eq("pacienteId", pacienteId).eq("estado", "completado"),
-      )
-      .collect(),
-    ctx.db
-      .query("plans")
-      .withIndex("by_pacienteId_estado", (q) =>
-        q.eq("pacienteId", pacienteId).eq("estado", "modificado"),
-      )
-      .collect(),
-  ]);
-  const vigentes = [...activos, ...completados, ...modificados].filter((p) =>
-    isPlanVigente(p, target),
-  );
-  const sinSuperseder = dropSupersededVersions(vigentes);
-  if (!clinicId) return sinSuperseder;
-  return sinSuperseder.filter(
-    (p) => p.clinicId === undefined || p.clinicId === clinicId,
+  return seleccionarPlanesQueCuentan(
+    planes ?? (await loadPlanesPaciente(ctx, pacienteId)),
+    target,
+    clinicId,
   );
 }
 
@@ -104,12 +112,14 @@ export async function getExpectedExercisesForPatientOnDate(
   target: string,
   diaSemana: DiaSemana,
   clinicId?: Id<"clinics">,
+  planesPaciente?: Doc<"plans">[],
 ): Promise<ExpectedExerciseItem[]> {
   const planes = await getActivePlansForPatientOnDate(
     ctx,
     pacienteId,
     target,
     clinicId,
+    planesPaciente,
   );
   if (planes.length === 0) return [];
 

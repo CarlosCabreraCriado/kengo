@@ -50,6 +50,13 @@ import { PlanWeekDotsComponent } from '../../components/plan-week-dots/plan-week
 import { PlanMiniCalendarComponent } from '../../components/plan-mini-calendar/plan-mini-calendar.component';
 import { useResponsive } from '../../../../shared/composables/use-responsive';
 
+/**
+ * Qué pasa con la adherencia al cerrar un plan (`plans.updateEstado` /
+ * `remove` → `fechaCierre`): deja de contar desde hoy y el pasado no cambia.
+ */
+const AVISO_CIERRE =
+  'Deja de contar en la adherencia desde hoy; los días anteriores se conservan tal como los vio el paciente.';
+
 @Component({
   selector: 'app-plan-detail',
   standalone: true,
@@ -189,17 +196,21 @@ export class PlanDetailComponent implements OnInit, OnDestroy {
   estadoActualDescripcion = computed(() => ESTADO_DESCRIPCION[this.estadoActual()]);
 
   /**
-   * True cuando el plan es una versión histórica (fue reemplazado por otra
-   * versión más reciente). En este estado el plan es inmutable: no se
-   * muestran acciones de edición/eliminación ni transiciones de estado.
+   * True cuando el plan es una versión histórica: fue reemplazado por otra
+   * versión (`modificado`) o se reactivó como versión nueva tras cerrarse
+   * (conserva su estado y apunta a `planSucesor`). En este estado el plan es
+   * inmutable: no se muestran acciones de edición/eliminación ni
+   * transiciones de estado (el backend también las rechaza).
    */
-  esModificado = computed(() => this.estadoActual() === 'modificado');
+  esModificado = computed(
+    () => this.estadoActual() === 'modificado' || !!this.plan()?.planSucesor,
+  );
 
   /**
    * Id de la versión que sustituyó a este plan, solo si sigue existiendo
-   * (`sucesorExiste` lo deriva el backend). En una cadena rota (sucesor
-   * borrado o cancelado) se oculta el CTA en vez de navegar a un plan
-   * inexistente; el mantenimiento nocturno restaura este plan.
+   * (`sucesorExiste` lo deriva el backend; una versión cancelada también es
+   * consultable). Si se borró, se oculta el CTA en vez de navegar a un plan
+   * inexistente.
    */
   planSucesorId = computed<string | null>(() => {
     const p = this.plan();
@@ -448,9 +459,19 @@ export class PlanDetailComponent implements OnInit, OnDestroy {
     });
     if (!confirmed) return;
 
-    const success = await this.planesService.updateEstado(p.id, destino);
-    if (!success) {
+    const planIdResultante = await this.planesService.updateEstado(
+      p.id,
+      destino,
+    );
+    if (!planIdResultante) {
       this.toastService.error('No se pudo actualizar el estado del plan');
+      return;
+    }
+    if (planIdResultante !== p.id) {
+      // Reactivar un plan cerrado antes de hoy crea una versión nueva desde
+      // hoy (los días intermedios no pasan a contar como fallidos).
+      this.toastService.success('Plan reactivado como nueva versión desde hoy');
+      this.router.navigate(['/planes', planIdResultante]);
       return;
     }
     this.plan.update((current) =>
@@ -467,11 +488,11 @@ export class PlanDetailComponent implements OnInit, OnDestroy {
       case 'activo':
         return `El plan "${titulo}" pasará a estado activo y el paciente podrá verlo.`;
       case 'borrador':
-        return `El plan "${titulo}" volverá a borrador y dejará de ser visible para el paciente.`;
+        return `El plan "${titulo}" volverá a borrador y dejará de ser visible para el paciente. ${AVISO_CIERRE}`;
       case 'completado':
-        return `El plan "${titulo}" se marcará como completado y se conservará en el historial.`;
+        return `El plan "${titulo}" se marcará como completado. ${AVISO_CIERRE}`;
       case 'cancelado':
-        return `El plan "${titulo}" se cancelará y dejará de estar accesible para el paciente.`;
+        return `El plan "${titulo}" se cancelará y dejará de estar accesible para el paciente. ${AVISO_CIERRE}`;
       case 'modificado':
         return '';
     }
@@ -491,13 +512,13 @@ export class PlanDetailComponent implements OnInit, OnDestroy {
       this.logger.warn('No se pudo comprobar la actividad del plan:', err);
     }
 
-    const restauraAnterior = !!p.planAnterior;
-    const versionAnterior = Math.max(1, (p.version ?? 2) - 1);
+    // Eliminar borra el plan ENTERO: las versiones anteriores no se
+    // reactivan, quedan como historial.
     const base = conActividad
-      ? `El plan "${p.titulo}" tiene registros del paciente, así que se conservará en el historial como cancelado y dejará de estar accesible.`
+      ? `El plan "${p.titulo}" ya forma parte del historial del paciente, así que se conservará como cancelado y dejará de estar accesible. ${AVISO_CIERRE}`
       : `El plan "${p.titulo}" se eliminará permanentemente. Esta acción no se puede deshacer.`;
-    const message = restauraAnterior
-      ? `${base} La versión anterior (v${versionAnterior}) volverá a estar disponible.`
+    const message = p.planAnterior
+      ? `${base} Se elimina el plan completo: sus versiones anteriores no se reactivan y quedan en el historial.`
       : base;
 
     const confirmed = await this.dialogService.confirm({
@@ -514,19 +535,12 @@ export class PlanDetailComponent implements OnInit, OnDestroy {
       this.toastService.error('Error al eliminar el plan');
       return;
     }
-    const baseToast = result.softDeleted
-      ? 'Plan cancelado y conservado en el historial'
-      : 'Plan eliminado';
     this.toastService.success(
-      result.predecesorRestaurado
-        ? `${baseToast}. Se ha restaurado la versión anterior`
-        : baseToast,
+      result.softDeleted
+        ? 'Plan cancelado y conservado en el historial'
+        : 'Plan eliminado',
     );
-    if (result.predecesorRestaurado) {
-      this.router.navigate(['/planes', result.predecesorRestaurado]);
-    } else {
-      this.router.navigate(this.backRoute() as unknown[]);
-    }
+    this.router.navigate(this.backRoute() as unknown[]);
   }
 
   // `dateStr` es una fecha CIVIL YYYY-MM-DD: parsearla con `new Date()` la

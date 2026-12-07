@@ -9,7 +9,7 @@ import { strict as assert } from "node:assert";
 import { Doc, Id } from "../_generated/dataModel";
 import {
   classifyChain,
-  computeRestoredPredecessorPatch,
+  computeClosedPredecessorPatch,
   findHeir,
   repairBrokenChain,
 } from "./planChainRepair";
@@ -135,71 +135,40 @@ test("classifyChain: sucesor borrado → sucesor_inexistente", () => {
   );
 });
 
-test("classifyChain: sucesor cancelado → sucesor_cancelado", () => {
+test("classifyChain: sucesor cancelado → null (plan entero eliminado: final válido)", () => {
   assert.equal(
     classifyChain(
       { estado: "modificado", planSucesor: P2 },
       { estado: "cancelado" },
     ),
-    "sucesor_cancelado",
+    null,
   );
 });
 
-// ─── computeRestoredPredecessorPatch ───
+// ─── computeClosedPredecessorPatch ───
 
-test("restore: fechaFinPreVersion futura → activo con esa fecha", () => {
-  const out = computeRestoredPredecessorPatch(
-    { fechaInicio: "2026-08-01", fechaFin: "2026-09-06", fechaFinPreVersion: "2026-09-30" },
-    HOY,
-  );
-  assert.equal(out.estado, "activo");
-  assert.equal(out.fechaFin, "2026-09-30");
+test("cerrar: fechaFin pasada → cancelado con fechaCierre = fechaFin+1", () => {
+  const out = computeClosedPredecessorPatch({ fechaFin: "2026-08-23" }, HOY);
+  assert.equal(out.estado, "cancelado");
+  assert.equal(out.fechaCierre, "2026-08-24");
   assert.equal(out.planSucesor, undefined);
   assert.equal(out.fechaFinPreVersion, undefined);
 });
 
-test("restore: fechaFinPreVersion pasada → completado", () => {
-  const out = computeRestoredPredecessorPatch(
-    { fechaInicio: "2026-07-20", fechaFin: "2026-08-23", fechaFinPreVersion: "2026-08-23" },
-    HOY,
-  );
-  assert.equal(out.estado, "completado");
-  assert.equal(out.fechaFin, "2026-08-23");
+test("cerrar: fechaFin = ayer → fechaCierre = hoy", () => {
+  const out = computeClosedPredecessorPatch({ fechaFin: "2026-09-06" }, HOY);
+  assert.equal(out.fechaCierre, HOY);
 });
 
-test("restore: fechaFinPreVersion null → sin fechaFin y activo", () => {
-  const out = computeRestoredPredecessorPatch(
-    { fechaInicio: "2026-07-20", fechaFin: "2026-09-06", fechaFinPreVersion: null },
-    HOY,
-  );
-  assert.equal(out.estado, "activo");
-  assert.equal(out.fechaFin, undefined);
+test("cerrar: fechaFin futura → fechaCierre = hoy (deja de contar ya, nunca se reactiva)", () => {
+  const out = computeClosedPredecessorPatch({ fechaFin: "2026-09-30" }, HOY);
+  assert.equal(out.estado, "cancelado");
+  assert.equal(out.fechaCierre, HOY);
 });
 
-test("restore: legacy (sin fechaFinPreVersion) → conserva la fechaFin truncada", () => {
-  const out = computeRestoredPredecessorPatch(
-    { fechaInicio: "2026-07-20", fechaFin: "2026-08-23" },
-    HOY,
-  );
-  assert.equal(out.estado, "completado");
-  assert.equal(out.fechaFin, "2026-08-23");
-});
-
-test("restore: fechaFin === hoy → sigue activo (último día inclusive)", () => {
-  const out = computeRestoredPredecessorPatch(
-    { fechaInicio: "2026-08-01", fechaFin: "2026-09-06", fechaFinPreVersion: HOY },
-    HOY,
-  );
-  assert.equal(out.estado, "activo");
-});
-
-test("restore: fechaFinPreVersion < fechaInicio → piso en fechaInicio", () => {
-  const out = computeRestoredPredecessorPatch(
-    { fechaInicio: "2026-09-10", fechaFin: "2026-09-10", fechaFinPreVersion: "2026-09-01" },
-    HOY,
-  );
-  assert.equal(out.fechaFin, "2026-09-10");
-  assert.equal(out.estado, "activo");
+test("cerrar: sin fechaFin → fechaCierre = hoy", () => {
+  const out = computeClosedPredecessorPatch({}, HOY);
+  assert.equal(out.fechaCierre, HOY);
 });
 
 // ─── findHeir ───
@@ -249,14 +218,15 @@ test("repairBrokenChain: apply=false no escribe nada pero propone", async () => 
     apply: false,
     migracion: "test",
   });
-  assert.equal(out.accion, "restaurado");
-  assert.equal(out.despues.estado, "completado");
+  assert.equal(out.accion, "cerrado");
+  assert.equal(out.despues.estado, "cancelado");
+  assert.equal(out.despues.fechaCierre, "2026-08-24");
   assert.equal(out.despues.planSucesor, null);
   assert.equal(ctx.patches.length, 0);
   assert.equal(ctx.inserts.length, 0);
 });
 
-test("repairBrokenChain: apply=true restaura, limpia planSucesor y audita", async () => {
+test("repairBrokenChain: apply=true cierra (no restaura fechaFinPreVersion), limpia planSucesor y audita", async () => {
   const pred = plan({
     _id: "p1",
     estado: "modificado",
@@ -272,10 +242,11 @@ test("repairBrokenChain: apply=true restaura, limpia planSucesor y audita", asyn
     apply: true,
     migracion: "test",
   });
-  assert.equal(out.accion, "restaurado");
+  assert.equal(out.accion, "cerrado");
   const row = ctx.row("p1")!;
-  assert.equal(row.estado, "activo");
-  assert.equal(row.fechaFin, "2026-09-30");
+  assert.equal(row.estado, "cancelado", "nunca vuelve a activo");
+  assert.equal(row.fechaFin, "2026-09-06", "conserva su ventana real");
+  assert.equal(row.fechaCierre, HOY);
   assert.equal("planSucesor" in row, false, "planSucesor eliminado");
   assert.equal("fechaFinPreVersion" in row, false, "fechaFinPreVersion eliminado");
   assert.equal(ctx.inserts.length, 1);
@@ -284,7 +255,7 @@ test("repairBrokenChain: apply=true restaura, limpia planSucesor y audita", asyn
   assert.equal(audit.doc.planId, "p1");
   assert.equal(audit.doc.migracion, "test");
   assert.equal(JSON.parse(audit.doc.antes as string).planSucesor, "pX");
-  assert.equal(JSON.parse(audit.doc.despues as string).estado, "activo");
+  assert.equal(JSON.parse(audit.doc.despues as string).estado, "cancelado");
 });
 
 test("repairBrokenChain: segunda pasada hace upsert de la auditoría (no duplica)", async () => {
@@ -320,26 +291,4 @@ test("repairBrokenChain: con heredero relinkea sin cambiar el estado", async () 
   assert.equal(ctx.row("p1")!.estado, "modificado");
   assert.equal(ctx.row("p1")!.planSucesor, "p3");
   assert.equal(ctx.row("p3")!.planAnterior, "p1");
-});
-
-test("repairBrokenChain: sucesor cancelado → restaura (no busca heredero)", async () => {
-  const pred = plan({
-    _id: "p1",
-    estado: "modificado",
-    fechaFin: "2026-06-30",
-    planSucesor: "p2" as Id<"plans">,
-  });
-  const ctx = makeCtx({
-    plans: [pred, plan({ _id: "p2", estado: "cancelado", planAnterior: "p1" as Id<"plans"> })],
-    dataRepairAudit: [],
-  });
-  const out = await repairBrokenChain(ctx as never, pred, {
-    today: HOY,
-    motivo: "sucesor_cancelado",
-    apply: true,
-    migracion: "test",
-  });
-  assert.equal(out.accion, "restaurado");
-  assert.equal(ctx.row("p1")!.estado, "completado");
-  assert.equal(ctx.row("p2")!.estado, "cancelado", "el sucesor cancelado no se toca");
 });

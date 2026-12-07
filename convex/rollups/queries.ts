@@ -6,6 +6,7 @@ import { resolveAndAssertPacienteAndClinic } from "../_helpers/patientAccess";
 import {
   getActivePlansForPatientOnDate,
   getExpectedExercisesForPatientOnDate,
+  loadPlanesPaciente,
 } from "../_helpers/expectedExercises";
 import { addDaysToYMD, getDiaSemana } from "../_helpers/datetime";
 import { getPatientToday } from "../_helpers/patientTz";
@@ -128,9 +129,17 @@ async function buildVirtualDailiesForGaps(
 
   const ahora = Date.now();
   const out: VirtualDailyRollup[] = [];
+  // Se leen una vez: el bucle evalúa hasta `MAX_VIRTUAL_DAYS` días.
+  const planesPaciente = await loadPlanesPaciente(ctx, pacienteId);
   for (const fecha of huecos) {
     const planes = (
-      await getActivePlansForPatientOnDate(ctx, pacienteId, fecha, clinicId)
+      await getActivePlansForPatientOnDate(
+        ctx,
+        pacienteId,
+        fecha,
+        clinicId,
+        planesPaciente,
+      )
     ).filter((p) => p.clinicId !== undefined);
     if (planes.length === 0) continue;
 
@@ -143,6 +152,7 @@ async function buildVirtualDailiesForGaps(
         fecha,
         getDiaSemana(fecha),
         cId,
+        planesPaciente,
       );
       out.push(
         buildVirtualDailyRollup({

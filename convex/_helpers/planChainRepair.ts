@@ -1,20 +1,24 @@
 /**
- * Reparación de cadenas de versiones de planes.
+ * Cadenas de versiones de planes.
  *
  * `plans.mutations.version` enlaza un plan viejo (`estado="modificado"`,
- * `planSucesor=nuevo`) con su versión nueva (`planAnterior=viejo`). Si la
- * versión nueva desaparece (hard-delete) o se cancela, el plan viejo queda
- * "huérfano": sigue `modificado` (oculto en todos los listados, no editable,
- * no borrable) y apunta a un sucesor que ya no rige. El paciente parece no
- * tener planes aunque los tuvo.
+ * `planSucesor=nuevo`) con su versión nueva (`planAnterior=viejo`).
  *
- * Este módulo concentra la regla de restauración para que la usen:
- *   - `plans.mutations.remove` (al borrar/cancelar una versión sucesora).
- *   - `plans.internal.repairBrokenPlanChains` (paso nocturno de mantenimiento).
- *   - `migrations/repairOrphanPlanVersions` (reparación manual con dry-run).
+ * Regla (2026-12): eliminar una versión elimina el PLAN ENTERO; un predecesor
+ * nunca se resucita. Antes, borrar o cancelar la v2 devolvía la v1 a `activo`
+ * con su fechaFin original, y el plan "eliminado" seguía contando ejercicios
+ * esperados y apareciendo al paciente (caso Javier, Fase 1, 24-nov-2026).
  *
- * Las funciones `classifyChain` y `computeRestoredPredecessorPatch` son
- * puras (testeables en `planChainRepair.test.ts`); el resto toca la BD.
+ *   - Sucesor `cancelado`: cadena SANA. El predecesor sigue `modificado` con
+ *     su ventana real (ya recortada por `version()`) y el historial se ve a
+ *     través del sucesor cancelado.
+ *   - Sucesor borrado físicamente (o predecesor sin `planSucesor`): el
+ *     predecesor se CIERRA como `cancelado` con `fechaCierre`, salvo que haya
+ *     un heredero al que re-enlazar.
+ *
+ * Lo usan `plans.mutations.remove` y el paso nocturno
+ * `plans.internal.repairBrokenPlanChains`. `classifyChain` y
+ * `computeClosedPredecessorPatch` son puras (`planChainRepair.test.ts`).
  */
 
 import { Doc, Id } from "../_generated/dataModel";
@@ -22,18 +26,19 @@ import { MutationCtx, QueryCtx } from "../_generated/server";
 import { internal } from "../_generated/api";
 import { addDaysToYMD } from "./datetime";
 import { _syncPatientActiveStateInClinic } from "../snapshots/internal";
-import { recomputeAggregatesAndCheckAutoCloseImpl } from "../sessions/internal";
+import {
+  recomputeAggregatesAndCheckAutoCloseImpl,
+  repairSessionCounts,
+} from "../sessions/internal";
 
 type AnyCtx = QueryCtx | MutationCtx;
 
-export type MotivoCadenaRota =
-  | "sin_sucesor"
-  | "sucesor_inexistente"
-  | "sucesor_cancelado";
+export type MotivoCadenaRota = "sin_sucesor" | "sucesor_inexistente";
 
 /**
  * Clasifica el estado de la cadena de un plan `modificado`. Devuelve `null`
- * cuando la cadena está sana (o el plan no es una versión histórica).
+ * cuando la cadena está sana (o el plan no es una versión histórica). Un
+ * sucesor `cancelado` es un final válido: el plan entero se eliminó.
  */
 export function classifyChain(
   pred: Pick<Doc<"plans">, "estado" | "planSucesor">,
@@ -42,53 +47,32 @@ export function classifyChain(
   if (pred.estado !== "modificado") return null;
   if (!pred.planSucesor) return "sin_sucesor";
   if (!sucesor) return "sucesor_inexistente";
-  if (sucesor.estado === "cancelado") return "sucesor_cancelado";
   return null;
 }
 
-export interface RestorePatch {
-  estado: "activo" | "completado";
-  /** `undefined` ⇒ Convex elimina el campo (el plan no tenía fechaFin). */
-  fechaFin: string | undefined;
+export interface ClosedPredecessorPatch {
+  estado: "cancelado";
+  fechaCierre: string;
   planSucesor: undefined;
   fechaFinPreVersion: undefined;
 }
 
 /**
- * Patch que devuelve un predecesor `modificado` a su vigencia previa al
- * versionado. `today` en la TZ del paciente.
- *
- *  - `fechaFin`: la registrada en `fechaFinPreVersion` si existe (`null` ⇒
- *    el plan no tenía fin); si el campo está ausente (versionado legacy) se
- *    conserva la fechaFin truncada — no inventamos vigencia.
- *  - `estado`: `activo` si el plan sigue vigente hoy (sin fin o fin ≥ hoy),
- *    `completado` si ya terminó. Nunca `borrador`/`cancelado`: un plan solo
- *    se versiona cuando ya tiene actividad, así que estaba activo.
+ * Patch que cierra un predecesor `modificado` cuya versión sucesora ya no
+ * existe. `today` en la TZ del paciente. Conserva su `fechaFin` (la ventana
+ * real que le dejó `version()`) y fija `fechaCierre = min(fechaFin+1, hoy)`:
+ * sus días pasados siguen contando tal como los vivió el paciente y no vuelve
+ * a contar nunca más. No se restaura `fechaFinPreVersion`: eso resucitaba
+ * planes que el fisio había eliminado.
  */
-export function computeRestoredPredecessorPatch(
-  pred: Pick<
-    Doc<"plans">,
-    "fechaInicio" | "fechaFin" | "fechaFinPreVersion"
-  >,
+export function computeClosedPredecessorPatch(
+  pred: Pick<Doc<"plans">, "fechaFin">,
   today: string,
-): RestorePatch {
-  let fechaFin: string | undefined;
-  if (pred.fechaFinPreVersion === undefined) {
-    fechaFin = pred.fechaFin;
-  } else if (pred.fechaFinPreVersion === null) {
-    fechaFin = undefined;
-  } else {
-    fechaFin = pred.fechaFinPreVersion;
-  }
-  // Defensivo: nunca dejar un intervalo invertido.
-  if (fechaFin && pred.fechaInicio && fechaFin < pred.fechaInicio) {
-    fechaFin = pred.fechaInicio;
-  }
-  const estado: RestorePatch["estado"] =
-    !fechaFin || fechaFin >= today ? "activo" : "completado";
+): ClosedPredecessorPatch {
+  const trasFin = pred.fechaFin ? addDaysToYMD(pred.fechaFin, 1) : today;
   return {
-    estado,
-    fechaFin,
+    estado: "cancelado",
+    fechaCierre: trasFin < today ? trasFin : today,
     planSucesor: undefined,
     fechaFinPreVersion: undefined,
   };
@@ -122,7 +106,7 @@ export interface RepairOutcome {
   pacienteId: Id<"users">;
   clinicId: Id<"clinics">;
   motivo: MotivoCadenaRota;
-  accion: "restaurado" | "relinkeado";
+  accion: "cerrado" | "relinkeado";
   antes: Record<string, unknown>;
   despues: Record<string, unknown>;
 }
@@ -134,12 +118,14 @@ function snapshotPlan(p: Doc<"plans">): Record<string, unknown> {
     fechaFin: p.fechaFin ?? null,
     planSucesor: p.planSucesor ?? null,
     fechaFinPreVersion: p.fechaFinPreVersion,
+    fechaCierre: p.fechaCierre ?? null,
   };
 }
 
 /**
- * Repara una cadena rota. Con `apply=false` solo calcula (dry-run). Con
- * `apply=true` escribe el patch y una fila en `dataRepairAudit` (upsert
+ * Repara una cadena rota: re-enlaza con el heredero si existe o, si no,
+ * CIERRA el predecesor (nunca lo reactiva). Con `apply=false` solo calcula
+ * (dry-run). Con `apply=true` escribe el patch y una fila en `dataRepairAudit` (upsert
  * idempotente por `(migracion, planId)`, conservando el `antes` de la primera
  * pasada). NO sincroniza aggregates ni recomputa rollups: el caller debe
  * invocar `afterPlanChainChange` después.
@@ -171,12 +157,12 @@ export async function repairBrokenChain(
       await ctx.db.patch(heir._id, { planAnterior: pred._id });
     }
   } else {
-    accion = "restaurado";
-    const patch = computeRestoredPredecessorPatch(pred, opts.today);
+    accion = "cerrado";
+    const patch = computeClosedPredecessorPatch(pred, opts.today);
     despues = {
       ...antes,
       estado: patch.estado,
-      fechaFin: patch.fechaFin ?? null,
+      fechaCierre: patch.fechaCierre,
       planSucesor: null,
       fechaFinPreVersion: undefined,
     };
@@ -229,15 +215,15 @@ const MAX_RECOMPUTE_DAYS = 62;
  * Efectos derivados tras cambiar `estado`/fechas de un plan o su cadena de
  * versiones:
  *   1. Sincroniza `patientsWithActivePlanByClinic`.
- *   2. Refresca HOY: la sesión abierta del día (que recomputa el rollup) o,
- *      si no hay sesión, el rollup directamente. Nota: si lo ya ejecutado hoy
- *      satisface el plan vigente, el recompute puede auto-cerrar la sesión
- *      como completada — es la semántica correcta.
+ *   2. Refresca HOY: las sesiones del día (una por clínica) y el rollup. Una
+ *      sesión abierta puede auto-cerrarse como completada si lo ya hecho
+ *      satisface los planes que siguen contando; una ya cerrada recalcula
+ *      conteos y `estado` (p.ej. completada_parcial → completada al cerrar
+ *      el plan que faltaba).
  *   3. Si `recomputeDesde` llega, encola el recompute de los días pasados
- *      `[max(recomputeDesde, hoy-62), ayer]` en lotes (`recomputePlanRange`):
- *      los rollups de los días en que la versión sucesora estuvo vigente se
- *      calcularon con sus esperados y deben regenerarse contra el plan
- *      restaurado.
+ *      `[max(recomputeDesde, hoy-62), ayer]` en lotes (`recomputePlanRange`).
+ *      Cerrar un plan NO lo necesita (solo cambia hoy en adelante); sí borrar
+ *      físicamente un plan que ya figuraba en rollups pasados.
  */
 export async function afterPlanChainChange(
   ctx: MutationCtx,
@@ -250,20 +236,24 @@ export async function afterPlanChainChange(
 ): Promise<void> {
   await _syncPatientActiveStateInClinic(ctx, args.pacienteId, args.clinicId);
 
-  const sesionHoy = await ctx.db
+  const sesionesHoy = await ctx.db
     .query("sessions")
     .withIndex("by_pacienteId_fecha", (q) =>
       q.eq("pacienteId", args.pacienteId).eq("fecha", args.today),
     )
-    .first();
-  if (sesionHoy) {
-    await recomputeAggregatesAndCheckAutoCloseImpl(ctx, sesionHoy._id);
-  } else {
-    await ctx.runMutation(internal.rollups.internal.recomputeDayAndPropagate, {
-      pacienteId: args.pacienteId,
-      fecha: args.today,
-    });
+    .collect();
+  for (const sesion of sesionesHoy) {
+    if (sesion.estado === "en_curso") {
+      // Recomputa también el rollup del día (o lo hace el auto-cierre).
+      await recomputeAggregatesAndCheckAutoCloseImpl(ctx, sesion._id);
+    } else {
+      await repairSessionCounts(ctx, sesion);
+    }
   }
+  await ctx.runMutation(internal.rollups.internal.recomputeDayAndPropagate, {
+    pacienteId: args.pacienteId,
+    fecha: args.today,
+  });
 
   if (args.recomputeDesde) {
     const suelo = addDaysToYMD(args.today, -MAX_RECOMPUTE_DAYS);

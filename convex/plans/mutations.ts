@@ -20,11 +20,19 @@ import {
 } from "../_helpers/exercises";
 import { getCurrentDateInTz } from "../_helpers/datetime";
 import { getPatientTz, tzOf } from "../_helpers/patientTz";
-import { computeVersionDates } from "../_helpers/planVersioning";
 import {
   afterPlanChainChange,
   repairBrokenChain,
 } from "../_helpers/planChainRepair";
+import {
+  closePlan,
+  createNextVersion,
+  reopenAsNewVersion,
+} from "../_helpers/planLifecycle";
+import {
+  planHaContado,
+  requiereReabrirComoVersion,
+} from "../_helpers/planStatus";
 import { _syncPatientActiveStateInClinic } from "../snapshots/internal";
 
 // Encola una push al paciente avisando de que tiene un plan nuevo o
@@ -50,6 +58,21 @@ async function schedulePushNuevoPlan(
 }
 
 const ejercicioPlanArgs = ejercicioPrescritoArgs;
+
+/**
+ * Un plan con `planSucesor` es historia: `modificado` (versionado) o cerrado
+ * y reabierto como versión nueva. Solo se gestiona su última versión.
+ */
+function assertEsUltimaVersion(plan: {
+  estado: string;
+  planSucesor?: Id<"plans">;
+}): void {
+  if (plan.estado === "modificado" || plan.planSucesor) {
+    throw new Error(
+      "Este plan es una versión histórica y no se puede modificar. Gestiona su versión más reciente.",
+    );
+  }
+}
 
 async function insertPlanExercises(
   ctx: MutationCtx,
@@ -146,6 +169,12 @@ export const create = mutation({
 });
 
 // ─── UPDATE ESTADO ───
+//
+// Cerrar (cancelar, completar, volver a borrador) deja de contar el plan
+// desde HOY sin tocar los días pasados (`closePlan` → `fechaCierre`).
+// Reactivar un plan cerrado antes de hoy lo reabre como versión nueva para no
+// reescribir los días intermedios; devuelve `planId` de la versión que queda
+// activa (el cliente navega a ella si cambia).
 
 export const updateEstado = mutation({
   args: {
@@ -157,14 +186,10 @@ export const updateEstado = mutation({
       v.literal("cancelado"),
     ),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<{ planId: Id<"plans"> }> => {
     const user = await getAuthenticatedUser(ctx);
     const plan = await assertCanManagePlan(ctx, user._id, args.planId);
-    if (plan.estado === "modificado") {
-      throw new Error(
-        "Este plan es una versión histórica y no se puede modificar.",
-      );
-    }
+    assertEsUltimaVersion(plan);
     await requireActiveSubscription(ctx, plan.clinicId);
     if (args.estado === "activo") {
       if (!plan.fechaInicio || !plan.fechaFin) {
@@ -173,24 +198,44 @@ export const updateEstado = mutation({
         );
       }
     }
-    const estadoAnterior = plan.estado;
-    await ctx.db.patch(args.planId, { estado: args.estado });
+    if (plan.estado === args.estado) return { planId: plan._id };
 
-    if (args.estado === "activo" && estadoAnterior !== "activo") {
+    const today = getCurrentDateInTz(
+      await getPatientTz(ctx, plan.pacienteId),
+    );
+
+    let planIdActivo: Id<"plans"> = plan._id;
+    if (args.estado === "activo") {
+      if (requiereReabrirComoVersion(plan, today)) {
+        if (plan.fechaFin! < today) {
+          throw new Error(
+            "Para reactivar el plan, amplía antes su fecha de fin: no puede ser anterior a hoy.",
+          );
+        }
+        planIdActivo = await reopenAsNewVersion(ctx, plan, user._id, today);
+      } else {
+        // Publicar un borrador o deshacer un cierre del mismo día.
+        await ctx.db.patch(plan._id, {
+          estado: "activo",
+          fechaCierre: undefined,
+        });
+      }
       await schedulePushNuevoPlan(
         ctx,
         plan.pacienteId,
-        args.planId,
+        planIdActivo,
         plan.titulo,
       );
+    } else {
+      await closePlan(ctx, plan, args.estado, today);
     }
-    if (estadoAnterior !== args.estado) {
-      await _syncPatientActiveStateInClinic(
-        ctx,
-        plan.pacienteId,
-        plan.clinicId,
-      );
-    }
+
+    await afterPlanChainChange(ctx, {
+      pacienteId: plan.pacienteId,
+      clinicId: plan.clinicId,
+      today,
+    });
+    return { planId: planIdActivo };
   },
 });
 
@@ -216,11 +261,7 @@ export const update = mutation({
   handler: async (ctx, args) => {
     const user = await getAuthenticatedUser(ctx);
     const plan = await assertCanManagePlan(ctx, user._id, args.planId);
-    if (plan.estado === "modificado") {
-      throw new Error(
-        "Este plan es una versión histórica y no se puede editar.",
-      );
-    }
+    assertEsUltimaVersion(plan);
     await requireActiveSubscription(ctx, plan.clinicId);
 
     if (args.ejercicios) {
@@ -263,14 +304,20 @@ export const update = mutation({
 });
 
 // ─── REMOVE ───
-// Si el plan tiene actividad, soft-delete (cancelado) para preservar history.
-// Sin actividad, hard-delete con cascade de planExercises.
+// "Eliminar" elimina el PLAN ENTERO, nunca resucita una versión anterior
+// (antes, borrar la v2 devolvía la v1 a `activo` con su fechaFin original y el
+// plan seguía contando ejercicios esperados: caso Javier, 24-nov-2026).
 //
-// Si el plan es una versión sucesora (tiene `planAnterior`), eliminarlo
-// DESHACE el versionado: el predecesor (que quedó `modificado` y apuntando a
-// este plan) recupera su fechaFin previa y vuelve a `activo`/`completado`
-// según la fecha. Sin esto el predecesor quedaba huérfano: oculto en todos
-// los listados e inmutable (ver `_helpers/planChainRepair.ts`).
+// - Si el plan tiene actividad o ya contó días pasados: soft-delete
+//   (`cancelado` con `fechaCierre`) para preservar el historial. Las
+//   versiones anteriores siguen `modificado` con su ventana real; una cadena
+//   cuyo último eslabón está cancelado es un final válido.
+// - Si no: hard-delete con cascade de planExercises. Si era una versión
+//   sucesora, su predecesor (que se quedaría apuntando a un plan inexistente)
+//   se CIERRA como cancelado, sin reactivarlo.
+//
+// `predecesorRestaurado` se mantiene en la respuesta (siempre null) por
+// compatibilidad con bundles antiguos de las apps nativas.
 
 export const remove = mutation({
   args: { planId: v.id("plans") },
@@ -283,61 +330,55 @@ export const remove = mutation({
   }> => {
     const user = await getAuthenticatedUser(ctx);
     const plan = await assertCanManagePlan(ctx, user._id, args.planId);
-    if (plan.estado === "modificado") {
-      throw new Error(
-        "Este plan es una versión histórica y no se puede eliminar.",
-      );
-    }
+    assertEsUltimaVersion(plan);
     await requireActiveSubscription(ctx, plan.clinicId);
 
     const today = getCurrentDateInTz(
       await getPatientTz(ctx, plan.pacienteId),
     );
 
-    // Leer el predecesor ANTES de borrar: solo se restaura si la cadena es
-    // la esperada (predecesor `modificado` que apunta a este plan).
-    const pred = plan.planAnterior
-      ? await ctx.db.get(plan.planAnterior)
-      : null;
-    const restauraPred =
-      !!pred &&
-      pred.estado === "modificado" &&
-      pred.planSucesor === plan._id;
-    if (pred && !restauraPred) {
-      console.warn(
-        `[plans.remove] predecesor ${pred._id} en estado inesperado (estado=${pred.estado}, planSucesor=${pred.planSucesor ?? "—"}); no se restaura`,
-      );
-    }
+    const conservar =
+      (await planHasActivity(ctx, args.planId)) || planHaContado(plan, today);
 
-    const tieneActividad = await planHasActivity(ctx, args.planId);
-    if (tieneActividad) {
-      await ctx.db.patch(args.planId, { estado: "cancelado" });
+    let recomputeDesde: string | undefined;
+    if (conservar) {
+      if (plan.estado !== "cancelado") {
+        await closePlan(ctx, plan, "cancelado", today);
+      }
     } else {
       await deletePlanExercises(ctx, args.planId);
       await ctx.db.delete(args.planId);
-    }
+      // Defensivo: si algún rollup pasado lo llegó a incluir (datos legacy),
+      // se regenera sin él.
+      if (plan.fechaInicio && plan.fechaInicio < today) {
+        recomputeDesde = plan.fechaInicio;
+      }
 
-    let predecesorRestaurado: Id<"plans"> | null = null;
-    if (restauraPred) {
-      const out = await repairBrokenChain(ctx, pred, {
-        today,
-        motivo: tieneActividad ? "sucesor_cancelado" : "sucesor_inexistente",
-        apply: true,
-        migracion: "plans.remove",
-      });
-      if (out.accion === "restaurado") predecesorRestaurado = pred._id;
+      const pred = plan.planAnterior
+        ? await ctx.db.get(plan.planAnterior)
+        : null;
+      if (
+        pred &&
+        pred.estado === "modificado" &&
+        pred.planSucesor === plan._id
+      ) {
+        await repairBrokenChain(ctx, pred, {
+          today,
+          motivo: "sucesor_inexistente",
+          apply: true,
+          migracion: "plans.remove",
+        });
+      }
     }
 
     await afterPlanChainChange(ctx, {
       pacienteId: plan.pacienteId,
       clinicId: plan.clinicId,
       today,
-      // Los días en que la versión eliminada estuvo vigente se recomputan
-      // contra el predecesor restaurado.
-      recomputeDesde: restauraPred ? plan.fechaInicio : undefined,
+      recomputeDesde,
     });
 
-    return { softDeleted: tieneActividad, predecesorRestaurado };
+    return { softDeleted: conservar, predecesorRestaurado: null };
   },
 });
 
@@ -372,40 +413,18 @@ export const version = mutation({
     const today = getCurrentDateInTz(
       await getPatientTz(ctx, oldPlan.pacienteId),
     );
-    const { nuevoInicio, oldFechaFin } = computeVersionDates(
-      oldPlan,
-      args.fechaInicio,
-      today,
-    );
-
-    // Marcar el plan anterior como "modificado": indica que fue reemplazado
-    // por una nueva versión (no que se completó naturalmente).
-    // `fechaFinPreVersion` guarda la fechaFin original para poder deshacer el
-    // versionado con exactitud si la versión nueva se elimina (`remove`).
-    await ctx.db.patch(args.oldPlanId, {
-      estado: "modificado" as const,
-      fechaFin: oldFechaFin,
-      fechaFinPreVersion: oldPlan.fechaFin ?? null,
-    });
-
-    // Create new plan — hereda la clínica del anterior.
-    const newPlanId = await ctx.db.insert("plans", {
+    // El plan viejo pasa a `modificado` con la ventana recortada a ayer y
+    // la versión nueva hereda la clínica (ver `createNextVersion`).
+    const newPlanId = await createNextVersion(ctx, oldPlan, {
+      modo: "versionar",
       titulo: args.titulo,
       descripcion: args.descripcion,
-      estado: "activo",
-      fechaInicio: nuevoInicio,
+      fechaInicio: args.fechaInicio,
       fechaFin: args.fechaFin,
-      pacienteId: oldPlan.pacienteId,
+      ejercicios: args.ejercicios.map((ej) => sanearEjercicioPrescrito(ej)),
       fisioId: user._id,
-      clinicId: oldPlan.clinicId,
-      version: (oldPlan.version ?? 1) + 1,
-      planAnterior: args.oldPlanId,
+      today,
     });
-
-    // Cierra el enlace bidireccional: el plan modificado apunta a su sucesor.
-    await ctx.db.patch(args.oldPlanId, { planSucesor: newPlanId });
-
-    await insertPlanExercises(ctx, newPlanId, args.ejercicios);
 
     await schedulePushNuevoPlan(
       ctx,

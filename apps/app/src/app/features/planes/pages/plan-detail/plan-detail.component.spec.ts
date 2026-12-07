@@ -1,6 +1,6 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { Dialog } from '@angular/cdk/dialog';
 import { of } from 'rxjs';
 
@@ -66,6 +66,12 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
   let dialogService: { openSheet: jasmine.Spy; confirm: jasmine.Spy; openForm: jasmine.Spy };
   let cdkDialog: { open: jasmine.Spy };
   let toast: { success: jasmine.Spy; error: jasmine.Spy; warning: jasmine.Spy };
+  let planes: {
+    getPlanById: jasmine.Spy;
+    checkPlanHasActivity: jasmine.Spy;
+    updateEstado: jasmine.Spy;
+    removePlan: jasmine.Spy;
+  };
   let session: {
     puedeEditarRecursos: ReturnType<typeof signal<boolean>>;
     enModoPaciente: ReturnType<typeof signal<boolean>>;
@@ -77,7 +83,17 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
     queryParams?: Record<string, string>;
     editMode?: boolean;
     puedeEditar?: boolean;
+    conActividad?: boolean;
+    updateEstadoResult?: string | null;
   } = {}): Promise<void> {
+    planes = {
+      getPlanById: jasmine.createSpy().and.resolveTo(opts.plan ?? planDePrueba()),
+      checkPlanHasActivity: jasmine.createSpy().and.resolveTo(opts.conActividad ?? false),
+      updateEstado: jasmine
+        .createSpy()
+        .and.resolveTo(opts.updateEstadoResult === undefined ? 'plan1' : opts.updateEstadoResult),
+      removePlan: jasmine.createSpy().and.resolveTo({ softDeleted: opts.conActividad ?? false }),
+    };
     builder = {
       isEditMode: signal(opts.editMode ?? false),
       items: signal<unknown[]>([]),
@@ -116,13 +132,7 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
             snapshot: { params: { id: 'plan1' }, queryParams: opts.queryParams ?? {} },
           },
         },
-        {
-          provide: PlanesService,
-          useValue: {
-            getPlanById: jasmine.createSpy().and.resolveTo(opts.plan ?? planDePrueba()),
-            checkPlanHasActivity: jasmine.createSpy().and.resolveTo(false),
-          },
-        },
+        { provide: PlanesService, useValue: planes },
         { provide: PlanBuilderService, useValue: builder },
         {
           provide: CumplimientoService,
@@ -242,6 +252,58 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
 
       expect(toast.error).toHaveBeenCalled();
       expect(builder.navigateAndOpenDrawer).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('eliminarPlan', () => {
+    it('en una v2 avisa de que se elimina el plan completo (no se reactiva la v1)', async () => {
+      await crear({
+        plan: planDePrueba({ version: 2, planAnterior: 'plan0' } as Partial<PlanCompleto>),
+        conActividad: true,
+      });
+      const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+
+      await fixture.componentInstance.eliminarPlan();
+
+      const { message } = dialogService.confirm.calls.mostRecent().args[0];
+      expect(message).toContain('plan completo');
+      expect(message).not.toContain('volverá a estar disponible');
+      expect(planes.removePlan).toHaveBeenCalledWith('plan1');
+      expect(toast.success).toHaveBeenCalledWith('Plan cancelado y conservado en el historial');
+      expect(navigate).not.toHaveBeenCalledWith(['/planes', 'plan0']);
+    });
+  });
+
+  describe('cambiarEstado', () => {
+    it('al cancelar avisa de que deja de contar desde hoy', async () => {
+      await crear();
+      await fixture.componentInstance.cambiarEstado('cancelado');
+
+      const { message } = dialogService.confirm.calls.mostRecent().args[0];
+      expect(message).toContain('desde hoy');
+      expect(planes.updateEstado).toHaveBeenCalledWith('plan1', 'cancelado');
+      expect(fixture.componentInstance.plan()?.estado).toBe('cancelado');
+    });
+
+    it('si el backend reabre el plan como versión nueva, navega a ella', async () => {
+      await crear({
+        plan: planDePrueba({ estado: 'cancelado', fechaFin: '2099-12-31' }),
+        updateEstadoResult: 'plan2',
+      });
+      const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+
+      await fixture.componentInstance.cambiarEstado('activo');
+
+      expect(navigate).toHaveBeenCalledWith(['/planes', 'plan2']);
+      expect(toast.success).toHaveBeenCalledWith('Plan reactivado como nueva versión desde hoy');
+    });
+
+    it('si falla muestra error y no cambia el estado local', async () => {
+      await crear({ updateEstadoResult: null });
+      await fixture.componentInstance.cambiarEstado('completado');
+
+      expect(toast.error).toHaveBeenCalled();
+      expect(fixture.componentInstance.plan()?.estado).toBe('activo');
     });
   });
 });

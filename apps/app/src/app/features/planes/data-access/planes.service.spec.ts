@@ -41,32 +41,53 @@ describe('PlanesService — eliminar plan y actividad', () => {
     return TestBed.inject(PlanesService);
   }
 
-  describe('removePlan', () => {
-    it('mapea softDeleted y el id del predecesor restaurado', async () => {
+  describe('updateEstado', () => {
+    it('devuelve el mismo id al cambiar el estado en sitio', async () => {
       const service = setup();
-      convexStub.mutation.and.resolveTo({
-        softDeleted: false,
-        predecesorRestaurado: 'kx7pred',
-      });
-
-      const result = await service.removePlan('kx7v2');
-
-      expect(result).toEqual({
-        softDeleted: false,
-        predecesorRestaurado: 'kx7pred',
-      });
+      convexStub.mutation.and.resolveTo({ planId: 'kx7a' });
+      expect(await service.updateEstado('kx7a', 'cancelado')).toBe('kx7a');
     });
 
-    it('devuelve predecesorRestaurado null cuando no había versión anterior', async () => {
+    it('devuelve el id de la versión nueva al reabrir un plan cerrado', async () => {
       const service = setup();
+      convexStub.mutation.and.resolveTo({ planId: 'kx7nuevo' });
+      expect(await service.updateEstado('kx7a', 'activo')).toBe('kx7nuevo');
+    });
+
+    it('si el backend antiguo no devuelve nada, asume el mismo plan', async () => {
+      const service = setup();
+      convexStub.mutation.and.resolveTo(null);
+      expect(await service.updateEstado('kx7a', 'completado')).toBe('kx7a');
+    });
+
+    it('devuelve null y loguea si la mutación falla', async () => {
+      const service = setup();
+      convexStub.mutation.and.rejectWith(new Error('boom'));
+      expect(await service.updateEstado('kx7a', 'activo')).toBeNull();
+      expect(loggerStub.error).toHaveBeenCalled();
+    });
+  });
+
+  describe('removePlan', () => {
+    it('mapea softDeleted (plan conservado como cancelado)', async () => {
+      const service = setup();
+      // Backend: `predecesorRestaurado` sigue en la respuesta por compatibilidad,
+      // siempre null; ya no se expone.
       convexStub.mutation.and.resolveTo({
         softDeleted: true,
         predecesorRestaurado: null,
       });
 
-      const result = await service.removePlan('kx7v1');
+      const result = await service.removePlan('kx7v2');
 
-      expect(result).toEqual({ softDeleted: true, predecesorRestaurado: null });
+      expect(result).toEqual({ softDeleted: true });
+    });
+
+    it('mapea un borrado físico', async () => {
+      const service = setup();
+      convexStub.mutation.and.resolveTo({ softDeleted: false, predecesorRestaurado: null });
+
+      expect(await service.removePlan('kx7v1')).toEqual({ softDeleted: false });
     });
 
     it('devuelve null y loguea si la mutación falla', async () => {

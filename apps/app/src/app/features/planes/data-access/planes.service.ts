@@ -29,10 +29,8 @@ type FiltroEstado = 'todos' | EstadoPlan;
 
 /** Resultado de `plans.mutations.remove`. */
 export interface RemovePlanResult {
-  /** `true` si el plan tenía actividad y se conservó como cancelado. */
+  /** `true` si el plan ya era historial del paciente y se conservó como cancelado. */
   softDeleted: boolean;
-  /** Id de la versión anterior restaurada, si el plan era una versión sucesora. */
-  predecesorRestaurado: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -141,16 +139,21 @@ export class PlanesService {
     }
   }
 
-  async updateEstado(id: string, estado: EstadoPlan): Promise<boolean> {
+  /**
+   * Cambia el estado del plan. Devuelve el id del plan resultante: el mismo,
+   * o el de la versión nueva si reactivar un plan cerrado antes de hoy lo
+   * reabrió como versión nueva. `null` si falla.
+   */
+  async updateEstado(id: string, estado: EstadoPlan): Promise<string | null> {
     try {
-      await this.convex.mutation(api.plans.mutations.updateEstado, {
-        planId: id as any,
-        estado: estado as any,
+      const raw = await this.convex.mutation(api.plans.mutations.updateEstado, {
+        planId: id as Id<'plans'>,
+        estado: estado as Exclude<EstadoPlan, 'modificado'>,
       });
-      return true;
+      return raw?.planId ? String(raw.planId) : id;
     } catch (error) {
       this.logger.error('Error al actualizar estado:', error);
-      return false;
+      return null;
     }
   }
 
@@ -180,21 +183,15 @@ export class PlanesService {
   }
 
   /**
-   * Elimina (o cancela, si tiene actividad) un plan. Si el plan era una
-   * versión sucesora, el backend restaura la versión anterior y devuelve su
-   * id en `predecesorRestaurado`.
+   * Elimina el plan entero: lo cancela si ya forma parte del historial del
+   * paciente o lo borra si no. Las versiones anteriores nunca se reactivan.
    */
   async removePlan(id: string): Promise<RemovePlanResult | null> {
     try {
       const raw = await this.convex.mutation(api.plans.mutations.remove, {
         planId: id as Id<'plans'>,
       });
-      return {
-        softDeleted: !!raw?.softDeleted,
-        predecesorRestaurado: raw?.predecesorRestaurado
-          ? String(raw.predecesorRestaurado)
-          : null,
-      };
+      return { softDeleted: !!raw?.softDeleted };
     } catch (error) {
       this.logger.error('Error al eliminar plan:', error);
       return null;
@@ -202,9 +199,10 @@ export class PlanesService {
   }
 
   /**
-   * Comprueba en el backend si el plan tiene ejecuciones registradas. Es el
-   * mismo criterio que usa `plans.remove` para decidir entre cancelar y
-   * borrar. Re-lanza el error para que el caller aplique su propio fallback.
+   * Comprueba en el backend si el plan ya forma parte del historial del
+   * paciente (ejecuciones o días pasados en que contó). Es el mismo criterio
+   * que usa `plans.remove` para decidir entre cancelar y borrar. Re-lanza el
+   * error para que el caller aplique su propio fallback.
    */
   async checkPlanHasActivity(id: string): Promise<boolean> {
     const has = await this.convex.query(api.plans.queries.checkPlanHasActivity, {

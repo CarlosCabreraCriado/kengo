@@ -234,6 +234,14 @@ export default defineSchema({
      * (legacy: al restaurar se conserva la fechaFin truncada).
      */
     fechaFinPreVersion: v.optional(v.union(v.string(), v.null())),
+    /**
+     * Primer día (YMD, TZ del paciente) en que el plan YA NO cuenta como
+     * programado, fijado al cerrarlo (cancelar, completar antes de tiempo,
+     * volver a borrador). `fechaFin` conserva la fecha planificada. Ausente =
+     * el plan nunca se cerró a mano. Ver `planCuentaEnFecha` en
+     * `_helpers/planStatus.ts`.
+     */
+    fechaCierre: v.optional(v.string()),
     version: v.number(),
   })
     .index("by_fisioId", ["fisioId"])
