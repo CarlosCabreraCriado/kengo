@@ -178,6 +178,15 @@ async function analizar(
       omitir("el `antes` auditado no describe una restauración reparable");
       continue;
     }
+    if (
+      patch.tipo === "cerrar" &&
+      pred.estado === "cancelado" &&
+      pred.fechaCierre === patch.fechaCierre &&
+      pred.fechaFin === patch.fechaFin
+    ) {
+      omitir("ya está reparada");
+      continue;
+    }
     const today = getCurrentDateInTz(await tzCache.get(pred.pacienteId));
 
     const ejecuciones = await ctx.db
