@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { SesionStateService } from '../../../../data-access/sesion-state.service';
 import { HapticsService } from '../../../../../../core/services/haptics.service';
+import { AudioCuesService } from '../../../../../../core/services/audio-cues.service';
 import { SesionProgressHeaderComponent } from '../../componentes/sesion-progress-header/sesion-progress-header.component';
 import { EjercicioVideoPlayerComponent } from '../../componentes/ejercicio-activo-piezas/ejercicio-video-player/ejercicio-video-player.component';
 import { EjercicioInfoPanelComponent } from '../../componentes/ejercicio-activo-piezas/ejercicio-info-panel/ejercicio-info-panel.component';
@@ -45,6 +46,7 @@ export class EjercicioActivoComponent {
 
   private readonly registroService = inject(SesionStateService);
   private readonly haptics = inject(HapticsService);
+  private readonly audioCues = inject(AudioCuesService);
   private readonly videoPlayer = viewChild(EjercicioVideoPlayerComponent);
 
   readonly esDesktop = useResponsive().esDesktop;
@@ -102,6 +104,7 @@ export class EjercicioActivoComponent {
 
   onTiempoAgotado(): void {
     void this.haptics.timerEnd();
+    this.audioCues.fin();
     this.completarSerie.emit();
   }
 }

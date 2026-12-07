@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { TemporizadorComponent } from '../../temporizador/temporizador.component';
 import { TimelineSesionComponent } from '../../timeline-sesion/timeline-sesion.component';
 import { SafeHtmlPipe } from '../../../../../../../shared/pipes/safe-html.pipe';
@@ -8,7 +16,6 @@ import {
   Ui2IconBadgeComponent,
 } from '../../../../../../../shared/ui-v2';
 import { EjercicioPlan } from '../../../../../../../../types/global';
-import { fadeAnimation } from '../../../realizar-plan.animations';
 
 @Component({
   selector: 'app-ejercicio-info-panel',
@@ -21,7 +28,6 @@ import { fadeAnimation } from '../../../realizar-plan.animations';
     Ui2ButtonComponent,
     Ui2IconBadgeComponent,
   ],
-  animations: [fadeAnimation],
   templateUrl: './ejercicio-info-panel.component.html',
   styleUrl: './ejercicio-info-panel.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,6 +56,33 @@ export class EjercicioInfoPanelComponent {
 
   /** Pasa a true tras iniciar el cronómetro por primera vez en la serie. */
   readonly temporizadorIniciado = signal(false);
+
+  private readonly temporizador = viewChild(TemporizadorComponent);
+
+  /**
+   * Estado del temporizador en texto corto, para la barra compacta que se ve
+   * con el vídeo ampliado (el anillo queda oculto pero sigue corriendo).
+   */
+  readonly estadoTemporizadorCompacto = computed<string | null>(() => {
+    const timer = this.temporizador();
+    if (!timer) return null;
+    switch (timer.estado()) {
+      case 'preparando':
+        return `Prepárate · ${timer.cuentaPreparacion()}`;
+      case 'corriendo':
+        return timer.tiempoFormateado();
+      case 'pausado':
+        return 'En pausa';
+      default:
+        return null;
+    }
+  });
+
+  readonly metaCompacta = computed(() => {
+    const serie = `Serie ${this.serieActual()}/${this.totalSeries()}`;
+    const timer = this.estadoTemporizadorCompacto();
+    return timer ? `${serie} · ${timer}` : serie;
+  });
 
   readonly seriesArray = computed(() => {
     const total = this.totalSeries();

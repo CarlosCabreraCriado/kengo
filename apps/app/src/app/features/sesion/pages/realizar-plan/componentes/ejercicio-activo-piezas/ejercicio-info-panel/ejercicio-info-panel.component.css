@@ -72,6 +72,11 @@
   animation: slideUp 0.4s ease-out;
 }
 
+/* Vídeo ampliado: se oculta sin destruir (el temporizador sigue corriendo). */
+.panel-content.is-collapsed {
+  display: none;
+}
+
 @keyframes slideUp {
   from {
     opacity: 0;

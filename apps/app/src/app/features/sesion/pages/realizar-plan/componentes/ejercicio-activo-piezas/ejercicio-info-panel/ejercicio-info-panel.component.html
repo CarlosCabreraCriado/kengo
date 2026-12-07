@@ -4,105 +4,109 @@
     <div class="handle-bar"></div>
   </div>
 
-  @if (!videoExpandido()) {
-    <div class="panel-content" @fade>
-      <h2 class="exercise-name">{{ nombre() }}</h2>
+  <!--
+    El contenido se oculta con CSS (no con @if) al ampliar el vídeo: así el
+    temporizador no se destruye y la cuenta atrás / el tiempo siguen corriendo.
+  -->
+  <div
+    class="panel-content"
+    [class.is-collapsed]="videoExpandido()"
+    [attr.aria-hidden]="videoExpandido() ? 'true' : null"
+  >
+    <h2 class="exercise-name">{{ nombre() }}</h2>
 
-      <ui2-card [padding]="20" [radius]="22">
-        <div class="stats-row">
-          <div class="series-tracker">
-            <span class="series-label">Serie</span>
-            <div class="series-dots">
-              @for (serie of seriesArray(); track serie) {
-                <div
-                  class="series-dot"
-                  [class.completed]="serie < serieActual()"
-                  [class.current]="serie === serieActual()"
-                  [class.pending]="serie > serieActual()"
-                >
-                  @if (serie < serieActual()) {
-                    <span class="material-symbols-outlined dot-check" aria-hidden="true">check</span>
-                  } @else if (serie === serieActual()) {
-                    <span class="dot-number">{{ serie }}</span>
-                  }
-                </div>
-              }
-            </div>
-          </div>
-
-          <div class="stats-divider"></div>
-
-          <div class="objective-section">
-            @if (esTemporizador()) {
-              <app-temporizador
-                [tiempoInicial]="duracionSeg()"
-                label="segundos"
-                (iniciado)="temporizadorIniciado.set(true)"
-                (tiempoAgotado)="tiempoAgotado.emit()"
-              />
-            } @else {
-              <div class="reps-display">
-                <span class="reps-number">{{ repeticiones() }}</span>
-                <span class="reps-label">repeticiones</span>
+    <ui2-card [padding]="20" [radius]="22">
+      <div class="stats-row">
+        <div class="series-tracker">
+          <span class="series-label">Serie</span>
+          <div class="series-dots">
+            @for (serie of seriesArray(); track serie) {
+              <div
+                class="series-dot"
+                [class.completed]="serie < serieActual()"
+                [class.current]="serie === serieActual()"
+                [class.pending]="serie > serieActual()"
+              >
+                @if (serie < serieActual()) {
+                  <span class="material-symbols-outlined dot-check" aria-hidden="true">check</span>
+                } @else if (serie === serieActual()) {
+                  <span class="dot-number">{{ serie }}</span>
+                }
               </div>
             }
           </div>
         </div>
+
+        <div class="stats-divider"></div>
+
+        <div class="objective-section">
+          @if (esTemporizador()) {
+            <app-temporizador
+              [tiempoInicial]="duracionSeg()"
+              label="segundos"
+              (iniciado)="temporizadorIniciado.set(true)"
+              (tiempoAgotado)="tiempoAgotado.emit()"
+            />
+          } @else {
+            <div class="reps-display">
+              <span class="reps-number">{{ repeticiones() }}</span>
+              <span class="reps-label">repeticiones</span>
+            </div>
+          }
+        </div>
+      </div>
+    </ui2-card>
+
+    @if (descripcion()) {
+      <ui2-card [padding]="14" [radius]="18">
+        <div
+          class="info-card-html"
+          [innerHTML]="descripcion() | safeHtml"
+        ></div>
       </ui2-card>
+    }
 
-      @if (descripcion()) {
-        <ui2-card [padding]="14" [radius]="18">
-          <div
-            class="info-card-html"
-            [innerHTML]="descripcion() | safeHtml"
-          ></div>
-        </ui2-card>
-      }
+    @if (instrucciones()) {
+      <ui2-card variant="tinted" [padding]="14" [radius]="18">
+        <div class="info-card info-card--instructions">
+          <ui2-icon-badge
+            icon="tips_and_updates"
+            color="var(--kengo-primary)"
+            [size]="32"
+            [radius]="10"
+          />
+          <p class="info-card-text">{{ instrucciones() }}</p>
+        </div>
+      </ui2-card>
+    }
 
-      @if (instrucciones()) {
-        <ui2-card variant="tinted" [padding]="14" [radius]="18">
-          <div class="info-card info-card--instructions">
-            <ui2-icon-badge
-              icon="tips_and_updates"
-              color="var(--kengo-primary)"
-              [size]="32"
-              [radius]="10"
-            />
-            <p class="info-card-text">{{ instrucciones() }}</p>
-          </div>
-        </ui2-card>
-      }
+    @if (notasFisio()) {
+      <ui2-card [padding]="14" [radius]="18">
+        <div class="info-card info-card--fisio">
+          <ui2-icon-badge
+            icon="clinical_notes"
+            color="var(--info)"
+            [size]="32"
+            [radius]="10"
+          />
+          <p class="info-card-text">{{ notasFisio() }}</p>
+        </div>
+      </ui2-card>
+    }
 
-      @if (notasFisio()) {
-        <ui2-card [padding]="14" [radius]="18">
-          <div class="info-card info-card--fisio">
-            <ui2-icon-badge
-              icon="clinical_notes"
-              color="var(--info)"
-              [size]="32"
-              [radius]="10"
-            />
-            <p class="info-card-text">{{ notasFisio() }}</p>
-          </div>
-        </ui2-card>
-      }
-
-      @if (esDesktop()) {
-        <app-timeline-sesion
-          mode="inline"
-          (previewEjercicio)="previewEjercicio.emit($event)"
-        />
-      }
-    </div>
-  }
+    @if (esDesktop()) {
+      <app-timeline-sesion
+        mode="inline"
+        (previewEjercicio)="previewEjercicio.emit($event)"
+      />
+    }
+  </div>
 
   <div class="actions-bar" [class.compact]="videoExpandido()">
     @if (videoExpandido()) {
       <div class="minimal-info">
         <span class="minimal-title">{{ nombre() }}</span>
-        <span class="minimal-meta"
-          >Serie {{ serieActual() }}/{{ totalSeries() }}</span
-        >
+        <span class="minimal-meta">{{ metaCompacta() }}</span>
       </div>
     }
 

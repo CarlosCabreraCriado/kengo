@@ -15,6 +15,7 @@ import {
   Ui2ButtonComponent,
 } from '../../../../../../shared/ui-v2';
 import { HapticsService } from '../../../../../../core/services/haptics.service';
+import { AudioCuesService } from '../../../../../../core/services/audio-cues.service';
 
 type EstadoTemporizador =
   | 'idle'
@@ -203,6 +204,7 @@ export class TemporizadorComponent implements OnDestroy {
   @Output() iniciado = new EventEmitter<void>();
 
   private readonly haptics = inject(HapticsService);
+  private readonly audioCues = inject(AudioCuesService);
 
   private _tiempoInicial = signal(0);
   readonly tiempoRestante = signal(0);
@@ -257,24 +259,35 @@ export class TemporizadorComponent implements OnDestroy {
     this.limpiarPreparacion();
   }
 
-  /** Inicia la cuenta atrás de 3 antes de arrancar el ejercicio (modo manual). */
+  /**
+   * Inicia la cuenta atrás de 3 antes de arrancar el ejercicio (modo manual).
+   * Cada número vibra y pita, y el arranque lleva un pitido más largo, para
+   * que el paciente pueda colocarse sin mirar la pantalla. El primer pitido se
+   * emite dentro del gesto de «Iniciar», lo que desbloquea el audio en iOS.
+   */
   solicitarInicio(): void {
     if (this.estado() !== 'idle') return;
 
     this.estado.set('preparando');
     this.cuentaPreparacion.set(3);
-    void this.haptics.impact('light');
+    this.avisarCuenta();
 
     this.prepIntervalId = setInterval(() => {
       const restante = this.cuentaPreparacion() - 1;
       if (restante <= 0) {
         this.limpiarPreparacion();
+        this.audioCues.inicio();
         this.arrancar();
         return;
       }
       this.cuentaPreparacion.set(restante);
-      void this.haptics.impact('light');
+      this.avisarCuenta();
     }, 1000);
+  }
+
+  private avisarCuenta(): void {
+    void this.haptics.impact('light');
+    this.audioCues.cuenta();
   }
 
   pausarReanudar(): void {
