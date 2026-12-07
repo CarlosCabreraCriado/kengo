@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { mutation } from "../_helpers/mutationWithTriggers";
 import { internal } from "../_generated/api";
-import { Id } from "../_generated/dataModel";
+import { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import {
   getAuthenticatedUser,
@@ -27,8 +27,15 @@ import {
 import {
   closePlan,
   createNextVersion,
+  planTieneActividadEnFecha,
   reopenAsNewVersion,
+  sinCamposDeSistema,
 } from "../_helpers/planLifecycle";
+import {
+  decidirEdicion,
+  ejerciciosCambian,
+  notasFisioCambiadas,
+} from "../_helpers/planEdicion";
 import {
   planHaContado,
   requiereReabrirComoVersion,
@@ -247,7 +254,120 @@ async function planHasActivity(ctx: any, planId: any): Promise<boolean> {
   return anyExecution !== null;
 }
 
-// ─── UPDATE (metadata siempre; ejercicios solo si no hay actividad) ───
+// ─── EDITAR (update / version) ───
+//
+// El servidor decide si una edición se guarda en el mismo plan o crea una
+// versión nueva (`decidirEdicion`, `_helpers/planEdicion.ts`): solo se
+// versiona si la edición cambiaría días ya contados o los ejercicios de un
+// plan con historial. Retrasar el inicio sin tocar ejercicios PAUSA el plan
+// (el viejo deja de contar desde hoy); con ejercicios nuevos es una "nueva
+// fase" (el viejo sigue hasta la víspera). Nunca se reescribe el historial.
+
+interface CambiosEdicion {
+  titulo?: string;
+  descripcion?: string;
+  /** `undefined` = sin cambio. */
+  fechaInicio?: string;
+  fechaFin?: string;
+  ejercicios?: EjercicioPrescritoEntrada<Id<"exercises">>[];
+}
+
+/** Aplica la edición y devuelve el id del plan vigente tras ella. */
+async function aplicarEdicion(
+  ctx: MutationCtx,
+  plan: Doc<"plans">,
+  cambios: CambiosEdicion,
+  fisioId: Id<"users">,
+): Promise<Id<"plans">> {
+  const today = getCurrentDateInTz(await getPatientTz(ctx, plan.pacienteId));
+  const actuales = await ctx.db
+    .query("planExercises")
+    .withIndex("by_planId", (q) => q.eq("planId", plan._id))
+    .collect();
+  const nuevos = cambios.ejercicios?.map((ej) => sanearEjercicioPrescrito(ej));
+  const cambianEjercicios = nuevos ? ejerciciosCambian(actuales, nuevos) : false;
+
+  const decision = decidirEdicion({
+    plan,
+    pedidas: { fechaInicio: cambios.fechaInicio, fechaFin: cambios.fechaFin },
+    hoy: today,
+    actividadHoy: await planTieneActividadEnFecha(ctx, plan, today),
+    hayEjecuciones: await planHasActivity(ctx, plan._id),
+    ejerciciosCambian: cambianEjercicios,
+  });
+
+  if (decision.tipo === "rechazar") throw new Error(decision.motivo);
+
+  if (decision.tipo === "versionar") {
+    const titulo = cambios.titulo ?? plan.titulo;
+    const newPlanId = await createNextVersion(ctx, plan, {
+      modo: "versionar",
+      titulo,
+      descripcion: cambios.descripcion ?? plan.descripcion,
+      fechaInicio: decision.fechas.fechaInicio,
+      fechaFin: decision.fechas.fechaFin,
+      ejercicios: nuevos ?? actuales.map(sinCamposDeSistema),
+      fisioId,
+      today,
+      pausa: decision.pausa ? { limite: decision.limite } : undefined,
+    });
+    // En una pausa el paciente no tiene nada nuevo que hacer hoy: un
+    // "Nuevo plan disponible" sería engañoso.
+    if (!decision.pausa) {
+      await schedulePushNuevoPlan(ctx, plan.pacienteId, newPlanId, titulo);
+    }
+    await afterPlanChainChange(ctx, {
+      pacienteId: plan.pacienteId,
+      clinicId: plan.clinicId,
+      today,
+    });
+    return newPlanId;
+  }
+
+  // ── En sitio: los días ya contados no cambian. ──
+  const patch: Partial<Doc<"plans">> = {};
+  if (cambios.titulo !== undefined) patch.titulo = cambios.titulo;
+  if (cambios.descripcion !== undefined) patch.descripcion = cambios.descripcion;
+  if (decision.cambianFechas) {
+    patch.fechaInicio = decision.fechas.fechaInicio;
+    patch.fechaFin = decision.fechas.fechaFin;
+  }
+  if (decision.fechaCierre !== undefined) patch.fechaCierre = decision.fechaCierre;
+  if (Object.keys(patch).length > 0) await ctx.db.patch(plan._id, patch);
+
+  if (nuevos) {
+    if (cambianEjercicios) {
+      // `decidirEdicion` garantiza que el plan no tiene historial ni
+      // ejecuciones: reinsertar no rompe ningún `planExerciseId`.
+      await deletePlanExercises(ctx, plan._id);
+      await insertPlanExercises(ctx, plan._id, nuevos);
+    } else {
+      // Misma prescripción: solo cambian (si acaso) las notas privadas, que
+      // se parchean sin reinsertar.
+      const ordenados = [...actuales].sort((a, b) => a.sort - b.sort);
+      for (const { indice, notasFisio } of notasFisioCambiadas(actuales, nuevos)) {
+        await ctx.db.patch(ordenados[indice]._id, { notasFisio });
+      }
+    }
+  }
+
+  if (
+    decision.cambianFechas ||
+    cambianEjercicios ||
+    decision.fechaCierre !== undefined
+  ) {
+    await afterPlanChainChange(ctx, {
+      pacienteId: plan.pacienteId,
+      clinicId: plan.clinicId,
+      today,
+    });
+  }
+  return plan._id;
+}
+
+// ─── UPDATE ───
+// Devuelve el id del plan vigente: el mismo, o el de la versión nueva si la
+// edición tuvo que versionar (el cliente navega a él si cambia).
 
 export const update = mutation({
   args: {
@@ -258,48 +378,24 @@ export const update = mutation({
     fechaFin: v.optional(v.string()),
     ejercicios: v.optional(v.array(ejercicioPlanArgs)),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<Id<"plans">> => {
     const user = await getAuthenticatedUser(ctx);
     const plan = await assertCanManagePlan(ctx, user._id, args.planId);
     assertEsUltimaVersion(plan);
     await requireActiveSubscription(ctx, plan.clinicId);
 
-    if (args.ejercicios) {
-      if (await planHasActivity(ctx, args.planId)) {
-        throw new Error(
-          "El plan tiene registros del paciente. Crea una nueva versión en lugar de editarlo.",
-        );
-      }
-    }
-
-    const patch: Record<string, unknown> = {};
-    if (args.titulo !== undefined) patch["titulo"] = args.titulo;
-    if (args.descripcion !== undefined) patch["descripcion"] = args.descripcion;
-    if (args.fechaInicio !== undefined) patch["fechaInicio"] = args.fechaInicio;
-    if (args.fechaFin !== undefined) patch["fechaFin"] = args.fechaFin;
-
-    if (Object.keys(patch).length > 0) {
-      await ctx.db.patch(args.planId, patch);
-    }
-
-    if (args.ejercicios) {
-      await deletePlanExercises(ctx, args.planId);
-      await insertPlanExercises(ctx, args.planId, args.ejercicios);
-    }
-
-    if (args.fechaInicio !== undefined || args.fechaFin !== undefined) {
-      // Cambiar fechas puede mover al paciente dentro/fuera de "en curso"
-      // según `isPlanEnCurso(plan, hoyMadrid)`. Sincroniza el aggregate
-      // `patientsWithActivePlanByClinic` para que `pacientesActivos` quede
-      // coherente sin esperar al sweep diario.
-      await _syncPatientActiveStateInClinic(
-        ctx,
-        plan.pacienteId,
-        plan.clinicId,
-      );
-    }
-
-    return args.planId;
+    return await aplicarEdicion(
+      ctx,
+      plan,
+      {
+        titulo: args.titulo,
+        descripcion: args.descripcion,
+        fechaInicio: args.fechaInicio,
+        fechaFin: args.fechaFin,
+        ejercicios: args.ejercicios,
+      },
+      user._id,
+    );
   },
 });
 
@@ -382,7 +478,12 @@ export const remove = mutation({
   },
 });
 
-// ─── VERSION (archive old + create new with exercises) ───
+// ─── VERSION ───
+// Lo llaman los bundles antiguos de las apps cuando el plan tiene actividad;
+// el editor actual usa `update` y deja decidir al servidor. Aplica la misma
+// decisión que `update`: si la edición no toca días ya contados se guarda en
+// el mismo plan y se devuelve su id. `fechaInicio` ausente = inicio sin
+// cambios (esas apps solo la envían si el fisio eligió una fecha futura).
 
 export const version = mutation({
   args: {
@@ -406,41 +507,17 @@ export const version = mutation({
     }
     await requireActiveSubscription(ctx, oldPlan.clinicId);
 
-    // Fechas efectivas: la nueva versión rige desde HOY (el día del paciente
-    // en su TZ, nunca retroactiva) y el plan viejo conserva su vigencia hasta
-    // ayer — los días pasados se siguen evaluando contra la versión vigente
-    // entonces (`computeVersionDates`). Versionar no reescribe la historia.
-    const today = getCurrentDateInTz(
-      await getPatientTz(ctx, oldPlan.pacienteId),
-    );
-    // El plan viejo pasa a `modificado` con la ventana recortada a ayer y
-    // la versión nueva hereda la clínica (ver `createNextVersion`).
-    const newPlanId = await createNextVersion(ctx, oldPlan, {
-      modo: "versionar",
-      titulo: args.titulo,
-      descripcion: args.descripcion,
-      fechaInicio: args.fechaInicio,
-      fechaFin: args.fechaFin,
-      ejercicios: args.ejercicios.map((ej) => sanearEjercicioPrescrito(ej)),
-      fisioId: user._id,
-      today,
-    });
-
-    await schedulePushNuevoPlan(
+    return await aplicarEdicion(
       ctx,
-      oldPlan.pacienteId,
-      newPlanId,
-      args.titulo,
+      oldPlan,
+      {
+        titulo: args.titulo,
+        descripcion: args.descripcion,
+        fechaInicio: args.fechaInicio,
+        fechaFin: args.fechaFin,
+        ejercicios: args.ejercicios,
+      },
+      user._id,
     );
-    // version() siempre crea un plan activo nuevo: sync del aggregate de
-    // activos + recompute de HOY (los esperados de hoy cambian con la
-    // versión nueva). Ver `afterPlanChainChange`.
-    await afterPlanChainChange(ctx, {
-      pacienteId: oldPlan.pacienteId,
-      clinicId: oldPlan.clinicId,
-      today,
-    });
-
-    return newPlanId;
   },
 });

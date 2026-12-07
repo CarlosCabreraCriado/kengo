@@ -96,6 +96,15 @@
               <span>{{ resumen }}</span>
             </p>
           }
+          @if (isEditMode() && svc.hasActivity()) {
+            <p class="pb-duration-tip">
+              <span class="material-symbols-outlined" aria-hidden="true">history</span>
+              <span>
+                Este plan ya tiene días registrados: si retrasas el inicio o cambias los
+                ejercicios se creará una versión nueva desde hoy y los días anteriores se conservan.
+              </span>
+            </p>
+          }
         </div>
       </ui2-card>
     </aside>

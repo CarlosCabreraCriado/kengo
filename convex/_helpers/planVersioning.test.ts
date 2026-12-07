@@ -182,3 +182,42 @@ test("sucesor borrado en el primer salto → devuelve el id de partida", async (
   const out = await resolveCanonicalPlanId(ctx as never, "p1" as Id<"plans">);
   assert.equal(out, "p1");
 });
+
+// ─── pausa (retrasar el inicio sin cambiar ejercicios) ───
+
+test("pausa: el viejo deja de contar en el límite, no en la víspera del nuevo inicio", () => {
+  const plan = { fechaInicio: "2026-12-01", fechaFin: "2026-12-31" };
+  assert.deepEqual(
+    computeVersionDates(plan, "2026-12-15", "2026-12-07", { pausa: true, limite: "2026-12-07" }),
+    { nuevoInicio: "2026-12-15", oldFechaFin: "2026-12-06" },
+  );
+  // Con actividad hoy el límite es mañana: el viejo conserva hoy.
+  assert.deepEqual(
+    computeVersionDates(plan, "2026-12-15", "2026-12-07", { pausa: true, limite: "2026-12-08" }),
+    { nuevoInicio: "2026-12-15", oldFechaFin: "2026-12-07" },
+  );
+});
+
+test("pausa: nunca alarga la fechaFin del viejo", () => {
+  assert.equal(
+    computeVersionDates(
+      { fechaInicio: "2026-12-01", fechaFin: "2026-12-04" },
+      "2026-12-15",
+      "2026-12-07",
+      { pausa: true, limite: "2026-12-07" },
+    ).oldFechaFin,
+    "2026-12-04",
+  );
+});
+
+test("sin pausa (o pausa sin hueco) = comportamiento anterior", () => {
+  const plan = { fechaInicio: "2026-12-01", fechaFin: "2026-12-31" };
+  assert.deepEqual(
+    computeVersionDates(plan, "2026-12-15", "2026-12-07", { pausa: false, limite: "2026-12-07" }),
+    computeVersionDates(plan, "2026-12-15", "2026-12-07"),
+  );
+  assert.deepEqual(
+    computeVersionDates(plan, undefined, "2026-12-07", { pausa: true, limite: "2026-12-08" }),
+    computeVersionDates(plan, undefined, "2026-12-07"),
+  );
+});

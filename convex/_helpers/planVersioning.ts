@@ -28,12 +28,19 @@ export interface VersionDates {
  *   de versionar el mismo día del inicio, ambas versiones comparten ese día
  *   y `dropSupersededVersions` descarta la vieja al contar.
  *
+ * - PAUSA (`opts.pausa`, retrasar el inicio sin cambiar ejercicios, ver
+ *   `decidirEdicion`): el plan viejo deja de contar en `opts.limite` (hoy, o
+ *   mañana si el paciente ya entrenó hoy) aunque la versión nueva empiece
+ *   más tarde; entre medias no hay ejercicios. Sin pausa el viejo sigue
+ *   hasta la víspera del nuevo inicio ("nueva fase").
+ *
  * Función pura — testeable en `planVersioning.test.ts`.
  */
 export function computeVersionDates(
   oldPlan: { fechaInicio?: string; fechaFin?: string },
   fechaInicioSolicitada: string | undefined,
   today: string,
+  opts?: { pausa: boolean; limite: string },
 ): VersionDates {
   let nuevoInicio = fechaInicioSolicitada ?? today;
   if (nuevoInicio < today) nuevoInicio = today;
@@ -42,7 +49,9 @@ export function computeVersionDates(
   }
 
   const fechaFinActual = oldPlan.fechaFin ?? today;
-  const sinSolape = addDaysToYMD(nuevoInicio, -1);
+  const corte =
+    opts?.pausa && opts.limite < nuevoInicio ? opts.limite : nuevoInicio;
+  const sinSolape = addDaysToYMD(corte, -1);
   let oldFechaFin = fechaFinActual < sinSolape ? fechaFinActual : sinSolape;
   if (oldPlan.fechaInicio && oldFechaFin < oldPlan.fechaInicio) {
     oldFechaFin = oldPlan.fechaInicio;

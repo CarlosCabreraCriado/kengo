@@ -13,7 +13,7 @@
  */
 
 import { Doc, Id } from "../_generated/dataModel";
-import { MutationCtx } from "../_generated/server";
+import { MutationCtx, QueryCtx } from "../_generated/server";
 import { computeFechaCierre } from "./planStatus";
 import { computeVersionDates, resolveCanonicalPlanId } from "./planVersioning";
 
@@ -25,7 +25,7 @@ export type PlanExerciseData = Omit<
   "_id" | "_creationTime" | "planId"
 >;
 
-function sinCamposDeSistema(pe: Doc<"planExercises">): PlanExerciseData {
+export function sinCamposDeSistema(pe: Doc<"planExercises">): PlanExerciseData {
   const copia: Partial<Doc<"planExercises">> = { ...pe };
   delete copia._id;
   delete copia._creationTime;
@@ -38,7 +38,7 @@ function sinCamposDeSistema(pe: Doc<"planExercises">): PlanExerciseData {
  * versión anterior de su cadena)?
  */
 export async function planTieneActividadEnFecha(
-  ctx: MutationCtx,
+  ctx: QueryCtx | MutationCtx,
   plan: Doc<"plans">,
   fecha: string,
 ): Promise<boolean> {
@@ -106,12 +106,15 @@ export async function createNextVersion(
     ejercicios: PlanExerciseData[];
     fisioId: Id<"users">;
     today: string;
+    /** Retrasar el inicio sin cambiar ejercicios: ver `computeVersionDates`. */
+    pausa?: { limite: string };
   },
 ): Promise<Id<"plans">> {
   const { nuevoInicio, oldFechaFin } = computeVersionDates(
     oldPlan,
     args.modo === "versionar" ? args.fechaInicio : undefined,
     args.today,
+    args.pausa ? { pausa: true, limite: args.pausa.limite } : undefined,
   );
 
   if (args.modo === "versionar") {

@@ -269,6 +269,32 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
     });
   });
 
+  describe('updatePlan', () => {
+    let mutation: jasmine.Spy;
+
+    beforeEach(() => {
+      mutation = TestBed.inject(ConvexService).mutation as jasmine.Spy;
+      service.loadFromPlan(plan([itemPlan(ejercicio('e1'), 1)]), usuario('pac1'));
+      service.planId.set('plan_origen');
+    });
+
+    it('devuelve el id de la versión nueva cuando el servidor versiona', async () => {
+      mutation.and.resolveTo('plan_v2');
+      expect(await service.updatePlan()).toBe('plan_v2');
+      expect(mutation.calls.mostRecent().args[1].planId).toBe('plan_origen');
+    });
+
+    it('devuelve el mismo id cuando se guarda en el mismo plan', async () => {
+      mutation.and.resolveTo('plan_origen');
+      expect(await service.updatePlan()).toBe('plan_origen');
+    });
+
+    it('cae al id editado si un backend antiguo no devuelve nada', async () => {
+      mutation.and.resolveTo(undefined);
+      expect(await service.updatePlan()).toBe('plan_origen');
+    });
+  });
+
   describe('countItemsFor', () => {
     it('cuenta en memoria para el paciente activo', () => {
       service.paciente.set(usuario('pac1'));

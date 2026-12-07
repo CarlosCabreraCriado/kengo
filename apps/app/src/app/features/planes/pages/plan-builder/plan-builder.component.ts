@@ -57,6 +57,20 @@ import {
 import { PlanDayTogglesComponent } from '../../components/plan-day-toggles/plan-day-toggles.component';
 import { PlanWeekDotsComponent } from '../../components/plan-week-dots/plan-week-dots.component';
 
+/** Texto del toast para un error al guardar, según el rechazo del backend. */
+export function mensajeErrorGuardado(msg: string): string {
+  if (msg.includes('versión más reciente')) {
+    return 'Este plan ya tiene una versión más reciente. Edita esa versión en su lugar.';
+  }
+  if (msg.includes('Reactiva el plan')) {
+    return 'Este plan está cerrado y ya tiene días registrados. Reactívalo antes de cambiar sus fechas o ejercicios.';
+  }
+  if (msg.includes('fecha de inicio no puede ser posterior')) {
+    return 'La fecha de inicio no puede ser posterior a la fecha de fin.';
+  }
+  return 'No se pudo guardar el plan';
+}
+
 @Component({
   selector: 'app-plan-builder',
   standalone: true,
@@ -452,12 +466,12 @@ export class PlanBuilderComponent implements OnInit, OnDestroy {
       let wasVersioned = false;
 
       if (this.isEditMode()) {
-        if (this.svc.hasActivity()) {
-          planId = await this.svc.versionPlan();
-          wasVersioned = true;
-        } else {
-          planId = await this.svc.updatePlan();
-        }
+        // El servidor decide si la edición va en el mismo plan o crea una
+        // versión nueva (sin reescribir días ya contados): si devuelve otro
+        // id, se versionó.
+        const planEditado = this.svc.planId();
+        planId = await this.svc.updatePlan();
+        wasVersioned = !!planId && planId !== planEditado;
       } else {
         planId = await this.svc.submitPlan();
       }
@@ -483,14 +497,11 @@ export class PlanBuilderComponent implements OnInit, OnDestroy {
       // El gate de suscripción ya abre su diálogo desde el interceptor de
       // `ConvexService` y re-lanza: un toast encima serían dos avisos.
       if (!esErrorYaGestionado(error)) {
-        // El backend rechaza versionar un plan que ya tiene una versión más
-        // reciente: ese mensaje sí es accionable para el fisio.
+        // Rechazos del backend que sí son accionables para el fisio (ver
+        // `decidirEdicion` en convex/_helpers/planEdicion.ts). El mensaje del
+        // cliente de Convex lleva prefijos técnicos: se mapea por contenido.
         const msg = error instanceof Error ? error.message : '';
-        this.toastService.error(
-          msg.includes('versión más reciente')
-            ? 'Este plan ya tiene una versión más reciente. Edita esa versión en su lugar.'
-            : 'No se pudo guardar el plan',
-        );
+        this.toastService.error(mensajeErrorGuardado(msg));
       }
     } finally {
       this.isSaving.set(false);

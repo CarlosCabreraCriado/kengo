@@ -525,7 +525,10 @@ export class PlanBuilderService implements SessionResettable {
   }
 
   /**
-   * Actualizar un plan existente
+   * Guarda la edición de un plan. El servidor decide si se guarda en el mismo
+   * plan o crea una versión nueva (cuando la edición cambiaría días ya
+   * contados o los ejercicios de un plan con historial): devuelve el id del
+   * plan vigente, que difiere del editado si se versionó.
    */
   async updatePlan(): Promise<string | null> {
     const id = this.planId();
@@ -533,8 +536,7 @@ export class PlanBuilderService implements SessionResettable {
       throw new Error('Faltan datos para actualizar');
 
     try {
-      // Una sola mutation atómica: metadata + replace all exercises
-      await this.convex.mutation(api.plans.mutations.update, {
+      const planIdVigente = await this.convex.mutation(api.plans.mutations.update, {
         planId: id as any,
         titulo: this.titulo() || 'Plan sin título',
         descripcion: this.descripcion() || '',
@@ -559,7 +561,9 @@ export class PlanBuilderService implements SessionResettable {
         p = this.paciente();
       if (f && p) this.removeFromStorage(f, p.id);
 
-      return id;
+      // Un backend anterior a la decisión en servidor devolvía siempre el
+      // mismo id (o nada): se cae al editado.
+      return (planIdVigente as string | null | undefined) ?? id;
     } catch (error) {
       // Relanza: ver el motivo en `createPlanDeep`.
       this.logger.error('Error al actualizar plan:', error);

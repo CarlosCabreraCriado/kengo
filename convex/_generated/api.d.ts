@@ -23,6 +23,7 @@ import type * as _helpers_pdfLayout from "../_helpers/pdfLayout.js";
 import type * as _helpers_permissions from "../_helpers/permissions.js";
 import type * as _helpers_planChainRepair from "../_helpers/planChainRepair.js";
 import type * as _helpers_planClosureRepair from "../_helpers/planClosureRepair.js";
+import type * as _helpers_planEdicion from "../_helpers/planEdicion.js";
 import type * as _helpers_planLifecycle from "../_helpers/planLifecycle.js";
 import type * as _helpers_planStatus from "../_helpers/planStatus.js";
 import type * as _helpers_planVersioning from "../_helpers/planVersioning.js";
@@ -199,6 +200,7 @@ declare const fullApi: ApiFromModules<{
   "_helpers/permissions": typeof _helpers_permissions;
   "_helpers/planChainRepair": typeof _helpers_planChainRepair;
   "_helpers/planClosureRepair": typeof _helpers_planClosureRepair;
+  "_helpers/planEdicion": typeof _helpers_planEdicion;
   "_helpers/planLifecycle": typeof _helpers_planLifecycle;
   "_helpers/planStatus": typeof _helpers_planStatus;
   "_helpers/planVersioning": typeof _helpers_planVersioning;

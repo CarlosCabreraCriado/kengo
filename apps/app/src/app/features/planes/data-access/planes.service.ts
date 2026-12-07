@@ -157,31 +157,6 @@ export class PlanesService {
     }
   }
 
-  async updatePlan(
-    id: string,
-    payload: Partial<{
-      titulo: string;
-      descripcion: string;
-      fechaInicio: string | null;
-      fechaFin: string | null;
-      estado: EstadoPlan;
-    }>,
-  ): Promise<boolean> {
-    try {
-      await this.convex.mutation(api.plans.mutations.update, {
-        planId: id as any,
-        titulo: payload.titulo,
-        descripcion: payload.descripcion,
-        fechaInicio: payload.fechaInicio ?? undefined,
-        fechaFin: payload.fechaFin ?? undefined,
-      });
-      return true;
-    } catch (error) {
-      this.logger.error('Error al actualizar plan:', error);
-      return false;
-    }
-  }
-
   /**
    * Elimina el plan entero: lo cancela si ya forma parte del historial del
    * paciente o lo borra si no. Las versiones anteriores nunca se reactivan.
