@@ -7,6 +7,7 @@ import {
   inject,
   Injector,
   effect,
+  untracked,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { SessionService } from '../../../core/auth/services/session.service';
@@ -42,6 +43,8 @@ interface PersistedStateV1 extends PersistedEnvelope {
   v: 1;
   paciente: Usuario | null;
   fisioId: string;
+  /** Clínica activa al guardar. Va también en la clave: el borrador no cruza clínicas. */
+  clinicId?: string | null;
   titulo: string;
   descripcion: string;
   fechaInicio: string | null;
@@ -53,6 +56,17 @@ interface PersistedStateV1 extends PersistedEnvelope {
 const PLAN_STORAGE_PREFIX = 'kengo:plan_builder:v1:';
 const SCHEMA_VERSION = 1;
 const DEFAULT_TTL_DAYS = 1;
+
+/**
+ * Contexto que identifica un borrador en localStorage. La clínica forma parte
+ * de la clave para que el carrito de un paciente quede "aparcado" en su
+ * clínica al cambiar de clínica activa y nunca se restaure en otra.
+ */
+interface PlanDraftKey {
+  fisioId: string;
+  clinicId: string | null;
+  pacienteId: string;
+}
 
 /** Resultado de `PlanBuilderService.loadFromPlan`. */
 export interface LoadFromPlanResult {
@@ -78,12 +92,12 @@ export class PlanBuilderService implements SessionResettable {
 
   private readonly planPersistence = new BuilderPersistence<
     PersistedStateV1,
-    { fisioId: string; pacienteId: string }
+    PlanDraftKey
   >({
     schemaVersion: SCHEMA_VERSION,
     ttlDays: DEFAULT_TTL_DAYS,
-    makeKey: ({ fisioId, pacienteId }) =>
-      `${PLAN_STORAGE_PREFIX}f=${fisioId}:p=${pacienteId}`,
+    makeKey: ({ fisioId, clinicId, pacienteId }) =>
+      `${PLAN_STORAGE_PREFIX}f=${fisioId}:c=${clinicId ?? '-'}:p=${pacienteId}`,
   });
 
   // --- Modo edicion ---
@@ -130,6 +144,8 @@ export class PlanBuilderService implements SessionResettable {
   readonly drawerOpen = this.itemsState.drawerOpen;
   private saveTimer: any = null; // debounce: simple setTimeout
   private lastUserIdSeen: string | null = null;
+  /** `undefined` = el effect aún no ha corrido (primer valor, no es un cambio). */
+  private lastClinicIdSeen: string | null | undefined = undefined;
 
   constructor() {
     // Auto-guardar con debounce cuando cambie algo relevante
@@ -167,6 +183,54 @@ export class PlanBuilderService implements SessionResettable {
       },
       { injector: this.injector },
     );
+
+    // Aislamiento multiclínica: el carrito pertenece a la clínica activa.
+    // Al cambiarla se aparca el borrador bajo la clínica anterior y se
+    // vacía el carrito en memoria, para que un paciente de otra clínica no
+    // siga visible ni acabe en un plan de la clínica equivocada.
+    effect(
+      () => {
+        const clinicId = this.clinicaActiva.selectedClinicaId();
+        const previous = this.lastClinicIdSeen;
+        this.lastClinicIdSeen = clinicId;
+        if (previous === undefined || previous === clinicId) return;
+        untracked(() => this.onClinicaActivaChanged(previous));
+      },
+      { injector: this.injector },
+    );
+  }
+
+  private onClinicaActivaChanged(previousClinicId: string | null): void {
+    // Flush síncrono del autosave pendiente con el contexto ANTERIOR. Se usa
+    // el id del usuario y no `fisioId()`: el cambio de clínica puede pasar
+    // el modo a paciente en el mismo tick y dejar `fisioId()` a null.
+    if (this.saveTimer) {
+      clearTimeout(this.saveTimer);
+      this.saveTimer = null;
+      const userId = this.sessionService.usuario()?.id;
+      if (userId) {
+        this.saveToStorage({ fisioId: userId, clinicId: previousClinicId });
+      }
+    }
+    // Sin puntero, una recarga no reabre la pestaña con el paciente de la
+    // otra clínica (además la clave del borrador ya no coincidiría).
+    CarritoPointers.set({ pacienteId: null });
+    // Solo memoria: el borrador queda aparcado bajo la clínica anterior.
+    this.resetAll();
+  }
+
+  /** Clave del borrador de `pacienteId`; por defecto, contexto actual. */
+  private draftKey(
+    pacienteId: string,
+    ctx?: { fisioId?: string | null; clinicId?: string | null },
+  ): PlanDraftKey | null {
+    const fisioId = ctx?.fisioId !== undefined ? ctx.fisioId : this.fisioId();
+    if (!fisioId) return null;
+    const clinicId =
+      ctx?.clinicId !== undefined
+        ? ctx.clinicId
+        : this.clinicaActiva.selectedClinicaId();
+    return { fisioId, clinicId, pacienteId };
   }
 
   private scheduleSave(ms: number) {
@@ -174,10 +238,9 @@ export class PlanBuilderService implements SessionResettable {
     this.saveTimer = setTimeout(() => this.saveToStorage(), ms);
   }
 
-  private makePersisted(): PersistedStateV1 | null {
+  private makePersisted(key: PlanDraftKey): PersistedStateV1 | null {
     const p = this.paciente();
-    const f = this.fisioId();
-    if (!p || !f) return null;
+    if (!p) return null;
 
     const envelope = this.planPersistence.buildEnvelope();
     return {
@@ -185,7 +248,8 @@ export class PlanBuilderService implements SessionResettable {
       updatedAt: envelope.updatedAt,
       expiresAt: envelope.expiresAt,
       paciente: p,
-      fisioId: f,
+      fisioId: key.fisioId,
+      clinicId: key.clinicId,
       titulo: this.titulo(),
       descripcion: this.descripcion(),
       fechaInicio: this.fechaInicio(),
@@ -195,25 +259,23 @@ export class PlanBuilderService implements SessionResettable {
     };
   }
 
-  private saveToStorage() {
+  private saveToStorage(ctx?: { fisioId: string; clinicId: string | null }) {
     const p = this.paciente();
-    const f = this.fisioId();
-    if (!p || !f) return;
+    if (!p) return;
+    const key = this.draftKey(p.id, ctx);
+    if (!key) return;
 
     // Si el carrito quedó vacío, purgar el borrador en lugar de persistir
     // un snapshot vacío. Sin esto, un ejercicio eliminado "reaparece" en
     // el próximo restore porque el último estado no-vacío sigue en storage.
     if (this.items().length === 0) {
-      this.removeFromStorage(f, p.id);
+      this.planPersistence.clear(key);
       return;
     }
 
-    const snap = this.makePersisted();
-    if (!snap || !snap.paciente?.id) return;
-    this.planPersistence.save(snap, {
-      fisioId: snap.fisioId,
-      pacienteId: snap.paciente.id,
-    });
+    const snap = this.makePersisted(key);
+    if (!snap) return;
+    this.planPersistence.save(snap, key);
   }
 
   async tryRestoreFor(pacienteId: string, fisioId?: string) {
@@ -226,7 +288,11 @@ export class PlanBuilderService implements SessionResettable {
     const currentUserId = this.sessionService.usuario()?.id;
     if (!currentUserId || currentUserId !== f) return;
 
-    const persisted = this.planPersistence.read({ fisioId: f, pacienteId });
+    // La clave incluye la clínica activa: un borrador aparcado en otra
+    // clínica no se encuentra aquí.
+    const key = this.draftKey(pacienteId, { fisioId: f });
+    if (!key) return;
+    const persisted = this.planPersistence.read(key);
     if (!persisted) return;
 
     // rehidrata cabecera
@@ -245,8 +311,10 @@ export class PlanBuilderService implements SessionResettable {
     this.itemsState.setItems(items);
   }
 
-  private removeFromStorage(fisioId: string, pacienteId: string) {
-    this.planPersistence.clear({ fisioId, pacienteId });
+  /** Borra el borrador de `pacienteId` en el contexto actual (fisio + clínica activa). */
+  private removeFromStorage(pacienteId: string) {
+    const key = this.draftKey(pacienteId);
+    if (key) this.planPersistence.clear(key);
   }
 
   openDrawer() {
@@ -316,7 +384,7 @@ export class PlanBuilderService implements SessionResettable {
     // Limpiar Storage:
     const f = this.fisioId(),
       p = this.paciente();
-    if (f && p) this.removeFromStorage(f, p.id);
+    if (f && p) this.removeFromStorage(p.id);
 
     this.itemsState.clear();
     this.titulo.set('');
@@ -368,7 +436,7 @@ export class PlanBuilderService implements SessionResettable {
     }
 
     // limpiar storage del plan creado
-    if (f && p) this.removeFromStorage(f, p.id);
+    if (f && p) this.removeFromStorage(p.id);
 
     return planId;
   }
@@ -559,7 +627,7 @@ export class PlanBuilderService implements SessionResettable {
       // Limpiar storage
       const f = this.fisioId(),
         p = this.paciente();
-      if (f && p) this.removeFromStorage(f, p.id);
+      if (f && p) this.removeFromStorage(p.id);
 
       // Un backend anterior a la decisión en servidor devolvía siempre el
       // mismo id (o nada): se cae al editado.
@@ -637,7 +705,7 @@ export class PlanBuilderService implements SessionResettable {
       // Limpiar storage
       const f = this.fisioId(),
         p = this.paciente();
-      if (f && p) this.removeFromStorage(f, p.id);
+      if (f && p) this.removeFromStorage(p.id);
 
       return newPlanId as string;
     } catch (error) {
@@ -781,9 +849,9 @@ export class PlanBuilderService implements SessionResettable {
    */
   countItemsFor(pacienteId: string): number {
     if (this.paciente()?.id === pacienteId) return this.items().length;
-    const f = this.fisioId();
-    if (!f) return 0;
-    return this.planPersistence.read({ fisioId: f, pacienteId })?.items.length ?? 0;
+    const key = this.draftKey(pacienteId);
+    if (!key) return 0;
+    return this.planPersistence.read(key)?.items.length ?? 0;
   }
 
   /**
@@ -849,6 +917,21 @@ export class PlanBuilderService implements SessionResettable {
     this.hasActivity.set(false);
     this.currentVersion.set(1);
     // Mantener paciente si existe
+  }
+
+  /**
+   * Desasigna el carrito ("Eliminar asignación"): borra el borrador
+   * persistido del paciente en la clínica activa, los punteros y todo el
+   * estado en memoria. Sin el borrado del storage, el siguiente "Nuevo plan"
+   * de ese paciente restauraba los ejercicios y el título heredados (p. ej.
+   * de una rutina cargada antes).
+   */
+  discardCarrito() {
+    // `clear()` cancela el autosave pendiente y purga el borrador mientras
+    // `paciente` sigue fijado; `resetAll()` ya no podría (lo pone a null).
+    this.clear();
+    CarritoPointers.clear();
+    this.resetAll();
   }
 
   /**

@@ -225,8 +225,7 @@ export class Ui2CarritoEjerciciosComponent
   }
 
   eliminarAsignacion(): void {
-    CarritoPointers.clear();
-    this.svc.resetAll();
+    this.svc.discardCarrito();
     this.toastService.success('Asignación eliminada');
   }
 

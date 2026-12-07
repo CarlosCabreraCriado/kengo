@@ -19,8 +19,8 @@ import type {
 } from '../../../../types/global';
 
 const FISIO_ID = 'fisio1';
-const STORAGE_KEY = (pacienteId: string) =>
-  `kengo:plan_builder:v1:f=${FISIO_ID}:p=${pacienteId}`;
+const STORAGE_KEY = (pacienteId: string, clinicId = 'clin1') =>
+  `kengo:plan_builder:v1:f=${FISIO_ID}:c=${clinicId}:p=${pacienteId}`;
 
 function usuario(id: string, nombre = 'Paciente'): Usuario {
   return {
@@ -75,10 +75,14 @@ function plan(items: EjercicioPlan[], pacienteId = 'pac1'): PlanCompleto {
 
 describe('PlanBuilderService — copiar plan al carrito', () => {
   let service: PlanBuilderService;
+  let clinicaActivaId: ReturnType<typeof signal<string | null>>;
+  let getRutinaById: jasmine.Spy;
 
   beforeEach(() => {
     localStorage.clear();
     CarritoPointers.clear();
+    clinicaActivaId = signal<string | null>('clin1');
+    getRutinaById = jasmine.createSpy('getRutinaById');
 
     TestBed.configureTestingModule({
       providers: [
@@ -101,10 +105,10 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
         },
         {
           provide: ClinicaActivaService,
-          useValue: { selectedClinicaId: signal('clin1') },
+          useValue: { selectedClinicaId: clinicaActivaId },
         },
         { provide: AsignacionesService, useValue: { autoAsignar: jasmine.createSpy() } },
-        { provide: RutinasService, useValue: {} },
+        { provide: RutinasService, useValue: { getRutinaById } },
         { provide: PlanesService, useValue: { getPlanById: jasmine.createSpy() } },
         {
           provide: LoggerService,
@@ -325,6 +329,94 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
 
       expect(service.countItemsFor('pac9')).toBe(3);
       expect(service.countItemsFor('nadie')).toBe(0);
+    });
+  });
+
+  /** Deja correr los effects y vence el debounce del autosave (350 ms). */
+  async function flushAutosave(): Promise<void> {
+    TestBed.tick();
+    await new Promise((r) => setTimeout(r, 450));
+  }
+
+  describe('discardCarrito (eliminar asignación)', () => {
+    beforeEach(() => {
+      getRutinaById.and.resolveTo({
+        status: 'ok',
+        rutina: {
+          id: 'rut1',
+          nombre: 'Rutina lumbar',
+          ejercicios: [{ ejercicio: ejercicio('e1') }, { ejercicio: ejercicio('e2') }],
+        },
+      });
+    });
+
+    it('purga el borrador de la rutina y un nuevo plan arranca vacío y sin su título', async () => {
+      service.paciente.set(usuario('pac1'));
+      await service.loadFromRutina('rut1');
+      await flushAutosave();
+      expect(localStorage.getItem(STORAGE_KEY('pac1'))).not.toBeNull();
+      expect(service.titulo()).toBe('Rutina lumbar');
+
+      service.discardCarrito();
+      await flushAutosave();
+
+      expect(localStorage.getItem(STORAGE_KEY('pac1'))).toBeNull();
+      expect(CarritoPointers.read()).toBeNull();
+      expect(service.paciente()).toBeNull();
+
+      // "Nuevo plan" desde la ficha del paciente.
+      service.prepareForPaciente(usuario('pac1'));
+      await flushAutosave();
+
+      expect(service.items()).toEqual([]);
+      expect(service.titulo()).toBe('');
+      expect(service.descripcion()).toBe('');
+    });
+  });
+
+  describe('cambio de clínica activa', () => {
+    it('aparca el borrador en la clínica anterior y vacía el carrito', async () => {
+      TestBed.tick(); // primer run del effect: registra 'clin1'
+      service.prepareForPaciente(usuario('pac1'));
+      service.addEjercicio(ejercicio('e1'));
+      service.titulo.set('Plan de A');
+      TestBed.tick(); // programa el autosave, aún pendiente
+
+      clinicaActivaId.set('clin2');
+      TestBed.tick();
+
+      // Flush síncrono bajo la clínica anterior, aunque el debounce no venciera.
+      const aparcado = localStorage.getItem(STORAGE_KEY('pac1', 'clin1'));
+      expect(aparcado).not.toBeNull();
+      expect(JSON.parse(aparcado as string).items.length).toBe(1);
+      expect(service.paciente()).toBeNull();
+      expect(service.items()).toEqual([]);
+      expect(localStorage.getItem('carrito:last_paciente_id')).toBeNull();
+
+      // En la clínica nueva no se restaura.
+      await service.tryRestoreFor('pac1');
+      expect(service.paciente()).toBeNull();
+      expect(service.items()).toEqual([]);
+      expect(localStorage.getItem(STORAGE_KEY('pac1', 'clin2'))).toBeNull();
+    });
+
+    it('al volver a la clínica de origen se recupera el borrador', async () => {
+      TestBed.tick();
+      service.prepareForPaciente(usuario('pac1'));
+      service.addEjercicio(ejercicio('e1'));
+      service.titulo.set('Plan de A');
+      await flushAutosave();
+
+      clinicaActivaId.set('clin2');
+      TestBed.tick();
+      clinicaActivaId.set('clin1');
+      TestBed.tick();
+
+      service.prepareForPaciente(usuario('pac1'));
+      await Promise.resolve();
+
+      expect(service.items().map((i) => i.ejercicio.id)).toEqual(['e1']);
+      expect(service.titulo()).toBe('Plan de A');
     });
   });
 });
