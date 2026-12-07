@@ -14,6 +14,7 @@ import {
   EjercicioPlan,
   EjercicioSesionMultiPlan,
 } from '../../../../../../../types/global';
+import { DESCANSO_DEFECTO_SEG } from '@kengo/shared-models';
 import {
   Ui2BackButtonComponent,
   Ui2CardComponent,
@@ -93,7 +94,7 @@ export class ResumenSesionComponent {
 
     for (const item of ejerciciosList) {
       const series = item.series ?? 3;
-      const descanso = item.descansoSeg ?? 60;
+      const descanso = item.descansoSeg ?? DESCANSO_DEFECTO_SEG;
 
       if (item.duracionSeg) {
         // Ejercicio por tiempo

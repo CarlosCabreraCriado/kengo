@@ -198,7 +198,7 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
           tipo: 'repeticiones',
           series: 3,
           repeticiones: 12,
-          descansoSeg: 45,
+          descansoSeg: 20,
           diasSemana: ['L', 'X', 'V'],
         }),
       );

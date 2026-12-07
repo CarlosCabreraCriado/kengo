@@ -32,6 +32,7 @@ import {
   PlanCompleto,
   CreateRutinaPayload,
 } from '../../../../types/global';
+import { DESCANSO_DEFECTO_SEG } from '@kengo/shared-models';
 import { BuilderItemsState } from './internal/builder-items-state';
 import {
   BuilderPersistence,
@@ -366,7 +367,7 @@ export class PlanBuilderService implements SessionResettable {
     e: Ejercicio,
     options?: { series?: number; repeticiones?: number; duracionSeg?: number },
   ) {
-    this.itemsState.add(e, { ...options, descansoSeg: 20 });
+    this.itemsState.add(e, options);
   }
 
   removeEjercicio(ejercicioId: string) {
@@ -736,7 +737,7 @@ export class PlanBuilderService implements SessionResettable {
         series: e.series ?? 3,
         repeticiones: e.repeticiones ?? 12,
         duracionSeg: e.duracionSeg,
-        descansoSeg: e.descansoSeg ?? 45,
+        descansoSeg: e.descansoSeg ?? DESCANSO_DEFECTO_SEG,
         diasSemana: e.diasSemana ?? ['L', 'X', 'V'],
         instruccionesPaciente: e.instruccionesPaciente,
         notasFisio: e.notasFisio,
@@ -801,7 +802,7 @@ export class PlanBuilderService implements SessionResettable {
         duracionSeg: esDuracion
           ? (item.duracionSeg ?? ejercicio.duracionDefectoSeg ?? 30)
           : undefined,
-        descansoSeg: item.descansoSeg ?? 45,
+        descansoSeg: item.descansoSeg ?? DESCANSO_DEFECTO_SEG,
         diasSemana: item.diasSemana?.length
           ? [...item.diasSemana]
           : ['L', 'X', 'V'],

@@ -3,6 +3,7 @@ import {
   Ejercicio,
   EjercicioPlan,
 } from '../../../../../types/global';
+import { DESCANSO_DEFECTO_SEG } from '@kengo/shared-models';
 
 /**
  * Estado compartido por los servicios de builder (plan y rutina).
@@ -33,7 +34,7 @@ export class BuilderItemsState {
 
     const esDuracion = ejercicio.tipo === 'duracion';
     const series = options?.series ?? ejercicio.seriesDefecto ?? 3;
-    const descansoSeg = options?.descansoSeg ?? 45;
+    const descansoSeg = options?.descansoSeg ?? DESCANSO_DEFECTO_SEG;
     // Invariante: solo se rellena la métrica correspondiente al tipo; series y
     // descanso son ortogonales y aplican a ambos.
     const repeticiones = esDuracion

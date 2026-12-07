@@ -44,6 +44,13 @@ export interface PlanCompleto extends Plan {
 }
 
 /**
+ * Descanso por defecto entre series, en segundos. Se aplica al añadir un
+ * ejercicio a un plan o rutina y como fallback cuando un item no trae
+ * `descansoSeg` (sesión del paciente, estimaciones de duración).
+ */
+export const DESCANSO_DEFECTO_SEG = 20;
+
+/**
  * Ejercicio dentro de un plan
  */
 export interface EjercicioPlan {

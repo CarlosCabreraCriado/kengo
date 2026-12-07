@@ -16,6 +16,7 @@ import {
   EjercicioPlan,
   CreateRutinaPayload,
 } from '../../../../types/global';
+import { DESCANSO_DEFECTO_SEG } from '@kengo/shared-models';
 import { BuilderItemsState } from '../../planes/data-access/internal/builder-items-state';
 import {
   BuilderPersistence,
@@ -183,7 +184,7 @@ export class RutinaBuilderService implements SessionResettable {
       series: e.series ?? 3,
       repeticiones: e.repeticiones ?? 12,
       duracionSeg: e.duracionSeg,
-      descansoSeg: e.descansoSeg ?? 45,
+      descansoSeg: e.descansoSeg ?? DESCANSO_DEFECTO_SEG,
       diasSemana: e.diasSemana ?? ['L', 'X', 'V'],
       instruccionesPaciente: e.instruccionesPaciente,
       notasFisio: e.notasFisio,
@@ -372,7 +373,7 @@ export class RutinaBuilderService implements SessionResettable {
         series: e.series ?? 3,
         repeticiones: e.repeticiones ?? 12,
         duracionSeg: e.duracionSeg,
-        descansoSeg: e.descansoSeg ?? 45,
+        descansoSeg: e.descansoSeg ?? DESCANSO_DEFECTO_SEG,
         diasSemana: e.diasSemana ?? ['L', 'X', 'V'],
         instruccionesPaciente: e.instruccionesPaciente,
         notasFisio: e.notasFisio,

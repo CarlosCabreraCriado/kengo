@@ -20,6 +20,7 @@ import {
   ActividadPlanDia,
   EjercicioPlanConEstado,
 } from '../../../../types/global';
+import { DESCANSO_DEFECTO_SEG } from '@kengo/shared-models';
 
 export type BadgeType = 'pending' | 'completed' | 'rest' | 'loading' | null;
 
@@ -225,7 +226,7 @@ export class ActividadHoyService {
     for (const plan of actividad) {
       for (const item of plan.ejerciciosHoy) {
         const series = item.series ?? 3;
-        const descanso = item.descansoSeg ?? 60;
+        const descanso = item.descansoSeg ?? DESCANSO_DEFECTO_SEG;
 
         if (item.duracionSeg) {
           totalSegundos += item.duracionSeg * series;

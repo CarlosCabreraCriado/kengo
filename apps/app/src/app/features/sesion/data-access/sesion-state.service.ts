@@ -34,6 +34,7 @@ import {
   EjercicioSesionMultiPlan,
   ConfigSesionMultiPlan,
 } from '../../../../types/global';
+import { DESCANSO_DEFECTO_SEG } from '@kengo/shared-models';
 
 interface PendingExecutionPayload {
   planExerciseId: Id<'planExercises'>;
@@ -455,7 +456,7 @@ export class SesionStateService {
 
     const serieActual = this.serieActual();
     const totalSeries = this.totalSeries();
-    const descanso = ejercicio.descansoSeg ?? 45;
+    const descanso = ejercicio.descansoSeg ?? DESCANSO_DEFECTO_SEG;
 
     if (serieActual < totalSeries) {
       // Hay más series: ir a descanso entre series
