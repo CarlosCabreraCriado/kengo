@@ -39,8 +39,8 @@ export const LEGAL_DOCS: Readonly<Record<LegalDocId, LegalDocMeta>> = {
     title: 'Política de privacidad',
     description:
       'Cómo Kengo trata tus datos personales y de salud: responsable, finalidades, base legal, destinatarios y cómo ejercer tus derechos.',
-    lastUpdated: '2026-07-29',
-    version: '2026-07-29',
+    lastUpdated: '2026-12-01',
+    version: '2026-12-01',
   },
   terminos: {
     id: 'terminos',
