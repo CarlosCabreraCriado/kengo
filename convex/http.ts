@@ -8,7 +8,11 @@ import {
   resolveVarianteFromPriceId,
   esPriceAMedida,
 } from "./billing/_webhookHelpers";
-import { idDeRef, resumenTarjeta } from "./billing/_helpers";
+import {
+  idDeRef,
+  resumenTarjeta,
+  vuelveATrialDesdeImpago,
+} from "./billing/_helpers";
 import { esBot, validarLead } from "./contact/_leadHelpers";
 import {
   authComponent,
@@ -184,6 +188,26 @@ registerStripeRoutes(http, components.stripe, {
               subscriptionDefault: idDeRef(sub.default_payment_method) ?? null,
             },
           );
+          // Red de seguridad del doble cobro (incidente Muné, 2026-12): si la
+          // sub vuelve a `trialing` desde un estado con factura en dunning, o
+          // se mueve el `trial_end` de una sub en trial (ampliación desde
+          // `extendTrialForClinic` o a mano en el Dashboard de Stripe), se
+          // anulan las facturas abiertas que hayan quedado detrás. Si ya se
+          // anularon antes (extendTrialForClinic), no encuentra ninguna.
+          if (event.type === "customer.subscription.updated" && eventSubscriptionId) {
+            const prev = event.data.previous_attributes as
+              | { status?: string; trial_end?: unknown }
+              | undefined;
+            const cambioDeTrial =
+              sub.status === "trialing" && !!prev && "trial_end" in prev;
+            if (vuelveATrialDesdeImpago(prev?.status, sub.status) || cambioDeTrial) {
+              await ctx.scheduler.runAfter(
+                0,
+                internal.billing.actions.limpiarFacturasTrasVolverATrial,
+                { clinicId, stripeSubscriptionId: eventSubscriptionId },
+              );
+            }
+          }
           // Etiqueta de factura: con price a medida, "Plan a medida". El cron
           // de reconciliación solo la toca cuando cambia el techo, así que un
           // cambio de price hecho en el Dashboard la dejaría con el tramo
@@ -320,9 +344,17 @@ registerStripeRoutes(http, components.stripe, {
         }
         case "invoice.paid": {
           if (!clinicId) break;
+          const invoice = event.data.object;
           await ctx.runMutation(
             internal.billing.internal.markActiveAfterPayment,
-            { clinicId, eventCreatedMs, stripeSubscriptionId: eventSubscriptionId },
+            {
+              clinicId,
+              eventCreatedMs,
+              stripeSubscriptionId: eventSubscriptionId,
+              invoiceId: invoice.id,
+              amountPaid: invoice.amount_paid,
+              currency: invoice.currency,
+            },
           );
           break;
         }

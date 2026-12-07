@@ -108,6 +108,18 @@ crons.daily(
   { apply: true },
 );
 
+// Anula facturas abiertas de suscripciones en trial. Durante la prueba no se
+// debe nada: una factura abierta es residual de un trial anterior y los
+// reintentos de Stripe la cobrarían en cuanto haya tarjeta (doble cobro,
+// incidente Muné 2026-12). Red de seguridad para lo que se cuele por el
+// webhook o por ampliaciones hechas a mano en el Dashboard de Stripe.
+crons.daily(
+  "billing-auditar-facturas-trial",
+  { hourUTC: 5, minuteUTC: 15 },
+  internal.billing.actions.auditarFacturasAbiertasEnTrial,
+  { apply: true },
+);
+
 // Sync diario del catálogo de ejercicios desde Directus (CMS administrado por
 // admins). Pull incremental por `date_updated` sobre las colecciones
 // `ejercicios`, `categorias` y `ejercicios_categorias`. Detecta borrados

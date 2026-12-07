@@ -112,6 +112,23 @@ La arquitectura es **sólida en su diseño**: webhooks idempotentes, trial sin t
 - **Escenario:** clínica `unpaid` con S1 aún viva (dunning activo) → se crea S2 → los reintentos de S1 pueden cobrar con la nueva tarjeta → **dos subs cobrando a la vez** (y H-1 encima). Mitigado parcialmente porque la UI enruta `past_due`/`unpaid` al Portal, pero la action pública no lo impide y con estado stale la propia UI ofrece "Reactivar".
 - **Recomendación:** antes de crear la S2, cancelar las subs `past_due`/`unpaid` residuales del customer, o rechazar con error semántico si ya hay una sub viva.
 
+### H-11 — Ampliar la prueba de una sub vencida deja viva su factura abierta → doble cobro (incidente real, 2026-12) — RESUELTO
+
+- **Caso real:** Muné (`cus_VcGWt745Dn9ISt`). La prueba venció el 26 nov sin tarjeta y `create_invoice` dejó abierta una factura de 89 € (sub `past_due`). El 1 dic se amplió la prueba con `extendTrialForClinic` y la clínica puso tarjeta por Checkout. El 2 dic los Smart Retries cobraron la factura vieja, y el 5 dic, al acabar la prueba ampliada, se cobró el periodo nuevo (133,22 €). Se devolvieron los 89 € el 7 dic.
+- **Evidencia:**
+  - `extendTrialForClinic` solo movía `trial_end`, sin anular la factura abierta.
+  - En `finalizeCheckout`, la rama `trialing` adjuntaba la tarjeta sin mirar las facturas.
+  - `markActiveAfterPayment` ignoraba los `invoice.paid` recibidos con la clínica en `trialing`, así que el cobro pasó sin que nadie lo viera.
+  - Relacionado con H-2, H-7, M-2 y M-9.
+- **Corrección:**
+  - `anularFacturasAbiertasDeSub` (`billing/actions.ts`) anula todas las facturas `open` de la sub.
+  - `extendTrialForClinic` anula antes de ampliar, en modo estricto: si no puede anular, no amplía.
+  - `finalizeCheckout` (rama `trialing`) anula antes de fijar la tarjeta.
+  - Red de seguridad: el webhook `customer.subscription.updated` (vuelta a `trialing` desde `past_due`/`unpaid`/`incomplete`, o cambio de `trial_end`) llama a `limpiarFacturasTrasVolverATrial`.
+  - El cron diario `billing-auditar-facturas-trial` (05:15 UTC) anula las facturas abiertas de subs en trial.
+  - Detección: un `invoice.paid` con importe y la clínica en `trialing` → `console.error` y email a `CONTACT_EMAILS`.
+  - Auditoría de solo lectura: `auditarCobrosDuplicados` busca facturas de ciclo con periodos solapados.
+
 ### H-3 — Stripe Tax activo con 0 registros fiscales → las facturas salen con 0€ de impuesto (sede en Canarias / IGIC)
 
 **Confirmado en vivo.** Tax settings `status: active`, sede en Santa Cruz de Tenerife (Canarias), pero **0 registros fiscales activos**. Las facturas reales confirman: `total=6500, tax=None, automatic_tax.status=complete` → Stripe "calcula" impuesto 0 porque no hay registros donde recaudar.

@@ -199,6 +199,20 @@ deployment. Todo Checkout es `mode: setup`; el cobro lo hace `finalizeCheckout`.
       régimen correcto.
 - [ ] **H. Backfill**: `backfillRegimenFiscal {"apply": false}` → revisar →
       `{"apply": true}` → repetir el dry-run devuelve 0 cambios.
+- [ ] **I. Ampliar la prueba de una sub vencida (doble cobro, H-11)**. Con un
+      Test Clock (`stripe test_helpers test_clocks create --frozen-time …`):
+      1. Customer y sub con 1 día de prueba y `create_invoice`, sin tarjeta.
+      2. Adelantar el reloj 2 días → sub `past_due` con una factura `open`.
+      3. Ejecutar `extendTrialForClinic {clinicId, dias: 3}` → `facturasAnuladas`
+         contiene esa factura y en Stripe aparece como `void`.
+      4. Checkout con la tarjeta `4242` y adelantar 2 días (más allá de los
+         reintentos) → **0** cobros.
+      5. Adelantar hasta el nuevo `trial_end` → **1** cobro.
+      6. Repetir los pasos 1–2, pero ampliar el `trial_end` desde el Dashboard
+         de Stripe: el webhook programa `limpiarFacturasTrasVolverATrial` y la
+         factura queda `void`.
+      7. `auditarFacturasAbiertasEnTrial {}` y `auditarCobrosDuplicados {}` →
+         0 resultados.
 
 ## 4. Comandos útiles
 
@@ -227,6 +241,9 @@ stripe events list --limit 20
 | `internal.billing.internal.setGraceUntilForTesting` | `{ clinicId, daysFromNow: -1 }` | Forzar gracia agotada |
 | `internal.billing.internal.checkGracePeriodsExpired` | `{}` | Disparar manualmente el cron |
 | `internal.billing.actions.startTrialForClinic` | `{ clinicId, trialDays?: 30 }` | Crear customer+subscription manualmente |
+| `internal.billing.actions.extendTrialForClinic` | `{ clinicId, dias }` | Ampliar (o iniciar) la prueba. Anula antes todas las facturas abiertas de la sub; si está vencida y no puede anularlas, no amplía. Devuelve `facturasAnuladas` |
+| `internal.billing.actions.auditarFacturasAbiertasEnTrial` | `{}` o `{ apply: true }` | Facturas abiertas de subs en trial (residuales); `apply` las anula. Lo ejecuta un cron diario |
+| `internal.billing.actions.auditarCobrosDuplicados` | `{ diasAtras?: 180 }` | Solo lectura: cobros de ciclo de una misma sub con periodos solapados (posible doble cobro) |
 
 ---
 

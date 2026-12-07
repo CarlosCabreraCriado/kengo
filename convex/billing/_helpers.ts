@@ -189,6 +189,125 @@ export function idDeRef(
   return typeof ref === "string" ? ref : ref.id;
 }
 
+// ---------------------------------------------------------------------------
+// Facturas residuales al volver a trial (incidente Muné, 2026-12)
+// ---------------------------------------------------------------------------
+
+/**
+ * Estados de una sub con una factura en dunning: el trial venció sin tarjeta
+ * (`missing_payment_method: "create_invoice"`) y Stripe sigue reintentando
+ * el cobro de esa factura.
+ */
+const ESTADOS_CON_FACTURA_EN_DUNNING = new Set([
+  "past_due",
+  "unpaid",
+  "incomplete",
+]);
+
+export function tieneFacturaEnDunning(status: string | null | undefined): boolean {
+  return ESTADOS_CON_FACTURA_EN_DUNNING.has(status ?? "");
+}
+
+/**
+ * Facturas que hay que anular en una sub que está (o va a volver a estar) en
+ * trial. Mientras dura la prueba no se debe nada: cualquier factura `open` es
+ * residual de un periodo anterior. Si se deja viva, los reintentos de Stripe
+ * (Smart Retries) la cobran en cuanto el customer tiene tarjeta por defecto, y
+ * al terminar el trial nuevo se cobra además el periodo siguiente → doble
+ * cobro. Las `draft` no se tocan: aún no se han intentado cobrar y Stripe las
+ * finaliza o descarta por su cuenta.
+ */
+export function facturasObsoletasEnTrial<
+  T extends { id: string; status: string | null },
+>(invoices: readonly T[]): T[] {
+  return invoices.filter((inv) => inv.status === "open");
+}
+
+/**
+ * ¿Una sub ha vuelto a trial desde un estado con factura en dunning? Pasa al
+ * ampliar la prueba de una sub vencida (`extendTrialForClinic` o el Dashboard
+ * de Stripe). Es la señal para anular las facturas residuales.
+ */
+export function vuelveATrialDesdeImpago(
+  estadoAnterior: string | null | undefined,
+  estadoNuevo: string | null | undefined,
+): boolean {
+  return estadoNuevo === "trialing" && tieneFacturaEnDunning(estadoAnterior);
+}
+
+/**
+ * Un `invoice.paid` con importe mientras la clínica está en trial es anómalo:
+ * durante la prueba solo se emiten facturas de 0 € (alta y cambios de trial).
+ * Si aparece, casi seguro es una factura residual cobrada por reintento.
+ */
+export function esCobroDuranteTrial(
+  estadoLocal: string | null | undefined,
+  amountPaid: number,
+): boolean {
+  return estadoLocal === "trialing" && amountPaid > 0;
+}
+
+export interface FacturaCobrada {
+  id: string;
+  subscriptionId: string;
+  /** Céntimos cobrados. */
+  amountPaid: number;
+  /** Periodo de servicio facturado (segundos Unix). */
+  periodoInicio: number;
+  periodoFin: number;
+  /** Importe ya devuelto con notas de crédito (céntimos). */
+  creditadoTrasPago: number;
+}
+
+export interface CobroSolapado {
+  subscriptionId: string;
+  anterior: FacturaCobrada;
+  posterior: FacturaCobrada;
+  diasSolapados: number;
+}
+
+const UN_DIA_S = 24 * 60 * 60;
+
+/**
+ * Busca cobros de una misma sub cuyos periodos de servicio se solapan: es la
+ * huella de un doble cobro (Muné: 26 nov→26 dic y 5 dic→5 ene). Solo cuentan
+ * facturas con importe que no estén ya devueltas del todo con nota de crédito.
+ * Se tolera un día de solape por redondeos de Stripe en los cortes de periodo.
+ * Pensado para facturas de ciclo (`subscription_cycle`/`subscription_create`):
+ * las de prorrateo se solapan legítimamente y no deben pasarse aquí.
+ */
+export function detectarCobrosSolapados(
+  facturas: readonly FacturaCobrada[],
+): CobroSolapado[] {
+  const porSub = new Map<string, FacturaCobrada[]>();
+  for (const f of facturas) {
+    if (f.amountPaid <= 0) continue;
+    if (f.creditadoTrasPago >= f.amountPaid) continue;
+    const lista = porSub.get(f.subscriptionId) ?? [];
+    lista.push(f);
+    porSub.set(f.subscriptionId, lista);
+  }
+
+  const solapados: CobroSolapado[] = [];
+  for (const [subscriptionId, lista] of porSub) {
+    const ordenadas = [...lista].sort((a, b) => a.periodoInicio - b.periodoInicio);
+    for (let i = 1; i < ordenadas.length; i++) {
+      const anterior = ordenadas[i - 1];
+      const posterior = ordenadas[i];
+      const solape = anterior.periodoFin - posterior.periodoInicio;
+      if (solape > UN_DIA_S) {
+        solapados.push({
+          subscriptionId,
+          anterior,
+          posterior,
+          diasSolapados: Math.round(solape / UN_DIA_S),
+        });
+      }
+    }
+  }
+  return solapados;
+}
+
 export interface ResumenTarjeta {
   tipo: string;
   marca?: string;

@@ -18,10 +18,17 @@ import {
   defaultPaymentMethodDe,
   tierLabel,
   buildCheckoutSubmitMessage,
+  facturasObsoletasEnTrial,
+  tieneFacturaEnDunning,
+  detectarCobrosSolapados,
+  type FacturaCobrada,
   type PlanVariante,
 } from "./_helpers";
 import type { MetodoDePagoAportado } from "./paymentMethods";
-import { esPriceAMedida } from "./_webhookHelpers";
+import {
+  esPriceAMedida,
+  resolveInvoiceSubscriptionId,
+} from "./_webhookHelpers";
 import {
   resolveRegimenFiscal,
   buildCustomerRegimenPatch,
@@ -613,7 +620,7 @@ export const extendTrialForClinic = internalAction({
   ): Promise<
     | { caso: "iniciado"; alreadyExists: true }
     | { caso: "iniciado"; trialEnd: number | undefined }
-    | { caso: "extendido"; trialEnd: number }
+    | { caso: "extendido"; trialEnd: number; facturasAnuladas: string[] }
   > => {
     if (dias < 1 || dias > 365) {
       throw new Error("dias debe estar entre 1 y 365");
@@ -675,6 +682,24 @@ export const extendTrialForClinic = internalAction({
     const trialEndMs = Date.now() + dias * 24 * 60 * 60 * 1000;
     const trialEndSec = Math.floor(trialEndMs / 1000);
 
+    // Una sub vencida (`past_due`/`unpaid`/`incomplete`) arrastra la factura
+    // que emitió el fin del trial anterior. Mover `trial_end` NO la anula: se
+    // queda en reintentos y Stripe la cobra en cuanto la clínica pone tarjeta,
+    // y al acabar la prueba nueva cobra además el periodo siguiente (doble
+    // cobro, incidente Muné 2026-12). Se anulan TODAS las abiertas antes de
+    // ampliar y en modo estricto: si no se puede, no se amplía.
+    // En cualquier otro estado también se limpia (best-effort): tras ampliar,
+    // la sub queda en `trialing` y ahí ninguna factura abierta es legítima.
+    const facturasAnuladas = await anularFacturasAbiertasDeSub(
+      stripe,
+      resolvedSubId,
+      clinicId,
+      {
+        estricto: tieneFacturaEnDunning(resolvedSub.status),
+        contexto: "extendTrialForClinic",
+      },
+    );
+
     await stripe.subscriptions.update(resolvedSubId, {
       trial_end: trialEndSec,
       proration_behavior: "none",
@@ -684,9 +709,14 @@ export const extendTrialForClinic = internalAction({
       clinicId,
       estadoLocal: "trialing",
       trialEnd: trialEndMs,
+      limpiarGraceUntil: true,
     });
 
-    return { caso: "extendido", trialEnd: trialEndMs } as const;
+    return {
+      caso: "extendido",
+      trialEnd: trialEndMs,
+      facturasAnuladas,
+    } as const;
   },
 });
 
@@ -1321,29 +1351,272 @@ function resolveCheckoutAction(
 }
 
 /**
- * Anula la última factura abierta de una sub residual antes de cancelarla:
- * si el trial venció sin tarjeta (`missing_payment_method: create_invoice`)
- * esa factura salió sin régimen fiscal y no debe seguir en dunning una vez
- * que la S2 cobra correctamente. Best-effort: nunca lanza.
+ * Anula TODAS las facturas `open` de una sub. Mientras una sub está (o va a
+ * volver a estar) en trial no se debe nada, así que cualquier factura abierta
+ * es residual: si se deja viva, los reintentos de Stripe (Smart Retries) la
+ * cobran en cuanto el customer tiene tarjeta por defecto y, al acabar el trial,
+ * se cobra además el periodo siguiente (incidente Muné, 2026-12: doble cobro
+ * tras `extendTrialForClinic` sobre una sub `past_due`).
+ *
+ * - `estricto: true`: si no puede listar o anular alguna, lanza. Lo usa
+ *   `extendTrialForClinic`, que no debe ampliar la prueba dejando una factura
+ *   viva detrás.
+ * - `estricto: false`: best-effort, loguea y sigue. Lo usan Checkout, el
+ *   webhook y la auditoría, que no deben romperse por esto.
+ *
+ * Devuelve los ids anulados.
+ */
+async function anularFacturasAbiertasDeSub(
+  stripe: Stripe,
+  subId: string,
+  clinicId: Id<"clinics"> | string,
+  opts: { estricto: boolean; contexto: string },
+): Promise<string[]> {
+  const anuladas: string[] = [];
+  let abiertas: Stripe.Invoice[];
+  try {
+    const res = await stripe.invoices.list({
+      subscription: subId,
+      status: "open",
+      limit: 100,
+    });
+    abiertas = facturasObsoletasEnTrial(res.data);
+  } catch (err) {
+    const msg = `[billing] ${opts.contexto}: no se pudieron listar las facturas abiertas de la sub ${subId} (clinic=${clinicId}): ${(err as Error).message}`;
+    if (opts.estricto) throw new Error(msg);
+    console.warn(msg);
+    return anuladas;
+  }
+
+  for (const inv of abiertas) {
+    try {
+      await stripe.invoices.voidInvoice(inv.id);
+      anuladas.push(inv.id);
+      console.log(
+        `[billing] ${opts.contexto}: anulada la factura residual ${inv.id} (${inv.amount_due} ${inv.currency}) de la sub ${subId} (clinic=${clinicId}).`,
+      );
+    } catch (err) {
+      const msg = `[billing] ${opts.contexto}: no se pudo anular la factura ${inv.id} de la sub ${subId} (clinic=${clinicId}): ${(err as Error).message}`;
+      if (opts.estricto) throw new Error(msg);
+      console.warn(msg);
+    }
+  }
+  return anuladas;
+}
+
+/**
+ * Red de seguridad del webhook `customer.subscription.updated`: la sub ha
+ * vuelto a trial (o le han movido el `trial_end`) y puede arrastrar facturas
+ * abiertas de un trial anterior. Comprueba en Stripe que sigue en `trialing`
+ * (el evento puede llegar tarde) y anula las abiertas. Best-effort.
+ */
+export const limpiarFacturasTrasVolverATrial = internalAction({
+  args: {
+    clinicId: v.id("clinics"),
+    stripeSubscriptionId: v.string(),
+  },
+  handler: async (
+    _ctx,
+    { clinicId, stripeSubscriptionId },
+  ): Promise<{ facturasAnuladas: string[] }> => {
+    const stripe = getStripeClient();
+    const sub = await stripe.subscriptions
+      .retrieve(stripeSubscriptionId)
+      .catch(() => null);
+    if (sub?.status !== "trialing") {
+      return { facturasAnuladas: [] };
+    }
+    const facturasAnuladas = await anularFacturasAbiertasDeSub(
+      stripe,
+      stripeSubscriptionId,
+      clinicId,
+      { estricto: false, contexto: "webhook vuelta a trial" },
+    );
+    return { facturasAnuladas };
+  },
+});
+
+/**
+ * Auditoría del agujero del doble cobro: facturas `open` de subs que están en
+ * `trialing`. Durante la prueba no se debe nada, así que todas son residuales
+ * y, en cuanto haya tarjeta, los reintentos de Stripe las cobrarían. Recorre
+ * las facturas abiertas de toda la cuenta (son pocas) en vez de clínica a
+ * clínica. `apply: true` las anula; por defecto solo informa.
+ * Cron diario `billing-auditar-facturas-trial` con `apply: true`.
+ */
+export const auditarFacturasAbiertasEnTrial = internalAction({
+  args: { apply: v.optional(v.boolean()) },
+  handler: async (
+    _ctx,
+    { apply = false },
+  ): Promise<{
+    apply: boolean;
+    abiertasRevisadas: number;
+    residuales: {
+      invoiceId: string;
+      subscriptionId: string;
+      clinicId: string | null;
+      customerId: string | null;
+      importe: number;
+      creada: string;
+      anulada: boolean;
+    }[];
+    fallidas: { invoiceId: string; motivo: string }[];
+  }> => {
+    const stripe = getStripeClient();
+    const residuales: {
+      invoiceId: string;
+      subscriptionId: string;
+      clinicId: string | null;
+      customerId: string | null;
+      importe: number;
+      creada: string;
+      anulada: boolean;
+    }[] = [];
+    const fallidas: { invoiceId: string; motivo: string }[] = [];
+    const estadoSub = new Map<string, Stripe.Subscription | null>();
+    let abiertasRevisadas = 0;
+
+    for await (const inv of stripe.invoices.list({ status: "open", limit: 100 })) {
+      abiertasRevisadas++;
+      const subId = resolveInvoiceSubscriptionId(inv);
+      if (!subId) continue;
+      try {
+        if (!estadoSub.has(subId)) {
+          estadoSub.set(
+            subId,
+            await stripe.subscriptions.retrieve(subId).catch(() => null),
+          );
+        }
+        const sub = estadoSub.get(subId);
+        if (sub?.status !== "trialing") continue;
+
+        let anulada = false;
+        if (apply) {
+          await stripe.invoices.voidInvoice(inv.id);
+          anulada = true;
+          console.log(
+            `[billing] auditarFacturasAbiertasEnTrial: anulada ${inv.id} (${inv.amount_due} ${inv.currency}) de la sub en trial ${subId}.`,
+          );
+        }
+        residuales.push({
+          invoiceId: inv.id,
+          subscriptionId: subId,
+          clinicId: sub.metadata?.["orgId"] ?? null,
+          customerId: idDeRef(inv.customer) ?? null,
+          importe: inv.amount_due,
+          creada: new Date(inv.created * 1000).toISOString(),
+          anulada,
+        });
+      } catch (err) {
+        fallidas.push({ invoiceId: inv.id, motivo: (err as Error).message });
+      }
+    }
+
+    if (residuales.length > 0 || fallidas.length > 0) {
+      console.warn(
+        `[billing] auditarFacturasAbiertasEnTrial: ${residuales.length} residuales (apply=${apply}), ${fallidas.length} fallidas.`,
+      );
+    }
+    return { apply, abiertasRevisadas, residuales, fallidas };
+  },
+});
+
+/**
+ * Solo lectura. Busca dobles cobros ya producidos: facturas de ciclo pagadas
+ * de una misma sub cuyos periodos de servicio se solapan (huella del incidente
+ * Muné). `diasAtras` acota la búsqueda por fecha de creación (por defecto 180).
+ * Una factura devuelta con reembolso suelto, sin nota de crédito, sigue
+ * apareciendo: hay que revisarla en Stripe y emitir la nota de crédito.
+ */
+export const auditarCobrosDuplicados = internalAction({
+  args: { diasAtras: v.optional(v.number()) },
+  handler: async (
+    _ctx,
+    { diasAtras = 180 },
+  ): Promise<{
+    facturasRevisadas: number;
+    solapados: {
+      subscriptionId: string;
+      clinicId: string | null;
+      customerId: string | null;
+      anterior: { invoiceId: string; importe: number; periodo: string };
+      posterior: { invoiceId: string; importe: number; periodo: string };
+      diasSolapados: number;
+    }[];
+  }> => {
+    const stripe = getStripeClient();
+    const desde = Math.floor(Date.now() / 1000) - diasAtras * 24 * 60 * 60;
+    const facturas: FacturaCobrada[] = [];
+    const meta = new Map<string, { customerId: string | null; clinicId: string | null }>();
+
+    for await (const inv of stripe.invoices.list({
+      status: "paid",
+      created: { gte: desde },
+      limit: 100,
+    })) {
+      if (
+        inv.billing_reason !== "subscription_cycle" &&
+        inv.billing_reason !== "subscription_create"
+      ) {
+        continue;
+      }
+      const subId = resolveInvoiceSubscriptionId(inv);
+      if (!subId || inv.amount_paid <= 0) continue;
+      const lineas = inv.lines.data.filter((l) => l.amount > 0);
+      if (lineas.length === 0) continue;
+      facturas.push({
+        id: inv.id,
+        subscriptionId: subId,
+        amountPaid: inv.amount_paid,
+        periodoInicio: Math.min(...lineas.map((l) => l.period.start)),
+        periodoFin: Math.max(...lineas.map((l) => l.period.end)),
+        creditadoTrasPago: inv.post_payment_credit_notes_amount ?? 0,
+      });
+      meta.set(inv.id, {
+        customerId: idDeRef(inv.customer) ?? null,
+        clinicId:
+          inv.parent?.subscription_details?.metadata?.["orgId"] ?? null,
+      });
+    }
+
+    const fmt = (s: number) => new Date(s * 1000).toISOString().slice(0, 10);
+    const solapados = detectarCobrosSolapados(facturas).map((c) => ({
+      subscriptionId: c.subscriptionId,
+      clinicId: meta.get(c.anterior.id)?.clinicId ?? null,
+      customerId: meta.get(c.anterior.id)?.customerId ?? null,
+      anterior: {
+        invoiceId: c.anterior.id,
+        importe: c.anterior.amountPaid,
+        periodo: `${fmt(c.anterior.periodoInicio)} → ${fmt(c.anterior.periodoFin)}`,
+      },
+      posterior: {
+        invoiceId: c.posterior.id,
+        importe: c.posterior.amountPaid,
+        periodo: `${fmt(c.posterior.periodoInicio)} → ${fmt(c.posterior.periodoFin)}`,
+      },
+      diasSolapados: c.diasSolapados,
+    }));
+
+    return { facturasRevisadas: facturas.length, solapados };
+  },
+});
+
+/**
+ * Anula las facturas abiertas de una sub residual y la cancela: si el trial
+ * venció sin tarjeta (`missing_payment_method: create_invoice`) esa factura
+ * salió sin régimen fiscal y no debe seguir en dunning una vez que la S2
+ * cobra correctamente. Best-effort: nunca lanza.
  */
 async function anularYCancelarSubResidual(
   stripe: Stripe,
   sub: Stripe.Subscription,
   clinicId: Id<"clinics">,
 ): Promise<void> {
-  const invoiceId = idDeRef(sub.latest_invoice);
-  if (invoiceId) {
-    try {
-      const invoice = await stripe.invoices.retrieve(invoiceId);
-      if (invoice.status === "open") {
-        await stripe.invoices.voidInvoice(invoiceId);
-      }
-    } catch (err) {
-      console.warn(
-        `[billing] finalizeCheckout: no se pudo anular la invoice ${invoiceId} de la sub residual ${sub.id} (clinic=${clinicId}): ${(err as Error).message}`,
-      );
-    }
-  }
+  await anularFacturasAbiertasDeSub(stripe, sub.id, clinicId, {
+    estricto: false,
+    contexto: "finalizeCheckout",
+  });
   try {
     await stripe.subscriptions.cancel(sub.id);
   } catch (err) {
@@ -1422,6 +1695,23 @@ export const finalizeCheckout = internalAction({
       return;
     }
     const action = resolveCheckoutAction(session, setupIntent, data.billing);
+    const subIdLocal = data.billing?.stripeSubscriptionId;
+
+    // Antes de dar tarjeta al customer: si la sub está en trial, cualquier
+    // factura abierta es residual (p. ej. la prueba se amplió sobre una sub
+    // `past_due`, a mano en el Dashboard de Stripe). Con la tarjeta ya puesta,
+    // los reintentos de Stripe la cobrarían → doble cobro (incidente Muné).
+    if (action === "attach_pm_end_trial" && subIdLocal) {
+      const subPrevia = await stripe.subscriptions
+        .retrieve(subIdLocal)
+        .catch(() => null);
+      if (subPrevia?.status === "trialing") {
+        await anularFacturasAbiertasDeSub(stripe, subIdLocal, clinicId, {
+          estricto: false,
+          contexto: "finalizeCheckout",
+        });
+      }
+    }
 
     await stripe.customers.update(customerId, {
       invoice_settings: { default_payment_method: pmId },
@@ -1457,7 +1747,6 @@ export const finalizeCheckout = internalAction({
     const defaultTaxRates: Stripe.Emptyable<string[]> =
       taxRates.length > 0 ? taxRates : "";
 
-    const subIdLocal = data.billing?.stripeSubscriptionId;
     if (action === "attach_pm_end_trial" && subIdLocal) {
       const sub = await stripe.subscriptions.retrieve(subIdLocal);
       if (sub.status === "past_due" || sub.status === "unpaid") {

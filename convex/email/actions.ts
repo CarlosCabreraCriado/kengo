@@ -551,6 +551,50 @@ export const sendLeadNotification = internalAction({
   },
 });
 
+/**
+ * Aviso interno (CONTACT_EMAILS) de una anomalía de facturación que pide
+ * revisión humana, p. ej. un cobro con importe mientras la clínica estaba en
+ * periodo de prueba (posible doble cobro, incidente Muné 2026-12). Texto plano:
+ * va al equipo, no al cliente.
+ */
+export const sendBillingAnomalyAlert = internalAction({
+  args: {
+    asunto: v.string(),
+    detalle: v.string(),
+  },
+  handler: async (_ctx, args) => {
+    const apiKey = process.env["RESEND_API_KEY"];
+    if (!apiKey) {
+      console.warn("[Email] RESEND_API_KEY no configurada, omitiendo alerta de billing");
+      return false;
+    }
+
+    const contactEmails = (
+      process.env["CONTACT_EMAILS"] || "info@kengoapp.com"
+    )
+      .split(",")
+      .map((e) => e.trim())
+      .filter(Boolean);
+
+    const resend = new Resend(apiKey);
+
+    const { error } = await resend.emails.send({
+      from: "Kengo Billing <noreply@kengoapp.com>",
+      to: contactEmails,
+      subject: `[Billing] ${args.asunto}`,
+      text: args.detalle,
+    });
+
+    if (error) {
+      console.error("[Email] Error enviando alerta de billing:", error);
+      return false;
+    }
+
+    console.log(`[Email] Alerta de billing enviada: ${args.asunto}`);
+    return true;
+  },
+});
+
 const tarjetaArgs = v.object({
   marca: v.optional(v.string()),
   ultimos4: v.optional(v.string()),

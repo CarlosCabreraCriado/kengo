@@ -27,6 +27,11 @@ import {
   formatFechaLargaEs,
   buildCheckoutSubmitMessage,
   CHECKOUT_CUSTOM_TEXT_MAX,
+  facturasObsoletasEnTrial,
+  vuelveATrialDesdeImpago,
+  tieneFacturaEnDunning,
+  esCobroDuranteTrial,
+  detectarCobrosSolapados,
 } from "./_helpers";
 
 function test(name: string, fn: () => void) {
@@ -410,4 +415,92 @@ test("buildCheckoutSubmitMessage: nunca supera el máximo de Stripe", () => {
   }
   assert.ok(casos[0].length < 700, `mensaje normal demasiado largo: ${casos[0].length}`);
   assert.ok(casos[3].endsWith("…"));
+});
+
+// ---------------------------------------------------------------------------
+// Facturas residuales al volver a trial (incidente Muné, 2026-12)
+// ---------------------------------------------------------------------------
+
+test("facturasObsoletasEnTrial: solo anula las abiertas", () => {
+  const invoices = [
+    { id: "in_open_1", status: "open" },
+    { id: "in_paid", status: "paid" },
+    { id: "in_void", status: "void" },
+    { id: "in_draft", status: "draft" },
+    { id: "in_uncollectible", status: "uncollectible" },
+    { id: "in_open_2", status: "open" },
+    { id: "in_null", status: null },
+  ];
+  assert.deepEqual(
+    facturasObsoletasEnTrial(invoices).map((i) => i.id),
+    ["in_open_1", "in_open_2"],
+  );
+});
+
+test("facturasObsoletasEnTrial: lista vacía → nada", () => {
+  assert.deepEqual(facturasObsoletasEnTrial([]), []);
+});
+
+test("tieneFacturaEnDunning: past_due/unpaid/incomplete", () => {
+  for (const s of ["past_due", "unpaid", "incomplete"]) {
+    assert.equal(tieneFacturaEnDunning(s), true, s);
+  }
+  for (const s of ["trialing", "active", "canceled", "incomplete_expired", "", null, undefined]) {
+    assert.equal(tieneFacturaEnDunning(s), false, String(s));
+  }
+});
+
+test("vuelveATrialDesdeImpago: past_due → trialing es la señal", () => {
+  assert.equal(vuelveATrialDesdeImpago("past_due", "trialing"), true);
+  assert.equal(vuelveATrialDesdeImpago("unpaid", "trialing"), true);
+  assert.equal(vuelveATrialDesdeImpago("incomplete", "trialing"), true);
+});
+
+test("vuelveATrialDesdeImpago: resto de transiciones no", () => {
+  assert.equal(vuelveATrialDesdeImpago("trialing", "trialing"), false);
+  assert.equal(vuelveATrialDesdeImpago("active", "trialing"), false);
+  assert.equal(vuelveATrialDesdeImpago("past_due", "active"), false);
+  assert.equal(vuelveATrialDesdeImpago(undefined, "trialing"), false);
+});
+
+test("esCobroDuranteTrial: importe > 0 con la clínica en trial", () => {
+  assert.equal(esCobroDuranteTrial("trialing", 8900), true);
+  assert.equal(esCobroDuranteTrial("trialing", 0), false);
+  assert.equal(esCobroDuranteTrial("active", 8900), false);
+  assert.equal(esCobroDuranteTrial("past_due", 8900), false);
+  assert.equal(esCobroDuranteTrial(undefined, 8900), false);
+});
+
+const D = 24 * 60 * 60;
+const T0 = Date.UTC(2026, 10, 26, 17, 41) / 1000; // 26 nov 2026
+
+test("detectarCobrosSolapados: caso Muné (26 nov→26 dic y 5 dic→5 ene)", () => {
+  const r = detectarCobrosSolapados([
+    { id: "in_1", subscriptionId: "sub_m", amountPaid: 8900, periodoInicio: T0, periodoFin: T0 + 30 * D, creditadoTrasPago: 0 },
+    { id: "in_2", subscriptionId: "sub_m", amountPaid: 13322, periodoInicio: T0 + 9 * D, periodoFin: T0 + 40 * D, creditadoTrasPago: 0 },
+  ]);
+  assert.equal(r.length, 1);
+  assert.equal(r[0].anterior.id, "in_1");
+  assert.equal(r[0].posterior.id, "in_2");
+  assert.equal(r[0].diasSolapados, 21);
+});
+
+test("detectarCobrosSolapados: meses consecutivos no se marcan", () => {
+  const r = detectarCobrosSolapados([
+    { id: "in_1", subscriptionId: "sub_a", amountPaid: 8900, periodoInicio: T0, periodoFin: T0 + 30 * D, creditadoTrasPago: 0 },
+    { id: "in_2", subscriptionId: "sub_a", amountPaid: 8900, periodoInicio: T0 + 30 * D, periodoFin: T0 + 61 * D, creditadoTrasPago: 0 },
+    // Corte con unas horas de solape por redondeo: tolerado.
+    { id: "in_3", subscriptionId: "sub_a", amountPaid: 8900, periodoInicio: T0 + 61 * D - 3600, periodoFin: T0 + 91 * D, creditadoTrasPago: 0 },
+  ]);
+  assert.deepEqual(r, []);
+});
+
+test("detectarCobrosSolapados: ignora 0 €, ya creditadas y subs distintas", () => {
+  const r = detectarCobrosSolapados([
+    { id: "in_0", subscriptionId: "sub_a", amountPaid: 0, periodoInicio: T0, periodoFin: T0 + 30 * D, creditadoTrasPago: 0 },
+    { id: "in_cred", subscriptionId: "sub_a", amountPaid: 8900, periodoInicio: T0, periodoFin: T0 + 30 * D, creditadoTrasPago: 8900 },
+    { id: "in_1", subscriptionId: "sub_a", amountPaid: 8900, periodoInicio: T0 + 9 * D, periodoFin: T0 + 40 * D, creditadoTrasPago: 0 },
+    { id: "in_b", subscriptionId: "sub_b", amountPaid: 8900, periodoInicio: T0, periodoFin: T0 + 30 * D, creditadoTrasPago: 0 },
+  ]);
+  assert.deepEqual(r, []);
 });

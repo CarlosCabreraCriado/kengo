@@ -5,7 +5,11 @@ import {
 } from "../_generated/server";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
-import { LIMITE_FISIOS_AUTOSERVICIO, defaultPaymentMethodDe } from "./_helpers";
+import {
+  LIMITE_FISIOS_AUTOSERVICIO,
+  defaultPaymentMethodDe,
+  esCobroDuranteTrial,
+} from "./_helpers";
 import {
   shouldSkipEvent,
   isForeignSubscriptionEvent,
@@ -42,9 +46,12 @@ export const upsertClinicBilling = internalMutation({
     cantidadFisios: v.optional(v.number()),
     variante: v.optional(v.union(v.literal("base"), v.literal("ilimitada"))),
     requiereContactoVentas: v.optional(v.boolean()),
+    // Borra `graceUntil` (p. ej. al volver a trial desde `past_due`): con
+    // `graceUntil: undefined` no basta porque el patch omite los undefined.
+    limpiarGraceUntil: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
-    const { clinicId, ...rest } = args;
+    const { clinicId, limpiarGraceUntil, ...rest } = args;
 
     const existing = await ctx.db
       .query("clinicBilling")
@@ -53,6 +60,7 @@ export const upsertClinicBilling = internalMutation({
 
     const patch = {
       ...rest,
+      ...(limpiarGraceUntil ? { graceUntil: undefined } : {}),
       actualizadoEn: Date.now(),
     };
 
@@ -962,8 +970,15 @@ export const markActiveAfterPayment = internalMutation({
     clinicId: v.id("clinics"),
     eventCreatedMs: v.optional(v.number()),
     stripeSubscriptionId: v.optional(v.string()),
+    // Datos de la factura cobrada, para detectar cobros anómalos.
+    invoiceId: v.optional(v.string()),
+    amountPaid: v.optional(v.number()),
+    currency: v.optional(v.string()),
   },
-  handler: async (ctx, { clinicId, eventCreatedMs, stripeSubscriptionId }) => {
+  handler: async (
+    ctx,
+    { clinicId, eventCreatedMs, stripeSubscriptionId, invoiceId, amountPaid, currency },
+  ) => {
     const existing = await ctx.db
       .query("clinicBilling")
       .withIndex("by_clinicId", (q) => q.eq("clinicId", clinicId))
@@ -971,6 +986,37 @@ export const markActiveAfterPayment = internalMutation({
     if (!existing) return;
     if (isForeignSubscriptionEvent(existing.stripeSubscriptionId, stripeSubscriptionId)) {
       return;
+    }
+    // Durante el trial solo se emiten facturas de 0 €. Un cobro con importe
+    // con la clínica en `trialing` es casi seguro una factura residual cobrada
+    // por los reintentos de Stripe → posible doble cobro (incidente Muné). Se
+    // avisa antes del filtro de orden: aunque el evento llegue tarde, el
+    // dinero ya se ha cobrado y alguien tiene que revisarlo.
+    if (esCobroDuranteTrial(existing.estadoLocal, amountPaid ?? 0)) {
+      const clinic = await ctx.db.get(clinicId);
+      const importe = `${((amountPaid ?? 0) / 100).toFixed(2)} ${(currency ?? "eur").toUpperCase()}`;
+      console.error(
+        `[billing] Cobro durante trial: clinic=${clinicId} invoice=${invoiceId ?? "?"} importe=${importe} customer=${existing.stripeCustomerId ?? "?"}. Posible doble cobro: revisar.`,
+      );
+      await ctx.scheduler.runAfter(
+        0,
+        internal.email.actions.sendBillingAnomalyAlert,
+        {
+          asunto: `Cobro durante el periodo de prueba · ${clinic?.nombre ?? clinicId}`,
+          detalle: [
+            "Stripe ha cobrado una factura con importe mientras la clínica estaba en periodo de prueba.",
+            "Suele ser una factura residual de un trial anterior cobrada por reintento: posible doble cobro.",
+            "",
+            `Clínica: ${clinic?.nombre ?? "?"} (${clinicId})`,
+            `Customer: ${existing.stripeCustomerId ?? "?"}`,
+            `Suscripción: ${existing.stripeSubscriptionId ?? "?"}`,
+            `Factura: ${invoiceId ?? "?"}`,
+            `Importe: ${importe}`,
+            "",
+            "Revisar en Stripe (stripe invoices list --customer <customer> -p kengo --live) y, si procede, devolver con nota de crédito.",
+          ].join("\n"),
+        },
+      );
     }
     if (isOutOfOrderEvent(existing.lastStripeEventMs, eventCreatedMs)) {
       return;
