@@ -4,6 +4,17 @@
   --color-primary: #e75c3e;
 }
 
+/* Altura de los shells de la app. `h-dvh` de Tailwind compila a
+   `height: 100dvh` SIN fallback, y las WebViews anteriores a Chromium 108
+   (habitual en Huawei sin servicios de Google) descartan la declaración: la
+   <section> crecía con el contenido, el <main overflow-y-auto> nunca se
+   desbordaba y, con `body { overflow: hidden }`, no había scroll en ninguna
+   pantalla. Con `100vh` delante, la WebView antigua se queda con esa altura. */
+@utility h-app {
+  height: 100vh;
+  height: 100dvh;
+}
+
 /* =========================================
    Kengo Theme Variables (Dynamic White-Labeling)
    ========================================= */
@@ -823,6 +834,25 @@ main > router-outlet + * {
   background: rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
+}
+
+/* =========================================
+   Android: sin desenfoque en tiempo real
+   -----------------------------------------
+   `backdrop-filter` sobre contenido que hace scroll obliga a recomponer la
+   página entera en cada frame. En un Realme GT6 (Adreno, 2780 px a 120 Hz)
+   la combinación cabecera + tab-bar + fondo desenfocado provocaba parpadeo,
+   scroll roto y, al agotar la GPU (que en la WebView corre dentro del
+   proceso de la app), el cierre de la app. En Android lo apagamos para
+   todo; los elementos afectados suben la opacidad de su fondo con
+   `:host-context(html.platform-android)` para seguir siendo legibles. La
+   clase la pone main.ts antes del primer render.
+   ========================================= */
+html.platform-android *,
+html.platform-android *::before,
+html.platform-android *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 
 .cdk-overlay-pane {

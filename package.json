@@ -1,6 +1,6 @@
 {
   "name": "kengo",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "engines": {
     "node": "24.16.0"
   },
@@ -90,6 +90,8 @@
     "@capawesome/capacitor-badge": "^8.0.2",
     "@convex-dev/better-auth": "^0.11.5",
     "@convex-dev/stripe": "^0.1.4",
+    "@sentry/angular": "10.76.2",
+    "@sentry/capacitor": "4.6.0",
     "@tailwindcss/postcss": "^4.0.6",
     "better-auth": "1.5.3",
     "capacitor-native-settings": "^8.1.0",

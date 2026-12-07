@@ -58,6 +58,20 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       background: radial-gradient(circle at 70% 70%, var(--kengo-tertiary), transparent 70%);
       opacity: 0.4;
     }
+    /* Android: \`filter: blur(64px)\` en una capa fija a pantalla completa
+       exige una superficie fuera de pantalla que se recompone durante el
+       scroll (ver la nota de \`html.platform-android\` en styles.css). Sin
+       blur, un degradado que se apaga justo en el borde del círculo
+       (\`closest-side\`) da casi el mismo halo sin coste de GPU. */
+    :host-context(html.platform-android) .ui2-cream-bg__blob {
+      filter: none;
+    }
+    :host-context(html.platform-android) .ui2-cream-bg__blob--coral {
+      background: radial-gradient(closest-side, var(--kengo-primary-light), transparent);
+    }
+    :host-context(html.platform-android) .ui2-cream-bg__blob--amber {
+      background: radial-gradient(closest-side, var(--kengo-tertiary), transparent);
+    }
   `],
 })
 export class Ui2CreamBgComponent {}

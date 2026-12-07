@@ -160,6 +160,10 @@ import { Ui2SpinnerComponent } from '../spinner/spinner.component';
         max-width: 400px;
         margin-left: auto;
         max-height: calc(
+          100vh - env(safe-area-inset-top, 0px)
+          - env(safe-area-inset-bottom, 0px) - 88px
+        );
+        max-height: calc(
           100dvh - env(safe-area-inset-top, 0px)
           - env(safe-area-inset-bottom, 0px) - 88px
         );

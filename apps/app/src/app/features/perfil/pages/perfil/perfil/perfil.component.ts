@@ -26,6 +26,8 @@ import { ToastService } from '../../../../../shared/services/toast';
 import { AuthService } from '../../../../../core/auth/services/auth.service';
 import { PushNotificationService } from '../../../../../core/services/push-notification.service';
 import { PlatformService } from '../../../../../core/services/platform.service';
+import { ClipboardService } from '../../../../../core/services/clipboard.service';
+import { WebviewCompatService } from '../../../../../core/services/webview-compat.service';
 import { PaymentMethodsService } from '../../../../../core/billing/payment-methods.service';
 
 // Types
@@ -110,6 +112,8 @@ export class PerfilComponent implements OnInit, OnDestroy {
   private platform = inject(PlatformService);
   private authService = inject(AuthService);
   private toast = inject(ToastService);
+  private clipboard = inject(ClipboardService);
+  private webviewCompat = inject(WebviewCompatService);
   private readonly PAGE_LOADER_KEY = 'perfil';
 
   /**
@@ -144,6 +148,23 @@ export class PerfilComponent implements OnInit, OnDestroy {
   /** Pie de la pantalla. La versión sale del environment para no divergir. */
   public readonly appVersion = env.APP_VERSION;
   public readonly currentYear = new Date().getFullYear();
+
+  /**
+   * Copia al portapapeles los datos del dispositivo (versión de la app,
+   * modelo, sistema y versión de Chromium de la WebView) para pegarlos en un
+   * mensaje a soporte. Sin esto, diagnosticar un fallo en un móvil concreto
+   * (p. ej. un Huawei con WebView antigua) exigía guiar al usuario por los
+   * ajustes del sistema.
+   */
+  async copiarDiagnostico(): Promise<void> {
+    const texto = this.webviewCompat.formatear(await this.webviewCompat.diagnostico());
+    const ok = await this.clipboard.write(texto);
+    if (ok) {
+      this.toast.success('Datos del dispositivo copiados. Pégalos en tu mensaje a soporte.');
+    } else {
+      this.toast.error('No se han podido copiar los datos del dispositivo.');
+    }
+  }
 
   /**
    * Documentos legales que se listan en la sección "Legal". El título y el

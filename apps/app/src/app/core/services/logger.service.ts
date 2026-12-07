@@ -1,4 +1,5 @@
 import { Injectable, isDevMode } from '@angular/core';
+import { anotarBreadcrumb, capturarError } from '../telemetry/sentry';
 
 /**
  * Wrapper sobre `console.*` con guard de `isDevMode()`.
@@ -11,9 +12,9 @@ import { Injectable, isDevMode } from '@angular/core';
  *   private logger = inject(LoggerService);
  *   this.logger.error('[MiServicio] Error al cargar:', err);
  *
- * Pendiente futuro: cuando se integre Sentry/PostHog (ver
- * `better-auth.service.ts` comentario sobre telemetría) bastará con
- * extender los métodos sin tocar callsites.
+ * Telemetría: `error` se envía a Sentry y `warn` queda como breadcrumb del
+ * siguiente evento, también en producción. Sin DSN (web o build sin
+ * configurar) es un no-op. Ver `core/telemetry/sentry.ts`.
  */
 @Injectable({ providedIn: 'root' })
 export class LoggerService {
@@ -25,10 +26,14 @@ export class LoggerService {
 
   warn(...args: unknown[]): void {
     if (this.enabled) console.warn(...args);
+    const mensaje = args.find((a): a is string => typeof a === 'string');
+    if (mensaje) anotarBreadcrumb(mensaje);
   }
 
   error(...args: unknown[]): void {
     if (this.enabled) console.error(...args);
+    const mensaje = args.find((a): a is string => typeof a === 'string');
+    capturarError(args.find((a) => a instanceof Error), mensaje);
   }
 
   info(...args: unknown[]): void {

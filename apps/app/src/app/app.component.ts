@@ -30,6 +30,7 @@ import { AppLifecycleService } from './core/services/app-lifecycle.service';
 import { ExternalBrowserService } from './core/services/external-browser.service';
 import { PushNotificationService } from './core/services/push-notification.service';
 import { BadgeSyncService } from './core/services/badge-sync.service';
+import { WebviewCompatService } from './core/services/webview-compat.service';
 import { ConvexService } from './core/convex/convex.service';
 import { CustomRouteReuseStrategy } from './core/config/route-reuse-strategy';
 import {
@@ -123,6 +124,7 @@ export class AppComponent implements OnInit {
   public carritoLayout = inject(CarritoLayoutService);
   private logger = inject(LoggerService);
   private scrollContainer = inject(ScrollContainerService);
+  private webviewCompat = inject(WebviewCompatService);
   // Misma instancia que usa el Router (provista vía useClass en app.config).
   private routeReuseStrategy = inject(RouteReuseStrategy) as CustomRouteReuseStrategy;
 
@@ -352,6 +354,10 @@ export class AppComponent implements OnInit {
     // Lo antes posible para que iOS no muestre un primer frame en landscape
     // si la app se abrió con el dispositivo girado.
     void this.orientationLock.aplicar();
+
+    // Aviso no bloqueante si la WebView de Android es antigua (Huawei sin
+    // servicios de Google, sobre todo): la app puede verse sin algunos colores.
+    this.webviewCompat.avisarSiDesactualizada();
 
     // Deep links: `kengo://magic?t=...`, `https://kengoapp.com/...`,
     // `kengo://billing/return?status=...`. Los listeners de Capacitor corren

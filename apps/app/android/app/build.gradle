@@ -1,4 +1,5 @@
 apply plugin: 'com.android.application'
+apply plugin: 'io.sentry.android.gradle'
 
 // Firma de release: credenciales fuera del repo en keystore.properties
 // (ignorado por git). Sin ese fichero, el bloque queda inerte y el build
@@ -16,8 +17,8 @@ android {
         applicationId "com.kengoapp.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 8
-        versionName "1.2.1"
+        versionCode 9
+        versionName "1.2.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -64,6 +65,32 @@ dependencies {
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')
+    // MainActivity informa a Sentry de las caídas de la WebView. compileOnly:
+    // en runtime la clase llega con el SDK que trae @sentry/capacitor, así que
+    // no fijamos aquí una segunda versión que pueda desalinearse.
+    compileOnly 'io.sentry:sentry:8.64.0'
+}
+
+// Sentry (ver apps/app/src/app/core/telemetry/sentry.ts). El SDK nativo lo
+// aporta @sentry/capacitor; el plugin de Gradle solo se encarga del mapping
+// de R8. Se sube únicamente si el entorno trae SENTRY_AUTH_TOKEN, SENTRY_ORG y
+// SENTRY_PROJECT (nunca en el repo); sin ellos el build sigue funcionando.
+sentry {
+    autoInstallation {
+        enabled = false
+    }
+    tracingInstrumentation {
+        enabled = false
+    }
+    includeProguardMapping = true
+    autoUploadProguardMapping = System.getenv('SENTRY_AUTH_TOKEN') != null
+    org = System.getenv('SENTRY_ORG')
+    projectName = System.getenv('SENTRY_PROJECT')
+    authToken = System.getenv('SENTRY_AUTH_TOKEN')
+    includeSourceContext = false
+    uploadNativeSymbols = false
+    includeDependenciesReport = false
+    telemetry = false
 }
 
 apply from: 'capacitor.build.gradle'

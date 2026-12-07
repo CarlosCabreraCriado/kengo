@@ -228,6 +228,11 @@ import { Ui2ModoPacienteWarningComponent } from '../modo-paciente-warning/modo-p
       gap: 10px;
       flex-shrink: 0;
     }
+    /* Android: sin backdrop-filter (styles.css) → fondos más opacos. */
+    :host-context(html.platform-android) .ui2-patient-header__logo,
+    :host-context(html.platform-android) .ui2-patient-header__bell {
+      background: rgba(255, 255, 255, 0.92);
+    }
     .ui2-patient-header__bell-wrap { position: relative; }
     .ui2-patient-header__bell {
       position: relative;

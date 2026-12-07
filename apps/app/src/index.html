@@ -23,6 +23,20 @@
     <link rel="preload" href="assets/fonts/SocialGothic-Bold.woff2" as="font" type="font/woff2" crossorigin/>
     <link rel="preload" href="assets/fonts/material-symbols-subset.woff2" as="font" type="font/woff2" crossorigin/>
     <link rel="manifest" href="manifest.webmanifest">
+    <!-- Corte de WebViews demasiado antiguas (antes de cargar Angular). Por
+         debajo de Chromium 99, el suelo de .browserslistrc, no hay `@layer` y
+         Tailwind v4 no pinta nada. Se mira el user agent y no la versión del
+         paquete porque Capacitor compara la WebView de Huawei con su propia
+         numeración (mínimo 10), que no dice nada del Chromium que lleva. ES5 a
+         propósito. -->
+    <script>
+      (function () {
+        var m = /Chrome\/(\d+)/.exec(navigator.userAgent);
+        if (m && parseInt(m[1], 10) < 99) {
+          location.replace('/webview-antigua.html?motivo=version');
+        }
+      })();
+    </script>
 </head>
 
   <body class="overflow-x-hidden">

@@ -50,5 +50,8 @@ project(':capacitor-status-bar').projectDir = new File('../../../node_modules/@c
 include ':capawesome-capacitor-badge'
 project(':capawesome-capacitor-badge').projectDir = new File('../../../node_modules/@capawesome/capacitor-badge/android')
 
+include ':sentry-capacitor'
+project(':sentry-capacitor').projectDir = new File('../../../node_modules/@sentry/capacitor/android')
+
 include ':capacitor-native-settings'
 project(':capacitor-native-settings').projectDir = new File('../../../node_modules/capacitor-native-settings/android')

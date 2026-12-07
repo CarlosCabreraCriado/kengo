@@ -112,6 +112,10 @@ const DEFAULT_TABS: TabItem[] = [
       -webkit-backdrop-filter: blur(20px) saturate(180%);
       border: 0.5px solid rgba(255, 255, 255, 0.7);
     }
+    /* Android: sin backdrop-filter (styles.css) → fondo más opaco. */
+    :host-context(html.platform-android) .ui2-tab-bar__bg {
+      background: rgba(255, 255, 255, 0.95);
+    }
     .ui2-tab-bar__pill {
       position: absolute;
       top: 50%;

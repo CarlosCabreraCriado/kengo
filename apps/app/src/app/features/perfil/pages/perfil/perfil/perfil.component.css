@@ -415,6 +415,19 @@
   color: var(--ink-500);
 }
 
+/* Enlace discreto: solo se usa cuando soporte lo pide. Área táctil de 44px. */
+.perfil-footer__diag {
+  margin-top: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  color: var(--ink-500);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 
 /* Nota explicativa de la sección "Cuenta": el borrado es irreversible, así
    que se advierte antes de mostrar el botón destructivo. */

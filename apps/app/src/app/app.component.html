@@ -26,7 +26,7 @@
 
   @if (esDesktop()) {
     <!-- Desktop shell: sidebar fija + topbar + main scrollable -->
-    <section class="relative z-10 flex h-dvh flex-row">
+    <section class="relative z-10 flex h-app flex-row">
       <ui2-patient-sidebar
         class="h-full shrink-0"
         [groups]="pacienteSidebarGroups()"
@@ -51,7 +51,7 @@
   } @else {
     <!-- Mobile shell: header floating + main scrollable + tab bar floating -->
     <section
-      class="relative z-10 m-auto flex h-dvh max-w-3xl flex-col"
+      class="relative z-10 m-auto flex h-app max-w-3xl flex-col"
     >
       <ui2-patient-header
         [clinica]="clinicaActual()"
@@ -80,7 +80,7 @@
 
   @if (esDesktop()) {
     <!-- Desktop: sidebar + topbar + main scrollable -->
-    <section class="relative z-10 flex h-dvh flex-row">
+    <section class="relative z-10 flex h-app flex-row">
       <ui2-patient-sidebar
         class="h-full shrink-0"
         brandTag="FISIOTERAPIA"
@@ -111,7 +111,7 @@
   } @else {
     <!-- Mobile: header floating + main scrollable + tab bar floating -->
     <section
-      class="relative z-10 m-auto flex h-dvh max-w-3xl flex-col"
+      class="relative z-10 m-auto flex h-app max-w-3xl flex-col"
     >
       <ui2-patient-header
         [clinica]="clinicaActual()"
@@ -133,7 +133,7 @@
 
 <!-- Auth / sin navegación: layout mínimo -->
 @if (!mostrarNavegacion) {
-  <section class="m-auto flex h-dvh max-w-7xl flex-col">
+  <section class="m-auto flex h-app max-w-7xl flex-col">
     <main class="main relative z-10 flex min-h-0 flex-1 flex-col">
       <router-outlet></router-outlet>
       <ui2-page-loader-overlay></ui2-page-loader-overlay>

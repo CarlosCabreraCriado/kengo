@@ -56,17 +56,20 @@ export type Ui2DialogVariant =
     .ui2-dialog--informative,
     .ui2-dialog--sheet {
       border-radius: 22px;
+      max-height: calc(100vh - 2rem - var(--safe-top) - var(--safe-bottom));
       max-height: calc(100dvh - 2rem - var(--safe-top) - var(--safe-bottom));
     }
     .ui2-dialog--compact {
       border-radius: 18px;
       border: none;
+      max-height: calc(100vh - 2rem - var(--safe-top) - var(--safe-bottom));
       max-height: calc(100dvh - 2rem - var(--safe-top) - var(--safe-bottom));
     }
     .ui2-dialog--fullscreen {
       border-radius: 0;
       box-shadow: none;
       border: none;
+      max-height: 100vh;
       max-height: 100dvh;
     }
     @media (max-width: 767px) {

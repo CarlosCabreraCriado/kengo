@@ -23,12 +23,14 @@
 .video-section {
   position: relative;
   flex-shrink: 0;
+  height: 50vh;
   height: 50dvh;
   min-height: 260px;
   transition: height var(--transition);
 }
 
 .video-section.expanded {
+  height: calc(100vh - 140px - var(--safe-bottom));
   height: calc(100dvh - 140px - var(--safe-bottom));
 }
 

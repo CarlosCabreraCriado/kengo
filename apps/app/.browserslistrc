@@ -1,0 +1,16 @@
+# Soporte de navegadores de la app (web + WebView de Capacitor).
+#
+# Base: la política oficial de Angular 20 (Chrome/Edge >= 107, Safari/iOS >= 16).
+# Añadimos Chromium 99 porque los Huawei sin servicios de Google llevan una
+# WebView (com.huawei.webview o Android System WebView vía AppGallery) que va
+# varias versiones por detrás. Con este suelo, esbuild rebaja la sintaxis JS/CSS
+# que pueda. Angular avisa en cada build de que Chrome 99-106 queda fuera de su
+# soporte oficial: es esperado. Por debajo de 99 ni siquiera hay `@layer` y
+# Tailwind v4 no pinta; esas WebViews ven la página de error (capacitor.config).
+Chrome >= 99
+ChromeAndroid >= 99
+Edge >= 107
+Firefox >= 104
+FirefoxAndroid >= 104
+Safari >= 16
+iOS >= 16

@@ -619,6 +619,13 @@
         <span class="perfil-footer__brand">KENGO</span>
         <span class="perfil-footer__version">Versión {{ appVersion }}</span>
         <span class="perfil-footer__copy">© {{ currentYear }} KENGO S.C.</span>
+        <button
+          type="button"
+          class="perfil-footer__diag"
+          (click)="copiarDiagnostico()"
+        >
+          Copiar datos para soporte
+        </button>
       </footer>
     }
   </main>

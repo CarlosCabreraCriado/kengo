@@ -1,4 +1,4 @@
-import { ApplicationConfig, inject, isDevMode, provideAppInitializer } from '@angular/core';
+import { ApplicationConfig, ErrorHandler, inject, isDevMode, provideAppInitializer } from '@angular/core';
 import { provideRouter, RouteReuseStrategy, withPreloading } from '@angular/router';
 import { routes } from './app.routes';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
@@ -19,12 +19,15 @@ import { MensajesService } from './features/mensajes/data-access/mensajes.servic
 import { PlanBuilderService } from './features/planes/data-access/plan-builder.service';
 import { RutinaBuilderService } from './features/rutinas/data-access/rutina-builder.service';
 import { ToastService } from './shared/services/toast/toast.service';
+import { SentryErrorHandler } from './core/telemetry/sentry';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes, withPreloading(SessionPreloadStrategy)),
     provideHttpClient(withFetch()),
     provideAnimationsAsync(), // Still needed for CDK animations
+    // Errores no capturados → Sentry (no-op sin DSN). Ver core/telemetry/sentry.ts.
+    { provide: ErrorHandler, useClass: SentryErrorHandler },
     { provide: RouteReuseStrategy, useClass: CustomRouteReuseStrategy },
     { provide: IMAGE_LOADER, useValue: kengoImageLoader },
     // Sonda no bloqueante del host de assets: conmuta a media.kengoapp.com

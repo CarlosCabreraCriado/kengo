@@ -11,6 +11,11 @@ const config: CapacitorConfig = {
     // Origin estable en WebView. Añadido a la allowlist CORS en
     // `convex/http.ts`.
     hostname: 'app.kengoapp.local',
+    // Página de rescate estática (public/webview-antigua.html). Capacitor la
+    // carga si no puede abrir la app o si la WebView no llega a su versión
+    // mínima. También la abren el corte de `index.html` (Chromium < 99) y
+    // MainActivity cuando la WebView se cae varias veces seguidas.
+    errorPath: 'webview-antigua.html',
   },
   ios: {
     // `never` desactiva los insets automáticos del WKScrollView. Con
