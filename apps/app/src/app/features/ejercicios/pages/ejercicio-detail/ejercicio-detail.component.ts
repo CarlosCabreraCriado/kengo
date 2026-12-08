@@ -8,16 +8,14 @@ import {
   signal,
 } from '@angular/core';
 import { Location } from '@angular/common';
-import { Dialog } from '@angular/cdk/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs/operators';
 
-import { Ejercicio, Usuario, Categoria } from '../../../../../types/global';
+import { Ejercicio, Categoria } from '../../../../../types/global';
 
-import { PlanBuilderService } from '../../../planes/data-access/plan-builder.service';
-import { CarritoPointers } from '../../../planes/data-access/internal/carrito-pointers';
+import { AnadirAlCarritoService } from '../../../planes/data-access/anadir-al-carrito.service';
 import { RutinaBuilderService } from '../../../rutinas/data-access/rutina-builder.service';
 import { EjerciciosService } from '../../data-access/ejercicios.service';
 import { SessionService } from '../../../../core/auth/services/session.service';
@@ -58,10 +56,9 @@ export class EjercicioDetailComponent {
   private route = inject(ActivatedRoute);
   private location = inject(Location);
   private ejerciciosService = inject(EjerciciosService);
-  private planBuilderService = inject(PlanBuilderService);
+  private anadirAlCarrito = inject(AnadirAlCarritoService);
   private rutinaBuilderService = inject(RutinaBuilderService);
   public sessionService = inject(SessionService);
-  private dialog = inject(Dialog);
   private destroyRef = inject(DestroyRef);
   private logger = inject(LoggerService);
 
@@ -254,48 +251,9 @@ export class EjercicioDetailComponent {
           repeticiones: this.repeticionesSeleccionadas() ?? 10,
         };
 
-    // En modo rutina, añadir directamente sin pedir paciente
-    if (this.isRutinaMode()) {
-      this.rutinaBuilderService.add(ejercicio, options);
-      return;
-    }
-
-    // Modo plan: Si no hay paciente seleccionado, mostrar dialogo para seleccionar uno
-    if (!this.planBuilderService.paciente()) {
-      const paciente = await this.seleccionarPaciente();
-      if (!paciente) return; // Usuario cancelo la seleccion
-
-      // Establecer el paciente seleccionado
-      this.planBuilderService.paciente.set(paciente);
-      const fisioId = this.planBuilderService.fisioId();
-      CarritoPointers.set({
-        pacienteId: paciente.id,
-        ...(fisioId ? { fisioId } : {}),
-      });
-    }
-
-    // Anadir el ejercicio al carrito
-    this.planBuilderService.addEjercicio(ejercicio, options);
-  }
-
-  private async seleccionarPaciente(): Promise<Usuario | null> {
-    const { SelectorPacienteComponent } = await import(
-      '../../../../shared/ui/selector-paciente/selector-paciente.component'
-    );
-
-    const dialogRef = this.dialog.open<Usuario>(SelectorPacienteComponent, {
-      width: '500px',
-      maxWidth: '95vw',
-      panelClass: 'selector-paciente-dialog',
-    });
-
-    return new Promise((resolve) => {
-      dialogRef.closed
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe((paciente) => {
-          resolve(paciente || null);
-        });
-    });
+    // Rutina en curso, selector de paciente si falta y alta: todo en el
+    // servicio compartido con el alta rápida de la lista del catálogo.
+    await this.anadirAlCarrito.anadir(ejercicio, options);
   }
 
   volver() {

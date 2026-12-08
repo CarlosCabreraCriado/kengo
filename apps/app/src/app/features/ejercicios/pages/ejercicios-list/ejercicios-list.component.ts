@@ -17,6 +17,11 @@ import { EjerciciosService } from '../../data-access/ejercicios.service';
 import { PageLoaderService } from '../../../../core/services/page-loader.service';
 import { Ejercicio } from '../../../../../types/global';
 import { SafeHtmlPipe } from '../../../../shared/pipes/safe-html.pipe';
+import { SessionService } from '../../../../core/auth/services/session.service';
+import { ToastService } from '../../../../shared/services/toast/toast.service';
+import { AnadirAlCarritoService } from '../../../planes/data-access/anadir-al-carrito.service';
+import { CarritoLayoutService } from '../../../planes/data-access/carrito-layout.service';
+import { volarAlCarrito } from '../../../planes/utils/volar-al-carrito';
 
 import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, map } from 'rxjs/operators';
@@ -61,6 +66,10 @@ export class EjerciciosListComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   public ejerciciosService = inject(EjerciciosService);
   private pageLoader = inject(PageLoaderService);
+  private sessionService = inject(SessionService);
+  private toast = inject(ToastService);
+  private carrito = inject(AnadirAlCarritoService);
+  private carritoLayout = inject(CarritoLayoutService);
   private readonly PAGE_LOADER_KEY = 'ejercicios-list';
 
   /** Datos críticos: lista de ejercicios resuelta. */
@@ -185,6 +194,7 @@ export class EjerciciosListComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.pageLoader.unregister(this.PAGE_LOADER_KEY);
+    if (this.popTimer) clearTimeout(this.popTimer);
   }
 
   getAssetUrl(id: number | string) {
@@ -289,5 +299,71 @@ export class EjerciciosListComponent implements OnInit, OnDestroy {
 
   favoritoEnProceso(idEjercicio: string): boolean {
     return this.ejerciciosService.favoritoEnProceso() === idEjercicio;
+  }
+
+  // ========= Alta rápida al carrito =========
+  /** Solo el fisio construye planes y rutinas (mismo criterio que el detalle). */
+  readonly puedeAnadirAlCarrito = this.sessionService.puedeEditarRecursos;
+
+  /** Ejercicio que acaba de entrar: activa el "pop" del botón. */
+  readonly recienAnadido = signal<string | null>(null);
+
+  /** Guard de reentrada: un doble toque no abre dos selectores de paciente. */
+  private readonly anadiendo = signal(false);
+  private popTimer: ReturnType<typeof setTimeout> | null = null;
+
+  enCarrito(idEjercicio: string): boolean {
+    return this.carrito.idsEnCarrito().has(idEjercicio);
+  }
+
+  async anadirAlCarrito(event: Event, ejercicio: Ejercicio): Promise<void> {
+    event.preventDefault();
+    event.stopPropagation();
+    if (this.anadiendo() || this.enCarrito(ejercicio.id)) return;
+
+    // La miniatura se lee antes del await: con el selector de paciente por
+    // medio, el evento ya no conserva `currentTarget`.
+    const boton = event.currentTarget as HTMLElement | null;
+    const media = boton
+      ?.closest('a')
+      ?.querySelector<HTMLElement>('.el-card-vineta__media, .el-card-lista__media');
+
+    this.anadiendo.set(true);
+    try {
+      // Dosis del catálogo; el panel solo se abre con el primer ejercicio
+      // para poder seguir eligiendo sin que tape la lista.
+      const anadido = await this.carrito.anadir(ejercicio, undefined, {
+        abrirDrawer: 'si-vacio',
+      });
+      if (!anadido) return;
+
+      this.lanzarPop(ejercicio.id);
+      const tab = this.carritoLayout.tabEl();
+      if (media && tab && !this.carrito.drawerAbierto()) {
+        volarAlCarrito(media, tab);
+      }
+      this.toast.success(this.mensajeAnadido(ejercicio), { duration: 1500 });
+    } finally {
+      this.anadiendo.set(false);
+    }
+  }
+
+  private mensajeAnadido(ejercicio: Ejercicio): string {
+    if (this.carrito.enModoRutina()) {
+      return `«${ejercicio.nombre}» añadido a la rutina`;
+    }
+    const paciente = this.carrito.paciente();
+    return paciente
+      ? `«${ejercicio.nombre}» añadido al plan de ${paciente.first_name}`
+      : `«${ejercicio.nombre}» añadido al plan`;
+  }
+
+  private lanzarPop(idEjercicio: string): void {
+    if (this.popTimer) clearTimeout(this.popTimer);
+    this.recienAnadido.set(idEjercicio);
+    this.popTimer = setTimeout(() => {
+      this.recienAnadido.set(null);
+      this.popTimer = null;
+    }, 450);
   }
 }

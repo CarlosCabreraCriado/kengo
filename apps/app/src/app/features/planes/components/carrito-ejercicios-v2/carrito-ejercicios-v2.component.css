@@ -353,6 +353,37 @@
   }
 }
 
+/* Móvil: tirador estrecho (solo avatar + contador, sin texto) para que la
+   pestaña apenas tape el contenido. No se reserva carril: con este ancho el
+   solape es asumible. Mismo breakpoint que `esDesktop()` del shell. */
+@media (max-width: 767.98px) {
+  .ui2-cart__tab,
+  .ui2-cart__tab:hover {
+    padding: 8px 3px 8px 5px;
+    border-radius: 16px 0 0 16px;
+  }
+
+  .ui2-cart__tab-label {
+    display: none;
+  }
+
+  .ui2-cart__tab-icon,
+  .ui2-cart__tab-avatar {
+    width: 30px;
+    height: 30px;
+  }
+
+  .ui2-cart__tab-icon .material-symbols-outlined {
+    font-size: 20px;
+  }
+
+  /* A la izquierda: a la derecha quedaría fuera de la pantalla. */
+  .ui2-cart__tab-badge {
+    right: auto;
+    left: -12px;
+  }
+}
+
 @keyframes ui2-cart-fade-in {
   from { opacity: 0; }
   to   { opacity: 1; }

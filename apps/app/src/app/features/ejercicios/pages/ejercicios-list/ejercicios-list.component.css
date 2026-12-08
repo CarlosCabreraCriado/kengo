@@ -430,21 +430,82 @@
 
 .el-fav .material-symbols-outlined { font-size: 24px; }
 
-.el-fav--overlay {
+.el-fav { color: var(--ink-400); }
+.el-fav:hover { color: var(--ink-700); }
+
+.el-fav--on,
+.el-fav--on:hover { color: #facc15; }
+
+/* ========================================================== */
+/*  Acciones de la tarjeta (carrito + favorito)                */
+/* ========================================================== */
+
+.el-actions {
+  display: flex;
+  flex-shrink: 0;
+}
+
+/* Cuadrícula: píldora translúcida sobre la portada para que ambos iconos se
+   lean sobre cualquier imagen. */
+.el-actions--overlay {
   position: absolute;
   top: 8px;
   right: 8px;
   z-index: 2;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(4px);
 }
 
-.el-fav--overlay,
-.el-fav--inline { color: var(--ink-400); }
+/* Lista: apiladas en columna para no robar ancho al texto en móvil. */
+.el-actions--inline {
+  flex-direction: column;
+}
 
-.el-fav--overlay:hover,
-.el-fav--inline:hover { color: var(--ink-700); }
+/* ========================================================== */
+/*  Botón "añadir al carrito"                                  */
+/* ========================================================== */
 
-.el-fav--on,
-.el-fav--on:hover { color: #facc15; }
+.el-cart {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-400);
+  cursor: pointer;
+  transition: color 0.15s, transform 0.1s;
+  flex-shrink: 0;
+}
+
+.el-cart .material-symbols-outlined { font-size: 24px; }
+
+.el-cart:hover { color: var(--kengo-primary); }
+.el-cart:active { transform: scale(0.9); }
+
+/* Ya está en el carrito: marcado y sin acción (solo se quita desde el panel). */
+.el-cart--on,
+.el-cart--on:hover {
+  color: var(--kengo-primary);
+  cursor: default;
+}
+.el-cart--on:active { transform: none; }
+
+.el-cart--pop .material-symbols-outlined {
+  animation: el-cart-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes el-cart-pop {
+  0% { transform: scale(0.6) rotate(-90deg); }
+  60% { transform: scale(1.35) rotate(8deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .el-cart--pop .material-symbols-outlined { animation: none; }
+}
 
 /* ========================================================== */
 /*  Paginación                                                 */

@@ -20,4 +20,17 @@ export class CarritoLayoutService {
   setTabVisible(visible: boolean): void {
     this._tabVisible.set(visible);
   }
+
+  private readonly _tabEl = signal<HTMLElement | null>(null);
+
+  /**
+   * Elemento de la pestaña lateral, para que el alta rápida desde la lista
+   * del catálogo anime el ejercicio "volando" hasta ella. `null` cuando la
+   * pestaña no está en el DOM.
+   */
+  readonly tabEl = this._tabEl.asReadonly();
+
+  setTabEl(el: HTMLElement | null): void {
+    this._tabEl.set(el);
+  }
 }

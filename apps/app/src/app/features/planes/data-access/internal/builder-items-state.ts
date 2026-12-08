@@ -1,9 +1,32 @@
-import { signal, WritableSignal } from '@angular/core';
+import { computed, signal, WritableSignal } from '@angular/core';
 import {
   Ejercicio,
   EjercicioPlan,
 } from '../../../../../types/global';
 import { DESCANSO_DEFECTO_SEG } from '@kengo/shared-models';
+
+/** Repeticiones cuando ni el llamador ni el catálogo las fijan. */
+export const REPETICIONES_DEFECTO = 10;
+
+/** Dosis opcional al añadir un ejercicio al carrito. */
+export interface AddEjercicioOptions {
+  series?: number;
+  repeticiones?: number;
+  duracionSeg?: number;
+  descansoSeg?: number;
+}
+
+/**
+ * Cuándo abrir el panel del carrito al añadir:
+ * - `siempre`: en cada alta (flujo del detalle del ejercicio).
+ * - `si-vacio`: solo con el primer ejercicio, para que el alta rápida desde
+ *   la lista no tape el catálogo en cada toque.
+ */
+export type AbrirDrawerModo = 'siempre' | 'si-vacio';
+
+export interface AddEjercicioBehavior {
+  abrirDrawer?: AbrirDrawerModo;
+}
 
 /**
  * Estado compartido por los servicios de builder (plan y rutina).
@@ -18,19 +41,19 @@ export class BuilderItemsState {
   >;
   readonly drawerOpen = signal(false);
 
+  /** Ids de los ejercicios que ya están en el carrito. */
+  readonly idsEnCarrito = computed(
+    () => new Set(this.items().map((i) => i.ejercicio.id)),
+  );
+
+  /** Añade el ejercicio; devuelve `false` si ya estaba (no-op). */
   add(
     ejercicio: Ejercicio,
-    options?: {
-      series?: number;
-      repeticiones?: number;
-      duracionSeg?: number;
-      descansoSeg?: number;
-    },
+    options?: AddEjercicioOptions,
+    behavior?: AddEjercicioBehavior,
   ): boolean {
-    const exists = this.items().some(
-      (i) => i.ejercicio.id === ejercicio.id,
-    );
-    if (exists) return false;
+    if (this.idsEnCarrito().has(ejercicio.id)) return false;
+    const estabaVacio = this.items().length === 0;
 
     const esDuracion = ejercicio.tipo === 'duracion';
     const series = options?.series ?? ejercicio.seriesDefecto ?? 3;
@@ -39,7 +62,9 @@ export class BuilderItemsState {
     // descanso son ortogonales y aplican a ambos.
     const repeticiones = esDuracion
       ? undefined
-      : options?.repeticiones ?? ejercicio.repeticionesDefecto ?? 12;
+      : options?.repeticiones ??
+        ejercicio.repeticionesDefecto ??
+        REPETICIONES_DEFECTO;
     const duracionSeg = esDuracion
       ? options?.duracionSeg ?? ejercicio.duracionDefectoSeg ?? 30
       : undefined;
@@ -58,7 +83,8 @@ export class BuilderItemsState {
         diasSemana: ['L', 'X', 'V'],
       },
     ]);
-    this.drawerOpen.set(true);
+    const modo = behavior?.abrirDrawer ?? 'siempre';
+    if (modo === 'siempre' || estabaVacio) this.drawerOpen.set(true);
     return true;
   }
 

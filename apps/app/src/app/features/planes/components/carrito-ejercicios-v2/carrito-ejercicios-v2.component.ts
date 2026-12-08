@@ -4,12 +4,14 @@ import {
   Component,
   DestroyRef,
   EffectRef,
+  ElementRef,
   Injector,
   OnDestroy,
   computed,
   effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Dialog } from '@angular/cdk/dialog';
@@ -124,8 +126,11 @@ export class Ui2CarritoEjerciciosComponent
 
   readonly canGuardarRutina = computed(() => this.items().length > 0);
 
+  private readonly tabRef = viewChild<ElementRef<HTMLElement>>('cartTab');
+
   private drawerEff!: EffectRef;
   private tabVisibleEff!: EffectRef;
+  private tabElEff!: EffectRef;
 
   ngAfterViewInit(): void {
     this.drawerEff = effect(
@@ -142,6 +147,12 @@ export class Ui2CarritoEjerciciosComponent
     // derecho del contenido en desktop y no la tape.
     this.tabVisibleEff = effect(
       () => this.carritoLayout.setTabVisible(this.tabVisible()),
+      { injector: this.injector },
+    );
+
+    // Publica el nodo de la pestaña: destino de la animación del alta rápida.
+    this.tabElEff = effect(
+      () => this.carritoLayout.setTabEl(this.tabRef()?.nativeElement ?? null),
       { injector: this.injector },
     );
 
@@ -176,7 +187,9 @@ export class Ui2CarritoEjerciciosComponent
   ngOnDestroy(): void {
     this.drawerEff?.destroy();
     this.tabVisibleEff?.destroy();
+    this.tabElEff?.destroy();
     this.carritoLayout.setTabVisible(false);
+    this.carritoLayout.setTabEl(null);
     this.backButton.unregister(this);
   }
 

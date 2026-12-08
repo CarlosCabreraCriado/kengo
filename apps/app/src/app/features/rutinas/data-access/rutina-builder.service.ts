@@ -17,7 +17,11 @@ import {
   CreateRutinaPayload,
 } from '../../../../types/global';
 import { DESCANSO_DEFECTO_SEG } from '@kengo/shared-models';
-import { BuilderItemsState } from '../../planes/data-access/internal/builder-items-state';
+import {
+  AddEjercicioBehavior,
+  AddEjercicioOptions,
+  BuilderItemsState,
+} from '../../planes/data-access/internal/builder-items-state';
 import {
   BuilderPersistence,
   PersistedEnvelope,
@@ -83,6 +87,7 @@ export class RutinaBuilderService implements SessionResettable {
   readonly descripcion = signal<string>('');
 
   readonly items = this.itemsState.items;
+  readonly idsEnCarrito = this.itemsState.idsEnCarrito;
   readonly drawerOpen = this.itemsState.drawerOpen;
 
   readonly fisioId = computed(() => {
@@ -394,11 +399,13 @@ export class RutinaBuilderService implements SessionResettable {
   // ITEMS (delegado a BuilderItemsState)
   // ============================================
 
+  /** Añade a la rutina; devuelve `false` si el ejercicio ya estaba. */
   add(
     ejercicio: Ejercicio,
-    options?: { series?: number; repeticiones?: number; duracionSeg?: number },
-  ): void {
-    this.itemsState.add(ejercicio, options);
+    options?: AddEjercicioOptions,
+    behavior?: AddEjercicioBehavior,
+  ): boolean {
+    return this.itemsState.add(ejercicio, options, behavior);
   }
 
   remove(ejercicioId: string): void {

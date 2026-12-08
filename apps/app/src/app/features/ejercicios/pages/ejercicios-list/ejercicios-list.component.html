@@ -167,17 +167,32 @@
                   <span class="material-symbols-outlined el-card-vineta__placeholder" aria-hidden="true">fitness_center</span>
                 }
                 <div class="el-card-vineta__overlay" aria-hidden="true"></div>
-                <button
-                  type="button"
-                  class="el-fav el-fav--overlay"
-                  [class.el-fav--on]="esFavorito(e.id)"
-                  [disabled]="favoritoEnProceso(e.id)"
-                  [attr.aria-pressed]="esFavorito(e.id)"
-                  [attr.aria-label]="esFavorito(e.id) ? 'Quitar de favoritos' : 'Añadir a favoritos'"
-                  (click)="toggleFavorito($event, e.id)"
-                >
-                  <span class="material-symbols-outlined" aria-hidden="true">{{ esFavorito(e.id) ? 'star' : 'star_outline' }}</span>
-                </button>
+                <div class="el-actions el-actions--overlay">
+                  @if (puedeAnadirAlCarrito()) {
+                    <button
+                      type="button"
+                      class="el-cart"
+                      [class.el-cart--on]="enCarrito(e.id)"
+                      [class.el-cart--pop]="recienAnadido() === e.id"
+                      [attr.aria-disabled]="enCarrito(e.id)"
+                      [attr.aria-label]="enCarrito(e.id) ? 'Ya está en el carrito' : 'Añadir al carrito'"
+                      (click)="anadirAlCarrito($event, e)"
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true">{{ enCarrito(e.id) ? 'check_circle' : 'add_circle' }}</span>
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="el-fav"
+                    [class.el-fav--on]="esFavorito(e.id)"
+                    [disabled]="favoritoEnProceso(e.id)"
+                    [attr.aria-pressed]="esFavorito(e.id)"
+                    [attr.aria-label]="esFavorito(e.id) ? 'Quitar de favoritos' : 'Añadir a favoritos'"
+                    (click)="toggleFavorito($event, e.id)"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">{{ esFavorito(e.id) ? 'star' : 'star_outline' }}</span>
+                  </button>
+                </div>
                 <div class="el-card-vineta__title">
                   <h3 class="el-card-vineta__name">{{ e.nombre }}</h3>
                   @if (e.categoria.length > 0) {
@@ -224,17 +239,32 @@
                   <span class="el-card-lista__cat">{{ e.categoria[0] }}</span>
                 }
               </div>
-              <button
-                type="button"
-                class="el-fav el-fav--inline"
-                [class.el-fav--on]="esFavorito(e.id)"
-                [disabled]="favoritoEnProceso(e.id)"
-                [attr.aria-pressed]="esFavorito(e.id)"
-                [attr.aria-label]="esFavorito(e.id) ? 'Quitar de favoritos' : 'Añadir a favoritos'"
-                (click)="toggleFavorito($event, e.id)"
-              >
-                <span class="material-symbols-outlined" aria-hidden="true">{{ esFavorito(e.id) ? 'star' : 'star_outline' }}</span>
-              </button>
+              <div class="el-actions el-actions--inline">
+                @if (puedeAnadirAlCarrito()) {
+                  <button
+                    type="button"
+                    class="el-cart"
+                    [class.el-cart--on]="enCarrito(e.id)"
+                    [class.el-cart--pop]="recienAnadido() === e.id"
+                    [attr.aria-disabled]="enCarrito(e.id)"
+                    [attr.aria-label]="enCarrito(e.id) ? 'Ya está en el carrito' : 'Añadir al carrito'"
+                    (click)="anadirAlCarrito($event, e)"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">{{ enCarrito(e.id) ? 'check_circle' : 'add_circle' }}</span>
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="el-fav"
+                  [class.el-fav--on]="esFavorito(e.id)"
+                  [disabled]="favoritoEnProceso(e.id)"
+                  [attr.aria-pressed]="esFavorito(e.id)"
+                  [attr.aria-label]="esFavorito(e.id) ? 'Quitar de favoritos' : 'Añadir a favoritos'"
+                  (click)="toggleFavorito($event, e.id)"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">{{ esFavorito(e.id) ? 'star' : 'star_outline' }}</span>
+                </button>
+              </div>
             </a>
           }
         </div>
