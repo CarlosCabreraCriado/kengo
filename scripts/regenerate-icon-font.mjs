@@ -28,7 +28,19 @@ const EXTENSIONS = new Set(['.html', '.ts']);
 const SKIP_DIRS = new Set(['node_modules', '.angular', '.nx', 'dist', 'coverage', '__snapshots__']);
 
 // Atributos/propiedades que reciben un nombre de icono Material en componentes UI2.
-const ICON_PROPS = ['icon', 'iconLeft', 'iconRight', 'trailingIcon', 'leadingIcon'];
+// Mantener al día con los `input()` de icono de los componentes: un prop que
+// falte aquí deja sus iconos fuera del subset y se ven como texto (p.ej.
+// `actionIcon` de ui2-empty-state).
+const ICON_PROPS = [
+  'icon',
+  'iconLeft',
+  'iconRight',
+  'trailingIcon',
+  'leadingIcon',
+  'actionIcon',
+  'fallbackIcon',
+  'rolIcono',
+];
 
 // El nombre de un icono Material es snake_case ascii, p.ej. task_alt, change_circle, sentiment_very_satisfied, qr_code_2.
 const ICON_NAME = '[a-z][a-z0-9_]*';
@@ -118,8 +130,22 @@ const BINDING_INTERP_PATTERNS = makeBindingInterpPatterns();
 // extraer SOLO el cuerpo balanceado de ese mapper (no el resto del archivo),
 // evitando capturar `return 'X'` o `kind: 'X'` de hermanos no relacionados.
 // - metodo cuyo nombre termina en `Icon` (puestoIcon, directionIcon, ...).
+// - metodo en castellano que empieza por `icono` (icono(), iconoUrgencia(),
+//   iconoAccionPrincipal(), ...).
 // - asignacion `icon = computed(...)` / `signal(...)` / `input(...)`.
-const ICON_MAPPER_SIGNATURE = /\b[a-zA-Z_$][\w$]*Icon\s*\(|\bicon\s*=\s*(?:computed|signal|input)\b/g;
+// - constante/propiedad de mapa cuyo nombre contiene ICON/ICONO (en cualquier
+//   caja): `const ICONO: Record<Estado, string> = { ... }`.
+const ICON_MAPPER_SIGNATURE = new RegExp(
+  [
+    /\b[a-zA-Z_$][\w$]*Icon\s*\(/.source,
+    /\bicono[\w$]*\s*\(/.source,
+    /\bicon\s*=\s*(?:computed|signal|input)\b/.source,
+    // Solo literales de objeto (`= {`): `readonly icon = computed(...)` debe
+    // seguir cayendo en la alternativa anterior.
+    /\b(?:const|readonly)\s+[\w$]*(?:ICONOS?|ICONS?|[Ii]conos?|[Ii]cons?)[\w$]*\s*(?::[^=;]+)?=(?=\s*\{)/.source,
+  ].join('|'),
+  'g',
+);
 
 // Lee el siguiente bloque balanceado por `{}` o `()` empezando en `fromIndex`,
 // saltando whitespace inicial y parametros genericos `<...>` (p.ej. `computed<string>(...)`).

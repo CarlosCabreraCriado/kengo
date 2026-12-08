@@ -33,7 +33,7 @@ chevron_left
 chevron_right
 clinical_notes
 close
-close_fullscreen
+cloud_done
 cloud_off
 content_copy
 cookie
@@ -59,6 +59,7 @@ exercise
 expand_more
 favorite
 fiber_manual_record
+filter_alt_off
 fitness_center
 folder_off
 folder_open
@@ -130,6 +131,7 @@ remove
 remove_circle
 repeat
 replay
+restart_alt
 rotate_left
 rotate_right
 save
@@ -149,10 +151,12 @@ share
 shield_person
 snooze
 sort_by_alpha
+sports_soccer
 star
 star_outline
 swap_horiz
 swap_vert
+sync
 task_alt
 timeline
 timer
