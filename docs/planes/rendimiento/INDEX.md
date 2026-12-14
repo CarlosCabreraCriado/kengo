@@ -15,13 +15,14 @@ ausentes, JavaScript inicial del cliente y código de migración ya aplicado. **
 
 ## Contexto mínimo (fijo, no crece)
 
-- **Estado de partida** (HEAD `f85e908a`, 2026-12-14; lo actualiza el cierre de `prelanzamiento`):
+- **Estado de partida** (HEAD `5d302ea9`, 2026-12-14, tras cerrar `prelanzamiento`):
   `conversations.queries.listMessages` y `exercises.queries.listExercises` hacen `.collect()` completo y reactivo;
   el dashboard del fisio hace consultas secuenciales por paciente; el JS inicial del cliente ronda los 964 KB sin
-  comprimir por la importación del barrel `shared/ui-v2` en `app.component.ts`; `convex/migrations/` tiene 48
+  comprimir por la importación del barrel `shared/ui-v2` en `app.component.ts`; `convex/migrations/` tiene 49
   archivos, la mayoría ya aplicados. Se da por hecho que existen `npm run test:convex`, el arnés de tests y el CI
   (`seguridad` S01), las reglas de aislamiento (`seguridad` S06) y el cierre nocturno por lotes
-  (`prelanzamiento` S04).
+  (`prelanzamiento` S04). `prelanzamiento` añadió el borrado por lotes (`accountDeletions`) y crons
+  paginados con el mismo patrón: ver `docs/planes/prelanzamiento/arquitectura.md`.
 - **Invariantes heredados**: los de `seguridad` y `prelanzamiento` (multiclínica, compatibilidad con apps instaladas, `convex`
   desde la raíz, no eliminar `firebase` de la raíz, sin hosts críticos tras Cloudflare) y las reglas de
   autorización que esos planes dejan documentadas en sus `arquitectura.md`.
@@ -100,7 +101,7 @@ robustez de la capa HTTP, reducción del bundle y limpieza.
 
 ## ⏳ Pendiente del usuario
 
-- [ ] Cerrar el plan `prelanzamiento` y ejecutar `/planes:multiplan reabrir rendimiento` → S01
+- [x] Cerrar el plan `prelanzamiento` y ejecutar `/planes:multiplan reabrir rendimiento` → S01
 
 ## Reglas de actualización de este INDEX
 

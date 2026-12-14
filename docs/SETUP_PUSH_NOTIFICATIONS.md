@@ -6,9 +6,8 @@ Guía paso a paso para habilitar las notificaciones push iOS + Android en Kengo.
 
 > **Estado a 2026-12-14.** Hechos: proyecto Firebase `kengo-7e804`, app Android `com.kengoapp.app` con su
 > `google-services.json`, `FCM_SERVICE_ACCOUNT` en Convex, cuenta Apple de organización (KENGO S.C., Team ID
-> `56524JNTAP`). **Pendiente** (S11 del plan `prelanzamiento`): registrar la app iOS `com.kengoapp.ios` en Firebase
-> (paso 3) y sustituir `GoogleService-Info.plist` (paso 10: el del repo aún es de `com.kengoapp.app`), y generar y
-> subir la clave APNs `.p8` del team nuevo (pasos 5-6). El backend no cambia.
+> `56524JNTAP`), app iOS `com.kengoapp.ios` registrada en Firebase con su `GoogleService-Info.plist` ya en el repo y
+> clave APNs `.p8` del team nuevo subida (S11 del plan `prelanzamiento`). El backend no cambia.
 
 ---
 

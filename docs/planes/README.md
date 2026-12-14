@@ -7,8 +7,8 @@ memoria entre sesiones; aquí solo hay una fila por plan.
 | Slug           | Plan                                                             | Estado                                                        | Abierto    | Cerrado | Referencia final |
 | -------------- | ---------------------------------------------------------------- | ------------------------------------------------------------- | ---------- | ------- | ---------------- |
 | seguridad      | [Seguridad del backend](seguridad/INDEX.md)                      | ✅ Cerrado                                                    | 2026-12-14 | 2026-12-14 | [arquitectura.md](seguridad/arquitectura.md) |
-| prelanzamiento | [Prelanzamiento: robustez y release](prelanzamiento/INDEX.md)    | 🟢 Activo                                                     | 2026-12-14 |         |                  |
-| rendimiento    | [Rendimiento y endurecimiento](rendimiento/INDEX.md)             | ⏸ Aparcado · 2026-12-14 espera al cierre de `prelanzamiento` | 2026-12-14 |         |                  |
+| prelanzamiento | [Prelanzamiento: robustez y release](prelanzamiento/INDEX.md)    | ✅ Cerrado                                                    | 2026-12-14 | 2026-12-14 | [arquitectura.md](prelanzamiento/arquitectura.md) |
+| rendimiento    | [Rendimiento y endurecimiento](rendimiento/INDEX.md)             | 🟢 Activo                                                     | 2026-12-14 |         |                  |
 
 Estados: `🟢 Activo` (lo continúa `/planes:sesion` sin argumento) · `⏸ Aparcado · YYYY-MM-DD <motivo>` · `✅ Cerrado`
 (la columna «Referencia final» enlaza su `arquitectura.md`).

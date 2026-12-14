@@ -51,6 +51,11 @@ After making code changes, ALWAYS run `/verify` before committing to catch lint 
 Toda función pública de Convex que reciba un id valida el acceso con los `assertCanAccess*` de `convex/_helpers/authorization.ts` (o `resolveAndAssertPacienteAndClinic`) antes de leer, y cada regla de autorización tiene su test `convex-test` (`*.vitest.ts`, arnés `crearT`/`comoUsuario` en `convex/test.setup.ts`) que corre en `npm run test:convex` y en CI. Los enlaces mágicos son solo para pacientes puros (nunca staff) y caducan a los 30 días / 10 usos; `convex-set-password` exige sesión y toma el email de la identidad; una fila `pending-*` solo se revincula con permiso en `relinkGrants`. Las apps nativas instaladas no se actualizan: al endurecer una función se conserva su firma y su respuesta.
 Reference: docs/planes/seguridad/arquitectura.md
 
+## Borrado de cuenta y release nativa
+
+El borrado de cuenta (y la purga de la clínica del propietario único) avanza por lotes en segundo plano (`accountDeletions` + `runPhase`), reconsultando por índice lo que le queda, y el cron `resume-stalled-account-deletions` reanuda lo estancado; los crons nocturnos siguen el mismo patrón. Todo borrado de datos clínicos pasa por el `internalMutation` con triggers de `_helpers/mutationWithTriggers` para no descuadrar los agregados, y `consents` / `clinicOwnershipAudit` no se borran nunca. En iOS, la AASA se despliega y se verifica (`curl -i`, body) antes de firmar un build con otro team; la versión vive en cuatro sitios (`package.json`, environments, pbxproj y `build.gradle`).
+Reference: docs/planes/prelanzamiento/arquitectura.md
+
 ## Subdirectory Instructions
 
 `apps/app/CLAUDE.md` contains Angular-specific coding standards (signals, OnPush, accessibility, component patterns). It loads automatically when working in that directory.
