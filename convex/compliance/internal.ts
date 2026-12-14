@@ -245,9 +245,9 @@ async function runStep(
     case "alerts": {
       const res = await ctx.runMutation(
         internal.alerts.internal.runDailyAlertRules,
-        {},
+        { cursor },
       );
-      return { procesados: res.generadas };
+      return { procesados: res.generadas, cursor: res.cursor };
     }
   }
 }

@@ -19,6 +19,9 @@ export const getTokensForUser = internalQuery({
   },
 });
 
+/** Planes activos por página de `getReminderCandidates`. */
+export const REMINDER_BATCH = 200;
+
 /**
  * Candidatos para el recordatorio diario: pacienteIds únicos con al menos un
  * plan activo que HOY tienen ejercicios pendientes de verdad.
@@ -44,12 +47,24 @@ export const getReminderCandidates = internalQuery({
     // Override manual/tests: fuerza el mismo "hoy" para todos. Sin él, el
     // día se resuelve por paciente con su TZ.
     today: v.optional(v.string()),
+    cursor: v.optional(v.string()),
+    // Override para tests; por defecto `REMINDER_BATCH`.
+    numItems: v.optional(v.number()),
   },
-  handler: async (ctx, args) => {
-    const plansActivos = await ctx.db
+  handler: async (
+    ctx,
+    args,
+  ): Promise<{ candidatos: Id<"users">[]; cursor?: string }> => {
+    // Por páginas de planes activos: el action recorre las páginas y
+    // deduplica a los pacientes que aparecen en más de una.
+    const page = await ctx.db
       .query("plans")
       .withIndex("by_estado", (q) => q.eq("estado", "activo"))
-      .collect();
+      .paginate({
+        cursor: args.cursor ?? null,
+        numItems: args.numItems ?? REMINDER_BATCH,
+      });
+    const plansActivos = page.page;
 
     const uniquePacienteIds = Array.from(
       new Set(plansActivos.map((p) => p.pacienteId)),
@@ -100,6 +115,9 @@ export const getReminderCandidates = internalQuery({
 
       candidatos.push(pacienteId);
     }
-    return candidatos;
+    return {
+      candidatos,
+      cursor: page.isDone ? undefined : page.continueCursor,
+    };
   },
 });

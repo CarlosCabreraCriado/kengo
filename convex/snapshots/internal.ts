@@ -540,14 +540,69 @@ export const recomputeAllClinics = internalMutation({
   },
 });
 
+/** Ejecuciones por lote en `recomputeExerciseUsage` (una transacción por lote). */
+export const EXERCISE_USAGE_BATCH = 2000;
+
+/** Acumulado de un ejercicio en la clínica en curso (serializable en el cursor). */
+interface UsoEjercicioAcumulado {
+  completado: number;
+  parcial: number;
+  dolorSuma: number;
+  dolorCuenta: number;
+  dolorMax?: number;
+  pacientes: Id<"users">[];
+}
+
+/**
+ * Cursor del paso `exerciseUsage`: la clínica en curso, el cursor de sus
+ * ejecuciones del mes y lo acumulado en los lotes anteriores. Una clínica que
+ * cabe en un lote viaja con `acumulado` vacío.
+ */
+interface CursorUsoEjercicios {
+  clinicId: Id<"clinics">;
+  execCursor: string | null;
+  acumulado: Record<string, UsoEjercicioAcumulado>;
+}
+
+function parseCursorUso(cursor: string | undefined): CursorUsoEjercicios | null {
+  if (!cursor) return null;
+  try {
+    const c = JSON.parse(cursor) as CursorUsoEjercicios;
+    return c && typeof c.clinicId === "string" ? c : null;
+  } catch {
+    // Cursor de la versión anterior (paginación de clínicas): se recomienza.
+    return null;
+  }
+}
+
+/** Siguiente clínica por `_id`, sin `paginate` (Convex admite uno por función). */
+async function siguienteClinica(
+  ctx: MutationCtx,
+  despuesDe: Id<"clinics"> | null,
+): Promise<Id<"clinics"> | null> {
+  const clinic = despuesDe
+    ? await ctx.db
+        .query("clinics")
+        .withIndex("by_id", (q) => q.gt("_id", despuesDe))
+        .first()
+    : await ctx.db.query("clinics").withIndex("by_id").first();
+  return clinic?._id ?? null;
+}
+
 /**
  * Recompute de `exerciseUsageRollup` para un mes (default: mes en curso).
  * Idempotente.
+ *
+ * Por lotes: una clínica por invocación y, dentro de ella, las ejecuciones
+ * del mes por páginas de `tamLote`. Si la clínica no cabe en un lote, lo
+ * acumulado viaja en el cursor y el rollup se escribe al terminar la clínica.
  */
 export const recomputeExerciseUsage = internalMutation({
   args: {
     anioMes: v.optional(v.string()),
     cursor: v.optional(v.string()),
+    // Override para tests; por defecto `EXERCISE_USAGE_BATCH`.
+    tamLote: v.optional(v.number()),
   },
   handler: async (
     ctx,
@@ -560,107 +615,132 @@ export const recomputeExerciseUsage = internalMutation({
     const desde = `${targetAnioMes}-01`;
     const hasta = `${targetAnioMes}-31`; // approx; comparación es lexicográfica YYYY-MM-DD
 
-    // Una clínica por lote: el volumen de ejecuciones mensuales de una
-    // clínica grande no cabe cómodamente junto al resto en una transacción.
+    const estado =
+      parseCursorUso(args.cursor) ??
+      (await (async () => {
+        const primera = await siguienteClinica(ctx, null);
+        return primera
+          ? { clinicId: primera, execCursor: null, acumulado: {} }
+          : null;
+      })());
+    if (!estado) return { procesados: 0 };
+    const clinicId = estado.clinicId;
+
     const page = await ctx.db
-      .query("clinics")
-      .paginate({ cursor: args.cursor ?? null, numItems: 1 });
-    let procesados = 0;
-    for (const clinic of page.page) {
-      const executions = await ctx.db
-        .query("exerciseExecutions")
-        .withIndex("by_clinicId_fecha", (q) =>
-          q.eq("clinicId", clinic._id).gte("fecha", desde).lte("fecha", hasta),
-        )
-        .collect();
+      .query("exerciseExecutions")
+      .withIndex("by_clinicId_fecha", (q) =>
+        q.eq("clinicId", clinicId).gte("fecha", desde).lte("fecha", hasta),
+      )
+      .paginate({
+        cursor: estado.execCursor,
+        numItems: args.tamLote ?? EXERCISE_USAGE_BATCH,
+      });
 
-      // Agrupar por exerciseId (resolviendo desde planExerciseId).
-      // Cache planExerciseId → exerciseId para evitar lookups repetidos.
-      const peCache = new Map<Id<"planExercises">, Id<"exercises">>();
-      const stats = new Map<
-        Id<"exercises">,
-        {
-          completado: number;
-          parcial: number;
-          dolores: number[];
-          dolorMax?: number;
-          pacientes: Set<Id<"users">>;
-        }
-      >();
-
-      for (const ex of executions) {
-        let exerciseId = peCache.get(ex.planExerciseId);
-        if (!exerciseId) {
-          const pe = await ctx.db.get(ex.planExerciseId);
-          if (!pe) continue;
-          exerciseId = pe.exerciseId;
-          peCache.set(ex.planExerciseId, exerciseId);
-        }
-        let s = stats.get(exerciseId);
-        if (!s) {
-          s = {
-            completado: 0,
-            parcial: 0,
-            dolores: [],
-            pacientes: new Set(),
-          };
-          stats.set(exerciseId, s);
-        }
-        if (ex.completado) s.completado += 1;
-        else s.parcial += 1;
-        if (ex.dolorEscala !== undefined) {
-          s.dolores.push(ex.dolorEscala);
-          if (s.dolorMax === undefined || ex.dolorEscala > s.dolorMax) {
-            s.dolorMax = ex.dolorEscala;
-          }
-        }
-        s.pacientes.add(ex.pacienteId);
-      }
-
-      // vecesPrescrito = count de planExercises activos con ese exerciseId
-      // en los planes activos de la clínica. Por simplicidad, lo dejamos en
-      // 0 si no hay datos (puede mejorarse en una iteración futura).
-      for (const [exerciseId, s] of stats.entries()) {
-        const dolorMedio =
-          s.dolores.length > 0
-            ? Math.round(
-                (s.dolores.reduce((a, b) => a + b, 0) / s.dolores.length) *
-                  100,
-              ) / 100
-            : undefined;
-
-        const existing = await ctx.db
-          .query("exerciseUsageRollup")
-          .withIndex("by_clinicId_anioMes", (q) =>
-            q.eq("clinicId", clinic._id).eq("anioMes", targetAnioMes),
-          )
-          .filter((q) => q.eq(q.field("exerciseId"), exerciseId))
-          .unique();
-
-        const payload = {
-          clinicId: clinic._id,
-          exerciseId,
-          anioMes: targetAnioMes,
-          vecesPrescrito: 0,
-          vecesCompletado: s.completado,
-          vecesParcial: s.parcial,
-          dolorMedio,
-          dolorMax: s.dolorMax,
-          pacientesUnicos: s.pacientes.size,
-          actualizadoEn: Date.now(),
-        };
-        if (existing) {
-          await ctx.db.patch(existing._id, payload);
-        } else {
-          await ctx.db.insert("exerciseUsageRollup", payload);
-        }
-        procesados += 1;
-      }
+    // Agrupar por exerciseId (resolviendo desde planExerciseId).
+    // Cache planExerciseId → exerciseId para evitar lookups repetidos.
+    const peCache = new Map<Id<"planExercises">, Id<"exercises">>();
+    const stats = new Map<
+      Id<"exercises">,
+      Omit<UsoEjercicioAcumulado, "pacientes"> & { pacientes: Set<Id<"users">> }
+    >();
+    for (const [exerciseId, acc] of Object.entries(estado.acumulado)) {
+      stats.set(exerciseId as Id<"exercises">, {
+        ...acc,
+        pacientes: new Set(acc.pacientes),
+      });
     }
-    return {
-      procesados,
-      cursor: page.isDone ? undefined : page.continueCursor,
+
+    for (const ex of page.page) {
+      let exerciseId = peCache.get(ex.planExerciseId);
+      if (!exerciseId) {
+        const pe = await ctx.db.get(ex.planExerciseId);
+        if (!pe) continue;
+        exerciseId = pe.exerciseId;
+        peCache.set(ex.planExerciseId, exerciseId);
+      }
+      let s = stats.get(exerciseId);
+      if (!s) {
+        s = {
+          completado: 0,
+          parcial: 0,
+          dolorSuma: 0,
+          dolorCuenta: 0,
+          pacientes: new Set(),
+        };
+        stats.set(exerciseId, s);
+      }
+      if (ex.completado) s.completado += 1;
+      else s.parcial += 1;
+      if (ex.dolorEscala !== undefined) {
+        s.dolorSuma += ex.dolorEscala;
+        s.dolorCuenta += 1;
+        if (s.dolorMax === undefined || ex.dolorEscala > s.dolorMax) {
+          s.dolorMax = ex.dolorEscala;
+        }
+      }
+      s.pacientes.add(ex.pacienteId);
+    }
+
+    if (!page.isDone) {
+      // La clínica no cabe en un lote: se arrastra lo acumulado.
+      const acumulado: Record<string, UsoEjercicioAcumulado> = {};
+      for (const [exerciseId, s] of stats.entries()) {
+        acumulado[exerciseId] = { ...s, pacientes: [...s.pacientes] };
+      }
+      const siguiente: CursorUsoEjercicios = {
+        clinicId,
+        execCursor: page.continueCursor,
+        acumulado,
+      };
+      return { procesados: 0, cursor: JSON.stringify(siguiente) };
+    }
+
+    // vecesPrescrito = count de planExercises activos con ese exerciseId
+    // en los planes activos de la clínica. Por simplicidad, lo dejamos en
+    // 0 si no hay datos (puede mejorarse en una iteración futura).
+    let procesados = 0;
+    for (const [exerciseId, s] of stats.entries()) {
+      const dolorMedio =
+        s.dolorCuenta > 0
+          ? Math.round((s.dolorSuma / s.dolorCuenta) * 100) / 100
+          : undefined;
+
+      const existing = await ctx.db
+        .query("exerciseUsageRollup")
+        .withIndex("by_clinicId_anioMes", (q) =>
+          q.eq("clinicId", clinicId).eq("anioMes", targetAnioMes),
+        )
+        .filter((q) => q.eq(q.field("exerciseId"), exerciseId))
+        .unique();
+
+      const payload = {
+        clinicId,
+        exerciseId,
+        anioMes: targetAnioMes,
+        vecesPrescrito: 0,
+        vecesCompletado: s.completado,
+        vecesParcial: s.parcial,
+        dolorMedio,
+        dolorMax: s.dolorMax,
+        pacientesUnicos: s.pacientes.size,
+        actualizadoEn: Date.now(),
+      };
+      if (existing) {
+        await ctx.db.patch(existing._id, payload);
+      } else {
+        await ctx.db.insert("exerciseUsageRollup", payload);
+      }
+      procesados += 1;
+    }
+
+    const proxima = await siguienteClinica(ctx, clinicId);
+    if (!proxima) return { procesados };
+    const siguiente: CursorUsoEjercicios = {
+      clinicId: proxima,
+      execCursor: null,
+      acumulado: {},
     };
+    return { procesados, cursor: JSON.stringify(siguiente) };
   },
 });
 

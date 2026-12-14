@@ -93,7 +93,7 @@ reescribe una resuelta: se supera con otra.
 | S02 | [Borrado de cuenta: usuario por lotes](sesiones/S02-borrado-usuario-lotes.md)                | S01        | ✅ Completada · 2026-12-14 | Clínicas a purgar como primera fase (si no, la reasignación de propietario las salvaba); sin cursor: cada fase reconsulta por índice lo que le queda; `collectAndDeleteConvex` retirado |
 | S03 | [Borrado de cuenta: clínica por lotes](sesiones/S03-borrado-clinica-lotes.md)                | S02        | ✅ Completada · 2026-12-14 | Sin fase ni cursor de la clínica en `accountDeletions`: cada paso reconsulta lo que le queda y la clínica se borra solo al ver todo vacío; `purgeClinicForAccountDeletion` retirada |
 | S04 | [Cierre nocturno por lotes](sesiones/S04-cierre-nocturno.md)                                 | —          | ✅ Completada · 2026-12-14 | Deploy de Convex denegado por el clasificador de auto mode: queda al usuario |
-| S05 | [Alertas, recordatorios y sincronización](sesiones/S05-crons-resto.md)                       | —          | ⬜ Pendiente |       |
+| S05 | [Alertas, recordatorios y sincronización](sesiones/S05-crons-resto.md)                       | —          | ✅ Completada · 2026-12-14 | Clínicas por `by_id` sin `paginate` (uno por función) y cursor JSON con lo acumulado; deploy de Convex denegado por el clasificador: queda al usuario |
 | S06 | [Sesión de ejercicios sin pérdida de registros](sesiones/S06-sesion-sin-perdida.md)          | —          | ⬜ Pendiente |       |
 | S07 | [Cliente: suscripciones, guards y modo](sesiones/S07-cliente-suscripciones-guards.md)        | —          | ⬜ Pendiente |       |
 | S08 | [Cliente: arranque sin red y sesión nativa](sesiones/S08-cliente-arranque-sesion.md)         | —          | ⬜ Pendiente |       |
@@ -134,6 +134,9 @@ y deja de destruir historia clínica de otras clínicas. Se pierde: crons pagina
 - [ ] Desplegar Convex con el cierre nocturno por lotes y los reintentos del mantenimiento: `npm run convex:deploy` desde la raíz — el clasificador de auto mode denegó el deploy a Claude (S04)
 - [ ] Tras la primera noche con el deploy, revisar en el panel de Convex los logs de `nightly-session-close` (línea final con `cerradas=`, `pospuestas=`, `lotes=`, `clinicas=`) y de `[maintenance]` (ningún `ERROR` con `intento=3/3`) (S04)
 - [x] QA: cierre nocturno con más sesiones que el lote, pospuestas por TZ que no atascan al resto, un `recomputeClinic` por clínica, idempotencia al reejecutar y reintentos del orquestador — verificado por Claude (`convex-test`, `convex/sessions/nightlyClose.vitest.ts` y `convex/compliance/maintenance.vitest.ts`) (S04)
+- [ ] Desplegar Convex con alertas, recordatorios y uso de ejercicios por lotes y la guarda de la sync de Directus: `npm run convex:deploy` desde la raíz (el mismo deploy cubre S04) — el clasificador de auto mode denegó el deploy a Claude (S05)
+- [ ] QA: tras la primera noche con el deploy, revisar en el panel de Convex los logs de `[maintenance:alerts]` y `[maintenance:exerciseUsage]` (lotes sin `ERROR`), `[Push] Recordatorios diarios para N pacientes (M páginas)` a las 17:00 UTC y `[sync]` sin errores de «se aborta» (S05)
+- [x] QA: alertas diarias por lotes iguales a una pasada y sin duplicados al reejecutar; recordatorio paginado con un push por paciente; uso de ejercicios con una clínica mayor que el lote igual a una pasada; sync con respuesta vacía o < 50 % sin archivar ni borrar y con respuesta normal archivando — verificado por Claude (`convex-test`: `convex/alerts/dailyRules.vitest.ts`, `convex/push/reminders.vitest.ts`, `convex/snapshots/exerciseUsage.vitest.ts`, `convex/sync/guard.vitest.ts`) (S05)
 
 ## Reglas de actualización de este INDEX
 

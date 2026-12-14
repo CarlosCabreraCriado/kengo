@@ -1,3 +1,4 @@
+import { v } from "convex/values";
 import { internalAction } from "../_generated/server";
 import { internal } from "../_generated/api";
 import { Id } from "../_generated/dataModel";
@@ -22,31 +23,45 @@ const REMINDER_BODY =
  * dispositivos del paciente.
  */
 export const sendDailyPatientReminders = internalAction({
-  args: {},
-  handler: async (ctx): Promise<number> => {
-    const candidatos: Id<"users">[] = await ctx.runQuery(
-      internal.push.queries.getReminderCandidates,
-      {},
-    );
+  args: {
+    // Override para tests; por defecto `REMINDER_BATCH` de la query.
+    numItems: v.optional(v.number()),
+  },
+  handler: async (ctx, args): Promise<number> => {
+    // Los candidatos se piden por páginas de planes activos (cada página es
+    // una query acotada). Un paciente con planes en dos páginas sale dos
+    // veces: el `Set` garantiza un único push por paciente.
+    const enviados = new Set<Id<"users">>();
+    let cursor: string | undefined;
+    let paginas = 0;
+    do {
+      const res: { candidatos: Id<"users">[]; cursor?: string } =
+        await ctx.runQuery(internal.push.queries.getReminderCandidates, {
+          ...(cursor ? { cursor } : {}),
+          ...(args.numItems ? { numItems: args.numItems } : {}),
+        });
+      for (const userId of res.candidatos) {
+        if (enviados.has(userId)) continue;
+        await ctx.scheduler.runAfter(
+          enviados.size * 50,
+          internal.push.actions.sendPushToUser,
+          {
+            userId,
+            title: REMINDER_TITLE,
+            body: REMINDER_BODY,
+            data: { type: "daily_reminder" },
+            notificationKey: "dailyReminder",
+          },
+        );
+        enviados.add(userId);
+      }
+      cursor = res.cursor;
+      paginas += 1;
+    } while (cursor);
 
     console.log(
-      `[Push] Recordatorios diarios para ${candidatos.length} pacientes`,
+      `[Push] Recordatorios diarios para ${enviados.size} pacientes (${paginas} páginas)`,
     );
-
-    for (let i = 0; i < candidatos.length; i++) {
-      await ctx.scheduler.runAfter(
-        i * 50,
-        internal.push.actions.sendPushToUser,
-        {
-          userId: candidatos[i],
-          title: REMINDER_TITLE,
-          body: REMINDER_BODY,
-          data: { type: "daily_reminder" },
-          notificationKey: "dailyReminder",
-        },
-      );
-    }
-
-    return candidatos.length;
+    return enviados.size;
   },
 });

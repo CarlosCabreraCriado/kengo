@@ -231,7 +231,13 @@ export const sendPushToUser = internalAction({
         for (let intento = 0; ; intento++) {
           let res: Response;
           try {
-            res = await fetch(url, { method: "POST", headers, body });
+            res = await fetch(url, {
+              method: "POST",
+              headers,
+              body,
+              // Un FCM colgado no debe agotar el tiempo del action.
+              signal: AbortSignal.timeout(15_000),
+            });
           } catch (err) {
             console.error(
               `[Push] Error de red enviando a token ${t._id}:`,

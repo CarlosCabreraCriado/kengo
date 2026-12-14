@@ -52,6 +52,8 @@ async function directusGet<T>(path: string): Promise<T[]> {
   const fullUrl = `${url}${path}`;
   const r = await fetch(fullUrl, {
     headers: { Authorization: `Bearer ${token}` },
+    // Un Directus colgado no debe agotar el tiempo del action de sync.
+    signal: AbortSignal.timeout(30_000),
   });
   if (!r.ok) {
     const body = await r.text().catch(() => "");

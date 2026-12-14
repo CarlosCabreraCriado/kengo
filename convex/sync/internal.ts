@@ -287,11 +287,31 @@ export const upsertExerciseCategories = internalMutation({
 // Soft-delete por set difference
 // ============================================================================
 
+/**
+ * ¿El conjunto vivo que devuelve Directus es sospechoso de ser una respuesta
+ * rota (vacía o truncada)? Lo es si hay filas vinculadas en Convex y Directus
+ * devuelve 0 o menos de la mitad. En ese caso no se archiva ni se borra nada:
+ * un fallo de Directus no puede vaciar el catálogo.
+ */
+export function conjuntoVivoSospechoso(vivos: number, actuales: number): boolean {
+  if (actuales === 0) return false;
+  return vivos === 0 || vivos < actuales * 0.5;
+}
+
 export const archiveMissingExercises = internalMutation({
   args: { aliveDirectusIds: v.array(v.number()) },
   handler: async (ctx, args) => {
     const aliveSet = new Set(args.aliveDirectusIds);
     const all = await ctx.db.query("exercises").collect();
+
+    const vinculadosActivos = all.filter(
+      (ex) => ex.directusId != null && ex.archivado !== true,
+    ).length;
+    if (conjuntoVivoSospechoso(aliveSet.size, vinculadosActivos)) {
+      throw new Error(
+        `[sync] Directus devolvió ${aliveSet.size} ejercicios vivos frente a ${vinculadosActivos} no archivados: se aborta el archivado`,
+      );
+    }
 
     let archived = 0;
     for (const ex of all) {
@@ -313,6 +333,13 @@ export const removeMissingExerciseCategories = internalMutation({
   handler: async (ctx, args) => {
     const aliveSet = new Set(args.aliveDirectusIds);
     const all = await ctx.db.query("exerciseCategories").collect();
+
+    const vinculadas = all.filter((rel) => rel.directusId != null).length;
+    if (conjuntoVivoSospechoso(aliveSet.size, vinculadas)) {
+      throw new Error(
+        `[sync] Directus devolvió ${aliveSet.size} relaciones vivas frente a ${vinculadas} actuales: se aborta el borrado`,
+      );
+    }
 
     let removed = 0;
     for (const rel of all) {

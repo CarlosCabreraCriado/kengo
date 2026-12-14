@@ -197,6 +197,9 @@ function severidadInactividad(dias: number): "warn" | "alta" {
   return dias >= AS3_INACTIVIDAD_DIAS_ALTA ? "alta" : "warn";
 }
 
+/** Planes activos por lote de `runDailyAlertRules` (una transacción por lote). */
+export const ALERTS_BATCH = 100;
+
 /**
  * Reglas diarias de alertas. Invocada por el cron `daily-maintenance` una
  * vez al día. Genera alertas:
@@ -207,19 +210,40 @@ function severidadInactividad(dias: number): "warn" | "alta" {
  *  - Idempotencia: no se crea si ya hay una `pendiente` del mismo tipo.
  *  - Si la anterior fue revisada/descartada y la condición persiste, se
  *    recrea (visibilidad continua para el fisio).
+ *
+ * Por lotes: recorre los planes activos por páginas (`cursor`); el
+ * orquestador del mantenimiento la vuelve a invocar mientras devuelva
+ * `cursor`. Un par (paciente, clínica) repetido en dos páginas no duplica:
+ * `hayPendiente` ya ve la alerta insertada por el lote anterior.
  */
 export const runDailyAlertRules = internalMutation({
-  args: {},
-  handler: async (ctx): Promise<{ generadas: number; porTipo: Record<AlertaTipoDiaria, number> }> => {
+  args: {
+    cursor: v.optional(v.string()),
+    // Override para tests; por defecto `ALERTS_BATCH`.
+    numItems: v.optional(v.number()),
+  },
+  handler: async (
+    ctx,
+    args,
+  ): Promise<{
+    generadas: number;
+    porTipo: Record<AlertaTipoDiaria, number>;
+    cursor?: string;
+  }> => {
     const porTipo: Record<AlertaTipoDiaria, number> = {
       inactividad: 0,
     };
 
-    // Iterar pacientes con plan activo (universo de la regla).
-    const planesActivos = await ctx.db
+    // Iterar pacientes con plan activo (universo de la regla), por páginas.
+    const page = await ctx.db
       .query("plans")
       .withIndex("by_estado", (q) => q.eq("estado", "activo"))
-      .collect();
+      .paginate({
+        cursor: args.cursor ?? null,
+        numItems: args.numItems ?? ALERTS_BATCH,
+      });
+    const cursor = page.isDone ? undefined : page.continueCursor;
+    const planesActivos = page.page;
     // Universo por (paciente, clínica del plan): un paciente multiclínica se
     // evalúa en cada clínica donde tiene un plan activo, con el snapshot de
     // esa clínica. Los planes legados sin clinicId recaen en su primera
@@ -236,8 +260,8 @@ export const runDailyAlertRules = internalMutation({
     }
     const pacienteIds = new Set(planesActivos.map((p) => p.pacienteId));
     if (pares.size === 0) {
-      console.log("[alerts:daily] sin pacientes con plan activo");
-      return { generadas: 0, porTipo };
+      console.log("[alerts:daily] lote sin pacientes con plan activo");
+      return { generadas: 0, porTipo, cursor };
     }
 
     const fechaGeneracion = new Date().toISOString();
@@ -300,9 +324,10 @@ export const runDailyAlertRules = internalMutation({
     }
 
     console.log(
-      `[alerts:daily] pacientes=${pacienteIds.size} pares=${pares.size} generadas=${generadas} inactividad=${porTipo.inactividad}`,
+      `[alerts:daily] lote pacientes=${pacienteIds.size} pares=${pares.size} generadas=${generadas} inactividad=${porTipo.inactividad}` +
+        (cursor ? " (continúa)" : ""),
     );
-    return { generadas, porTipo };
+    return { generadas, porTipo, cursor };
   },
 });
 
