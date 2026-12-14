@@ -111,13 +111,16 @@ const PASOS: Record<
   Exclude<Fase, "externo">,
   (ctx: MutationCtx, d: Borrado, max: number) => Promise<Paso>
 > = {
-  // Una clínica por invocación: `_purgeClinic` aún no va por lotes (S03).
+  // La clínica en curso es la primera de la lista; se purga por lotes (S03)
+  // y sale de la lista cuando ya no existe. Sin cursor: la purga reconsulta
+  // lo que le queda a la clínica en cada paso.
   async clinicas(ctx, d, max) {
     const [clinicId, ...resto] = d.clinicasAPurgar;
     if (!clinicId) return { procesados: 0, terminado: true };
-    await purgarClinicaDelPropietario(ctx, clinicId, d.userId);
+    const paso = await purgarClinicaDelPropietario(ctx, clinicId, d.userId, max);
+    if (!paso.terminado) return { procesados: paso.procesados, terminado: false };
     await ctx.db.patch(d._id, { clinicasAPurgar: resto });
-    return { procesados: max, terminado: resto.length === 0 };
+    return { procesados: paso.procesados, terminado: resto.length === 0 };
   },
 
   // `createdBy`/`ownerUserId` de clínicas que siguen vivas (vía de soporte o

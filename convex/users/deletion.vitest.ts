@@ -7,6 +7,9 @@
  *   - D5: el borrado se rechaza en una sesión de impersonación.
  *
  * Borrado por lotes (S02): fases acotadas, reanudación por el cron y D11.
+ *
+ * Purga de clínica por lotes (S03): la clínica del propietario único se borra
+ * en pasos acotados, también desde la vía de soporte.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, components, internal } from "../_generated/api";
@@ -615,5 +618,320 @@ describe("borrado de cuenta por lotes (S02)", () => {
     await t.run(async (ctx) => {
       expect(await ctx.db.query("accountDeletions").collect()).toHaveLength(1);
     });
+  });
+});
+
+describe("purga de clínica por lotes (S03)", () => {
+  /**
+   * Propietario único de una clínica con más documentos que el lote en varias
+   * tablas (planExercises, ejecuciones, mensajes, routineExercises).
+   */
+  async function clinicaVoluminosa(t: T, owner?: Doc<"users">) {
+    const propietario = owner ?? (await crearUsuario(t));
+    const clinica = await crearClinica(t, propietario);
+    await crearMembresia(t, propietario, clinica, "admin");
+    const paciente = await crearUsuario(t);
+    await crearMembresia(t, paciente, clinica, "paciente");
+    const { planId, planExerciseId, sessionId } = await crearActividad(
+      t,
+      clinica._id,
+      propietario._id,
+      paciente._id,
+    );
+    await conTriggers(t, async (ctx) => {
+      const exerciseId = (await ctx.db.get(planExerciseId))!.exerciseId;
+      for (let i = 0; i < 250; i++) {
+        await ctx.db.insert("planExercises", { planId, exerciseId, sort: i + 1 });
+      }
+      for (let i = 0; i < 450; i++) {
+        await ctx.db.insert("exerciseExecutions", {
+          sessionId,
+          planExerciseId,
+          pacienteId: paciente._id,
+          planId,
+          clinicId: clinica._id,
+          fecha: "2026-12-01",
+          fechaHora: "2026-12-01T10:05:00.000Z",
+          completado: true,
+        });
+      }
+      const conversationId = await ctx.db.insert("conversations", {
+        pacienteId: paciente._id,
+        fisioId: propietario._id,
+        clinicId: clinica._id,
+        pacienteUnreadCount: 0,
+        fisioUnreadCount: 0,
+      });
+      for (let i = 0; i < 260; i++) {
+        await ctx.db.insert("messages", {
+          conversationId,
+          senderId: paciente._id,
+          text: `m${i}`,
+        });
+      }
+      const routineId = await ctx.db.insert("routines", {
+        nombre: "Rutina",
+        autorId: propietario._id,
+        visibilidad: "clinica",
+        clinicId: clinica._id,
+      });
+      for (let i = 0; i < 210; i++) {
+        await ctx.db.insert("routineExercises", { routineId, exerciseId, sort: i });
+      }
+      await ctx.db.insert("clinicMetricsSnapshot", {
+        clinicId: clinica._id,
+        ventana: "7d",
+        pacientesActivos: 1,
+        adherenciaPromedio: 1,
+        sesionesUltimos7d: 1,
+        alertasPendientes: 0,
+        actualizadoEn: 1,
+      });
+    });
+    return { owner: propietario, clinica, paciente };
+  }
+
+  /** Filas que quedan de la clínica en las tablas que se purgan. */
+  async function restosClinica(t: T, clinicId: Id<"clinics">) {
+    return await t.run(async (ctx) => ({
+      clinica: await ctx.db.get(clinicId),
+      planes: (
+        await ctx.db
+          .query("plans")
+          .withIndex("by_clinicId_estado", (q) => q.eq("clinicId", clinicId))
+          .collect()
+      ).length,
+      sesiones: (
+        await ctx.db
+          .query("sessions")
+          .withIndex("by_clinicId_fecha", (q) => q.eq("clinicId", clinicId))
+          .collect()
+      ).length,
+      ejecuciones: (
+        await ctx.db
+          .query("exerciseExecutions")
+          .withIndex("by_clinicId_fecha", (q) => q.eq("clinicId", clinicId))
+          .collect()
+      ).length,
+      conversaciones: (
+        await ctx.db
+          .query("conversations")
+          .withIndex("by_clinicId", (q) => q.eq("clinicId", clinicId))
+          .collect()
+      ).length,
+      rutinas: (
+        await ctx.db
+          .query("routines")
+          .withIndex("by_clinicId", (q) => q.eq("clinicId", clinicId))
+          .collect()
+      ).length,
+      membresias: (
+        await ctx.db
+          .query("clinicMemberships")
+          .withIndex("by_clinicId", (q) => q.eq("clinicId", clinicId))
+          .collect()
+      ).length,
+      metricas: (
+        await ctx.db
+          .query("clinicMetricsSnapshot")
+          .withIndex("by_clinicId_ventana", (q) => q.eq("clinicId", clinicId))
+          .collect()
+      ).length,
+    }));
+  }
+
+  const VACIA = {
+    clinica: null,
+    planes: 0,
+    sesiones: 0,
+    ejecuciones: 0,
+    conversaciones: 0,
+    rutinas: 0,
+    membresias: 0,
+    metricas: 0,
+  };
+
+  /** Filas huérfanas de hijos (sin padre): deben quedar a cero. */
+  async function hijosRestantes(t: T) {
+    return await t.run(async (ctx) => ({
+      planExercises: (await ctx.db.query("planExercises").collect()).length,
+      mensajes: (await ctx.db.query("messages").collect()).length,
+      routineExercises: (await ctx.db.query("routineExercises").collect()).length,
+    }));
+  }
+
+  it("borrar al propietario único de una clínica grande la purga entera por lotes", async () => {
+    const t = crearT();
+    const { owner, clinica, paciente } = await clinicaVoluminosa(t);
+
+    const deletionId = await borrarUsuario(t, owner._id, [clinica._id]);
+
+    expect(await restosClinica(t, clinica._id)).toEqual(VACIA);
+    expect(await hijosRestantes(t)).toEqual({
+      planExercises: 0,
+      mensajes: 0,
+      routineExercises: 0,
+    });
+    expect(await contadores(t, clinica._id, paciente._id)).toEqual({
+      sesiones: 0,
+      planesActivos: 0,
+      ejecucionesConDolor: 0,
+      pacientesActivos: 0,
+    });
+    await t.run(async (ctx) => {
+      const borrado = await ctx.db.get(deletionId);
+      expect(borrado?.terminadoEn).toBeDefined();
+      expect(borrado?.clinicasAPurgar).toEqual([]);
+      // El paciente sigue existiendo: solo pierde la clínica.
+      expect(await ctx.db.get(paciente._id)).not.toBeNull();
+      // Ninguna invocación toca más de un lote: hicieron falta varias.
+      const fases = (
+        await ctx.db.system.query("_scheduled_functions").collect()
+      ).filter((f) => f.name.includes("runPhase"));
+      expect(fases.length).toBeGreaterThanOrEqual(
+        Math.ceil((250 + 450 + 260 + 210) / LOTE),
+      );
+    });
+  });
+
+  it("una purga cortada a mitad se reanuda con el cron y recoge lo creado entretanto", async () => {
+    const t = crearT();
+    const { owner, clinica, paciente } = await clinicaVoluminosa(t);
+
+    const deletionId = await t.mutation(
+      internal.users.deletionPhases.startAccountDeletion,
+      { userId: owner._id, clinicasAPurgar: [clinica._id] },
+    );
+    await cortarCadena(t);
+    await t.mutation(internal.users.deletionPhases.runPhase, { deletionId });
+    await cortarCadena(t);
+
+    const aMitad = await restosClinica(t, clinica._id);
+    expect(aMitad.clinica).not.toBeNull();
+    expect(aMitad.ejecuciones).toBeGreaterThan(0);
+
+    // El paciente sigue entrando y registra otra sesión entre dos pasos.
+    await conTriggers(t, async (ctx) => {
+      await ctx.db.insert("sessions", {
+        pacienteId: paciente._id,
+        clinicId: clinica._id,
+        fecha: "2026-12-14",
+        fechaInicio: "2026-12-14T10:00:00.000Z",
+        estado: "completada",
+        planIds: [],
+      });
+    });
+
+    await t.run(async (ctx) => {
+      await ctx.db.patch(deletionId, { ultimoAvanceEn: 0 });
+    });
+    await t.mutation(internal.users.deletionPhases.resumeStalledDeletions, {});
+    await drenar(t);
+
+    expect(await restosClinica(t, clinica._id)).toEqual(VACIA);
+    expect(await hijosRestantes(t)).toEqual({
+      planExercises: 0,
+      mensajes: 0,
+      routineExercises: 0,
+    });
+    expect((await contadores(t, clinica._id, paciente._id)).sesiones).toBe(0);
+    await t.run(async (ctx) => {
+      const borrado = await ctx.db.get(deletionId);
+      expect(borrado?.reanudaciones).toBe(1);
+      expect(borrado?.terminadoEn).toBeDefined();
+    });
+  });
+
+  it("otra clínica del mismo propietario con más miembros no se toca", async () => {
+    const t = crearT();
+    const { owner, clinica } = await clinicaVoluminosa(t);
+    const otra = await crearClinica(t, owner);
+    await crearMembresia(t, owner, otra, "admin");
+    const admin = await crearUsuario(t);
+    await crearMembresia(t, admin, otra, "admin");
+    const paciente = await crearUsuario(t);
+    await crearMembresia(t, paciente, otra, "paciente");
+    const { planId, sessionId } = await crearActividad(
+      t,
+      otra._id,
+      admin._id,
+      paciente._id,
+    );
+
+    await borrarUsuario(t, owner._id, [clinica._id]);
+
+    expect(await restosClinica(t, clinica._id)).toEqual(VACIA);
+    await t.run(async (ctx) => {
+      const viva = await ctx.db.get(otra._id);
+      expect(viva).not.toBeNull();
+      expect(viva?.ownerUserId).toBe(admin._id);
+      expect(await ctx.db.get(planId)).not.toBeNull();
+      expect(await ctx.db.get(sessionId)).not.toBeNull();
+    });
+    const c = await contadores(t, otra._id, paciente._id);
+    expect(c.planesActivos).toBe(1);
+    expect(c.sesiones).toBe(1);
+    expect(c.pacientesActivos).toBe(1);
+  });
+
+  it("la vía de soporte valida el nombre, simula sin tocar y purga por lotes", async () => {
+    const t = crearT();
+    const { clinica } = await clinicaVoluminosa(t);
+    const run = internal.migrations.deleteClinicCascade.run;
+
+    await expect(
+      t.mutation(run, { clinicId: clinica._id, confirmName: "Otra", apply: true }),
+    ).rejects.toThrow(/NAME_MISMATCH|no coincide/);
+
+    const simulado = await t.mutation(run, {
+      clinicId: clinica._id,
+      confirmName: clinica.nombre,
+    });
+    expect(simulado.applied).toBe(false);
+    await drenar(t);
+    expect((await restosClinica(t, clinica._id)).clinica).not.toBeNull();
+
+    const aplicado = await t.mutation(run, {
+      clinicId: clinica._id,
+      confirmName: clinica.nombre,
+      apply: true,
+    });
+    expect(aplicado.applied).toBe(true);
+    await drenar(t);
+    expect(await restosClinica(t, clinica._id)).toEqual(VACIA);
+    await t.run(async (ctx) => {
+      const lotes = (
+        await ctx.db.system.query("_scheduled_functions").collect()
+      ).filter((f) => f.name.includes("purgeClinicBatch"));
+      expect(lotes.length).toBeGreaterThan(1);
+    });
+  });
+
+  it("inspectHuerfanosClinica lista métricas de clínicas que ya no existen", async () => {
+    const t = crearT();
+    const viva = await crearClinica(t);
+    const muerta = await crearClinica(t);
+    await t.run(async (ctx) => {
+      for (const clinicId of [viva._id, muerta._id]) {
+        await ctx.db.insert("clinicMetricsSnapshot", {
+          clinicId,
+          ventana: "7d",
+          pacientesActivos: 0,
+          adherenciaPromedio: 0,
+          sesionesUltimos7d: 0,
+          alertasPendientes: 0,
+          actualizadoEn: 1,
+        });
+      }
+      await ctx.db.delete(muerta._id);
+    });
+    const res = await t.query(
+      internal.migrations.inspectHuerfanosClinica.inspect,
+      { cursor: null },
+    );
+    expect(res.revisados).toBe(2);
+    expect(res.clinicMetricsSnapshot.map((s) => s.clinicId)).toEqual([muerta._id]);
+    expect(res.plansByClinicActive).toEqual([]);
+    expect(res.isDone).toBe(true);
   });
 });

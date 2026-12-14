@@ -775,10 +775,11 @@ export { _deletePatientSnapshotsForClinic };
 /**
  * Variante "clínica entera" del helper anterior: purga TODOS los
  * `patientMetricsSnapshot` de una clínica junto con sus entradas en los
- * 3 DirectAggregates particionados por `(clinicId, ventana)`.
+ * 3 DirectAggregates particionados por `(clinicId, ventana)`, como mucho
+ * `max` por llamada.
  *
- * Pensado para invocarse desde `migrations/deleteClinicCascade.run` antes
- * del borrado masivo de la tabla, para no dejar entradas huérfanas en los
+ * Pensado para invocarse desde `migrations/deleteClinicCascade.purgeClinicStep`
+ * en lugar de borrar la tabla a pelo, para no dejar entradas huérfanas en los
  * aggregates (mismo bug que `clinicMemberships.remove` antes de la
  * cascada).
  *
@@ -791,13 +792,16 @@ export { _deletePatientSnapshotsForClinic };
 async function _deleteAllPatientSnapshotsForClinic(
   ctx: MutationCtx,
   clinicId: Id<"clinics">,
+  max: number,
 ): Promise<{ deletedSnapshots: number }> {
+  // Acotado a `max`: la purga por lotes de la clínica la llama hasta que
+  // devuelve 0 (plan `prelanzamiento`, S03).
   const snaps = await ctx.db
     .query("patientMetricsSnapshot")
     .withIndex("by_clinicId_ventana_riskScore", (q) =>
       q.eq("clinicId", clinicId),
     )
-    .collect();
+    .take(max);
 
   for (const snap of snaps) {
     const dirNS: [Id<"clinics">, Ventana] = [clinicId, snap.ventana];

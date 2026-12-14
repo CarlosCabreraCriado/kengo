@@ -34,7 +34,8 @@
  * propiedad) y `consents` (prueba de consentimiento, art. 7.1 RGPD).
  *
  * Usa `internalMutation` con triggers: borrar `plans`, `sessions` y
- * `exerciseExecutions` mantiene al día sus agregados.
+ * `exerciseExecutions` mantiene al día sus agregados. La purga va por lotes
+ * (`purgeClinicStep`): ninguna transacción toca un conjunto sin límite.
  *
  * NO se tocan tablas que viven por usuario (`pushTokens`, `accessTokens`,
  * `recoveryCodes`, `verificationCodes`, `exerciseFavorites`) ni `users`.
@@ -54,13 +55,16 @@
  *      run run { "clinicId": "jx7cf1zmy37gatpr3sd4d6wd7d85fxa1",
  *                "confirmName": "Clinica de prueba",
  *                "apply": true }
+ *      → Programa `purgeClinicBatch`, que borra por lotes de `LOTE_CLINICA`
+ *        documentos (plan `prelanzamiento`, S03) hasta borrar la clínica.
  */
 
 import { ConvexError, v } from "convex/values";
 import { internalQuery } from "../_generated/server";
 import { internalMutation } from "../_helpers/mutationWithTriggers";
-import { Id } from "../_generated/dataModel";
-import { MutationCtx, QueryCtx } from "../_generated/server";
+import { internal } from "../_generated/api";
+import type { Id, TableNames } from "../_generated/dataModel";
+import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { _deleteAllPatientSnapshotsForClinic } from "../snapshots/internal";
 import { patientsWithActivePlanByClinic } from "../aggregates/patientsWithActivePlanByClinic";
 
@@ -262,6 +266,11 @@ export const inspect = internalQuery({
  *
  * Requiere `confirmName` coincidente con `clinic.nombre` para evitar
  * borrados por confusión de id.
+ *
+ * Con `apply === true` no borra en esta transacción: programa
+ * `purgeClinicBatch`, que avanza por lotes hasta borrar el documento
+ * `clinics`. El recuento solo se hace en el dry-run (es una lectura sin
+ * límite, como `inspect`).
  */
 export const run = internalMutation({
   args: {
@@ -284,9 +293,8 @@ export const run = internalMutation({
       });
     }
 
-    const counts = await recolectarCounts(ctx, clinicId);
-
     if (!apply) {
+      const counts = await recolectarCounts(ctx, clinicId);
       console.log(
         `[deleteClinicCascade DRY-RUN] clinic="${clinic.nombre}" (${clinicId}) counts:`,
         JSON.stringify(counts),
@@ -294,207 +302,228 @@ export const run = internalMutation({
       return { applied: false as const, clinicId, nombre: clinic.nombre, counts };
     }
 
-    await _purgeClinic(ctx, clinicId);
-
+    await ctx.scheduler.runAfter(0, internal.migrations.deleteClinicCascade.purgeClinicBatch, {
+      clinicId,
+    });
     console.log(
-      `[deleteClinicCascade APPLIED] clinic="${clinic.nombre}" (${clinicId}) counts:`,
-      JSON.stringify(counts),
+      `[deleteClinicCascade APPLIED] clinic="${clinic.nombre}" (${clinicId}): purga por lotes programada`,
     );
-
-    return { applied: true as const, clinicId, nombre: clinic.nombre, counts };
+    return { applied: true as const, clinicId, nombre: clinic.nombre };
   },
 });
 
+/** Documentos que toca como mucho cada invocación de `purgeClinicBatch`. */
+export const LOTE_CLINICA = 200;
+
 /**
- * Fase destructiva de la cascada, aislada para poder reutilizarla.
+ * Un lote de la purga de soporte (`run`): avanza y se reprograma hasta que el
+ * documento `clinics` desaparece. Si una invocación falla, se relanza `run`
+ * (o esta misma) y sigue por donde iba: cada fase reconsulta lo que le queda.
+ */
+export const purgeClinicBatch = internalMutation({
+  args: { clinicId: v.id("clinics") },
+  handler: async (ctx, { clinicId }) => {
+    if (!(await ctx.db.get(clinicId))) return;
+    const paso = await purgeClinicStep(ctx, clinicId, LOTE_CLINICA);
+    if (!paso.terminado) {
+      await ctx.scheduler.runAfter(
+        0,
+        internal.migrations.deleteClinicCascade.purgeClinicBatch,
+        { clinicId },
+      );
+    }
+  },
+});
+
+// --- purga por lotes ---------------------------------------------------------
+
+type FasePurga = (
+  ctx: MutationCtx,
+  clinicId: Id<"clinics">,
+  max: number,
+) => Promise<number>;
+
+/**
+ * Fases de la purga, en orden: hijos primero, padre al final. Cada una procesa
+ * como mucho `max` documentos de lo que le queda y devuelve cuántos ha
+ * procesado; 0 significa que la fase está vacía. Todas borran lo que tocan,
+ * así que basta reconsultar el índice: no hace falta cursor.
+ *
+ * Usa `internalMutation` con triggers: borrar `plans`, `sessions` y
+ * `exerciseExecutions` mantiene al día sus agregados.
+ */
+const FASES_PURGA: FasePurga[] = [
+  // plans → planExercises
+  async (ctx, clinicId, max) => {
+    const plan = await ctx.db
+      .query("plans")
+      .withIndex("by_clinicId_estado", (q) => q.eq("clinicId", clinicId))
+      .first();
+    if (!plan) return 0;
+    const hijos = await ctx.db
+      .query("planExercises")
+      .withIndex("by_planId", (q) => q.eq("planId", plan._id))
+      .take(max);
+    return borrarPadreConHijos(ctx, plan._id, hijos, max);
+  },
+  // sessions → exerciseExecutions
+  async (ctx, clinicId, max) => {
+    const sesion = await ctx.db
+      .query("sessions")
+      .withIndex("by_clinicId_fecha", (q) => q.eq("clinicId", clinicId))
+      .first();
+    if (!sesion) return 0;
+    const hijos = await ctx.db
+      .query("exerciseExecutions")
+      .withIndex("by_sessionId", (q) => q.eq("sessionId", sesion._id))
+      .take(max);
+    return borrarPadreConHijos(ctx, sesion._id, hijos, max);
+  },
+  // exerciseExecutions: defensa en profundidad por referencias directas.
+  porIndice("exerciseExecutions", "by_clinicId_fecha"),
+  porIndice("dailyPatientRollup", "by_clinicId_fecha"),
+  porIndice("weeklyPatientRollup", "by_clinicId"),
+  porIndice("monthlyPatientRollup", "by_clinicId"),
+  // Agregado directo (sin trigger) de pacientes con plan en curso: se vacía
+  // el namespace entero. `clear` es acotado (programa el borrado de nodos);
+  // solo se llama si queda algo, para no recrear el árbol en cada lote.
+  async (ctx, clinicId) => {
+    const n = await patientsWithActivePlanByClinic.count(ctx, {
+      namespace: clinicId,
+    });
+    if (n === 0) return 0;
+    await patientsWithActivePlanByClinic.clear(ctx, { namespace: clinicId });
+    return 1;
+  },
+  // patientMetricsSnapshot junto con sus entradas en los 3 DirectAggregates
+  // particionados por (clinicId, ventana).
+  async (ctx, clinicId, max) =>
+    (await _deleteAllPatientSnapshotsForClinic(ctx, clinicId, max))
+      .deletedSnapshots,
+  porIndice("clinicMetricsSnapshot", "by_clinicId_ventana"),
+  porIndice("exerciseUsageRollup", "by_clinicId_anioMes"),
+  porIndice("physioAlerts", "by_clinicId_estado"),
+  porIndice("accessCodes", "by_clinicId"),
+  porIndice("assignments", "by_clinicId"),
+  // conversations → messages
+  async (ctx, clinicId, max) => {
+    const conv = await ctx.db
+      .query("conversations")
+      .withIndex("by_clinicId", (q) => q.eq("clinicId", clinicId))
+      .first();
+    if (!conv) return 0;
+    const hijos = await ctx.db
+      .query("messages")
+      .withIndex("by_conversationId", (q) => q.eq("conversationId", conv._id))
+      .take(max);
+    return borrarPadreConHijos(ctx, conv._id, hijos, max);
+  },
+  // routines → routineExercises
+  async (ctx, clinicId, max) => {
+    const rutina = await ctx.db
+      .query("routines")
+      .withIndex("by_clinicId", (q) => q.eq("clinicId", clinicId))
+      .first();
+    if (!rutina) return 0;
+    const hijos = await ctx.db
+      .query("routineExercises")
+      .withIndex("by_routineId", (q) => q.eq("routineId", rutina._id))
+      .take(max);
+    return borrarPadreConHijos(ctx, rutina._id, hijos, max);
+  },
+  porIndice("stripeWebhookEvents", "by_clinicId_createdMs"),
+  porIndice("clinicMemberships", "by_clinicId"),
+  porIndice("clinicFiles", "by_clinicId"),
+  porIndice("clinicBilling", "by_clinicId"),
+  porIndice("clinicPaymentMethods", "by_clinicId"),
+  // `clinicOwnershipAudit` NO se borra: es la auditoría de los cambios de
+  // propiedad y debe sobrevivir a la clínica. `consents` tampoco.
+];
+
+/**
+ * Un paso de la purga de una clínica: procesa como mucho `max` documentos y
+ * dice si ha terminado.
  *
  * La usan dos caminos con validaciones muy distintas:
- *   - `run` (mantenimiento): confirma el nombre exacto de la clínica.
- *   - el borrado de cuenta (`users/deletionActions.ts`): el propietario cierra
- *     sus clínicas como parte de eliminar su cuenta, requisito de la guideline
- *     5.1.1(v) de Apple.
+ *   - `run` / `purgeClinicBatch` (mantenimiento): confirma el nombre exacto.
+ *   - el borrado de cuenta (`users/deletionPhases.ts`, fase `clinicas`): el
+ *     propietario cierra sus clínicas al eliminar su cuenta (guideline
+ *     5.1.1(v) de Apple); revalida la propiedad en cada paso.
+ *
+ * Sin estado entre pasos: cada invocación recorre las fases desde el
+ * principio saltando las vacías. El documento `clinics` solo se borra en la
+ * transacción que ha visto todas las fases vacías, así que lo que se cree en
+ * la clínica entre dos pasos (un paciente que sigue entrando) también se
+ * purga, sin bloquear a nadie.
  *
  * No valida nada por sí misma ni cancela la suscripción de Stripe: eso es
  * responsabilidad del caller.
  */
-export async function _purgeClinic(
+export async function purgeClinicStep(
   ctx: MutationCtx,
   clinicId: Id<"clinics">,
-): Promise<void> {
-  // === FASE DESTRUCTIVA ===
-  // Orden: hijos primero, padre al final. Para tablas con sub-hijos
-  // (plans→planExercises, sessions→exerciseExecutions, routines→
-  // routineExercises, conversations→messages) borramos por dentro.
-
-  await borrarPlanesYEjercicios(ctx, clinicId);
-  await borrarSesionesYEjecuciones(ctx, clinicId);
-  // exerciseExecutions: defensa en profundidad por si quedó alguno
-  // huérfano (sesión borrada en paso anterior limpiaría los suyos, pero
-  // este barrido cubre referencias directas por clinicId).
-  await borrarPorIndice(
-    ctx,
-    "exerciseExecutions",
-    "by_clinicId_fecha",
-    clinicId,
-  );
-  await borrarPorIndice(
-    ctx,
-    "dailyPatientRollup",
-    "by_clinicId_fecha",
-    clinicId,
-  );
-  await borrarPorIndice(ctx, "weeklyPatientRollup", "by_clinicId", clinicId);
-  await borrarPorIndice(ctx, "monthlyPatientRollup", "by_clinicId", clinicId);
-  // Agregado directo (sin trigger) de pacientes con plan en curso: se vacía
-  // el namespace de la clínica entero.
-  await patientsWithActivePlanByClinic.clear(ctx, { namespace: clinicId });
-  // patientMetricsSnapshot: purgamos también las entradas en los 3
-  // DirectAggregates particionados por (clinicId, ventana). Sin esta pasada
-  // el borrado masivo dejaba aggregates con `id == pacienteId` apuntando a
-  // snapshots inexistentes (basura permanente en el componente, aunque el
-  // namespace incluyera el clinicId muerto).
-  await _deleteAllPatientSnapshotsForClinic(ctx, clinicId);
-  await borrarPorIndice(
-    ctx,
-    "clinicMetricsSnapshot",
-    "by_clinicId_ventana",
-    clinicId,
-  );
-  await borrarPorIndice(
-    ctx,
-    "exerciseUsageRollup",
-    "by_clinicId_anioMes",
-    clinicId,
-  );
-  await borrarPorIndice(ctx, "physioAlerts", "by_clinicId_estado", clinicId);
-  await borrarPorIndice(ctx, "accessCodes", "by_clinicId", clinicId);
-  await borrarPorIndice(ctx, "assignments", "by_clinicId", clinicId);
-  await borrarConversacionesYMensajes(ctx, clinicId);
-  await borrarRutinasYEjercicios(ctx, clinicId);
-  await borrarPorIndice(
-    ctx,
-    "stripeWebhookEvents",
-    "by_clinicId_createdMs",
-    clinicId,
-  );
-  await borrarPorIndice(ctx, "clinicMemberships", "by_clinicId", clinicId);
-  await borrarPorIndice(ctx, "clinicFiles", "by_clinicId", clinicId);
-  await borrarPorIndice(ctx, "clinicBilling", "by_clinicId", clinicId);
-  await borrarPorIndice(ctx, "clinicPaymentMethods", "by_clinicId", clinicId);
-  // `clinicOwnershipAudit` NO se borra: es la auditoría de los cambios de
-  // propiedad y debe sobrevivir a la clínica.
-
-  await ctx.db.delete(clinicId);
+  max: number,
+): Promise<{ procesados: number; terminado: boolean }> {
+  let restante = max;
+  for (const fase of FASES_PURGA) {
+    while (restante > 0) {
+      const n = await fase(ctx, clinicId, restante);
+      if (n === 0) break;
+      restante -= n;
+    }
+    if (restante <= 0) return { procesados: max, terminado: false };
+  }
+  if (await ctx.db.get(clinicId)) await ctx.db.delete(clinicId);
+  return { procesados: max - restante + 1, terminado: true };
 }
 
 // --- helpers ---------------------------------------------------------------
 
-async function borrarPorIndice(
-  ctx: MutationCtx,
-  // Aceptamos cualquier nombre de tabla del esquema, pero como esta función
-  // es interna del archivo no necesitamos un tipo más fuerte: el caller ya
-  // pasa nombres conocidos.
-  table:
-    | "exerciseExecutions"
-    | "dailyPatientRollup"
-    | "weeklyPatientRollup"
-    | "monthlyPatientRollup"
-    | "clinicPaymentMethods"
-    | "clinicMetricsSnapshot"
-    | "exerciseUsageRollup"
-    | "physioAlerts"
-    | "accessCodes"
-    | "assignments"
-    | "clinicMemberships"
-    | "clinicFiles"
-    | "clinicBilling"
-    | "stripeWebhookEvents",
-  indexName: string,
-  clinicId: Id<"clinics">,
-): Promise<void> {
-  // `q.eq` con un solo campo del índice basta para iterar todas las filas
-  // de esa clínica.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const docs = await (ctx.db.query(table) as any)
-    .withIndex(indexName, (q: { eq: (f: string, v: unknown) => unknown }) =>
-      q.eq("clinicId", clinicId),
-    )
-    .collect();
-  for (const d of docs as Array<{ _id: Id<"_storage"> }>) {
-    // El tipo `_id` real corresponde a la tabla; el cast a `_storage` es solo
-    // para satisfacer el firmador. `ctx.db.delete` acepta cualquier `Id<T>`.
-    await ctx.db.delete(d._id as unknown as Id<"clinics">);
-  }
+type TablaPorClinica =
+  | "exerciseExecutions"
+  | "dailyPatientRollup"
+  | "weeklyPatientRollup"
+  | "monthlyPatientRollup"
+  | "clinicPaymentMethods"
+  | "clinicMetricsSnapshot"
+  | "exerciseUsageRollup"
+  | "physioAlerts"
+  | "accessCodes"
+  | "assignments"
+  | "clinicMemberships"
+  | "clinicFiles"
+  | "clinicBilling"
+  | "stripeWebhookEvents";
+
+/** Fase que borra hasta `max` filas de `table` de la clínica por su índice. */
+function porIndice(table: TablaPorClinica, indexName: string): FasePurga {
+  return async (ctx, clinicId, max) => {
+    // `q.eq` con el primer campo del índice basta para iterar todas las filas
+    // de esa clínica.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const docs = await (ctx.db.query(table) as any)
+      .withIndex(indexName, (q: { eq: (f: string, v: unknown) => unknown }) =>
+        q.eq("clinicId", clinicId),
+      )
+      .take(max);
+    for (const d of docs as Array<{ _id: Id<TableNames> }>) {
+      await ctx.db.delete(d._id);
+    }
+    return docs.length;
+  };
 }
 
-async function borrarPlanesYEjercicios(
+/** Borra un lote de hijos y, si con él se vacía, el padre. */
+async function borrarPadreConHijos(
   ctx: MutationCtx,
-  clinicId: Id<"clinics">,
-): Promise<void> {
-  const plans = await ctx.db
-    .query("plans")
-    .withIndex("by_clinicId_estado", (q) => q.eq("clinicId", clinicId))
-    .collect();
-  for (const plan of plans) {
-    const exercises = await ctx.db
-      .query("planExercises")
-      .withIndex("by_planId", (q) => q.eq("planId", plan._id))
-      .collect();
-    for (const ex of exercises) await ctx.db.delete(ex._id);
-    await ctx.db.delete(plan._id);
+  padreId: Id<TableNames>,
+  hijos: Array<{ _id: Id<TableNames> }>,
+  max: number,
+): Promise<number> {
+  for (const h of hijos) await ctx.db.delete(h._id);
+  if (hijos.length < max) {
+    await ctx.db.delete(padreId);
+    return hijos.length + 1;
   }
-}
-
-async function borrarSesionesYEjecuciones(
-  ctx: MutationCtx,
-  clinicId: Id<"clinics">,
-): Promise<void> {
-  const sessions = await ctx.db
-    .query("sessions")
-    .withIndex("by_clinicId_fecha", (q) => q.eq("clinicId", clinicId))
-    .collect();
-  for (const s of sessions) {
-    const executions = await ctx.db
-      .query("exerciseExecutions")
-      .withIndex("by_sessionId", (q) => q.eq("sessionId", s._id))
-      .collect();
-    for (const e of executions) await ctx.db.delete(e._id);
-    await ctx.db.delete(s._id);
-  }
-}
-
-async function borrarConversacionesYMensajes(
-  ctx: MutationCtx,
-  clinicId: Id<"clinics">,
-): Promise<void> {
-  const conversations = await ctx.db
-    .query("conversations")
-    .withIndex("by_clinicId", (q) => q.eq("clinicId", clinicId))
-    .collect();
-  for (const c of conversations) {
-    const messages = await ctx.db
-      .query("messages")
-      .withIndex("by_conversationId", (q) => q.eq("conversationId", c._id))
-      .collect();
-    for (const m of messages) await ctx.db.delete(m._id);
-    await ctx.db.delete(c._id);
-  }
-}
-
-async function borrarRutinasYEjercicios(
-  ctx: MutationCtx,
-  clinicId: Id<"clinics">,
-): Promise<void> {
-  const routines = await ctx.db
-    .query("routines")
-    .withIndex("by_clinicId", (q) => q.eq("clinicId", clinicId))
-    .collect();
-  for (const r of routines) {
-    const exercises = await ctx.db
-      .query("routineExercises")
-      .withIndex("by_routineId", (q) => q.eq("routineId", r._id))
-      .collect();
-    for (const ex of exercises) await ctx.db.delete(ex._id);
-    await ctx.db.delete(r._id);
-  }
+  return hijos.length;
 }

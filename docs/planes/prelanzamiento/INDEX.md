@@ -91,7 +91,7 @@ reescribe una resuelta: se supera con otra.
 | --- | -------------------------------------------------------------------------------------------- | ---------- | ------------ | ----- |
 | S01 | [Borrado de cuenta: reglas correctas](sesiones/S01-borrado-reglas.md)                        | —          | ✅ Completada · 2026-12-14 | `_purgeClinic` deja de borrar `clinicOwnershipAudit` (regla de la sesión) |
 | S02 | [Borrado de cuenta: usuario por lotes](sesiones/S02-borrado-usuario-lotes.md)                | S01        | ✅ Completada · 2026-12-14 | Clínicas a purgar como primera fase (si no, la reasignación de propietario las salvaba); sin cursor: cada fase reconsulta por índice lo que le queda; `collectAndDeleteConvex` retirado |
-| S03 | [Borrado de cuenta: clínica por lotes](sesiones/S03-borrado-clinica-lotes.md)                | S02        | ⬜ Pendiente |       |
+| S03 | [Borrado de cuenta: clínica por lotes](sesiones/S03-borrado-clinica-lotes.md)                | S02        | ✅ Completada · 2026-12-14 | Sin fase ni cursor de la clínica en `accountDeletions`: cada paso reconsulta lo que le queda y la clínica se borra solo al ver todo vacío; `purgeClinicForAccountDeletion` retirada |
 | S04 | [Cierre nocturno por lotes](sesiones/S04-cierre-nocturno.md)                                 | —          | ⬜ Pendiente |       |
 | S05 | [Alertas, recordatorios y sincronización](sesiones/S05-crons-resto.md)                       | —          | ⬜ Pendiente |       |
 | S06 | [Sesión de ejercicios sin pérdida de registros](sesiones/S06-sesion-sin-perdida.md)          | —          | ⬜ Pendiente |       |
@@ -126,6 +126,10 @@ y deja de destruir historia clínica de otras clínicas. Se pierde: crons pagina
 - [ ] Desplegar Convex con el borrado por lotes (schema `accountDeletions`, cron `resume-stalled-account-deletions`): `npm run convex:deploy` desde la raíz — el clasificador de auto mode denegó el deploy a Claude (S02)
 - [ ] QA: borrar una cuenta de prueba de paciente y otra de fisio desde un dispositivo, comprobar que no se puede volver a entrar ni registrar el email mientras dura y que la fila de `accountDeletions` acaba con `terminadoEn` (S02)
 - [x] QA: borrado por lotes de un usuario con más documentos que el lote, reanudación por el cron tras cortar la cadena, tope de 5 reanudaciones, rechazo de `getAuthenticatedUser` y del alta durante el borrado — verificado por Claude (`convex-test`, `convex/users/deletion.vitest.ts`) (S02)
+- [ ] Desplegar Convex con la purga de clínica por lotes (`purgeClinicBatch`, `inspectHuerfanosClinica`): el mismo `npm run convex:deploy` de S02 la incluye — el clasificador de auto mode volvió a denegarlo (S03)
+- [ ] Tras el deploy, listar restos de purgas antiguas: `npx convex run migrations/inspectHuerfanosClinica:inspect '{"cursor":null}'` (paginando con `continueCursor`); si aparecen, la reparación se escribe aparte (S03)
+- [x] QA: purga por lotes de una clínica grande al borrar a su propietario único, reanudación por el cron recogiendo lo creado entre pasos, otra clínica del propietario intacta, vía de soporte `run` por lotes e inspección de huérfanos — verificado por Claude (`convex-test`, `convex/users/deletion.vitest.ts`) (S03)
+- [ ] QA: borrar desde un dispositivo una cuenta de prueba propietaria de una clínica de pruebas con datos (pacientes, planes, sesiones, chat) y comprobar que la clínica desaparece y los pacientes siguen pudiendo entrar a sus otras clínicas (S03)
 
 ## Reglas de actualización de este INDEX
 

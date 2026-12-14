@@ -127,6 +127,7 @@ import type * as migrations_deleteUserByEmail from "../migrations/deleteUserByEm
 import type * as migrations_disablePatientCodesWithoutEmail from "../migrations/disablePatientCodesWithoutEmail.js";
 import type * as migrations_dropStaleClinicBilling from "../migrations/dropStaleClinicBilling.js";
 import type * as migrations_inspectDeletionOrphans from "../migrations/inspectDeletionOrphans.js";
+import type * as migrations_inspectHuerfanosClinica from "../migrations/inspectHuerfanosClinica.js";
 import type * as migrations_inspectPendingPlans from "../migrations/inspectPendingPlans.js";
 import type * as migrations_legacyUsers from "../migrations/legacyUsers.js";
 import type * as migrations_markVersionedAsModificado from "../migrations/markVersionedAsModificado.js";
@@ -307,6 +308,7 @@ declare const fullApi: ApiFromModules<{
   "migrations/disablePatientCodesWithoutEmail": typeof migrations_disablePatientCodesWithoutEmail;
   "migrations/dropStaleClinicBilling": typeof migrations_dropStaleClinicBilling;
   "migrations/inspectDeletionOrphans": typeof migrations_inspectDeletionOrphans;
+  "migrations/inspectHuerfanosClinica": typeof migrations_inspectHuerfanosClinica;
   "migrations/inspectPendingPlans": typeof migrations_inspectPendingPlans;
   "migrations/legacyUsers": typeof migrations_legacyUsers;
   "migrations/markVersionedAsModificado": typeof migrations_markVersionedAsModificado;

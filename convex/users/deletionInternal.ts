@@ -11,10 +11,9 @@
 
 import { v } from "convex/values";
 import { internalQuery, type MutationCtx } from "../_generated/server";
-import { internalMutation } from "../_helpers/mutationWithTriggers";
 import { components } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
-import { _purgeClinic } from "../migrations/deleteClinicCascade";
+import { purgeClinicStep } from "../migrations/deleteClinicCascade";
 import { borradoAbierto } from "../_helpers/permissions";
 import {
   recolectarClinicasACerrar,
@@ -60,44 +59,42 @@ export const resolveForDeletion = internalQuery({
 });
 
 /**
- * Cierra una clínica como parte del borrado de cuenta de su propietario.
+ * Un paso del cierre de una clínica como parte del borrado de cuenta de su
+ * propietario: procesa como mucho `max` documentos (plan `prelanzamiento`,
+ * S03) y dice si la clínica ya no existe.
  *
- * Revalida la propiedad dentro de la propia mutation en lugar de fiarse de lo
- * que resolvió la action: entre la resolución y la purga hay un salto de
- * runtime, y esto es una operación irreversible sobre datos de terceros
- * (pacientes, planes, historial). Si la clínica ya no existe o el usuario ya
- * no es su propietario, no borra nada.
+ * Revalida la propiedad en cada paso en lugar de fiarse de lo que resolvió la
+ * action: entre la resolución y la purga hay saltos de runtime, y esto es una
+ * operación irreversible sobre datos de terceros (pacientes, planes,
+ * historial). Si la clínica ya no existe o el usuario ya no es su
+ * propietario, no borra nada y la da por terminada.
  *
- * La suscripción de Stripe debe cancelarse **antes** de llamar aquí (ver
- * `billing.actions.cancelSubscriptionForClinicClosure`): esta mutation borra
- * la fila de `clinicBilling` junto con el resto.
+ * La suscripción de Stripe debe cancelarse **antes** (ver
+ * `billing.actions.cancelSubscriptionForClinicClosure`): la purga borra la
+ * fila de `clinicBilling` junto con el resto.
  */
-export const purgeClinicForAccountDeletion = internalMutation({
-  args: { clinicId: v.id("clinics"), ownerUserId: v.id("users") },
-  handler: async (ctx, { clinicId, ownerUserId }): Promise<{ purgada: boolean }> =>
-    purgarClinicaDelPropietario(ctx, clinicId, ownerUserId),
-});
-
-/** Cuerpo de `purgeClinicForAccountDeletion`, reutilizado por las fases del borrado. */
 export async function purgarClinicaDelPropietario(
   ctx: MutationCtx,
   clinicId: Id<"clinics">,
   ownerUserId: Id<"users">,
-): Promise<{ purgada: boolean }> {
+  max: number,
+): Promise<{ procesados: number; terminado: boolean }> {
   const clinic = await ctx.db.get(clinicId);
-  if (!clinic) return { purgada: false };
+  if (!clinic) return { procesados: 0, terminado: true };
   if (clinic.ownerUserId !== ownerUserId) {
     console.warn(
-      `[deletion] purgeClinicForAccountDeletion abortada: clinic=${clinicId} ya no pertenece a user=${ownerUserId}`,
+      `[deletion] purga abortada: clinic=${clinicId} ya no pertenece a user=${ownerUserId}`,
     );
-    return { purgada: false };
+    return { procesados: 0, terminado: true };
   }
 
-  await _purgeClinic(ctx, clinicId);
-  console.log(
-    `[deletion] clínica "${clinic.nombre}" (${clinicId}) cerrada por borrado de cuenta de su propietario`,
-  );
-  return { purgada: true };
+  const paso = await purgeClinicStep(ctx, clinicId, max);
+  if (paso.terminado) {
+    console.log(
+      `[deletion] clínica "${clinic.nombre}" (${clinicId}) cerrada por borrado de cuenta de su propietario`,
+    );
+  }
+  return paso;
 }
 
 /**
