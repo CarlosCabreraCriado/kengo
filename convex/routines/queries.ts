@@ -1,39 +1,27 @@
 import { ConvexError, v } from "convex/values";
-import { query } from "../_generated/server";
+import { query, type QueryCtx } from "../_generated/server";
 import type { Doc } from "../_generated/dataModel";
 import { getAuthenticatedUser, PUESTOS_GESTION } from "../_helpers/permissions";
 import {
   assertCanAccessClinic,
   assertCanAccessRoutine,
 } from "../_helpers/authorization";
+import { categoriasPorEjercicio } from "../exercises/categorias";
 
 /**
- * Helper: enriquece los ejercicios de una rutina con datos completos del ejercicio y sus categorías.
+ * Helper: enriquece los ejercicios de una rutina con datos completos del
+ * ejercicio y sus categorías (por índice, sin leer el catálogo entero).
  */
 async function enrichRoutineExercises(
-  ctx: { db: { query: any; get: any } },
+  ctx: QueryCtx,
   routineExercises: Doc<"routineExercises">[],
 ) {
   if (routineExercises.length === 0) return [];
 
-  // Cargar todas las categorías y relaciones (patrón de exercises/queries.ts)
-  const allCats = await ctx.db.query("categories").collect();
-  const allExCats = await ctx.db.query("exerciseCategories").collect();
-
-  const catMap = new Map<string, string>();
-  for (const c of allCats) {
-    catMap.set(c._id, c.nombreCategoria);
-  }
-
-  const exCatMap = new Map<string, string[]>();
-  for (const ec of allExCats) {
-    const name = catMap.get(ec.categoryId);
-    if (name) {
-      const arr = exCatMap.get(ec.exerciseId) ?? [];
-      arr.push(name);
-      exCatMap.set(ec.exerciseId, arr);
-    }
-  }
+  const categorias = await categoriasPorEjercicio(
+    ctx,
+    routineExercises.map((re) => re.exerciseId),
+  );
 
   const enriched = [];
   for (const re of routineExercises) {
@@ -43,7 +31,7 @@ async function enrichRoutineExercises(
       ejercicio: exercise
         ? {
             ...exercise,
-            categorias: exCatMap.get(exercise._id) ?? [],
+            categorias: categorias.get(exercise._id) ?? [],
           }
         : null,
     });

@@ -88,6 +88,8 @@ import type * as email_actions from "../email/actions.js";
 import type * as email_templates from "../email/templates.js";
 import type * as executions_mutations from "../executions/mutations.js";
 import type * as executions_queries from "../executions/queries.js";
+import type * as exercises_categorias from "../exercises/categorias.js";
+import type * as exercises_inspeccion from "../exercises/inspeccion.js";
 import type * as exercises_mutations from "../exercises/mutations.js";
 import type * as exercises_queries from "../exercises/queries.js";
 import type * as http from "../http.js";
@@ -269,6 +271,8 @@ declare const fullApi: ApiFromModules<{
   "email/templates": typeof email_templates;
   "executions/mutations": typeof executions_mutations;
   "executions/queries": typeof executions_queries;
+  "exercises/categorias": typeof exercises_categorias;
+  "exercises/inspeccion": typeof exercises_inspeccion;
   "exercises/mutations": typeof exercises_mutations;
   "exercises/queries": typeof exercises_queries;
   http: typeof http;

@@ -1,4 +1,5 @@
 import {
+  DestroyRef,
   Injectable,
   computed,
   effect,
@@ -82,13 +83,35 @@ export class EjerciciosService {
   };
 
   // ========= Convex: Suscripción a TODOS los ejercicios =========
+  // El catálogo completo (~580 ejercicios, ~370 KB; D5 del plan `rendimiento`)
+  // solo se mantiene suscrito mientras alguna pantalla del catálogo lo usa
+  // (`usarCatalogo`). Al salir se conserva un margen para que ir de la lista
+  // al detalle y volver no lo descargue otra vez.
+  private static readonly MARGEN_BAJA_MS = 60_000;
+  private readonly pantallasCatalogo = signal(0);
+
   private readonly allExercisesQuery = this.convex.watchQuery(
     api.exercises.queries.listExercises,
     () => {
       if (!this.sessionService.usuario()?.id) return 'skip' as const;
+      if (this.pantallasCatalogo() === 0) return 'skip' as const;
       return {};
     },
   );
+
+  /**
+   * Mantiene suscrito el catálogo completo mientras viva el componente que
+   * llama (en su contexto de inyección o pasando su `DestroyRef`).
+   */
+  usarCatalogo(destroyRef: DestroyRef = inject(DestroyRef)): void {
+    this.pantallasCatalogo.update((n) => n + 1);
+    destroyRef.onDestroy(() => {
+      setTimeout(
+        () => this.pantallasCatalogo.update((n) => Math.max(0, n - 1)),
+        EjerciciosService.MARGEN_BAJA_MS,
+      );
+    });
+  }
 
   private readonly allEjercicios = computed<Ejercicio[]>(() => {
     const raw = this.allExercisesQuery.value();

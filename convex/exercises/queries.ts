@@ -2,10 +2,12 @@ import { v } from "convex/values";
 import { query } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel";
 import { getAuthenticatedUser } from "../_helpers/permissions";
+import { categoriasPorEjercicio } from "./categorias";
 
 /**
- * Helper: enriquece ejercicios con sus nombres de categoría.
- * Carga todas las relaciones y categorías en 2 queries (sin N+1).
+ * Helper: enriquece el catálogo completo con sus nombres de categoría.
+ * Carga todas las relaciones y categorías en 2 queries (sin N+1). Solo para
+ * `listExercises`: para uno o pocos ejercicios, `categoriasPorEjercicio`.
  */
 async function enrichWithCategories(
   ctx: { db: { query: any; get: any } },
@@ -40,6 +42,7 @@ async function enrichWithCategories(
 export const listCategories = query({
   args: {},
   handler: async (ctx) => {
+    await getAuthenticatedUser(ctx);
     return await ctx.db.query("categories").collect();
   },
 });
@@ -49,6 +52,9 @@ export const listExercises = query({
     search: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    // El catálogo solo se sirve con sesión (plan `rendimiento`, S02); el
+    // cliente ya hace `skip` sin usuario.
+    await getAuthenticatedUser(ctx);
     let exercises: Doc<"exercises">[];
 
     if (args.search && args.search.trim().length > 0) {
@@ -94,9 +100,11 @@ export const listFavorites = query({
 export const getExerciseById = query({
   args: { exerciseId: v.id("exercises") },
   handler: async (ctx, args) => {
+    await getAuthenticatedUser(ctx);
+    // Resuelve también archivados: siguen visibles en planes/rutinas antiguos.
     const exercise = await ctx.db.get(args.exerciseId);
     if (!exercise) return null;
-    const enriched = await enrichWithCategories(ctx, [exercise]);
-    return enriched[0];
+    const categorias = await categoriasPorEjercicio(ctx, [exercise._id]);
+    return { ...exercise, categorias: categorias.get(exercise._id) ?? [] };
   },
 });

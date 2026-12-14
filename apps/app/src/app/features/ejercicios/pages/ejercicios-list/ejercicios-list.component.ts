@@ -72,6 +72,9 @@ export class EjerciciosListComponent implements OnInit, OnDestroy {
   private carritoLayout = inject(CarritoLayoutService);
   private readonly PAGE_LOADER_KEY = 'ejercicios-list';
 
+  // Suscribe el catálogo completo mientras esta pantalla esté montada.
+  private readonly _catalogo = this.ejerciciosService.usarCatalogo();
+
   /** Datos críticos: lista de ejercicios resuelta. */
   readonly pageReady = computed(
     () => !this.ejerciciosService.listaEjerciciosRes.isLoading(),
