@@ -44,6 +44,7 @@ async function crearActividad(
 ) {
   return await conTriggers(t, async (ctx) => {
     const exerciseId = await ctx.db.insert("exercises", {
+      tipo: "repeticiones",
       nombreEjercicio: "Sentadilla",
     } as Doc<"exercises">);
     const planId = await ctx.db.insert("plans", {
@@ -57,6 +58,7 @@ async function crearActividad(
       version: 1,
     });
     const planExerciseId = await ctx.db.insert("planExercises", {
+      tipo: "repeticiones",
       planId,
       exerciseId,
       sort: 0,
@@ -641,7 +643,7 @@ describe("purga de clínica por lotes (S03)", () => {
     await conTriggers(t, async (ctx) => {
       const exerciseId = (await ctx.db.get(planExerciseId))!.exerciseId;
       for (let i = 0; i < 250; i++) {
-        await ctx.db.insert("planExercises", { planId, exerciseId, sort: i + 1 });
+        await ctx.db.insert("planExercises", { tipo: "repeticiones", planId, exerciseId, sort: i + 1 });
       }
       for (let i = 0; i < 450; i++) {
         await ctx.db.insert("exerciseExecutions", {
@@ -676,7 +678,7 @@ describe("purga de clínica por lotes (S03)", () => {
         clinicId: clinica._id,
       });
       for (let i = 0; i < 210; i++) {
-        await ctx.db.insert("routineExercises", { routineId, exerciseId, sort: i });
+        await ctx.db.insert("routineExercises", { tipo: "repeticiones", routineId, exerciseId, sort: i });
       }
       await ctx.db.insert("clinicMetricsSnapshot", {
         clinicId: clinica._id,

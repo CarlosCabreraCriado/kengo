@@ -17,6 +17,7 @@ async function catalogo(t: T, n: number): Promise<Id<"exercises">[]> {
     const ids: Id<"exercises">[] = [];
     for (let i = 1; i <= n; i++) {
       const id = await ctx.db.insert("exercises", {
+        tipo: "repeticiones",
         nombreEjercicio: `Ejercicio ${i}`,
         directusId: i,
         archivado: false,

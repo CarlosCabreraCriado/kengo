@@ -143,7 +143,7 @@ export const upsertExercises = internalMutation({
         directusId: v.number(),
         nombreEjercicio: v.string(),
         descripcion: v.optional(v.string()),
-        tipo: v.optional(tipoEjercicio),
+        tipo: tipoEjercicio,
         seriesDefecto: v.optional(v.number()),
         repeticionesDefecto: v.optional(v.number()),
         duracionDefectoSeg: v.optional(v.number()),

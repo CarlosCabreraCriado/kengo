@@ -13,12 +13,14 @@ async function catalogo(t: T) {
     const rodilla = await ctx.db.insert("categories", { nombreCategoria: "Rodilla" });
     const borrada = await ctx.db.insert("categories", { nombreCategoria: "Borrada" });
 
-    const activo = await ctx.db.insert("exercises", { nombreEjercicio: "Activo" });
+    const activo = await ctx.db.insert("exercises", { tipo: "repeticiones", nombreEjercicio: "Activo" });
     const archivado = await ctx.db.insert("exercises", {
+      tipo: "repeticiones",
       nombreEjercicio: "Archivado",
       archivado: true,
     });
     const sinCategoria = await ctx.db.insert("exercises", {
+      tipo: "repeticiones",
       nombreEjercicio: "Sin categoría",
     });
 
@@ -88,8 +90,8 @@ describe("catálogo de ejercicios", () => {
         autorId: autor._id,
         visibilidad: "privado",
       });
-      await ctx.db.insert("routineExercises", { routineId: id, exerciseId: activo, sort: 0 });
-      await ctx.db.insert("routineExercises", { routineId: id, exerciseId: archivado, sort: 1 });
+      await ctx.db.insert("routineExercises", { tipo: "repeticiones", routineId: id, exerciseId: activo, sort: 0 });
+      await ctx.db.insert("routineExercises", { tipo: "repeticiones", routineId: id, exerciseId: archivado, sort: 1 });
       return id;
     });
 

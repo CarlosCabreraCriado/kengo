@@ -28,7 +28,7 @@ afterEach(() => {
  */
 async function escenario(t: T) {
   const exerciseId = await t.run(async (ctx) =>
-    ctx.db.insert("exercises", { nombreEjercicio: "Sentadilla" }),
+    ctx.db.insert("exercises", { tipo: "repeticiones", nombreEjercicio: "Sentadilla" }),
   );
   const pares: { pacienteId: Id<"users">; clinicId: Id<"clinics"> }[] = [];
   for (let c = 0; c < 2; c++) {
@@ -56,7 +56,7 @@ async function escenario(t: T) {
         fechaInicio,
         fechaFin: "2027-02-28",
       });
-      await db.insert("planExercises", { planId, exerciseId, sort: 0 });
+      await db.insert("planExercises", { tipo: "repeticiones", planId, exerciseId, sort: 0 });
     });
   for (const par of pares) await crearPlan(par, "2026-12-11");
   await crearPlan(pares[0], "2026-12-09");

@@ -29,7 +29,7 @@ async function escenario(t: T) {
   const paciente = await crearUsuario(t);
   await crearMembresia(t, paciente, clinica, "paciente");
   const exerciseId = await t.run(async (ctx) =>
-    ctx.db.insert("exercises", { nombreEjercicio: "Puente" }),
+    ctx.db.insert("exercises", { tipo: "repeticiones", nombreEjercicio: "Puente" }),
   );
   const base = {
     titulo: "Plan",

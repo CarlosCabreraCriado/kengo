@@ -115,7 +115,7 @@ robustez de la capa HTTP, reducción del bundle y limpieza.
 - [ ] QA: en un dispositivo, sesión de ejercicios completa (vídeo con pantalla completa, feedback con nota, pantalla final) y subida de imagen (avatar y galería al crear/editar clínica, quitando una imagen nueva) (S08)
 - [ ] QA: en la web publicada, tras un deploy, aparece el toast «Hay una versión nueva de Kengo» y «Actualizar» recarga a la versión nueva (S08)
 - [x] Confirmado por el usuario con `migrations/inspectPendientes:inspect`: 0 `conversations.archivedAt` (eliminado del esquema) y 0 rutinas de clínica sin `clinicId`; borradas 39 migraciones aplicadas (S09)
-- [ ] Backfill de `tipo`: `npx convex run migrations/backfillTipoEjercicio:run`; con `migrations/inspectPendientes:inspect` a 0, promover `tipo` a obligatorio en `exercises`, `planExercises` y `routineExercises` y borrar ambas migraciones (S09)
+- [x] Backfill de `tipo` lanzado por el usuario (171 + 14 filas); con `inspectPendientes` a 0, `tipo` pasa a obligatorio en `exercises`, `planExercises` y `routineExercises` y se retiran ambas migraciones (S09)
 - [ ] Migraciones que se quedan con trabajo: `repairTimezoneFechas:validate` (3 incoherentes), `repairSessionsIntegrity:validate` (26 sesiones con denormalizados desactualizados), `purgeOrphanConversations:run` (dry-run por defecto) y `dropStaleClinicBilling` (4 clínicas de pruebas); borrarlas cuando salgan a 0 (S09)
 
 ## Reglas de actualización de este INDEX

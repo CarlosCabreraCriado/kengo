@@ -169,9 +169,8 @@ export default defineSchema({
     nombreEjercicio: v.string(),
     descripcion: v.optional(v.string()),
     // Discriminador de métrica por serie: "repeticiones" (por defecto) o
-    // "duracion" (temporizado, p. ej. plancha isométrica). Opcional durante la
-    // migración; los consumidores tratan `undefined` como "repeticiones".
-    tipo: v.optional(tipoEjercicio),
+    // "duracion" (temporizado, p. ej. plancha isométrica).
+    tipo: tipoEjercicio,
     seriesDefecto: v.optional(v.number()),
     repeticionesDefecto: v.optional(v.number()),
     // Duración por defecto (segundos) sugerida para ejercicios de tipo "duracion".
@@ -261,7 +260,7 @@ export default defineSchema({
     sort: v.number(),
     // Denormalizado desde el catálogo: discriminador explícito reps/duración
     // que viaja con la prescripción y sobrevive a cambios del catálogo.
-    tipo: v.optional(tipoEjercicio),
+    tipo: tipoEjercicio,
     series: v.optional(v.number()),
     repeticiones: v.optional(v.number()),
     duracionSeg: v.optional(v.number()),
@@ -565,7 +564,7 @@ export default defineSchema({
     exerciseId: v.id("exercises"),
     sort: v.number(),
     // Denormalizado desde el catálogo (ver planExercises.tipo).
-    tipo: v.optional(tipoEjercicio),
+    tipo: tipoEjercicio,
     series: v.optional(v.number()),
     repeticiones: v.optional(v.number()),
     duracionSeg: v.optional(v.number()),

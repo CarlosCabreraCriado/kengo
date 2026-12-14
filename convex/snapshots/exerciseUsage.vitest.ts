@@ -37,7 +37,7 @@ async function clinicaConEjecuciones(
   const ejercicios = await t.run(async (ctx) => {
     const ids: Id<"exercises">[] = [];
     for (let i = 0; i < 2; i++) {
-      ids.push(await ctx.db.insert("exercises", { nombreEjercicio: `E${i}` }));
+      ids.push(await ctx.db.insert("exercises", { tipo: "repeticiones", nombreEjercicio: `E${i}` }));
     }
     return ids;
   });
@@ -73,6 +73,7 @@ async function clinicaConEjecuciones(
       let peId = pes.get(clave);
       if (!peId) {
         peId = await ctx.db.insert("planExercises", {
+          tipo: "repeticiones",
           planId,
           exerciseId: ejercicios[e.ejercicio],
           sort: e.ejercicio,

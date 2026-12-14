@@ -35,9 +35,11 @@ async function sembrarClinica(
       version: 1,
     });
     const exerciseId = await ctx.db.insert("exercises", {
+      tipo: "repeticiones",
       nombreEjercicio: `Ejercicio ${titulo}`,
     } as never);
     const planExerciseId = await ctx.db.insert("planExercises", {
+      tipo: "repeticiones",
       planId,
       exerciseId,
       sort: 0,

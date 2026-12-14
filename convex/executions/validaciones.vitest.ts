@@ -37,6 +37,7 @@ async function escenario(t: T): Promise<{
   await crearMembresia(t, paciente, clinica, "paciente");
   const planExerciseId = await t.run(async (ctx) => {
     const exerciseId = await ctx.db.insert("exercises", {
+      tipo: "repeticiones",
       nombreEjercicio: "Sentadilla",
     });
     const planId = await ctx.db.insert("plans", {
@@ -49,6 +50,7 @@ async function escenario(t: T): Promise<{
       version: 1,
     });
     return await ctx.db.insert("planExercises", {
+      tipo: "repeticiones",
       planId,
       exerciseId,
       sort: 0,
