@@ -82,4 +82,18 @@ describe('AssetHostService', () => {
     await Promise.all([service.probe(), service.probe(), service.probe()]);
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
+
+  it('sondea en WebViews sin AbortSignal.timeout (Chrome < 103, Safari < 16)', async () => {
+    const original = AbortSignal.timeout;
+    (AbortSignal as unknown as { timeout?: unknown }).timeout = undefined;
+    try {
+      mockFetch({ [ASSETS_PRIMARY_BASE]: false, [ASSETS_FALLBACK_BASE]: true });
+      await service.probe();
+      expect(service.fallbackActivo()).toBeTrue();
+      const init = fetchSpy.calls.mostRecent().args[1] as RequestInit;
+      expect(init.signal).toEqual(jasmine.any(AbortSignal));
+    } finally {
+      AbortSignal.timeout = original;
+    }
+  });
 });

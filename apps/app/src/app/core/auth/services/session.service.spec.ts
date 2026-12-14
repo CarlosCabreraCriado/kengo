@@ -1,7 +1,7 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { signal } from '@angular/core';
 
-import { SessionService } from './session.service';
+import { CARGAR_USUARIO_TIMEOUT_MS, SessionService } from './session.service';
 import { ConvexService } from '../../convex/convex.service';
 import { BetterAuthService } from './better-auth.service';
 import { ClinicaActivaService } from './clinica-activa.service';
@@ -97,4 +97,24 @@ describe('SessionService — sincronizador de modo', () => {
     expect(session.rolUsuario()).toBe('paciente');
     expect(localStorage.getItem(MODO_KEY)).toBeNull();
   });
+
+  it('no se queda colgado si la query del usuario no responde: rechaza a los 8 s sin purgar la sesión', fakeAsync(() => {
+    const session = setup(null);
+    TestBed.tick();
+
+    hasStoredSession = true;
+    convexStub.query.and.returnValue(new Promise(() => undefined));
+    let resuelto = false;
+    void session.cargarMiUsuario().then(() => (resuelto = true));
+
+    tick(CARGAR_USUARIO_TIMEOUT_MS - 1);
+    expect(resuelto).toBeFalse();
+    expect(session.sesionInicializada()).toBeFalse();
+
+    tick(1);
+    expect(resuelto).toBeTrue();
+    expect(session.sesionInicializada()).toBeTrue();
+    expect(session.errorConexion()).toBeTrue();
+    expect(localStorage.getItem(MODO_KEY)).toBe('fisio');
+  }));
 });

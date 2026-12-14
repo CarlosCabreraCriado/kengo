@@ -61,6 +61,11 @@ export interface ConvexTokenAttempt {
 // emisión y se reinicia.
 const TOKEN_METRICS_BUFFER_SIZE = 20;
 
+// Mínimo entre dos copias a Preferences tras renovar el token: la cookie se
+// renueva con el uso (sliding session), así que hay que refrescar la copia
+// nativa, pero sin escribir en cada petición.
+export const NATIVE_BACKUP_MIN_INTERVAL_MS = 60 * 60 * 1000;
+
 /**
  * Resultado del intento de obtener un token Convex.
  * - `ok: true`  → token válido.
@@ -104,6 +109,9 @@ export class BetterAuthService {
   // `__kengoTokenMetrics` desde dev tools.
   private readonly _tokenAttempts = signal<ConvexTokenAttempt[]>([]);
   readonly tokenAttempts = this._tokenAttempts.asReadonly();
+
+  /** Instante de la última copia a Preferences tras renovar el token. */
+  private lastTokenBackupAt: number | null = null;
 
   /**
    * Inicia sesion en Better-Auth. Si las credenciales no son válidas, devuelve
@@ -275,6 +283,10 @@ export class BetterAuthService {
         httpStatus: res.status,
         reason: 'ok',
       });
+      // La copia nativa solo se hacía en login: guardaba la cookie con la
+      // caducidad de entonces y, si iOS purgaba localStorage, la sesión
+      // restaurada caducaba a los 7 días aunque el usuario entrase a diario.
+      void this.backupToNativeThrottled();
       return { ok: true, token };
     } catch {
       this.recordTokenAttempt({
@@ -398,6 +410,19 @@ export class BetterAuthService {
     } catch (err) {
       this.logger.warn('[BetterAuth] backupToNative failed:', err);
     }
+  }
+
+  private async backupToNativeThrottled(): Promise<void> {
+    if (!this.platform.isNative()) return;
+    const now = Date.now();
+    if (
+      this.lastTokenBackupAt !== null &&
+      now - this.lastTokenBackupAt < NATIVE_BACKUP_MIN_INTERVAL_MS
+    ) {
+      return;
+    }
+    this.lastTokenBackupAt = now;
+    await this.backupToNative();
   }
 
   private async clearNativeBackup(): Promise<void> {

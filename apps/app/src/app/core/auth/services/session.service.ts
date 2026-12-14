@@ -15,6 +15,7 @@ import { LoggerService } from '../../services/logger.service';
 import { TimezoneService } from '../../services/timezone.service';
 import { api } from '../../../../../../../convex/_generated/api';
 import { rawAssetUrl } from '../../utils/asset-url';
+import { withTimeout } from '../../utils/with-timeout';
 import { CarritoPointers } from '../../../features/planes/data-access/internal/carrito-pointers';
 
 /**
@@ -68,6 +69,13 @@ function leerImpersonacionPersistida(): ImpersonacionInfo | null {
  * Tras la consolidación a Convex-only, esta clase consume exclusivamente
  * `api.users.queries.me`. La cookie/sesión la gestiona Better-Auth.
  */
+/** Tope para cargar el usuario al arrancar (ver `cargarMiUsuario`). */
+export const CARGAR_USUARIO_TIMEOUT_MS = 8000;
+
+function esTimeout(err: unknown): boolean {
+  return err instanceof Error && err.message.startsWith('[Timeout ');
+}
+
 @Injectable({ providedIn: 'root' })
 export class SessionService {
   private readonly USER_CACHE_KEY = 'kengo:user-cache:v1';
@@ -415,7 +423,12 @@ export class SessionService {
         return;
       }
 
-      const convexUser = await this.convex.query(api.users.queries.me, {});
+      // `ConvexClient.query` no tiene timeout: sin red se quedaría colgada y
+      // `iniciarApp` nunca llegaría a marcar la sesión como inicializada.
+      const convexUser = await withTimeout(
+        this.convex.query(api.users.queries.me, {}),
+        CARGAR_USUARIO_TIMEOUT_MS,
+      );
       if (!convexUser) {
         this._usuario.set(null);
         this.limpiarCacheUsuario();
@@ -435,6 +448,13 @@ export class SessionService {
         CarritoPointers.set({ fisioId: null });
       }
     } catch (err: unknown) {
+      if (esTimeout(err)) {
+        // Un timeout no es un cierre de sesión: se conservan credenciales,
+        // caché y usuario hidratado, y se muestra el overlay de reintento.
+        this.logger.warn('[SessionService] cargarMiUsuario sin respuesta en 8 s');
+        this._errorConexion.set(true);
+        return;
+      }
       // NotAuthenticatedError es esperado cuando el cliente aún no tiene
       // token (arranque en curso, refresh en flight). No spamear console
       // como error; el AuthGuard / overlay ya guían al usuario.

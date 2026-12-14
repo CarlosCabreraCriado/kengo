@@ -298,7 +298,18 @@ export class AppComponent implements OnInit {
       // mínimo visible para que el splash no parpadee.
       const splashStart = Date.now();
       const MIN_SPLASH_MS = 600;
+      // Tope: sin red, la sesión puede tardar en inicializarse. Pasado este
+      // tiempo se oculta igualmente y queda visible el estado sin conexión.
+      const MAX_SPLASH_MS = 8000;
       let splashHidden = false;
+      setTimeout(() => {
+        if (splashHidden) return;
+        splashHidden = true;
+        this.logger.warn('[Splash] oculto por tope sin sesión inicializada');
+        SplashScreen.hide({ fadeOutDuration: 250 }).catch(() => {
+          // ya estaba oculto
+        });
+      }, MAX_SPLASH_MS);
       effect(() => {
         if (splashHidden) return;
         if (this.sessionService.sesionInicializada()) {

@@ -108,17 +108,23 @@ export class AssetHostService {
   }
 
   private async reachable(base: string): Promise<boolean> {
+    // `AbortSignal.timeout` no existe en WebViews antiguas (Chrome < 103,
+    // Safari < 16): los Huawei afectados lanzaban y nunca conmutaban de host.
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), AssetHostService.PROBE_TIMEOUT_MS);
     try {
       await fetch(`${base}${AssetHostService.PROBE_PATH}?t=${Date.now()}`, {
         method: 'GET',
         mode: 'no-cors',
         cache: 'no-store',
         credentials: 'omit',
-        signal: AbortSignal.timeout(AssetHostService.PROBE_TIMEOUT_MS),
+        signal: controller.signal,
       });
       return true;
     } catch {
       return false;
+    } finally {
+      clearTimeout(timer);
     }
   }
 }
