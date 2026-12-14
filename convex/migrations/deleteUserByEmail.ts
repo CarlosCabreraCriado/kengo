@@ -10,9 +10,10 @@
  *   npx convex run migrations/deleteUserByEmail:run '{"email":"x@y.com"}'
  *   npx convex run migrations/deleteUserByEmail:run '{"email":"x@y.com"}' --prod
  *
- * Si Convex falla, no se toca BA ni R2. Si BA o R2 fallan tras Convex, se
- * loguea el error pero el documento `users` ya no existe (los huérfanos en
- * BA/R2 los recoge el cron `cleanupOrphanR2Keys` o limpieza manual).
+ * El borrado va por lotes en segundo plano (S02): Convex primero, por fases
+ * (`users/deletionPhases.ts`); BA y R2 al final, en `finishAccountDeletion`.
+ * Si BA o R2 fallan, se loguea el error (los huérfanos en R2 los recoge el
+ * cron `cleanupOrphanR2Keys`).
  */
 
 import { v } from "convex/values";
@@ -67,11 +68,7 @@ async function deleteAllBetterAuth(
   return total;
 }
 
-type RunSummary = {
-  email: string;
-  userId: Id<"users">;
-  externalId: string;
-  convex: Record<string, number>;
+type ExternalSummary = {
   betterAuth: {
     sessions: number;
     accounts: number;
@@ -86,23 +83,36 @@ type RunSummary = {
 };
 
 /**
- * Purga completa de un usuario: Convex, Better-Auth y R2.
+ * Inicia el borrado por lotes de un usuario (plan `prelanzamiento`, S02): los
+ * datos de Convex se borran por fases en `users/deletionPhases.ts` y, al
+ * terminar, `finishAccountDeletion` limpia Better-Auth y R2.
  *
- * Se expone como helper (y no solo como `internalAction` con email) para que
- * el autoborrado desde la app lo reutilice pasando el `userId` resuelto desde
- * la sesión. Así el borrado vive en un único sitio y no hay dos cascadas que
- * mantener sincronizadas.
+ * Se expone como helper para que el autoborrado desde la app lo reutilice
+ * pasando el `userId` resuelto desde la sesión: el borrado vive en un único
+ * sitio.
  */
 export async function purgeUser(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ctx: any,
-  target: { userId?: Id<"users">; email?: string },
-): Promise<RunSummary> {
-  const { userId, email, externalId, avatarKey, stats } = await ctx.runMutation(
-    internal.migrations.deleteUserByEmailMutation.collectAndDeleteConvex,
-    target.userId ? { userId: target.userId } : { email: target.email },
+  target: {
+    userId?: Id<"users">;
+    email?: string;
+    clinicasAPurgar?: Id<"clinics">[];
+  },
+): Promise<{ deletionId: Id<"accountDeletions"> }> {
+  const deletionId: Id<"accountDeletions"> = await ctx.runMutation(
+    internal.users.deletionPhases.startAccountDeletion,
+    target,
   );
+  return { deletionId };
+}
 
+/** Limpieza fuera de Convex: tablas de Better-Auth y avatar en R2. */
+async function purgeExternal(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  ctx: any,
+  { email, externalId, avatarKey }: { email: string; externalId: string; avatarKey: string | null },
+): Promise<ExternalSummary> {
   const baStats = {
     sessions: 0,
     accounts: 0,
@@ -169,24 +179,48 @@ export async function purgeUser(
     }
   }
 
-  const summary: RunSummary = {
-    email,
-    userId,
-    externalId,
-    convex: stats,
+  return {
     betterAuth: baStats,
     r2: { status: r2Status, key: avatarKey, error: r2Error },
   };
-  console.info("[deleteUser] resumen", summary);
-  return summary;
 }
 
 /**
+ * Última fase del borrado por lotes: la fila `users` ya no existe; se limpia
+ * Better-Auth y R2 y se marca el borrado como terminado. Los fallos de BA/R2
+ * se registran sin abortar (los huérfanos de R2 los recoge
+ * `cleanupOrphanR2Keys`).
+ */
+export const finishAccountDeletion = internalAction({
+  args: { deletionId: v.id("accountDeletions") },
+  handler: async (ctx, { deletionId }) => {
+    const d = await ctx.runQuery(internal.users.deletionPhases.getDeletion, {
+      deletionId,
+    });
+    if (!d || d.terminadoEn !== undefined || d.fase !== "externo") return;
+    const summary = await purgeExternal(ctx, {
+      email: d.email,
+      externalId: d.externalId,
+      avatarKey: d.avatarKey ?? null,
+    });
+    await ctx.runMutation(internal.users.deletionPhases.markFinished, {
+      deletionId,
+    });
+    console.info("[deleteUser] borrado terminado", {
+      deletionId,
+      userId: d.userId,
+      ...summary,
+    });
+  },
+});
+
+/**
  * Entrada por CLI/dashboard. Sigue aceptando email para no romper el uso
- * documentado en la cabecera de este archivo.
+ * documentado en la cabecera de este archivo. Inicia el borrado por lotes y
+ * devuelve su id: el avance se ve en la tabla `accountDeletions`.
  */
 export const run = internalAction({
   args: { email: v.string() },
-  handler: async (ctx, args): Promise<RunSummary> =>
+  handler: async (ctx, args): Promise<{ deletionId: Id<"accountDeletions"> }> =>
     purgeUser(ctx, { email: args.email }),
 });

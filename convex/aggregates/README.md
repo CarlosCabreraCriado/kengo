@@ -83,7 +83,7 @@ Files que están migrados al wrapper en este PR:
 ### Migraciones one-off (no migradas)
 
 Los archivos en `convex/migrations/` que tocan plans/sessions/executions
-(backfills, deleteUserByEmailMutation, deleteClinicCascade, etc.) NO se
+(backfills, users/deletionPhases, deleteClinicCascade, etc.) NO se
 migran al wrapper en este PR porque:
 
 1. Son scripts históricos — la mayoría ya se ejecutaron.

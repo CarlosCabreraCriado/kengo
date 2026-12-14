@@ -71,6 +71,7 @@ export const deleteMyAccount = action({
       email: string;
       bloqueos: DeletionBlocker[];
       clinicasACerrar: ClinicaACerrar[];
+      borradoEnCurso: boolean;
     } = await ctx.runQuery(internal.users.deletionInternal.resolveForDeletion, {
       externalId: identity.subject,
     });
@@ -96,6 +97,9 @@ export const deleteMyAccount = action({
       );
     }
 
+    // Reintento del cliente con un borrado ya en marcha: misma respuesta.
+    if (check.borradoEnCurso) return { ok: true };
+
     // Orden deliberado: Stripe primero, cascada después, usuario al final.
     //
     // Si algo falla a mitad, el estado intermedio es recuperable: una clínica
@@ -108,13 +112,15 @@ export const deleteMyAccount = action({
         internal.billing.actions.cancelSubscriptionForClinicClosure,
         { clinicId: clinica.clinicId },
       );
-      await ctx.runMutation(
-        internal.users.deletionInternal.purgeClinicForAccountDeletion,
-        { clinicId: clinica.clinicId, ownerUserId: check.userId },
-      );
     }
 
-    await purgeUser(ctx, { userId: check.userId });
+    // S02: el borrado sigue por lotes en segundo plano (primero las clínicas
+    // a cerrar, una por paso; al final Better-Auth y R2). Desde aquí la cuenta
+    // queda bloqueada (D11), así que la app puede cerrar la sesión ya.
+    await purgeUser(ctx, {
+      userId: check.userId,
+      clinicasAPurgar: check.clinicasACerrar.map((c) => c.clinicId),
+    });
 
     return { ok: true };
   },
@@ -122,7 +128,7 @@ export const deleteMyAccount = action({
 
 /**
  * Purga por `userId` para uso interno: atender desde soporte una solicitud
- * recibida por la web. No comprueba bloqueos — quien la invoca es un operador
+ * recibida por la web. Inicia el borrado por lotes. No comprueba bloqueos — quien la invoca es un operador
  * que ya ha valorado el caso (transferencia de propiedad, suscripción, etc.).
  */
 export const purgeUserById = internalAction({

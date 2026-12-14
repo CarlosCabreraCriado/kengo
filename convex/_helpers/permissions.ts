@@ -30,7 +30,27 @@ export async function getAuthenticatedUser(ctx: QueryCtx | MutationCtx) {
     throw new Error("Usuario no encontrado");
   }
 
+  // D11 (plan `prelanzamiento`, S02): mientras su borrado avanza por lotes, la
+  // cuenta no se puede usar — vería datos a medio borrar o crearía otros nuevos.
+  if (await borradoAbierto(ctx, user._id)) {
+    throw new Error(
+      "ACCOUNT_DELETION_IN_PROGRESS: cuenta en proceso de eliminación",
+    );
+  }
+
   return user;
+}
+
+/** Borrado de cuenta sin terminar del usuario, si lo hay (S02). */
+export async function borradoAbierto(
+  ctx: QueryCtx | MutationCtx,
+  userId: Id<"users">,
+) {
+  const borrados = await ctx.db
+    .query("accountDeletions")
+    .withIndex("by_userId", (q) => q.eq("userId", userId))
+    .collect();
+  return borrados.find((b) => b.terminadoEn === undefined) ?? null;
 }
 
 /**

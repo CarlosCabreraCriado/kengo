@@ -124,7 +124,6 @@ import type * as migrations_dedupeUsersFromPendingMerge from "../migrations/dedu
 import type * as migrations_deleteAdherenciaTendenciaAlerts from "../migrations/deleteAdherenciaTendenciaAlerts.js";
 import type * as migrations_deleteClinicCascade from "../migrations/deleteClinicCascade.js";
 import type * as migrations_deleteUserByEmail from "../migrations/deleteUserByEmail.js";
-import type * as migrations_deleteUserByEmailMutation from "../migrations/deleteUserByEmailMutation.js";
 import type * as migrations_disablePatientCodesWithoutEmail from "../migrations/disablePatientCodesWithoutEmail.js";
 import type * as migrations_dropStaleClinicBilling from "../migrations/dropStaleClinicBilling.js";
 import type * as migrations_inspectDeletionOrphans from "../migrations/inspectDeletionOrphans.js";
@@ -177,6 +176,7 @@ import type * as users_consents from "../users/consents.js";
 import type * as users_deletion from "../users/deletion.js";
 import type * as users_deletionActions from "../users/deletionActions.js";
 import type * as users_deletionInternal from "../users/deletionInternal.js";
+import type * as users_deletionPhases from "../users/deletionPhases.js";
 import type * as users_internal from "../users/internal.js";
 import type * as users_mutations from "../users/mutations.js";
 import type * as users_queries from "../users/queries.js";
@@ -304,7 +304,6 @@ declare const fullApi: ApiFromModules<{
   "migrations/deleteAdherenciaTendenciaAlerts": typeof migrations_deleteAdherenciaTendenciaAlerts;
   "migrations/deleteClinicCascade": typeof migrations_deleteClinicCascade;
   "migrations/deleteUserByEmail": typeof migrations_deleteUserByEmail;
-  "migrations/deleteUserByEmailMutation": typeof migrations_deleteUserByEmailMutation;
   "migrations/disablePatientCodesWithoutEmail": typeof migrations_disablePatientCodesWithoutEmail;
   "migrations/dropStaleClinicBilling": typeof migrations_dropStaleClinicBilling;
   "migrations/inspectDeletionOrphans": typeof migrations_inspectDeletionOrphans;
@@ -357,6 +356,7 @@ declare const fullApi: ApiFromModules<{
   "users/deletion": typeof users_deletion;
   "users/deletionActions": typeof users_deletionActions;
   "users/deletionInternal": typeof users_deletionInternal;
+  "users/deletionPhases": typeof users_deletionPhases;
   "users/internal": typeof users_internal;
   "users/mutations": typeof users_mutations;
   "users/queries": typeof users_queries;

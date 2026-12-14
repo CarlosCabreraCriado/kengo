@@ -619,6 +619,32 @@ export default defineSchema({
     creadoEn: v.number(),
   }).index("by_email", ["email"]),
 
+  // === BORRADOS DE CUENTA EN CURSO (plan `prelanzamiento`, S02) ===
+  // El borrado de un usuario avanza por fases acotadas en segundo plano
+  // (`users/deletionPhases.ts`). Mientras `terminadoEn` esté vacío la cuenta no
+  // puede usarse ni volver a registrarse (D11). Cada fase reconsulta por índice
+  // lo que le queda, así que no necesita cursor: reanudar es volver a lanzarla.
+  // `email`, `externalId` y `avatarKey` se copian al empezar porque la acción
+  // final (Better-Auth y R2) corre cuando la fila `users` ya no existe.
+  accountDeletions: defineTable({
+    userId: v.id("users"),
+    email: v.string(),
+    externalId: v.string(),
+    avatarKey: v.optional(v.string()),
+    fase: v.string(),
+    /** Clínicas del propietario único que se purgan, una por paso. */
+    clinicasAPurgar: v.array(v.id("clinics")),
+    iniciadoEn: v.number(),
+    ultimoAvanceEn: v.number(),
+    /** Reanudaciones hechas por el cron; a partir de 5 no se insiste. */
+    reanudaciones: v.number(),
+    terminadoEn: v.optional(v.number()),
+    error: v.optional(v.string()),
+  })
+    .index("by_userId", ["userId"])
+    .index("by_email", ["email"])
+    .index("by_terminadoEn", ["terminadoEn"]),
+
   // === CÓDIGOS RECUPERACIÓN / VERIFICACIÓN ===
   recoveryCodes: defineTable({
     email: v.string(),

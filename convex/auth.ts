@@ -102,6 +102,19 @@ export const authComponent = createClient<DataModel, typeof authSchema>(
         const firstName = nameParts[0] || "";
         const lastName = nameParts.slice(1).join(" ") || "";
 
+        // D11 (plan `prelanzamiento`, S02): un email con un borrado de cuenta
+        // en curso no puede volver a registrarse hasta que termine.
+        const borrados = await ctx.db
+          .query("accountDeletions")
+          .withIndex("by_email", (q) => q.eq("email", doc.email))
+          .collect();
+        if (borrados.some((b) => b.terminadoEn === undefined)) {
+          console.error("[auth.onCreate] Alta rechazada: borrado en curso", {
+            email: doc.email,
+          });
+          throw new Error("ACCOUNT_DELETION_IN_PROGRESS");
+        }
+
         const existing = await ctx.db
           .query("users")
           .withIndex("by_email", (q) => q.eq("email", doc.email))

@@ -78,7 +78,7 @@ cuenta KENGO S.C.) y a Google Play.
 | D8  | Copia de seguridad en Android          | ⬜ Por defecto | `android:allowBackup="false"`; se confirma en S09                                                                                                |
 | D9  | Versión de salida                      | ⬜ Por defecto | 1.2.3 (build y versionCode 10), porque el código cambia respecto a la 1.2.2 (9); se confirma en S11                                              |
 | D10 | Sentry en la web                       | ⬜ Por defecto | DSN también en `environment.prod.ts`, no solo en nativo (la política de privacidad ya nombra a Sentry); se confirma en S11                       |
-| D11 | Acceso durante un borrado en curso     | ⬜ Por defecto | Mientras haya un `accountDeletions` abierto, `getAuthenticatedUser` rechaza al usuario y el email no puede volver a registrarse; se confirma en S02 |
+| D11 | Acceso durante un borrado en curso     | ✅ Resuelta | Mientras haya un `accountDeletions` abierto, `getAuthenticatedUser` rechaza al usuario y el email no puede volver a registrarse — usuario 2026-12-14 |
 
 Estados: `✅ Resuelta` · `⬜ Abierta` · `⬜ Por defecto` (propuesta pendiente de confirmar en la sesión que la aplica)
 · `✅ Superada` (indicar «La sustituye Dn»). Toda resolución termina con quién y cuándo (`— usuario 2026-10-05`,
@@ -90,7 +90,7 @@ reescribe una resuelta: se supera con otra.
 | #   | Sesión                                                                                       | Depende de | Estado       | Notas |
 | --- | -------------------------------------------------------------------------------------------- | ---------- | ------------ | ----- |
 | S01 | [Borrado de cuenta: reglas correctas](sesiones/S01-borrado-reglas.md)                        | —          | ✅ Completada · 2026-12-14 | `_purgeClinic` deja de borrar `clinicOwnershipAudit` (regla de la sesión) |
-| S02 | [Borrado de cuenta: usuario por lotes](sesiones/S02-borrado-usuario-lotes.md)                | S01        | ⬜ Pendiente |       |
+| S02 | [Borrado de cuenta: usuario por lotes](sesiones/S02-borrado-usuario-lotes.md)                | S01        | ✅ Completada · 2026-12-14 | Clínicas a purgar como primera fase (si no, la reasignación de propietario las salvaba); sin cursor: cada fase reconsulta por índice lo que le queda; `collectAndDeleteConvex` retirado |
 | S03 | [Borrado de cuenta: clínica por lotes](sesiones/S03-borrado-clinica-lotes.md)                | S02        | ⬜ Pendiente |       |
 | S04 | [Cierre nocturno por lotes](sesiones/S04-cierre-nocturno.md)                                 | —          | ⬜ Pendiente |       |
 | S05 | [Alertas, recordatorios y sincronización](sesiones/S05-crons-resto.md)                       | —          | ⬜ Pendiente |       |
@@ -123,6 +123,9 @@ y deja de destruir historia clínica de otras clínicas. Se pierde: crons pagina
 - [ ] Borrar 8 rollups huérfanos de borrados antiguos (`clinicId` inexistente): 4 de `weeklyPatientRollup` y 4 de `monthlyPatientRollup`; listarlos con `npx convex run migrations/inspectDeletionOrphans:inspect '{"tabla":"weeklyPatientRollup","cursor":null}'` (y `monthlyPatientRollup`, paginando) y borrarlos desde el Dashboard (S01)
 - [x] QA: reglas del borrado (planes del fisio al propietario, purga de la clínica del propietario único, agregados coherentes, rechazo en impersonación) — verificado por Claude (`convex-test`, `convex/users/deletion.vitest.ts`) (S01)
 - [ ] QA: borrar la cuenta de un fisio de prueba no propietario y comprobar que sus pacientes conservan el plan con el propietario como fisio y que la suscripción baja una plaza; intentar borrar la cuenta desde una impersonación de soporte y ver el rechazo (S01)
+- [ ] Desplegar Convex con el borrado por lotes (schema `accountDeletions`, cron `resume-stalled-account-deletions`): `npm run convex:deploy` desde la raíz — el clasificador de auto mode denegó el deploy a Claude (S02)
+- [ ] QA: borrar una cuenta de prueba de paciente y otra de fisio desde un dispositivo, comprobar que no se puede volver a entrar ni registrar el email mientras dura y que la fila de `accountDeletions` acaba con `terminadoEn` (S02)
+- [x] QA: borrado por lotes de un usuario con más documentos que el lote, reanudación por el cron tras cortar la cadena, tope de 5 reanudaciones, rechazo de `getAuthenticatedUser` y del alta durante el borrado — verificado por Claude (`convex-test`, `convex/users/deletion.vitest.ts`) (S02)
 
 ## Reglas de actualización de este INDEX
 

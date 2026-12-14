@@ -10,11 +10,12 @@
  */
 
 import { v } from "convex/values";
-import { internalQuery } from "../_generated/server";
+import { internalQuery, type MutationCtx } from "../_generated/server";
 import { internalMutation } from "../_helpers/mutationWithTriggers";
 import { components } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { _purgeClinic } from "../migrations/deleteClinicCascade";
+import { borradoAbierto } from "../_helpers/permissions";
 import {
   recolectarClinicasACerrar,
   type ClinicaACerrar,
@@ -31,6 +32,8 @@ export const resolveForDeletion = internalQuery({
     email: string;
     bloqueos: DeletionBlocker[];
     clinicasACerrar: ClinicaACerrar[];
+    /** Ya hay un borrado abierto (reintento del cliente): no se repite. */
+    borradoEnCurso: boolean;
   }> => {
     const user = await ctx.db
       .query("users")
@@ -51,6 +54,7 @@ export const resolveForDeletion = internalQuery({
       email: user.email,
       bloqueos,
       clinicasACerrar,
+      borradoEnCurso: (await borradoAbierto(ctx, user._id)) !== null,
     };
   },
 });
@@ -70,23 +74,31 @@ export const resolveForDeletion = internalQuery({
  */
 export const purgeClinicForAccountDeletion = internalMutation({
   args: { clinicId: v.id("clinics"), ownerUserId: v.id("users") },
-  handler: async (ctx, { clinicId, ownerUserId }): Promise<{ purgada: boolean }> => {
-    const clinic = await ctx.db.get(clinicId);
-    if (!clinic) return { purgada: false };
-    if (clinic.ownerUserId !== ownerUserId) {
-      console.warn(
-        `[deletion] purgeClinicForAccountDeletion abortada: clinic=${clinicId} ya no pertenece a user=${ownerUserId}`,
-      );
-      return { purgada: false };
-    }
-
-    await _purgeClinic(ctx, clinicId);
-    console.log(
-      `[deletion] clínica "${clinic.nombre}" (${clinicId}) cerrada por borrado de cuenta de su propietario`,
-    );
-    return { purgada: true };
-  },
+  handler: async (ctx, { clinicId, ownerUserId }): Promise<{ purgada: boolean }> =>
+    purgarClinicaDelPropietario(ctx, clinicId, ownerUserId),
 });
+
+/** Cuerpo de `purgeClinicForAccountDeletion`, reutilizado por las fases del borrado. */
+export async function purgarClinicaDelPropietario(
+  ctx: MutationCtx,
+  clinicId: Id<"clinics">,
+  ownerUserId: Id<"users">,
+): Promise<{ purgada: boolean }> {
+  const clinic = await ctx.db.get(clinicId);
+  if (!clinic) return { purgada: false };
+  if (clinic.ownerUserId !== ownerUserId) {
+    console.warn(
+      `[deletion] purgeClinicForAccountDeletion abortada: clinic=${clinicId} ya no pertenece a user=${ownerUserId}`,
+    );
+    return { purgada: false };
+  }
+
+  await _purgeClinic(ctx, clinicId);
+  console.log(
+    `[deletion] clínica "${clinic.nombre}" (${clinicId}) cerrada por borrado de cuenta de su propietario`,
+  );
+  return { purgada: true };
+}
 
 /**
  * D5 (plan `prelanzamiento`): ¿la sesión de Better-Auth es una impersonación

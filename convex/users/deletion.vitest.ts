@@ -5,17 +5,21 @@
  *     consentimientos).
  *   - Los agregados quedan coherentes tras el borrado.
  *   - D5: el borrado se rechaza en una sesión de impersonación.
+ *
+ * Borrado por lotes (S02): fases acotadas, reanudación por el cron y D11.
  */
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, components, internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { triggers } from "../aggregates/triggers";
+import { LOTE } from "./deletionPhases";
 import { sessionsByClinic } from "../aggregates/sessionsByClinic";
 import { plansByClinicActive } from "../aggregates/plansByClinicActive";
 import { executionsByPacienteDolor } from "../aggregates/executionsByPacienteDolor";
 import { patientsWithActivePlanByClinic } from "../aggregates/patientsWithActivePlanByClinic";
 import {
+  comoUsuario,
   crearClinica,
   crearMembresia,
   crearT,
@@ -82,6 +86,45 @@ async function crearActividad(
   });
 }
 
+// `convex-test` programa con `setTimeout`: los timers falsos deben estar
+// activos antes de que se programe nada.
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+/** Ejecuta todo lo programado (fases, acción final y efectos de billing). */
+async function drenar(t: T) {
+  await t.finishAllScheduledFunctions(vi.runAllTimers);
+}
+
+/** Inicia el borrado por lotes y lo deja terminar. */
+async function borrarUsuario(
+  t: T,
+  userId: Id<"users">,
+  clinicasAPurgar?: Id<"clinics">[],
+) {
+  const deletionId = await t.mutation(
+    internal.users.deletionPhases.startAccountDeletion,
+    { userId, clinicasAPurgar },
+  );
+  await drenar(t);
+  return deletionId;
+}
+
+/** Cancela lo programado: simula que la cadena de fases se ha cortado. */
+async function cortarCadena(t: T) {
+  await t.run(async (ctx) => {
+    const pendientes = await ctx.db.system
+      .query("_scheduled_functions")
+      .filter((q) => q.eq(q.field("state.kind"), "pending"))
+      .collect();
+    for (const f of pendientes) await ctx.scheduler.cancel(f._id);
+  });
+}
+
 async function contadores(
   t: T,
   clinicId: Id<"clinics">,
@@ -101,7 +144,7 @@ async function contadores(
   }));
 }
 
-describe("borrado de cuenta · collectAndDeleteConvex", () => {
+describe("borrado de cuenta · reglas (S01)", () => {
   it("D4: borrar un fisio no propietario conserva sus planes con el propietario como fisio", async () => {
     const t = crearT();
     const owner = await crearUsuario(t);
@@ -118,12 +161,7 @@ describe("borrado de cuenta · collectAndDeleteConvex", () => {
       paciente._id,
     );
 
-    const res = await t.mutation(
-      internal.migrations.deleteUserByEmailMutation.collectAndDeleteConvex,
-      { userId: fisio._id },
-    );
-    expect(res.stats.plansReassigned).toBe(1);
-    expect(res.stats.plans).toBe(0);
+    await borrarUsuario(t, fisio._id);
 
     await t.run(async (ctx) => {
       const plan = await ctx.db.get(planId);
@@ -164,10 +202,7 @@ describe("borrado de cuenta · collectAndDeleteConvex", () => {
       pacientesActivos: 1,
     });
 
-    await t.mutation(
-      internal.migrations.deleteUserByEmailMutation.collectAndDeleteConvex,
-      { userId: paciente._id },
-    );
+    await borrarUsuario(t, paciente._id);
 
     expect(await contadores(t, clinica._id, paciente._id)).toEqual({
       sesiones: 0,
@@ -240,15 +275,7 @@ describe("borrado de cuenta · collectAndDeleteConvex", () => {
       });
     });
 
-    const { purgada } = await t.mutation(
-      internal.users.deletionInternal.purgeClinicForAccountDeletion,
-      { clinicId: clinica._id, ownerUserId: owner._id },
-    );
-    expect(purgada).toBe(true);
-    await t.mutation(
-      internal.migrations.deleteUserByEmailMutation.collectAndDeleteConvex,
-      { userId: owner._id },
-    );
+    const deletionId = await borrarUsuario(t, owner._id, [clinica._id]);
 
     await t.run(async (ctx) => {
       expect(await ctx.db.get(clinica._id)).toBeNull();
@@ -267,6 +294,9 @@ describe("borrado de cuenta · collectAndDeleteConvex", () => {
       }
       expect(await ctx.db.query("clinicOwnershipAudit").collect()).toHaveLength(1);
       expect(await ctx.db.query("consents").collect()).toHaveLength(1);
+      const borrado = await ctx.db.get(deletionId);
+      expect(borrado?.terminadoEn).toBeDefined();
+      expect(borrado?.clinicasAPurgar).toEqual([]);
     });
     expect(await contadores(t, clinica._id, paciente._id)).toEqual({
       sesiones: 0,
@@ -324,6 +354,266 @@ describe("borrado de cuenta · impersonación (D5)", () => {
     ).rejects.toThrow("IMPERSONATION_FORBIDDEN");
     await t.run(async (ctx) => {
       expect(await ctx.db.get(user._id)).not.toBeNull();
+    });
+  });
+});
+
+describe("borrado de cuenta por lotes (S02)", () => {
+  /** Paciente con más ejecuciones y mensajes que el tamaño de lote. */
+  async function pacienteVoluminoso(t: T, ejecuciones = 450, mensajes = 260) {
+    const owner = await crearUsuario(t);
+    const clinica = await crearClinica(t, owner);
+    await crearMembresia(t, owner, clinica, "admin");
+    const paciente = await crearUsuario(t);
+    await crearMembresia(t, paciente, clinica, "paciente");
+    const { planId, planExerciseId, sessionId } = await crearActividad(
+      t,
+      clinica._id,
+      owner._id,
+      paciente._id,
+    );
+    // Plan del propietario con otro paciente: no debe tocarse.
+    const otro = await crearUsuario(t);
+    await crearMembresia(t, otro, clinica, "paciente");
+    const ajeno = await crearActividad(t, clinica._id, owner._id, otro._id);
+    await conTriggers(t, async (ctx) => {
+      for (let i = 0; i < ejecuciones - 1; i++) {
+        await ctx.db.insert("exerciseExecutions", {
+          sessionId,
+          planExerciseId,
+          pacienteId: paciente._id,
+          planId,
+          clinicId: clinica._id,
+          fecha: "2026-12-01",
+          fechaHora: "2026-12-01T10:05:00.000Z",
+          completado: true,
+        });
+      }
+      const conversationId = await ctx.db.insert("conversations", {
+        pacienteId: paciente._id,
+        fisioId: owner._id,
+        clinicId: clinica._id,
+        pacienteUnreadCount: 0,
+        fisioUnreadCount: 0,
+      });
+      for (let i = 0; i < mensajes; i++) {
+        await ctx.db.insert("messages", {
+          conversationId,
+          senderId: paciente._id,
+          text: `m${i}`,
+        });
+      }
+    });
+    return { owner, clinica, paciente, otro, ajeno };
+  }
+
+  async function restos(t: T, pacienteId: Id<"users">) {
+    return await t.run(async (ctx) => ({
+      usuario: await ctx.db.get(pacienteId),
+      ejecuciones: (
+        await ctx.db
+          .query("exerciseExecutions")
+          .withIndex("by_pacienteId_fecha", (q) => q.eq("pacienteId", pacienteId))
+          .collect()
+      ).length,
+      conversaciones: (
+        await ctx.db
+          .query("conversations")
+          .withIndex("by_pacienteId_lastMessageAt", (q) =>
+            q.eq("pacienteId", pacienteId),
+          )
+          .collect()
+      ).length,
+      mensajes: (await ctx.db.query("messages").collect()).length,
+    }));
+  }
+
+  it("un usuario con más documentos que el lote queda borrado del todo, en varias fases", async () => {
+    const t = crearT();
+    const { paciente, otro, ajeno, clinica } = await pacienteVoluminoso(t);
+
+    const deletionId = await borrarUsuario(t, paciente._id);
+
+    expect(await restos(t, paciente._id)).toEqual({
+      usuario: null,
+      ejecuciones: 0,
+      conversaciones: 0,
+      mensajes: 0,
+    });
+    await t.run(async (ctx) => {
+      const borrado = await ctx.db.get(deletionId);
+      expect(borrado?.fase).toBe("externo");
+      expect(borrado?.terminadoEn).toBeDefined();
+      expect(borrado?.error).toBeUndefined();
+      // Ninguna invocación toca más de un lote: hicieron falta varias.
+      const fases = (
+        await ctx.db.system.query("_scheduled_functions").collect()
+      ).filter((f) => f.name.includes("runPhase"));
+      expect(fases.length).toBeGreaterThanOrEqual(Math.ceil((450 + 260) / LOTE));
+      // Lo ajeno sigue intacto.
+      expect(await ctx.db.get(ajeno.planId)).not.toBeNull();
+      expect(await ctx.db.get(ajeno.sessionId)).not.toBeNull();
+    });
+    const c = await contadores(t, clinica._id, otro._id);
+    expect(c.planesActivos).toBe(1);
+    expect(c.sesiones).toBe(1);
+    expect(c.ejecucionesConDolor).toBe(1);
+  });
+
+  it("una cadena cortada a mitad se reanuda con el cron sin duplicar ni saltarse nada", async () => {
+    const t = crearT();
+    const { paciente, ajeno } = await pacienteVoluminoso(t);
+
+    const deletionId = await t.mutation(
+      internal.users.deletionPhases.startAccountDeletion,
+      { userId: paciente._id },
+    );
+    // Avanza un lote y corta la cadena (como si la siguiente fase fallara).
+    await cortarCadena(t);
+    await t.mutation(internal.users.deletionPhases.runPhase, { deletionId });
+    await cortarCadena(t);
+
+    const aMitad = await restos(t, paciente._id);
+    expect(aMitad.usuario).not.toBeNull();
+    expect(aMitad.mensajes + aMitad.ejecuciones).toBeGreaterThan(0);
+
+    // Reejecutar la fase en curso es idempotente.
+    await t.mutation(internal.users.deletionPhases.runPhase, { deletionId });
+    await cortarCadena(t);
+
+    // Sin avance reciente → el cron la relanza.
+    await t.run(async (ctx) => {
+      await ctx.db.patch(deletionId, { ultimoAvanceEn: 0 });
+    });
+    await t.mutation(internal.users.deletionPhases.resumeStalledDeletions, {});
+    await drenar(t);
+
+    expect(await restos(t, paciente._id)).toEqual({
+      usuario: null,
+      ejecuciones: 0,
+      conversaciones: 0,
+      mensajes: 0,
+    });
+    await t.run(async (ctx) => {
+      const borrado = await ctx.db.get(deletionId);
+      expect(borrado?.reanudaciones).toBe(1);
+      expect(borrado?.terminadoEn).toBeDefined();
+      expect(await ctx.db.get(ajeno.planId)).not.toBeNull();
+      expect(await ctx.db.get(ajeno.planExerciseId)).not.toBeNull();
+    });
+  });
+
+  it("el cron no insiste tras 5 reanudaciones y anota el error", async () => {
+    const t = crearT();
+    const user = await crearUsuario(t);
+    const deletionId = await t.mutation(
+      internal.users.deletionPhases.startAccountDeletion,
+      { userId: user._id },
+    );
+    await cortarCadena(t);
+    await t.run(async (ctx) => {
+      await ctx.db.patch(deletionId, { ultimoAvanceEn: 0, reanudaciones: 5 });
+    });
+    await t.mutation(internal.users.deletionPhases.resumeStalledDeletions, {});
+    await t.run(async (ctx) => {
+      const borrado = await ctx.db.get(deletionId);
+      expect(borrado?.error).toMatch(/5 reanudaciones/);
+      expect(borrado?.reanudaciones).toBe(5);
+      const pendientes = (
+        await ctx.db.system.query("_scheduled_functions").collect()
+      ).filter((f) => f.state.kind === "pending");
+      expect(pendientes).toHaveLength(0);
+    });
+  });
+
+  it("startAccountDeletion es idempotente con un borrado abierto", async () => {
+    const t = crearT();
+    const user = await crearUsuario(t);
+    const a = await t.mutation(
+      internal.users.deletionPhases.startAccountDeletion,
+      { userId: user._id },
+    );
+    const b = await t.mutation(
+      internal.users.deletionPhases.startAccountDeletion,
+      { userId: user._id },
+    );
+    expect(b).toBe(a);
+  });
+
+  it("D11: durante el borrado getAuthenticatedUser rechaza al usuario", async () => {
+    const t = crearT();
+    const user = await crearUsuario(t);
+    await comoUsuario(t, user).query(api.users.deletion.preflight, {});
+    await t.mutation(internal.users.deletionPhases.startAccountDeletion, {
+      userId: user._id,
+    });
+    await cortarCadena(t);
+    await expect(
+      comoUsuario(t, user).query(api.users.deletion.preflight, {}),
+    ).rejects.toThrow("ACCOUNT_DELETION_IN_PROGRESS");
+  });
+
+  it("D11: el email con un borrado abierto no puede volver a registrarse", async () => {
+    const t = crearT();
+    const email = "borrandose@test.kengo";
+    await t.run(async (ctx) => {
+      const userId = await ctx.db.insert("users", {
+        externalId: "ba-borrado",
+        email: "otro@test.kengo",
+        emailVerified: true,
+        firstName: "Otro",
+        lastName: "Usuario",
+      });
+      await ctx.db.delete(userId);
+      await ctx.db.insert("accountDeletions", {
+        userId,
+        email,
+        externalId: "ba-borrado",
+        fase: "externo",
+        clinicasAPurgar: [],
+        iniciadoEn: 1,
+        ultimoAvanceEn: 1,
+        reanudaciones: 0,
+      });
+    });
+    const res = await t.fetch("/api/auth/sign-up/email", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: "http://localhost:4200",
+      },
+      body: JSON.stringify({ email, password: "nueva-123456", name: "Nuevo" }),
+    });
+    expect(res.status).not.toBe(200);
+    await t.run(async (ctx) => {
+      expect(
+        await ctx.db
+          .query("users")
+          .withIndex("by_email", (q) => q.eq("email", email))
+          .collect(),
+      ).toHaveLength(0);
+    });
+  });
+
+  it("deleteMyAccount inicia el borrado y responde { ok: true }", async () => {
+    const t = crearT();
+    const user = await crearUsuario(t);
+    const res = await comoUsuario(t, user).action(
+      api.users.deletionActions.deleteMyAccount,
+      { confirmacionEmail: user.email },
+    );
+    expect(res).toEqual({ ok: true });
+    // Reintento con el borrado en marcha: misma respuesta, sin otro borrado.
+    // (La cadena corta para que la fila `users` siga existiendo.)
+    await cortarCadena(t);
+    expect(
+      await comoUsuario(t, user).action(
+        api.users.deletionActions.deleteMyAccount,
+        { confirmacionEmail: user.email },
+      ),
+    ).toEqual({ ok: true });
+    await t.run(async (ctx) => {
+      expect(await ctx.db.query("accountDeletions").collect()).toHaveLength(1);
     });
   });
 });

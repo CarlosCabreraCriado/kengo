@@ -165,4 +165,14 @@ crons.daily(
   {},
 );
 
+// Reanuda los borrados de cuenta por lotes que se hayan interrumpido (plan
+// `prelanzamiento`, S02): sin avance en 30 minutos se relanza su fase; tras 5
+// reanudaciones se anota el error y no se insiste.
+crons.hourly(
+  "resume-stalled-account-deletions",
+  { minuteUTC: 15 },
+  internal.users.deletionPhases.resumeStalledDeletions,
+  {},
+);
+
 export default crons;
