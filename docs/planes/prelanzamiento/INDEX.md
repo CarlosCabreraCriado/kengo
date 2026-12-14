@@ -117,8 +117,9 @@ y deja de destruir historia clínica de otras clínicas. Se pierde: crons pagina
 - [x] Cerrar el plan `seguridad` y ejecutar `/planes:multiplan reabrir prelanzamiento` → S01
 - [x] Team ID de la cuenta de organización KENGO S.C. (Developer Portal → Membership): `56524JNTAP` (S10) → S10
 - [x] SHA-256 del certificado de firma de la app en Play Console → Integridad de la app → Firma de apps: `A1:44:BE:48:97:B8:79:F8:0C:44:E0:3C:05:B9:92:3F:A8:36:4A:A6:CC:51:93:61:FA:F8:C5:81:DD:5A:5A:75` (S10) → S10
-- [ ] Dar de alta la app iOS `com.kengoapp.ios` en el proyecto Firebase `kengo-7e804`, descargar su `GoogleService-Info.plist` y subir la clave APNs `.p8` del team nuevo (S11) → S11
-- [ ] DSN del proyecto de Sentry y DPA firmado (S11) → S11
+- [x] Dar de alta la app iOS `com.kengoapp.ios` en el proyecto Firebase `kengo-7e804`, descargar su `GoogleService-Info.plist` y subir la clave APNs `.p8` del team nuevo (S11) → S11 — hecho 2026-12-14; al empezar S11, indicar la ruta del plist descargado
+- [x] DSN del proyecto de Sentry: org `kengo` (región UE), proyecto `kengo-app` (capacitor), `https://c2454eac1efe2e6e6144ea16b09adb47@o4512601273925632.ingest.de.sentry.io/4512601278709840`; en el proyecto, limpieza de datos y de IPs activada (S11) → S11
+- [ ] DPA de Sentry firmado a nombre de KENGO S.C. (org `kengo` → Settings → Legal & Compliance) y, opcional, «Prevent Storing of IP Addresses» y «Data Scrubber» también a nivel de organización (el token de la CLI no tiene `org:write`) (S11) → S11
 - [ ] Pegar en App Store Connect → App Review Information → Notes el texto de `docs/CUENTAS_REVISION_TIENDAS.md` §3, que ya incluye el argumento 3.1.3(b) de los importes visibles en nativo (D3); orden completo del envío en `docs/CHECKLIST_ENVIO_STORES.md`
 - [ ] Borrar 8 rollups huérfanos de borrados antiguos (`clinicId` inexistente): 4 de `weeklyPatientRollup` y 4 de `monthlyPatientRollup`; listarlos con `npx convex run migrations/inspectDeletionOrphans:inspect '{"tabla":"weeklyPatientRollup","cursor":null}'` (y `monthlyPatientRollup`, paginando) y borrarlos desde el Dashboard (S01)
 - [x] QA: reglas del borrado (planes del fisio al propietario, purga de la clínica del propietario único, agregados coherentes, rechazo en impersonación) — verificado por Claude (`convex-test`, `convex/users/deletion.vitest.ts`) (S01)
