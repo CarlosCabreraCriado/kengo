@@ -21,5 +21,11 @@
     "noEmit": true
   },
   "include": ["./**/*"],
-  "exclude": ["./_generated", "./convex", "./**/*.test.ts"]
+  "exclude": [
+    "./_generated",
+    "./convex",
+    "./**/*.test.ts",
+    "./**/*.vitest.ts",
+    "./test.setup.ts"
+  ]
 }

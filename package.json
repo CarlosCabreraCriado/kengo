@@ -15,6 +15,7 @@
     "start": "node scripts/start-menu.mjs",
     "convex:dev": "npx convex dev",
     "convex:deploy": "npx convex deploy",
+    "test:convex": "vitest run --config vitest.convex.config.ts && tsc -p convex/tsconfig.vitest.json --noEmit",
     "build": "nx build app",
     "build:all": "nx run-many -t build",
     "build:native": "nx build app --configuration native",
@@ -115,6 +116,7 @@
     "@angular/compiler-cli": "~20.3.26",
     "@capacitor/assets": "^3.0.5",
     "@capacitor/cli": "^8.3.1",
+    "@edge-runtime/vm": "5.0.0",
     "@inquirer/prompts": "^7.8.2",
     "@nx/angular": "^21.6.10",
     "@nx/eslint-plugin": "^22.4.1",
@@ -134,6 +136,7 @@
     "@types/qrcode": "^1.5.5",
     "@typescript-eslint/utils": "^8.40.0",
     "angular-eslint": "^20.3.0",
+    "convex-test": "0.0.54",
     "docx": "^9.5.1",
     "eslint": "^9.20.0",
     "jasmine-core": "~5.1.0",
@@ -154,6 +157,7 @@
     "ts-jest": "^29.1.0",
     "ts-node": "^10.9.2",
     "typescript": "5.8.3",
-    "typescript-eslint": "8.33.0"
+    "typescript-eslint": "8.33.0",
+    "vitest": "3.2.4"
   }
 }

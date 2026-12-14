@@ -1,0 +1,27 @@
+name: Tests de backend (Convex)
+
+# Tests de convex-test en memoria (plan `seguridad`). No toca producción: no
+# necesita secretos ni despliega nada.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  test-convex:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # Igual que `engines.node` del package.json raíz (npm 11).
+          node-version: 24.16.0
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run test:convex

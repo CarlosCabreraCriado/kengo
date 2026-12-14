@@ -85,7 +85,7 @@ reescribe una resuelta: se supera con otra.
 
 | #   | Sesión                                                                         | Depende de | Estado       | Notas |
 | --- | ------------------------------------------------------------------------------ | ---------- | ------------ | ----- |
-| S01 | [Infraestructura de tests de backend](sesiones/S01-infra-tests.md)             | —          | ⬜ Pendiente |       |
+| S01 | [Infraestructura de tests de backend](sesiones/S01-infra-tests.md)             | —          | ✅ Completada · 2026-12-14 | `convex-test` clavado a 0.0.54: las posteriores exigen convex ≥ 1.43 (instalado 1.40) |
 | S02 | [Endpoints sin autenticación](sesiones/S02-endpoints-sin-autenticacion.md)     | S01        | ⬜ Pendiente |       |
 | S03 | [Enlaces mágicos: quién y hasta cuándo](sesiones/S03-enlaces-magicos.md)       | S01        | ⬜ Pendiente |       |
 | S04 | [Altas, códigos de fisio y PDF](sesiones/S04-altas-y-pdf.md)                   | S01, S03   | ⬜ Pendiente |       |

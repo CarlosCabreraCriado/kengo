@@ -1,0 +1,10 @@
+{
+  /* Typecheck de los tests de convex-test (`*.vitest.ts` + `test.setup.ts`),
+   * excluidos del tsconfig de despliegue. */
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client"]
+  },
+  "include": ["./**/*"],
+  "exclude": ["./_generated", "./convex", "./node_modules", "./**/*.test.ts"]
+}
