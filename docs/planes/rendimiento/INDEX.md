@@ -65,7 +65,7 @@ ausentes, JavaScript inicial del cliente y código de migración ya aplicado. **
 | D3  | Convenciones y autonomía     | ✅ Resuelta    | Las mismas de los otros dos planes: `master`, `/commit` con `(SXX)`, push por sesión, deploy de Convex por Claude, QA manual al final, planes de sesión automáticos, QA autónomo sin escribir datos reales — usuario 2026-12-14 |
 | D4  | Tamaño de página del chat    | ✅ Resuelta    | 50 mensajes por página — usuario 2026-12-14                                                                       |
 | D5  | Catálogo de ejercicios       | ✅ Resuelta    | Carga completa en cliente: 579 visibles (602 con archivados), 22 categorías, ~368 KB en `listExercises`; suscrita solo con una pantalla del catálogo montada — usuario 2026-12-14 (medida con `exercises/inspeccion:medirCatalogo`) |
-| D6  | Presupuesto del bundle       | ⬜ Por defecto | `maximumError` del inicial a 1 MB y aviso a 700 KB; se confirma en S08 con la medida real                         |
+| D6  | Presupuesto del bundle       | ✅ Resuelta | Inicial con aviso a 950 KB y error a 1 MB, sobre la medida de 900 KB — usuario 2026-12-14 |
 | D7  | Orígenes `localhost` en producción | ✅ Resuelta | Se mantienen `localhost:4200/4210` en los orígenes de confianza de Better-Auth y en el CORS, porque `/verify` y el QA autónomo corren la app local contra producción — usuario 2026-12-14 |
 | D8  | Paginación de alertas del fisio | ✅ Resuelta | `alerts.listForCurrentFisio` respeta `paginationOpts.numItems` (50 en el cliente, máx. 200): lista y badge quedan en las 50 pendientes más recientes — usuario 2026-12-14 |
 
@@ -85,7 +85,7 @@ reescribe una resuelta: se supera con otra.
 | S05 | [Recalculados y rollups](sesiones/S05-recalculados-rollups.md)              | —          | ✅ Completada · 2026-12-14 | Marca transitoria `clinicMetricsRecomputePending` para deduplicar el recálculo (5 s); alertas pendientes con tope 1000; el uso mensual repasa el mes anterior los días 1 y 2 |
 | S06 | [Validaciones, push y códigos](sesiones/S06-validaciones-push-codigos.md)   | —          | ✅ Completada · 2026-12-14 | La nota larga se recorta a 2.000 en vez de rechazarse (el textarea no tiene `maxLength`); validación también en `applyFeedbackBatch`; fecha vacía = ausente |
 | S07 | [HTTP, Stripe y subidas](sesiones/S07-http-stripe-subidas.md)               | —          | ✅ Completada · 2026-12-14 | Empate de segundo por rango de tipo (deleted > updated/invoice > created); mismo rango sigue en orden de llegada; IP solo de `X-Real-IP` (sin ella, solo bucket de email); `orgId` de facturas también validado |
-| S08 | [Bundle y render del cliente](sesiones/S08-bundle-cliente.md)               | —          | ⬜ Pendiente |       |
+| S08 | [Bundle y render del cliente](sesiones/S08-bundle-cliente.md)               | —          | ✅ Completada · 2026-12-14 | Inicial 1,07 MB → 900 KB (260 → 233 KB transferidos); el carrito del shell va en `@defer (on idle)`; el SW pasa a `lazy` todos los `.js` salvo `main`/`polyfills` (los chunks iniciales también se llaman `chunk-*`) |
 | S09 | [Limpieza de migraciones y esquema](sesiones/S09-limpieza-migraciones.md)   | S01–S07    | ⬜ Pendiente |       |
 | S10 | [Cierre del plan](sesiones/S10-cierre.md)                                   | S01–S09    | ⬜ Pendiente |       |
 
@@ -111,6 +111,9 @@ robustez de la capa HTTP, reducción del bundle y limpieza.
 - [ ] QA: en un móvil, cerrar sesión e iniciar con otra cuenta; recibir un push de la cuenta nueva y ninguno de la anterior (S06)
 - [ ] QA: subir una foto (avatar o logo) desde web, iOS y Android con el build nuevo (`firmarTamano`) y con la app publicada; R2 no escribe en local sin tocar producción (S07)
 - [ ] Cuando las versiones publicadas envíen `firmarTamano`, hacerlo obligatorio en `storage.actions.generateUploadUrl` (S07)
+- [x] QA: login de e2e (`npm run e2e:setup`) y shell con OnPush en móvil y escritorio (inicio, `/mis-pacientes`, `/ejercicios`, `/mensajes`, `/perfil`, carrito diferido montado), sin errores de Convex ni de Angular en consola — verificado por Claude (Playwright headless, solo lectura) (S08)
+- [ ] QA: en un dispositivo, sesión de ejercicios completa (vídeo con pantalla completa, feedback con nota, pantalla final) y subida de imagen (avatar y galería al crear/editar clínica, quitando una imagen nueva) (S08)
+- [ ] QA: en la web publicada, tras un deploy, aparece el toast «Hay una versión nueva de Kengo» y «Actualizar» recarga a la versión nueva (S08)
 
 ## Reglas de actualización de este INDEX
 

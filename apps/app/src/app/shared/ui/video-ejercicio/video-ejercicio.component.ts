@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   Input,
   Output,
@@ -27,6 +28,7 @@ const POSTER_HEIGHT = 720;
 
 @Component({
   selector: 'app-video-ejercicio',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [],
   template: `

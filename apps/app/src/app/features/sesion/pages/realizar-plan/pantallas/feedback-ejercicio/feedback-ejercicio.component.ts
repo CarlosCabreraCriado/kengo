@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   Output,
   EventEmitter,
@@ -20,6 +21,7 @@ import {
 @Component({
   selector: 'app-feedback-ejercicio',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
     EscalaDolorComponent,
@@ -70,7 +72,8 @@ import {
             label="Notas (opcional)"
             placeholder="Ej: Sentí molestia en la rodilla derecha..."
             [rows]="3"
-            [(ngModel)]="nota"
+            [ngModel]="nota()"
+            (ngModelChange)="nota.set($event)"
           />
         </ui2-card>
       </div>
@@ -232,7 +235,7 @@ export class FeedbackEjercicioComponent {
   readonly progresoSesion = this.registroService.progresoSesion;
 
   readonly dolorSeleccionado = signal<number | null>(null);
-  nota = '';
+  readonly nota = signal('');
 
   onDolorChange(valor: number): void {
     this.dolorSeleccionado.set(valor);
@@ -244,11 +247,11 @@ export class FeedbackEjercicioComponent {
 
     this.enviarFeedback.emit({
       dolor,
-      nota: this.nota.trim() || undefined,
+      nota: this.nota().trim() || undefined,
     });
 
     // Resetear para el próximo ejercicio
     this.dolorSeleccionado.set(null);
-    this.nota = '';
+    this.nota.set('');
   }
 }

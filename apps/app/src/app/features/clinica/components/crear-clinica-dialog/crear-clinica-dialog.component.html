@@ -252,10 +252,10 @@
                 <span class="cc-gallery-count">{{ newImageFiles().length }} / 5</span>
               </div>
               <div class="cc-gallery-grid">
-                <!-- $index estable: File[] sin id natural, orden coincide con el de subida -->
-                @for (file of newImageFiles(); track $index) {
+                <!-- La URL blob es única y estable por File; $index sigue siendo la posición para quitarla -->
+                @for (preview of newImagePreviews(); track preview.url) {
                   <div class="cc-gallery-item cc-gallery-item--new">
-                    <img [src]="getNewImagePreviewUrl(file)" alt="Imagen seleccionada" class="cc-gallery-img" />
+                    <img [src]="preview.url" alt="Imagen seleccionada" class="cc-gallery-img" />
                     <button
                       type="button"
                       class="cc-gallery-delete"

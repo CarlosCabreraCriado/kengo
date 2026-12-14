@@ -31,7 +31,7 @@
   } @else {
     <!-- Cropper -->
     @if (
-      (imageURL || imageChangedEvent || imageFile) &&
+      (imageURL() || imageChangedEvent() || imageFile()) &&
       (!data.precargar || archivoPrecargado())
     ) {
       <!-- Controles -->
@@ -93,13 +93,13 @@
         class="relative mx-auto mt-2 mb-2 aspect-square max-h-96 overflow-hidden rounded-lg border"
       >
         <image-cropper
-          [imageURL]="imageURL || undefined"
-          [imageFile]="imageFile ?? undefined"
-          [imageChangedEvent]="imageChangedEvent"
+          [imageURL]="imageURL() || undefined"
+          [imageFile]="imageFile() ?? undefined"
+          [imageChangedEvent]="imageChangedEvent()"
           [maintainAspectRatio]="true"
           [aspectRatio]="1"
           [resizeToWidth]="data.resizeToWidth"
-          [transform]="transform"
+          [transform]="transform()"
           [roundCropper]="true"
           [onlyScaleDown]="true"
           [alignImage]="'center'"

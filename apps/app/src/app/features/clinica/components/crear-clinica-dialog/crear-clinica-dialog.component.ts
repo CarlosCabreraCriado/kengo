@@ -26,6 +26,7 @@ import {
   Ui2CardComponent,
   Ui2SectionLabelComponent,
 } from '../../../../shared/ui-v2';
+import { objectUrlPreviews } from '../../../../shared/utils/object-url-previews';
 
 const MAX_GALLERY_IMAGES = 5;
 const MAX_FILE_SIZE_MB = 5;
@@ -104,6 +105,8 @@ export class CrearClinicaDialogComponent implements OnDestroy {
 
   // Gallery state
   newImageFiles = signal<File[]>([]);
+  /** Previews de las imágenes nuevas: una URL por File, revocada al quitarlo o al cerrar. */
+  readonly newImagePreviews = objectUrlPreviews(this.newImageFiles);
 
   // URLs de preview que requieren limpieza para evitar fugas de memoria
   private previewUrls: string[] = [];
@@ -262,11 +265,6 @@ export class CrearClinicaDialogComponent implements OnDestroy {
     });
   }
 
-  getNewImagePreviewUrl(file: File): string {
-    const url = URL.createObjectURL(file);
-    this.previewUrls.push(url);
-    return url;
-  }
 
   // === Colores ===
 

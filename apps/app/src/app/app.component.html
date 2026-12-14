@@ -12,13 +12,13 @@
 <!-- Gate de primer paint: hasta que la sesión esté resuelta solo se muestra
      el fondo cream V2, sin nav ni contenido, para evitar el flash del shell
      legacy del modo fisio cuando el rol por defecto aún no se ha sustituido. -->
-@if (mostrarNavegacion && !sessionService.sesionInicializada()) {
+@if (mostrarNavegacion() && !sessionService.sesionInicializada()) {
   <ui2-cream-bg></ui2-cream-bg>
 }
 
 <!-- Modo paciente con navegación: shell V2 cream wellness (responsive) -->
 @if (
-  mostrarNavegacion &&
+  mostrarNavegacion() &&
   sessionService.sesionInicializada() &&
   sessionService.enModoPaciente()
 ) {
@@ -69,14 +69,17 @@
 
 <!-- Modo fisio con navegación: shell V2 cream wellness (responsive) -->
 @if (
-  mostrarNavegacion &&
+  mostrarNavegacion() &&
   sessionService.sesionInicializada() &&
   sessionService.enModoFisio()
 ) {
   <ui2-cream-bg></ui2-cream-bg>
 
-  <!-- Carrito V2 (overlay flotante) -->
-  <ui2-carrito-ejercicios></ui2-carrito-ejercicios>
+  <!-- Carrito V2 (overlay flotante). Diferido: solo lo usa el fisio y no
+       debe pesar en el chunk inicial (S08 rendimiento). -->
+  @defer (on idle) {
+    <ui2-carrito-ejercicios></ui2-carrito-ejercicios>
+  }
 
   @if (esDesktop()) {
     <!-- Desktop: sidebar + topbar + main scrollable -->
@@ -132,7 +135,7 @@
 }
 
 <!-- Auth / sin navegación: layout mínimo -->
-@if (!mostrarNavegacion) {
+@if (!mostrarNavegacion()) {
   <section class="m-auto flex h-app max-w-7xl flex-col">
     <main class="main relative z-10 flex min-h-0 flex-1 flex-col">
       <router-outlet></router-outlet>

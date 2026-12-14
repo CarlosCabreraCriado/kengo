@@ -1,4 +1,5 @@
-import type { SidebarNavGroup, TabItem } from '../../../../../shared/ui-v2';
+import type { SidebarNavGroup } from '../../../../../shared/ui-v2/patient-sidebar/patient-sidebar.component';
+import type { TabItem } from '../../../../../shared/ui-v2/patient-tab-bar/patient-tab-bar.component';
 
 export const FISIO_TAB_BAR_TABS: TabItem[] = [
   { id: 'home',      label: 'Inicio',    icon: 'home',            route: '/inicio/fisio',  matchPrefix: '/inicio/fisio' },

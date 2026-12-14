@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   EventEmitter,
   Output,
@@ -29,6 +30,7 @@ interface DialogData {
 
 @Component({
   selector: 'app-image-upload',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './image-upload.component.html',
   styleUrls: ['./image-upload.component.css'],
   standalone: true,
@@ -47,10 +49,10 @@ export class ImageUploadComponent implements OnInit, OnDestroy {
   public archivoPrecargado = signal(false);
 
   // Estado
-  imageChangedEvent: Event | null = null; // Evento del input (cuando se elige nueva imagen)
-  imageURL: string | undefined | null = this.data?.url_perfil ?? null; // Para precargar la actual (si hay CORS OK)
+  readonly imageChangedEvent = signal<Event | null>(null); // Evento del input (cuando se elige nueva imagen)
+  readonly imageURL = signal<string | null>(this.data?.url_perfil ?? null); // Para precargar la actual (si hay CORS OK)
   croppedBase64 = signal<string | null>(null);
-  imageFile: File | null = null;
+  readonly imageFile = signal<File | null>(null);
 
   //UI:
   loading = signal(false);
@@ -67,11 +69,11 @@ export class ImageUploadComponent implements OnInit, OnDestroy {
   flipH = false;
   flipV = false;
   // Transformaciones (permite pan/zoom/rotate)
-  transform: ImageTransform = {
+  readonly transform = signal<ImageTransform>({
     scale: 1,
     translateH: 0,
     translateV: 0,
-  };
+  });
 
   // Configuración
   readonly aspectRatio = 1; // avatar cuadrado
@@ -120,8 +122,8 @@ export class ImageUploadComponent implements OnInit, OnDestroy {
 
     // Pásalo al cropper como si fuera imageURL normal
     this.objectUrlFuente = URL.createObjectURL(blob);
-    this.imageURL = objUrl;
-    this.imageChangedEvent = null; // nos aseguramos de usar imageURL
+    this.imageURL.set(objUrl);
+    this.imageChangedEvent.set(null); // nos aseguramos de usar imageURL
     this.loading.set(false);
     this.archivoPrecargado.set(true);
   }
@@ -131,7 +133,7 @@ export class ImageUploadComponent implements OnInit, OnDestroy {
   }
 
   fileChangeEvent(event: Event): void {
-    this.imageChangedEvent = event;
+    this.imageChangedEvent.set(event);
   }
 
   async reducirResolucion(
@@ -206,9 +208,9 @@ export class ImageUploadComponent implements OnInit, OnDestroy {
 
       const file = await dataUrlToFile(photo.dataUrl, 'capture.jpg');
       this.resetFuente();
-      this.imageFile = file;
-      this.imageChangedEvent = null;
-      this.imageURL = null;
+      this.imageFile.set(file);
+      this.imageChangedEvent.set(null);
+      this.imageURL.set(null);
       this.pantallaCargarArchivo.set(false);
     } catch (err) {
       // Cancelar el selector no es un error; cualquier otra cosa (permiso
@@ -251,9 +253,9 @@ export class ImageUploadComponent implements OnInit, OnDestroy {
     this.lastCroppedBlob = null;
 
     // Para activar el cropper con el archivo local:
-    this.imageChangedEvent = null;
-    this.imageURL = null;
-    this.imageFile = file;
+    this.imageChangedEvent.set(null);
+    this.imageURL.set(null);
+    this.imageFile.set(file);
 
     // Limpia el input para permitir re-seleccionar el mismo archivo
     input.value = '';
@@ -275,9 +277,9 @@ export class ImageUploadComponent implements OnInit, OnDestroy {
     if (dt.files && dt.files.length) {
       const file = dt.files[0];
       if (!this.esImagenValida(file)) return;
-      this.imageFile = file;
-      this.imageChangedEvent = null;
-      this.imageURL = null;
+      this.imageFile.set(file);
+      this.imageChangedEvent.set(null);
+      this.imageURL.set(null);
       this.pantallaCargarArchivo.set(false);
       this.logger.error('File arrastrado:', file);
       return;
@@ -302,9 +304,9 @@ export class ImageUploadComponent implements OnInit, OnDestroy {
           return;
         }
 
-        this.imageFile = file;
-        this.imageChangedEvent = null;
-        this.imageURL = null;
+        this.imageFile.set(file);
+        this.imageChangedEvent.set(null);
+        this.imageURL.set(null);
         this.pantallaCargarArchivo.set(false);
       } catch (e) {
         this.logger.warn('No se pudo cargar la imagen arrastrada por URL:', e);
@@ -361,8 +363,8 @@ export class ImageUploadComponent implements OnInit, OnDestroy {
       this.objectUrlFuente = null;
     }
 
-    this.imageFile = null;
-    this.imageChangedEvent = null;
+    this.imageFile.set(null);
+    this.imageChangedEvent.set(null);
   }
 
   /** Evento de recorte del cropper */
@@ -375,12 +377,12 @@ export class ImageUploadComponent implements OnInit, OnDestroy {
 
   onCropperReady() {
     this.loading.set(false);
-    this.transform = {
-      ...this.transform,
+    this.transform.update((t) => ({
+      ...t,
       scale: 1,
       translateH: 0,
       translateV: 0,
-    };
+    }));
   }
 
   onLoadImageFailed() {
@@ -423,12 +425,12 @@ export class ImageUploadComponent implements OnInit, OnDestroy {
     this.applyTransform();
   }
   private applyTransform() {
-    this.transform = {
+    this.transform.set({
       scale: this.scale,
       rotate: this.rotate,
       flipH: this.flipH,
       flipV: this.flipV,
-    };
+    });
   }
 
   // === Guardar: recorte programático a Blob ===

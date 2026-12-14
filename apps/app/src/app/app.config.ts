@@ -1,4 +1,11 @@
-import { ApplicationConfig, ErrorHandler, inject, isDevMode, provideAppInitializer } from '@angular/core';
+import {
+  ApplicationConfig,
+  ErrorHandler,
+  inject,
+  isDevMode,
+  provideAppInitializer,
+  provideZoneChangeDetection,
+} from '@angular/core';
 import { provideRouter, RouteReuseStrategy, withPreloading } from '@angular/router';
 import { routes } from './app.routes';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
@@ -13,6 +20,7 @@ import { isCapacitorNativePlatform } from './core/services/platform.service';
 import { kengoImageLoader } from './core/utils/image-loader';
 import { SESSION_RESETTABLES } from './core/auth/session-resettable';
 import { AssetHostService } from './core/services/asset-host.service';
+import { SwUpdateService } from './core/services/sw-update.service';
 import { BadgeSyncService } from './core/services/badge-sync.service';
 import { PushNotificationService } from './core/services/push-notification.service';
 import { MensajesService } from './features/mensajes/data-access/mensajes.service';
@@ -23,6 +31,9 @@ import { SentryErrorHandler } from './core/telemetry/sentry';
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    // Agrupa en un solo ciclo de detección los eventos que llegan en el mismo
+    // frame (p. ej. el click y el touchend de un mismo gesto en móvil).
+    provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes, withPreloading(SessionPreloadStrategy)),
     provideHttpClient(withFetch()),
     provideAnimationsAsync(), // Still needed for CDK animations
@@ -40,6 +51,8 @@ export const appConfig: ApplicationConfig = {
       enabled: !isDevMode() && !isCapacitorNativePlatform(),
       registrationStrategy: 'registerWhenStable:30000'
     }),
+    // Aviso «Hay una versión nueva» en la web (inerte en nativo y en dev).
+    provideAppInitializer(() => inject(SwUpdateService).init()),
     // Servicios singleton que mantienen estado de sesión y deben purgarse
     // al hacer logout (SessionService.limpiar() recorre el multi-provide).
     { provide: SESSION_RESETTABLES, useExisting: PlanBuilderService, multi: true },

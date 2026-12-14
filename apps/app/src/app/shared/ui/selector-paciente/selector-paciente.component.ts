@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, computed, OnInit } from '@angular/core';
 import { DialogRef } from '@angular/cdk/dialog';
 import { rawAssetUrl } from '../../../core/utils/asset-url';
 import { Ui2AvatarComponent } from '../../ui-v2/avatar/avatar.component';
@@ -13,6 +13,7 @@ import type { Id } from '../../../../../../../convex/_generated/dataModel';
 
 @Component({
   selector: 'app-selector-paciente',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [Ui2AvatarComponent],
   template: `

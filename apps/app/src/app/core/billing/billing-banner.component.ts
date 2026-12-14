@@ -11,10 +11,8 @@ import { filter, map, startWith } from 'rxjs/operators';
 
 import { SubscriptionService } from './subscription.service';
 import type { ClinicSubscription } from '@kengo/shared-models';
-import {
-  Ui2ButtonComponent,
-  Ui2CardComponent,
-} from '../../shared/ui-v2';
+import { Ui2ButtonComponent } from '../../shared/ui-v2/button/button.component';
+import { Ui2CardComponent } from '../../shared/ui-v2/card/card.component';
 
 type BannerVariant = 'danger' | 'warning' | 'neutral';
 

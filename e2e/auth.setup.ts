@@ -20,30 +20,20 @@ setup('authenticate', async ({ page }, testInfo) => {
   await page.goto('/login');
   await page.waitForLoadState('networkidle');
 
-  // Esperar al campo de email
-  const emailInput = page.locator('input[formcontrolname="email"]');
+  // El input real vive dentro de <ui2-input> (el formControlName está en el
+  // host, no en el <input>): se localiza por su <label for>. `exact` evita
+  // casar con el botón «Mostrar contraseña» del campo de contraseña.
+  const emailInput = page.getByLabel('Email', { exact: true });
   await emailInput.waitFor({ state: 'visible', timeout: 15000 });
-
-  // Completar el email
-  await emailInput.click();
   await emailInput.fill(email);
-  await emailInput.blur();
 
-  // Completar la contraseña
-  const passwordInput = page.locator('input[formcontrolname="password"]');
-  await passwordInput.click();
+  const passwordInput = page.getByLabel('Contraseña', { exact: true });
   await passwordInput.fill(password);
-  await passwordInput.blur();
 
-  // Dar tiempo para validación
-  await page.waitForTimeout(500);
-
-  // Hacer click en el botón
-  const submitButton = page.locator('button[type="submit"]').first();
-  await submitButton.click();
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click();
 
   // Esperar a que redirija a /inicio
-  await page.waitForURL('**/inicio', { timeout: 20000 });
+  await page.waitForURL(/\/inicio/, { timeout: 20000 });
   console.log('✅ Login exitoso');
 
   // Verificar que estamos autenticados

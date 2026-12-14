@@ -20,14 +20,12 @@ import { NavigationEnd, Router } from '@angular/router';
 import { NgOptimizedImage } from '@angular/common';
 import { filter } from 'rxjs/operators';
 
-import {
-  Ui2AvatarComponent,
-  Ui2ButtonComponent,
-  Ui2CardComponent,
-  Ui2CtaBarComponent,
-  Ui2EmptyStateComponent,
-  Ui2IconBadgeComponent,
-} from '../../../../shared/ui-v2';
+import { Ui2AvatarComponent } from '../../../../shared/ui-v2/avatar/avatar.component';
+import { Ui2ButtonComponent } from '../../../../shared/ui-v2/button/button.component';
+import { Ui2CardComponent } from '../../../../shared/ui-v2/card/card.component';
+import { Ui2CtaBarComponent } from '../../../../shared/ui-v2/cta-bar/cta-bar.component';
+import { Ui2EmptyStateComponent } from '../../../../shared/ui-v2/empty-state/empty-state.component';
+import { Ui2IconBadgeComponent } from '../../../../shared/ui-v2/icon-badge/icon-badge.component';
 import { ToastService } from '../../../../shared/services/toast/toast.service';
 import {
   BackButtonService,

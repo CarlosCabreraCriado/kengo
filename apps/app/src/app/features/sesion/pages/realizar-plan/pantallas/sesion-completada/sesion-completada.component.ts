@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   Output,
   EventEmitter,
@@ -29,6 +30,7 @@ import {
     Ui2KpiCardComponent,
     Ui2SectionLabelComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [celebrateAnimation, fadeAnimation, slideUpAnimation],
   template: `
     <div class="sesion-completada-container">

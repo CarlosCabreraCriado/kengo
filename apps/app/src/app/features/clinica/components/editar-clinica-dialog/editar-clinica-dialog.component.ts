@@ -32,6 +32,7 @@ import type {
   ClinicaImagen,
   UpdateClinicaPayload,
 } from '../../../../../types/global';
+import { objectUrlPreviews } from '../../../../shared/utils/object-url-previews';
 
 const MAX_GALLERY_IMAGES = 5;
 const MAX_FILE_SIZE_MB = 5;
@@ -124,6 +125,8 @@ export class EditarClinicaDialogComponent implements OnInit, OnDestroy {
 
   // Gallery images state
   newImageFiles = signal<File[]>([]);
+  /** Previews de las imágenes nuevas: una URL por File, revocada al quitarlo o al cerrar. */
+  readonly newImagePreviews = objectUrlPreviews(this.newImageFiles);
   existingImages = signal<ClinicaImagen[]>([]);
   imagesToDelete = signal<string[]>([]);
 
@@ -284,11 +287,6 @@ export class EditarClinicaDialogComponent implements OnInit, OnDestroy {
     );
   }
 
-  getNewImagePreviewUrl(file: File): string {
-    const url = URL.createObjectURL(file);
-    this.previewUrls.push(url);
-    return url;
-  }
 
   /** Foto sin transformar: el loader de NgOptimizedImage aplica el tamaño (modo `fill`). */
   getExistingImageUrl(fileId: string): string {

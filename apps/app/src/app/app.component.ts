@@ -1,4 +1,4 @@
-import { Component, DestroyRef, NgZone, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, NgZone, OnInit, computed, effect, inject, signal } from '@angular/core';
 import {
   RouterOutlet,
   Router,
@@ -45,15 +45,13 @@ import { ToastService } from './shared/services/toast/toast.service';
 import { ClinicasService } from './features/clinica/data-access/clinicas.service';
 import { Ui2CarritoEjerciciosComponent } from './features/planes/components/carrito-ejercicios-v2/carrito-ejercicios-v2.component';
 import { CarritoLayoutService } from './features/planes/data-access/carrito-layout.service';
-import {
-  Ui2CreamBgComponent,
-  Ui2PageLoaderOverlayComponent,
-  Ui2PatientHeaderComponent,
-  Ui2PatientSidebarComponent,
-  Ui2PatientTabBarComponent,
-  Ui2ToastContainerComponent,
-  Ui2WebTopbarComponent,
-} from './shared/ui-v2';
+import { Ui2CreamBgComponent } from './shared/ui-v2/cream-bg/cream-bg.component';
+import { Ui2PageLoaderOverlayComponent } from './shared/ui-v2/page-loader-overlay/page-loader-overlay.component';
+import { Ui2PatientHeaderComponent } from './shared/ui-v2/patient-header/patient-header.component';
+import { Ui2PatientSidebarComponent } from './shared/ui-v2/patient-sidebar/patient-sidebar.component';
+import { Ui2PatientTabBarComponent } from './shared/ui-v2/patient-tab-bar/patient-tab-bar.component';
+import { Ui2ToastContainerComponent } from './shared/ui-v2/toast/toast-container.component';
+import { Ui2WebTopbarComponent } from './shared/ui-v2/web-topbar/web-topbar.component';
 import {
   FISIO_SIDEBAR_GROUPS,
   FISIO_TAB_BAR_TABS,
@@ -62,10 +60,8 @@ import {
   PACIENTE_SIDEBAR_GROUPS,
   PACIENTE_TAB_BAR_TABS,
 } from './features/dashboard/pages/inicio/inicio-paciente/inicio-paciente.nav';
-import type {
-  SidebarNavGroup,
-  TabItem,
-} from './shared/ui-v2';
+import type { SidebarNavGroup } from './shared/ui-v2/patient-sidebar/patient-sidebar.component';
+import type { TabItem } from './shared/ui-v2/patient-tab-bar/patient-tab-bar.component';
 
 @Component({
   selector: 'app-root',
@@ -91,6 +87,7 @@ import type {
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent implements OnInit {
   title = 'kengo';
@@ -132,7 +129,7 @@ export class AppComponent implements OnInit {
   // Misma instancia que usa el Router (provista vía useClass en app.config).
   private routeReuseStrategy = inject(RouteReuseStrategy) as CustomRouteReuseStrategy;
 
-  public mostrarNavegacion = false;
+  public readonly mostrarNavegacion = signal(false);
 
   /**
    * El overlay de error de conexión se muestra tanto cuando `iniciarApp` no
@@ -565,8 +562,8 @@ export class AppComponent implements OnInit {
   }
 
   private actualizarNavegacion(url: string) {
-    this.mostrarNavegacion = !this.rutasSinNavegacion.some((ruta) =>
-      url.startsWith(ruta),
+    this.mostrarNavegacion.set(
+      !this.rutasSinNavegacion.some((ruta) => url.startsWith(ruta)),
     );
   }
 }

@@ -155,10 +155,10 @@
                   </div>
                 }
 
-                <!-- $index estable: File[] sin id natural, orden coincide con el de subida -->
-                @for (file of newImageFiles(); track $index) {
+                <!-- La URL blob es única y estable por File; $index sigue siendo la posición para quitarla -->
+                @for (preview of newImagePreviews(); track preview.url) {
                   <div class="ec-gallery-item ec-gallery-item--new">
-                    <img [src]="getNewImagePreviewUrl(file)" alt="Nueva imagen" class="ec-gallery-img" />
+                    <img [src]="preview.url" alt="Nueva imagen" class="ec-gallery-img" />
                     <button
                       type="button"
                       class="ec-gallery-delete"
