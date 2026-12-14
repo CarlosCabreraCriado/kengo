@@ -1,0 +1,136 @@
+# Prelanzamiento: robustez y release · Índice de sesiones
+
+Plan en **12 sesiones, en 3 bloques**, abierto el 2026-12-14 tras una auditoría de la app y grilling con el usuario.
+Objetivo: (I) hacer fiables el borrado de cuenta y los crons nocturnos, (II) corregir la pérdida de registros y los
+fallos de arranque del cliente, y (III) dejar la app lista para enviar a App Store (bundle `com.kengoapp.ios`,
+cuenta KENGO S.C.) y a Google Play. **Aparcado hasta que cierre `seguridad`.**
+**Este archivo es la ÚNICA memoria entre sesiones**. Se actualiza solo según las reglas del final.
+
+- Detalle de cada sesión: [`sesiones/`](sesiones/).
+- Para avanzar: `/planes:sesion prelanzamiento` (una sesión por invocación, en una conversación nueva).
+- Referencias vivas: `docs/HANDOFF_APPLE_CUENTA_ORGANIZACION.md`, `docs/SETUP_TESTFLIGHT.md`,
+  `docs/PUBLICAR_ANDROID_GOOGLE_PLAY.md`, `docs/SETUP_PUSH_NOTIFICATIONS.md`, `docs/CUENTAS_REVISION_TIENDAS.md`,
+  `docs/planes/seguridad/arquitectura.md` (cuando exista). Planes hermanos:
+  [`../seguridad/INDEX.md`](../seguridad/INDEX.md), [`../rendimiento/INDEX.md`](../rendimiento/INDEX.md).
+
+## Contexto mínimo (fijo, no crece)
+
+- **Estado de partida** (HEAD `f85e908a`, 2026-12-14; lo actualiza el cierre de `seguridad`): versión 1.2.2
+  (build/versionCode 9) en `package.json`, environments, pbxproj y `build.gradle`. Cambios sin commit en
+  `apps/app/ios/App/App.xcodeproj/project.pbxproj`, `Info.plist`, cinco docs de release, y `PrivacyInfo.xcprivacy`
+  sin trackear: los commitea S09 como primer paso. El borrado de cuenta es la acción Node `deleteMyAccount`
+  (`convex/users/deletionActions.ts`) que llama a una única `internalMutation` `collectAndDeleteConvex`
+  (`convex/migrations/deleteUserByEmailMutation.ts`) y a `purgeUser` (Better-Auth y avatar en R2). El servidor fecha
+  las ejecuciones con el instante de llegada (`derivePatientFecha` en `convex/executions/mutations.ts`). Sentry está
+  integrado con `SENTRY_DSN: ''` en los tres environments. Se da por hecho que `npm run test:convex` y el arnés de
+  tests existen (`seguridad` S01).
+- **Invariantes heredados**: reglas de multiclínica de `CLAUDE.md`; reglas de autorización de
+  `docs/planes/seguridad/arquitectura.md`; ningún host de la ruta crítica tras el proxy de Cloudflare;
+  `npx convex ...` desde la raíz y nunca `codegen`/`dev`; textos legales solo en `libs/shared/legal`; no eliminar
+  `firebase` de la raíz; nunca resolver una promesa con el proxy de un plugin de Capacitor; las apps 1.2.1/1.2.2
+  instaladas deben seguir funcionando contra el backend nuevo.
+- **Fuera de alcance**: precios y textos de pago visibles en nativo (D3); guardas de impersonación más allá del
+  borrado de cuenta (D5); paginación, bundle, validaciones y limpieza de migraciones (plan `rendimiento`); altas en
+  App Store Connect, Developer Portal, Firebase y Play Console (las hace el usuario); source maps de Sentry.
+
+## Ejecución
+
+- **Rama**: `master`. Una sesión = mínimo un commit, con el código y este INDEX juntos, y `git push` al terminar en
+  verde.
+- **Commit**: `/commit`: `<tipo>(<scope>): <descripción en español> (SXX)`. Trailers de atribución: no. Hasta que
+  S09 los commitee, **el árbol tiene cambios previos sin commit** en `apps/app/ios/**` y en cinco docs de `docs/`:
+  cada sesión añade al commit solo los archivos que ha tocado, nunca `git add -A`.
+- **Verificación de cada sesión**: si toca `convex/`: `npx tsc -p convex/tsconfig.json --noEmit` y
+  `npm run test:convex`; si toca `apps/app/`: `npx tsc --noEmit -p apps/app/tsconfig.app.json`,
+  `npx nx test app --watch=false --browsers=ChromeHeadless`, `npm run check:perf` y `npx eslint <rutas tocadas>`
+  (hay ~99 errores de lint preexistentes: no se usa `nx lint`). La skill `/verify` solo arranca la app para
+  navegarla. Ninguna sesión se completa con errores nuevos.
+- **Codegen / deploy**: lo lanza Claude con `npm run convex:deploy` desde la raíz, una vez pasa la verificación. La
+  web se redespliega sola en Railway con el push.
+- **Lecturas obligatorias en cada sesión**: `CLAUDE.md` raíz y, si toca `apps/app/`, `apps/app/CLAUDE.md`.
+- **Qué manda en cada ámbito**: el doc de sesión, en el alcance; este INDEX, en las decisiones; `CLAUDE.md`, en
+  arquitectura y reglas de código.
+- **Invariantes del plan**: compatibilidad con los clientes instalados (se mantienen firmas y formas de respuesta);
+  cada cambio de backend lleva test; ninguna sesión ejecuta migraciones, purgas ni escrituras sobre datos reales de
+  producción; ninguna sesión compila a dispositivo ni archiva.
+- **Gates**: S10 exige el Team ID y el SHA-256 de Play; S11 exige además el plist de Firebase, el APNs y el DSN
+  (ver «⏳ Pendiente del usuario»). Las reparaciones de datos se escriben como `internalMutation` con modo de
+  inspección y las lanza el usuario.
+- **Lo lanza el usuario**: migraciones y purgas; Archive y subida en Xcode; `bundleRelease` y subida a Play; altas
+  en consolas externas; QA en dispositivo.
+- **QA manual**: al final del plan.
+- **QA autónomo**: sí, sin escribir datos reales: tests `convex-test` en memoria y de Karma; tras un deploy, llamadas de solo lectura contra producción; cliente con la skill `/verify` y Playwright limitado a navegación y lectura (las credenciales de prueba son un fisio real de la clínica Kengo: nada de crear pacientes, planes ni sesiones).
+- **Planes de sesión**: aceptar automáticamente.
+- **Idioma de los docs**: español.
+
+## Decisiones
+
+| #   | Tema                                   | Estado         | Resolución (1 línea)                                                                                                                             |
+| --- | -------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| D1  | Estructura                             | ✅ Resuelta    | Tres planes encadenados: `seguridad` → `prelanzamiento` → `rendimiento` — usuario 2026-12-14                                                     |
+| D2  | Convenciones y autonomía               | ✅ Resuelta    | `master`, `/commit` sin atribución con `(SXX)`, push por sesión, deploy de Convex por Claude, QA manual al final, planes de sesión automáticos, QA autónomo sin escribir datos reales — usuario 2026-12-14 |
+| D3  | Precios y textos de pago en nativo     | ✅ Resuelta    | No se tocan; el usuario argumenta 3.1.3(b) en las notas de revisión — usuario 2026-12-14                                                         |
+| D4  | Planes al borrar la cuenta de un fisio | ✅ Resuelta    | Se conservan los de clínicas vivas y su `fisioId` pasa al propietario; el borrado va por lotes en segundo plano — usuario 2026-12-14             |
+| D5  | Impersonación                          | ✅ Resuelta    | Solo se bloquea el borrado de cuenta durante una impersonación; el resto es riesgo aceptado — usuario 2026-12-14                                 |
+| D6  | Registros enviados tarde               | ✅ Resuelta    | El cliente envía la hora real del ejercicio y el servidor la acepta si tiene menos de 48 horas — usuario 2026-12-14                              |
+| D7  | Versión mínima de iOS                  | ⬜ Por defecto | Subir `IPHONEOS_DEPLOYMENT_TARGET` a 16.0 para alinearlo con `.browserslistrc`; se confirma en S09                                               |
+| D8  | Copia de seguridad en Android          | ⬜ Por defecto | `android:allowBackup="false"`; se confirma en S09                                                                                                |
+| D9  | Versión de salida                      | ⬜ Por defecto | 1.2.3 (build y versionCode 10), porque el código cambia respecto a la 1.2.2 (9); se confirma en S11                                              |
+| D10 | Sentry en la web                       | ⬜ Por defecto | DSN también en `environment.prod.ts`, no solo en nativo (la política de privacidad ya nombra a Sentry); se confirma en S11                       |
+| D11 | Acceso durante un borrado en curso     | ⬜ Por defecto | Mientras haya un `accountDeletions` abierto, `getAuthenticatedUser` rechaza al usuario y el email no puede volver a registrarse; se confirma en S02 |
+
+Estados: `✅ Resuelta` · `⬜ Abierta` · `⬜ Por defecto` (propuesta pendiente de confirmar en la sesión que la aplica)
+· `✅ Superada` (indicar «La sustituye Dn»). Toda resolución termina con quién y cuándo (`— usuario 2026-10-05`,
+`— análisis`, `— handoff`, `— Claude, validado por <evidencia> <fecha>`). Las filas solo se añaden; nunca se
+reescribe una resuelta: se supera con otra.
+
+## Estado de sesiones
+
+| #   | Sesión                                                                                       | Depende de | Estado       | Notas |
+| --- | -------------------------------------------------------------------------------------------- | ---------- | ------------ | ----- |
+| S01 | [Borrado de cuenta: reglas correctas](sesiones/S01-borrado-reglas.md)                        | —          | ⬜ Pendiente |       |
+| S02 | [Borrado de cuenta: usuario por lotes](sesiones/S02-borrado-usuario-lotes.md)                | S01        | ⬜ Pendiente |       |
+| S03 | [Borrado de cuenta: clínica por lotes](sesiones/S03-borrado-clinica-lotes.md)                | S02        | ⬜ Pendiente |       |
+| S04 | [Cierre nocturno por lotes](sesiones/S04-cierre-nocturno.md)                                 | —          | ⬜ Pendiente |       |
+| S05 | [Alertas, recordatorios y sincronización](sesiones/S05-crons-resto.md)                       | —          | ⬜ Pendiente |       |
+| S06 | [Sesión de ejercicios sin pérdida de registros](sesiones/S06-sesion-sin-perdida.md)          | —          | ⬜ Pendiente |       |
+| S07 | [Cliente: suscripciones, guards y modo](sesiones/S07-cliente-suscripciones-guards.md)        | —          | ⬜ Pendiente |       |
+| S08 | [Cliente: arranque sin red y sesión nativa](sesiones/S08-cliente-arranque-sesion.md)         | —          | ⬜ Pendiente |       |
+| S09 | [Ajustes nativos de código](sesiones/S09-ajustes-nativos.md)                                 | —          | ⬜ Pendiente |       |
+| S10 | [Release: enlaces universales y documentación](sesiones/S10-release-enlaces-docs.md)         | S09        | ⬜ Pendiente |       |
+| S11 | [Release: firma, push, Sentry y build](sesiones/S11-release-build.md)                        | S01–S10    | ⬜ Pendiente |       |
+| S12 | [Cierre del plan](sesiones/S12-cierre.md)                                                    | S01–S11    | ⬜ Pendiente |       |
+
+Estados: `⬜ Pendiente` · `🔄 En curso · YYYY-MM-DD` (se marca AL EMPEZAR, por si la sesión se interrumpe) ·
+`✅ Completada · YYYY-MM-DD` · `⬜ Sin fecha` (aplazada fuera de la ruta crítica).
+
+**Ruta crítica**: (S01 → S02 → S03) ∥ S04 ∥ S05 ∥ S06 ∥ S07 ∥ S08 ∥ (S09 → S10) → S11 → S12. Prerrequisito
+transversal: plan `seguridad` cerrado.
+
+**Parada digna: fin de S03.** El borrado de cuenta, que Apple prueba en la revisión, deja de poder fallar por tamaño
+y deja de destruir historia clínica de otras clínicas. Se pierde: crons paginados, robustez del cliente y la release
+(que seguiría pudiendo enviarse a mano con los pasos de `docs/HANDOFF_APPLE_CUENTA_ORGANIZACION.md`).
+
+## ⏳ Pendiente del usuario
+
+- [ ] Cerrar el plan `seguridad` y ejecutar `/planes:multiplan reabrir prelanzamiento` → S01
+- [ ] Team ID de la cuenta de organización KENGO S.C. (Developer Portal → Membership) (S10) → S10
+- [ ] SHA-256 del certificado de firma de la app en Play Console → Integridad de la app → Firma de apps (S10) → S10
+- [ ] Dar de alta la app iOS `com.kengoapp.ios` en el proyecto Firebase `kengo-7e804`, descargar su `GoogleService-Info.plist` y subir la clave APNs `.p8` del team nuevo (S11) → S11
+- [ ] DSN del proyecto de Sentry y DPA firmado (S11) → S11
+- [ ] Pegar el argumento 3.1.3(b) de `docs/RESPUESTA_APPLE_2_1B_BUSINESS_MODEL.md` en las notas de revisión de App Store Connect: la app muestra importes y textos «desde la versión web» en nativo (D3)
+
+## Reglas de actualización de este INDEX
+
+Al cerrar una sesión se tocan ÚNICAMENTE:
+
+- Su fila: `✅ Completada · YYYY-MM-DD`.
+- Notas: vacía si se siguió el plan. Si hubo desviaciones, una línea telegráfica por cada una, con un máximo de 3.
+- Las filas de «Decisiones» que la sesión resuelva o abra.
+- La lista «⏳ Pendiente del usuario»: añadir lo que deja pendiente (con `→ SYY` si bloquea la siguiente y `QA:`
+  si es una prueba manual; ya marcada si la sesión la verificó sola) y marcar lo ya resuelto.
+
+Si una desviación afecta a una sesión FUTURA, se edita el doc de esa sesión en el punto mínimo.
+
+Prohibido: código, diffs, listas de archivos, secciones nuevas, changelogs o recuentos de progreso (git ya lo
+cuenta).
