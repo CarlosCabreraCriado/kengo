@@ -67,6 +67,7 @@ ausentes, JavaScript inicial del cliente y código de migración ya aplicado. **
 | D5  | Catálogo de ejercicios       | ✅ Resuelta    | Carga completa en cliente: 579 visibles (602 con archivados), 22 categorías, ~368 KB en `listExercises`; suscrita solo con una pantalla del catálogo montada — usuario 2026-12-14 (medida con `exercises/inspeccion:medirCatalogo`) |
 | D6  | Presupuesto del bundle       | ⬜ Por defecto | `maximumError` del inicial a 1 MB y aviso a 700 KB; se confirma en S08 con la medida real                         |
 | D7  | Orígenes `localhost` en producción | ⬜ Por defecto | Se mantienen `localhost:4200/4210` en los orígenes de confianza de Better-Auth, porque `/verify` y el QA autónomo corren la app local contra producción; se confirma en S07 |
+| D8  | Paginación de alertas del fisio | ✅ Resuelta | `alerts.listForCurrentFisio` respeta `paginationOpts.numItems` (50 en el cliente, máx. 200): lista y badge quedan en las 50 pendientes más recientes — usuario 2026-12-14 |
 
 Estados: `✅ Resuelta` · `⬜ Abierta` · `⬜ Por defecto` (propuesta pendiente de confirmar en la sesión que la aplica)
 · `✅ Superada` (indicar «La sustituye Dn»). Toda resolución termina con quién y cuándo (`— usuario 2026-10-05`,
@@ -79,7 +80,7 @@ reescribe una resuelta: se supera con otra.
 | --- | --------------------------------------------------------------------------- | ---------- | ------------ | ----- |
 | S01 | [Chat paginado](sesiones/S01-chat-paginado.md)                              | —          | ✅ Completada · 2026-12-14 | Cliente paginado con la API experimental de paginación del cliente Convex 1.40 |
 | S02 | [Catálogo de ejercicios](sesiones/S02-catalogo-ejercicios.md)               | —          | ✅ Completada · 2026-12-14 | `listCategories` y `getExerciseById` también exigen sesión; QA con script Playwright headless (MCP ocupado) |
-| S03 | [Panel del fisio y alertas](sesiones/S03-panel-y-alertas.md)                | —          | ⬜ Pendiente |       |
+| S03 | [Panel del fisio y alertas](sesiones/S03-panel-y-alertas.md)                | —          | ✅ Completada · 2026-12-14 | `getPatientMetrics` limita a los asignados del fisio (antes veía toda la clínica); `listForCurrentFisio` respeta `numItems` (D8) |
 | S04 | [Listados y búsqueda de pacientes](sesiones/S04-listados-y-busqueda.md)     | —          | ⬜ Pendiente |       |
 | S05 | [Recalculados y rollups](sesiones/S05-recalculados-rollups.md)              | —          | ⬜ Pendiente |       |
 | S06 | [Validaciones, push y códigos](sesiones/S06-validaciones-push-codigos.md)   | —          | ⬜ Pendiente |       |
@@ -105,6 +106,7 @@ robustez de la capa HTTP, reducción del bundle y limpieza.
 - [ ] QA: chat entre dos dispositivos (o web + móvil): abrir un hilo largo (>50 mensajes) y subir hasta «Cargar mensajes anteriores» sin salto de scroll; enviar, ver doble check de leído y badge a 0 al abrir. No se pudo en local: el navegador de Playwright estaba en uso por otra sesión (S01)
 - [ ] QA: con la app nativa publicada (1.2.x), el chat sigue mostrando los últimos 200 mensajes vía `listMessages` (S01)
 - [x] QA: catálogo con sesión (lista de 579, filtro «Hombro» → 118, detalle con categorías por caché y en carga directa vía `getExerciseById`; `listExercises` no se suscribe fuera del catálogo) — verificado por Claude (Playwright headless) (S02)
+- [x] QA: inicio del fisio (KPIs, actividad reciente, planes por vencer), campana de notificaciones y `/mis-pacientes` cargan con las funciones desplegadas, sin errores de Convex en consola — verificado por Claude (Playwright headless, solo lectura) (S03)
 
 ## Reglas de actualización de este INDEX
 

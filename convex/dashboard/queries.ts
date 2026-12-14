@@ -71,35 +71,38 @@ export const planesPorVencer = query({
 
     // 1) Recolectar los planes que vencen, según lo que el usuario ve en
     //    cada clínica.
-    const planesVencen: Doc<"plans">[] = [];
-    for (const clinicId of new Set(clinicIds)) {
-      const visibles = await getPacientesVisiblesEnClinica(
-        ctx,
-        user._id,
-        clinicId,
-      );
-      if (visibles === null) {
-        const planes = await ctx.db
-          .query("plans")
-          .withIndex("by_clinicId_estado", (q) =>
-            q.eq("clinicId", clinicId).eq("estado", "activo"),
-          )
-          .collect();
-        planesVencen.push(...planes.filter(vence));
-        continue;
-      }
-      for (const pacienteId of visibles) {
-        const planes = await ctx.db
-          .query("plans")
-          .withIndex("by_pacienteId_estado", (q) =>
-            q.eq("pacienteId", pacienteId).eq("estado", "activo"),
-          )
-          .collect();
-        planesVencen.push(
-          ...planes.filter((p) => p.clinicId === clinicId && vence(p)),
+    const porClinica = await Promise.all(
+      [...new Set(clinicIds)].map(async (clinicId) => {
+        const visibles = await getPacientesVisiblesEnClinica(
+          ctx,
+          user._id,
+          clinicId,
         );
-      }
-    }
+        if (visibles === null) {
+          const planes = await ctx.db
+            .query("plans")
+            .withIndex("by_clinicId_estado", (q) =>
+              q.eq("clinicId", clinicId).eq("estado", "activo"),
+            )
+            .collect();
+          return planes.filter(vence);
+        }
+        const porPaciente = await Promise.all(
+          [...visibles].map((pacienteId) =>
+            ctx.db
+              .query("plans")
+              .withIndex("by_pacienteId_estado", (q) =>
+                q.eq("pacienteId", pacienteId).eq("estado", "activo"),
+              )
+              .collect(),
+          ),
+        );
+        return porPaciente
+          .flat()
+          .filter((p) => p.clinicId === clinicId && vence(p));
+      }),
+    );
+    const planesVencen: Doc<"plans">[] = porClinica.flat();
 
     // 2) Resolver nombres de paciente en un único batch.
     const pacientes = await batchGetMap(

@@ -527,7 +527,11 @@ export default defineSchema({
     .index("by_clinicId_estado_severidad", ["clinicId", "estado", "severidad"])
     .index("by_pacienteId_estado", ["pacienteId", "estado"])
     // Borrado de cuenta: limpiar `revisadaPor` sin escanear la tabla.
-    .index("by_revisadaPor", ["revisadaPor"]),
+    .index("by_revisadaPor", ["revisadaPor"])
+    // Idempotencia de alertas por evento (`alerts/internal.ts`) sin recorrer
+    // el historial del paciente.
+    .index("by_exerciseExecutionId", ["exerciseExecutionId"])
+    .index("by_sessionId_tipo", ["sessionId", "tipo"]),
 
   // === RUTINAS ===
   // Reglas:

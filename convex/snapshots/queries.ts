@@ -46,7 +46,28 @@ export const getPatientMetrics = query({
     await assertFisioInClinic(ctx, user._id, args.clinicId);
 
     const ordenarPor = args.ordenarPor ?? "riskScore";
-    const limit = args.limit ?? 100;
+    const limit = Math.min(
+      Math.max(Math.floor(args.limit ?? 100), 1),
+      MAX_PATIENT_METRICS,
+    );
+
+    // Fisios: solo sus pacientes asignados (como alertas y métricas de
+    // clínica). Mismo orden que las lecturas de admin.
+    const visibles = await getPacientesVisiblesEnClinica(
+      ctx,
+      user._id,
+      args.clinicId,
+    );
+    if (visibles !== null) {
+      return await loadForPacientes(
+        ctx,
+        args.clinicId,
+        args.ventana,
+        visibles,
+        ordenarPor,
+        limit,
+      );
+    }
 
     if (ordenarPor === "riskScore") {
       return await ctx.db
@@ -65,6 +86,56 @@ export const getPatientMetrics = query({
     );
   },
 });
+
+/** Tope de `getPatientMetrics` (el cliente pide 200). */
+const MAX_PATIENT_METRICS = 200;
+
+/** Snapshot de un paciente en una clínica y ventana. */
+async function snapshotDe(
+  ctx: QueryCtx,
+  pacienteId: Id<"users">,
+  clinicId: Id<"clinics">,
+  ventana: Ventana,
+): Promise<Doc<"patientMetricsSnapshot"> | null> {
+  return await ctx.db
+    .query("patientMetricsSnapshot")
+    .withIndex("by_pacienteId_ventana", (q) =>
+      q.eq("pacienteId", pacienteId).eq("ventana", ventana),
+    )
+    .filter((q) => q.eq(q.field("clinicId"), clinicId))
+    .first();
+}
+
+/**
+ * `getPatientMetrics` acotado a un conjunto de pacientes, con la misma
+ * semántica de orden que las lecturas de clínica: riskScore desc, o
+ * adherencia asc excluyendo los snapshots sin adherencia (el agregado no los
+ * almacena).
+ */
+async function loadForPacientes(
+  ctx: QueryCtx,
+  clinicId: Id<"clinics">,
+  ventana: Ventana,
+  pacienteIds: Set<Id<"users">>,
+  ordenarPor: "riskScore" | "adherencia",
+  limit: number,
+): Promise<Doc<"patientMetricsSnapshot">[]> {
+  const snaps = (
+    await Promise.all(
+      [...pacienteIds].map((id) => snapshotDe(ctx, id, clinicId, ventana)),
+    )
+  ).filter((s): s is Doc<"patientMetricsSnapshot"> => s !== null);
+  if (ordenarPor === "riskScore") {
+    snaps.sort(
+      (a, b) => b.riskScore - a.riskScore || b._creationTime - a._creationTime,
+    );
+    return snaps.slice(0, limit);
+  }
+  return snaps
+    .filter((s) => s.adherencia !== undefined)
+    .sort((a, b) => a.adherencia! - b.adherencia!)
+    .slice(0, limit);
+}
 
 /**
  * Lectura de snapshots ordenados por adherencia (asc) leyendo del
@@ -95,15 +166,7 @@ async function loadByAdherenciaAggregate(
   });
 
   const snapshots = await Promise.all(
-    page.map(async (item) => {
-      return await ctx.db
-        .query("patientMetricsSnapshot")
-        .withIndex("by_pacienteId_ventana", (q) =>
-          q.eq("pacienteId", item.id).eq("ventana", ventana),
-        )
-        .filter((q) => q.eq(q.field("clinicId"), clinicId))
-        .first();
-    }),
+    page.map((item) => snapshotDe(ctx, item.id, clinicId, ventana)),
   );
 
   return snapshots.filter(
@@ -233,34 +296,39 @@ async function computeMetricsForPacientes(
   ventana: Ventana,
   pacienteIds: Set<Id<"users">>,
 ) {
+  const desde7 = getDateOffsetInTz(CLINIC_REF_TZ, -6);
+  const hasta = getDateOffsetInTz(CLINIC_REF_TZ, 0);
+
+  const [porPaciente, sesiones, alertas] = await Promise.all([
+    Promise.all(
+      [...pacienteIds].map(async (pacienteId) => {
+        const membership = await ctx.db
+          .query("clinicMemberships")
+          .withIndex("by_userId_clinicId", (q) =>
+            q.eq("userId", pacienteId).eq("clinicId", clinicId),
+          )
+          .unique();
+        if (membership?.puesto !== "paciente") return null;
+        const hoy = await getPatientToday(ctx, pacienteId);
+        const [enCurso, snap] = await Promise.all([
+          pacienteTienePlanEnCursoEnClinica(ctx, pacienteId, clinicId, hoy),
+          snapshotDe(ctx, pacienteId, clinicId, ventana),
+        ]);
+        return enCurso ? { snap } : null;
+      }),
+    ),
+    contarSesionesPorFecha(ctx, pacienteIds, clinicId, desde7, hasta),
+    pendingAlertsVisiblesEnClinica(ctx, userId, clinicId),
+  ]);
+
   const adherencias: number[] = [];
   const dolores: number[] = [];
   let pacientesActivos = 0;
-
-  for (const pacienteId of pacienteIds) {
-    const membership = await ctx.db
-      .query("clinicMemberships")
-      .withIndex("by_userId_clinicId", (q) =>
-        q.eq("userId", pacienteId).eq("clinicId", clinicId),
-      )
-      .unique();
-    if (membership?.puesto !== "paciente") continue;
-
-    const hoy = await getPatientToday(ctx, pacienteId);
-    if (!(await pacienteTienePlanEnCursoEnClinica(ctx, pacienteId, clinicId, hoy))) {
-      continue;
-    }
+  for (const r of porPaciente) {
+    if (r === null) continue;
     pacientesActivos += 1;
-
-    const snap = await ctx.db
-      .query("patientMetricsSnapshot")
-      .withIndex("by_pacienteId_ventana", (q) =>
-        q.eq("pacienteId", pacienteId).eq("ventana", ventana),
-      )
-      .filter((q) => q.eq(q.field("clinicId"), clinicId))
-      .first();
-    if (snap?.adherencia !== undefined) adherencias.push(snap.adherencia);
-    if (snap?.dolorPromedio !== undefined) dolores.push(snap.dolorPromedio);
+    if (r.snap?.adherencia !== undefined) adherencias.push(r.snap.adherencia);
+    if (r.snap?.dolorPromedio !== undefined) dolores.push(r.snap.dolorPromedio);
   }
 
   const suma = (xs: number[]) => xs.reduce((acc, x) => acc + x, 0);
@@ -273,21 +341,9 @@ async function computeMetricsForPacientes(
       ? undefined
       : Math.round((suma(dolores) / dolores.length) * 100) / 100;
 
-  const desde7 = getDateOffsetInTz(CLINIC_REF_TZ, -6);
-  const hasta = getDateOffsetInTz(CLINIC_REF_TZ, 0);
-  const sesiones = await contarSesionesPorFecha(
-    ctx,
-    pacienteIds,
-    clinicId,
-    desde7,
-    hasta,
-  );
   let sesionesUltimos7d = 0;
   for (const n of sesiones.values()) sesionesUltimos7d += n;
-
-  const alertasPendientes = (
-    await pendingAlertsVisiblesEnClinica(ctx, userId, clinicId)
-  ).length;
+  const alertasPendientes = alertas.length;
 
   return {
     pacientesActivos,

@@ -71,26 +71,25 @@ export const createCommentAlert = internalMutation({
     if (!clinicId) return null;
 
     if (args.exerciseExecutionId) {
+      const exerciseExecutionId = args.exerciseExecutionId;
       const existing = await ctx.db
         .query("physioAlerts")
-        .withIndex("by_pacienteId_estado", (q) =>
-          q.eq("pacienteId", args.pacienteId),
+        .withIndex("by_exerciseExecutionId", (q) =>
+          q.eq("exerciseExecutionId", exerciseExecutionId),
         )
-        .filter((q) =>
-          q.eq(q.field("exerciseExecutionId"), args.exerciseExecutionId),
-        )
+        .filter((q) => q.eq(q.field("pacienteId"), args.pacienteId))
         .first();
       if (existing) return existing._id;
     } else if (args.sessionId) {
+      const sessionId = args.sessionId;
       const existing = await ctx.db
         .query("physioAlerts")
-        .withIndex("by_pacienteId_estado", (q) =>
-          q.eq("pacienteId", args.pacienteId),
+        .withIndex("by_sessionId_tipo", (q) =>
+          q.eq("sessionId", sessionId).eq("tipo", "comentario"),
         )
         .filter((q) =>
           q.and(
-            q.eq(q.field("sessionId"), args.sessionId),
-            q.eq(q.field("tipo"), "comentario"),
+            q.eq(q.field("pacienteId"), args.pacienteId),
             q.eq(q.field("exerciseExecutionId"), undefined),
           ),
         )
@@ -139,15 +138,10 @@ export const createDolorAltoAlert = internalMutation({
     // Idempotencia por sessionId + tipo.
     const existing = await ctx.db
       .query("physioAlerts")
-      .withIndex("by_pacienteId_estado", (q) =>
-        q.eq("pacienteId", args.pacienteId),
+      .withIndex("by_sessionId_tipo", (q) =>
+        q.eq("sessionId", args.sessionId).eq("tipo", "dolor_alto"),
       )
-      .filter((q) =>
-        q.and(
-          q.eq(q.field("sessionId"), args.sessionId),
-          q.eq(q.field("tipo"), "dolor_alto"),
-        ),
-      )
+      .filter((q) => q.eq(q.field("pacienteId"), args.pacienteId))
       .first();
     if (existing) return existing._id;
 

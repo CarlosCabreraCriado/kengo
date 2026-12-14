@@ -56,33 +56,48 @@ export async function puedeGestionarPaciente(
 
 /**
  * Alertas pendientes de UNA clínica que debe ver `userId`, aplicando
- * `getPacientesVisiblesEnClinica`. Orden: más recientes primero.
+ * `getPacientesVisiblesEnClinica`. Orden: más recientes primero. Con `limit`,
+ * devuelve como mucho esas alertas y deja de leer al alcanzarlas.
  */
 export async function pendingAlertsVisiblesEnClinica(
   ctx: AnyCtx,
   userId: Id<"users">,
   clinicId: Id<"clinics">,
   severidadFiltro?: Severidad,
+  limit?: number,
 ): Promise<Doc<"physioAlerts">[]> {
-  const base = severidadFiltro
-    ? ctx.db
-        .query("physioAlerts")
-        .withIndex("by_clinicId_estado_severidad", (q) =>
-          q
-            .eq("clinicId", clinicId)
-            .eq("estado", "pendiente")
-            .eq("severidad", severidadFiltro),
-        )
-    : ctx.db
-        .query("physioAlerts")
-        .withIndex("by_clinicId_estado", (q) =>
-          q.eq("clinicId", clinicId).eq("estado", "pendiente"),
-        );
-  const alerts = await base.order("desc").collect();
+  const base = (
+    severidadFiltro
+      ? ctx.db
+          .query("physioAlerts")
+          .withIndex("by_clinicId_estado_severidad", (q) =>
+            q
+              .eq("clinicId", clinicId)
+              .eq("estado", "pendiente")
+              .eq("severidad", severidadFiltro),
+          )
+      : ctx.db
+          .query("physioAlerts")
+          .withIndex("by_clinicId_estado", (q) =>
+            q.eq("clinicId", clinicId).eq("estado", "pendiente"),
+          )
+  ).order("desc");
 
   const visibles = await getPacientesVisiblesEnClinica(ctx, userId, clinicId);
-  if (visibles === null) return alerts;
-  return alerts.filter((a) => visibles.has(a.pacienteId));
+  if (visibles === null) {
+    return limit === undefined ? await base.collect() : await base.take(limit);
+  }
+  if (limit === undefined) {
+    return (await base.collect()).filter((a) => visibles.has(a.pacienteId));
+  }
+  const out: Doc<"physioAlerts">[] = [];
+  if (limit <= 0) return out;
+  for await (const a of base) {
+    if (!visibles.has(a.pacienteId)) continue;
+    out.push(a);
+    if (out.length >= limit) break;
+  }
+  return out;
 }
 
 /**
@@ -98,14 +113,18 @@ export async function contarSesionesPorFecha(
   desde: string,
   hasta: string,
 ): Promise<Map<string, number>> {
+  const porPaciente = await Promise.all(
+    [...pacienteIds].map((pacienteId) =>
+      ctx.db
+        .query("sessions")
+        .withIndex("by_pacienteId_fecha", (q) =>
+          q.eq("pacienteId", pacienteId).gte("fecha", desde).lte("fecha", hasta),
+        )
+        .collect(),
+    ),
+  );
   const counts = new Map<string, number>();
-  for (const pacienteId of pacienteIds) {
-    const sesiones = await ctx.db
-      .query("sessions")
-      .withIndex("by_pacienteId_fecha", (q) =>
-        q.eq("pacienteId", pacienteId).gte("fecha", desde).lte("fecha", hasta),
-      )
-      .collect();
+  for (const sesiones of porPaciente) {
     for (const s of sesiones) {
       if (s.clinicId !== clinicId || s.esSintetica === true) continue;
       counts.set(s.fecha, (counts.get(s.fecha) ?? 0) + 1);

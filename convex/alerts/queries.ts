@@ -3,7 +3,10 @@ import { paginationOptsValidator } from "convex/server";
 import { query } from "../_generated/server";
 import { Doc, Id } from "../_generated/dataModel";
 import { getAuthenticatedUser } from "../_helpers/permissions";
-import { pendingAlertsVisiblesEnClinica } from "../_helpers/fisioScope";
+import {
+  getPacientesVisiblesEnClinica,
+  pendingAlertsVisiblesEnClinica,
+} from "../_helpers/fisioScope";
 import {
   assertFisioInClinic,
   getManagedClinicIds,
@@ -16,6 +19,12 @@ const severidad = v.union(
   v.literal("alta"),
 );
 
+/** Tope de `listByPaciente` por estado (más recientes primero). */
+const MAX_POR_ESTADO = 200;
+
+/** Tope de `paginationOpts.numItems` en `listForCurrentFisio`. */
+const MAX_ALERTAS_PAGINA = 200;
+
 /**
  * Lista las alertas (de cualquier estado) asociadas a un paciente concreto.
  * Útil para la vista "comentarios del paciente" del fisio (sustituye al
@@ -23,7 +32,8 @@ const severidad = v.union(
  *
  * Soporta filtro por `tipo` y `estado`. Si no se especifican, devuelve TODO
  * (pendientes + revisadas + descartadas, todos los tipos), ordenado por
- * fecha descendente.
+ * fecha descendente. Como mucho las `MAX_POR_ESTADO` más recientes de cada
+ * estado.
  */
 export const listByPaciente = query({
   args: {
@@ -73,7 +83,7 @@ export const listByPaciente = query({
           q.eq("pacienteId", targetId).eq("estado", args.estado!),
         )
         .order("desc")
-        .collect();
+        .take(MAX_POR_ESTADO);
     } else {
       const [pendientes, revisadas, descartadas] = await Promise.all([
         ctx.db
@@ -81,19 +91,22 @@ export const listByPaciente = query({
           .withIndex("by_pacienteId_estado", (q) =>
             q.eq("pacienteId", targetId).eq("estado", "pendiente"),
           )
-          .collect(),
+          .order("desc")
+          .take(MAX_POR_ESTADO),
         ctx.db
           .query("physioAlerts")
           .withIndex("by_pacienteId_estado", (q) =>
             q.eq("pacienteId", targetId).eq("estado", "revisada"),
           )
-          .collect(),
+          .order("desc")
+          .take(MAX_POR_ESTADO),
         ctx.db
           .query("physioAlerts")
           .withIndex("by_pacienteId_estado", (q) =>
             q.eq("pacienteId", targetId).eq("estado", "descartada"),
           )
-          .collect(),
+          .order("desc")
+          .take(MAX_POR_ESTADO),
       ]);
       docs = [...pendientes, ...revisadas, ...descartadas];
       docs.sort((a, b) => b.fechaGeneracion.localeCompare(a.fechaGeneracion));
@@ -122,8 +135,12 @@ export const listByPaciente = query({
  *
  * Si `clinicId` se proporciona, restringe el resultado a esa clínica (tras
  * validar que el usuario es miembro con rol de gestión). Sin `clinicId`,
- * agrega todas las clínicas gestionadas. `paginationOpts` se conserva por
- * compatibilidad de API; el resultado se devuelve en una única página.
+ * agrega todas las clínicas gestionadas.
+ *
+ * Respeta `paginationOpts.numItems` (máx. `MAX_ALERTAS_PAGINA`): devuelve las
+ * `numItems` pendientes más recientes. Admin con `clinicId`: paginación real
+ * del índice. Fisio con `clinicId` y legado sin `clinicId`: la primera página
+ * filtrada (`isDone` indica si no hay más), sin cursor de continuación.
  */
 export const listForCurrentFisio = query({
   args: {
@@ -133,18 +150,59 @@ export const listForCurrentFisio = query({
   },
   handler: async (ctx, args) => {
     const user = await getAuthenticatedUser(ctx);
+    const numItems = Math.min(
+      Math.max(Math.floor(args.paginationOpts.numItems), 1),
+      MAX_ALERTAS_PAGINA,
+    );
 
     // Caso aislado por clínica activa: validamos pertenencia y delegamos al
     // helper que restringe por fisio responsable (admins ven todo).
     if (args.clinicId) {
-      await assertFisioInClinic(ctx, user._id, args.clinicId);
-      const page = await pendingAlertsVisiblesEnClinica(
+      const clinicId = args.clinicId;
+      await assertFisioInClinic(ctx, user._id, clinicId);
+      const visibles = await getPacientesVisiblesEnClinica(
         ctx,
         user._id,
-        args.clinicId,
-        args.severidad,
+        clinicId,
       );
-      return { page, isDone: true, continueCursor: "" };
+      if (visibles === null) {
+        const sev = args.severidad;
+        const base = sev
+          ? ctx.db
+              .query("physioAlerts")
+              .withIndex("by_clinicId_estado_severidad", (q) =>
+                q
+                  .eq("clinicId", clinicId)
+                  .eq("estado", "pendiente")
+                  .eq("severidad", sev),
+              )
+          : ctx.db
+              .query("physioAlerts")
+              .withIndex("by_clinicId_estado", (q) =>
+                q.eq("clinicId", clinicId).eq("estado", "pendiente"),
+              );
+        const res = await base
+          .order("desc")
+          .paginate({ ...args.paginationOpts, numItems });
+        return {
+          page: res.page,
+          isDone: res.isDone,
+          continueCursor: res.continueCursor,
+        };
+      }
+      // Pedimos uno más para saber si quedan.
+      const docs = await pendingAlertsVisiblesEnClinica(
+        ctx,
+        user._id,
+        clinicId,
+        args.severidad,
+        numItems + 1,
+      );
+      return {
+        page: docs.slice(0, numItems),
+        isDone: docs.length <= numItems,
+        continueCursor: "",
+      };
     }
 
     const clinicIds = await getManagedClinicIds(ctx, user._id);
@@ -153,20 +211,25 @@ export const listForCurrentFisio = query({
       return { page: [] as Doc<"physioAlerts">[], isDone: true, continueCursor: "" };
     }
 
-    // Multi-clínica (legacy): union manual de las alertas que ve el usuario en
-    // cada clínica gestionada, aplicando el mismo filtro por responsable.
-    const all: Doc<"physioAlerts">[] = [];
-    const clinicIdSet = new Set<Id<"clinics">>(clinicIds);
-    for (const clinicId of clinicIdSet) {
-      const docs = await pendingAlertsVisiblesEnClinica(
-        ctx,
-        user._id,
-        clinicId,
-        args.severidad,
-      );
-      all.push(...docs);
-    }
+    // Multi-clínica (legacy): union de las alertas que ve el usuario en cada
+    // clínica gestionada, aplicando el mismo filtro por responsable.
+    const porClinica = await Promise.all(
+      [...new Set<Id<"clinics">>(clinicIds)].map((clinicId) =>
+        pendingAlertsVisiblesEnClinica(
+          ctx,
+          user._id,
+          clinicId,
+          args.severidad,
+          numItems + 1,
+        ),
+      ),
+    );
+    const all = porClinica.flat();
     all.sort((a, b) => b._creationTime - a._creationTime);
-    return { page: all, isDone: true, continueCursor: "" };
+    return {
+      page: all.slice(0, numItems),
+      isDone: all.length <= numItems,
+      continueCursor: "",
+    };
   },
 });
