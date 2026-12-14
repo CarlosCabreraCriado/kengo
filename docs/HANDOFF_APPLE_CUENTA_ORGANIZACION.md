@@ -12,6 +12,28 @@ y `SETUP_PUSH_NOTIFICATIONS.md` (ambos citan el team viejo).
 
 ---
 
+## 00. Estado a 2026-12-08 — cuenta concedida, en reconfiguración
+
+- **Enrolamiento aprobado** (fases 0–2 cerradas): KENGO S.C. tiene cuenta del
+  Developer Program como organización. **Carlos es Admin** en ella (fase 3
+  hecha).
+- **Bundle ID de iOS nuevo: `com.kengoapp.ios`.** La fase 5 (liberar
+  `com.kengoapp.app`) se descarta: al subir builds a TestFlight, App Store
+  Connect ata el bundle ID a la cuenta personal y Apple DTS confirma que no se
+  puede liberar; App Transfer exige app aprobada. Android sigue con
+  `com.kengoapp.app` (Play no cambia nada).
+- **Solo iPhone** (`TARGETED_DEVICE_FAMILY = 1`): sin capturas de iPad ni
+  revisión en tablet.
+- Versión que se envía: **1.2.2 (9)**, la misma que sale en Play.
+- Ya en el repo: bundle ID e iPhone-only en el pbxproj, `PrivacyInfo.xcprivacy`,
+  notas 1.2.2 en `APP_STORE_CONNECT_COPY.md` §8.
+- Pendiente de datos de la cuenta: Team ID nuevo (pbxproj + AASA), app iOS
+  `com.kengoapp.ios` en Firebase (`GoogleService-Info.plist` nuevo) y clave
+  APNs del team nuevo subida a Firebase.
+- Pasos de consola, en orden: ver §9 (actualizado) y la checklist de la fase 6.
+
+---
+
 ## 0. Estado confirmado el 2026-10-01
 
 - D-U-N-S lookup de Apple **hecho**: devuelve KENGO S.C. / 374056569.
@@ -243,8 +265,8 @@ Ver §5 y §8. **Hecho** salvo la comprobación en la herramienta de Apple.
 
 ### Fase 3 — Alta de Carlos como Admin · *10 minutos*
 
-- [ ] Account Holder → App Store Connect → *Users and Access* → invitar el Apple
-      ID de Carlos con rol **Admin**.
+- [x] Account Holder → App Store Connect → *Users and Access* → invitar el Apple
+      ID de Carlos con rol **Admin**. *(hecho antes del 2026-12-08)*
 
 ### Fase 4 — Guardar evidencia · *antes de destruir nada*
 
@@ -255,29 +277,43 @@ Ver §5 y §8. **Hecho** salvo la comprobación en la herramienta de Apple.
 
 Al borrar la app se pierde ese histórico de forma irreversible.
 
-### Fase 5 — Liberar el bundle ID · *SOLO con la Fase 2 ya aprobada*
+### Fase 5 — ~~Liberar el bundle ID~~ → bundle ID nuevo `com.kengoapp.ios` · *decidido 2026-12-08*
 
-> ⚠️ **Esta fase va después de la 2, nunca antes.** Si se borra la app para
-> liberar el bundle ID y luego la SC no pasa la verificación, se acaba sin
-> cuenta nueva y sin la vieja.
+Descartado liberar `com.kengoapp.app`: en cuanto App Store Connect ha "visto" un
+bundle ID (basta con subir builds a TestFlight) queda atado a esa cuenta y no se
+puede borrar del portal; App Transfer exige al menos una versión aprobada. Se
+sigue el antiguo plan B, sin tocar `capacitor.config.ts` (su `appId` solo afecta
+a Android; el bundle de iOS vive en `PRODUCT_BUNDLE_IDENTIFIER` del pbxproj).
 
-- [ ] Retirar el envío en revisión si sigue abierto.
+En la cuenta **personal**, sin prisa pero antes de crear la app en la de Kengo:
+
+- [ ] Retirar el envío rechazado (`455f9134-…`) del Resolution Center.
+- [ ] Renombrar el registro antiguo (p. ej. «Kengo Legacy») o eliminarlo, para
+      liberar el **nombre** «Kengo», que sí es único en la App Store.
 - [ ] Desactivar los grupos de TestFlight externo.
-- [ ] App Store Connect → la app → App Information → **Delete App** (solo
-      posible porque nunca se publicó).
-- [ ] Certificates, Identifiers & Profiles → Identifiers → `com.kengoapp.app` →
-      **Remove**.
-- [ ] Esperar propagación (de horas a 2–3 días) y que Kengo lo registre.
-- [ ] Si sale *"identifier not available"*: ticket a Developer Support
-      explicando que la app nunca se publicó y que se migra a la cuenta de la
-      entidad prestadora.
-
-**Plan B** si Apple no suelta el identificador: bundle ID nuevo, con el coste de
-tocar `apps/app/capacitor.config.ts`, `apps/app/ios/App/App/Info.plist`,
-`apps/app/ios/App/App/GoogleService-Info.plist` y rehacer la app iOS en Firebase.
-Android puede quedarse como está.
 
 ### Fase 6 — Reconfigurar el proyecto · ver §9
+
+Cuenta de Kengo (Carlos, Admin), en este orden:
+
+- [ ] Developer → Membership: apuntar el **Team ID**. Comprobar en *Business*
+      que el Account Holder aceptó el Program License Agreement.
+- [ ] Identifiers → App ID explícito `com.kengoapp.ios` con **Push
+      Notifications** y **Associated Domains**.
+- [ ] Keys → clave **APNs** (.p8). Se descarga una sola vez: guardarla con su
+      Key ID en el gestor.
+- [ ] Firebase `kengo-7e804` → añadir app iOS `com.kengoapp.ios` → descargar
+      `GoogleService-Info.plist` → Cloud Messaging → subir la .p8 (Key ID +
+      Team ID nuevos). El backend no cambia: `FCM_SERVICE_ACCOUNT` es del
+      proyecto, no de la app.
+- [ ] Repo: Team ID en pbxproj, plist de Firebase, AASA con los dos appIDs →
+      commit + push (Railway despliega la AASA) → `curl -i` mirando el body.
+- [ ] App Store Connect → Business → declarar estatus de **trader** (DSA,
+      obligatorio para distribuir en la UE).
+- [ ] App Store Connect → Nueva app: iOS, «Kengo», español (España),
+      `com.kengoapp.ios`, SKU `kengo-ios`.
+- [ ] `npm run cap:sync:ios` → Xcode (comprobar team y bundle en *Signing*) →
+      Archive → Distribute → TestFlight interno → checklist en device.
 
 ### Fase 7 — Ficha y reenvío
 
@@ -352,12 +388,17 @@ variante hace fallar la verificación por *"cannot verify"*.
 
 ## 9. Cambios técnicos al cambiar de team
 
-El Team ID `LTZK7CBKWL` es personal de Carlos y desaparece del proyecto.
+El Team ID `LTZK7CBKWL` es personal de Carlos y desaparece del proyecto. El
+bundle ID de iOS pasa a `com.kengoapp.ios` (ver Fase 5).
 
 | Qué | Dónde |
 |---|---|
-| `DEVELOPMENT_TEAM` | `apps/app/ios/App/App.xcodeproj/project.pbxproj:307,333` |
-| Prefijo de `appIDs` en la AASA | `apps/app/public/.well-known/apple-app-site-association:5,42` |
+| `DEVELOPMENT_TEAM` | `apps/app/ios/App/App.xcodeproj/project.pbxproj` (Debug y Release) |
+| `PRODUCT_BUNDLE_IDENTIFIER = com.kengoapp.ios`, `TARGETED_DEVICE_FAMILY = 1` | mismo pbxproj — **hecho 2026-12-08** |
+| `CFBundleURLName`, `UIRequiredDeviceCapabilities = arm64` | `apps/app/ios/App/App/Info.plist` — **hecho 2026-12-08** |
+| `PrivacyInfo.xcprivacy` (UserDefaults CA92.1, FileTimestamp C617.1) | `apps/app/ios/App/App/` + Resources del target — **hecho 2026-12-08** |
+| `GoogleService-Info.plist` de la app iOS nueva de Firebase | `apps/app/ios/App/App/GoogleService-Info.plist` |
+| `appIDs` (applinks) y `apps` (webcredentials) de la AASA: **añadir** `TEAM.com.kengoapp.ios`, mantener el viejo | `apps/app/public/.well-known/apple-app-site-association:5,42` |
 | Clave APNs `.p8` nueva | Generar en el team de Kengo → subir a Firebase Console (Key ID **y** Team ID nuevos), borrar la vieja |
 | Certificado de distribución y perfiles | Regenerar en el team nuevo (o *Automatically manage signing*) |
 | Referencias al team viejo | `docs/SETUP_TESTFLIGHT.md`, `docs/SETUP_PUSH_NOTIFICATIONS.md` |
@@ -412,8 +453,9 @@ cambia y **entonces sí** hay que subir la versión de los cuatro documentos.
    hay número; un duplicado en D&B es causa clásica de enrolamientos atascados
    durante semanas. El formulario lo ofrece de forma tentadora al no encontrar
    nada.
-2. **No borrar la app de la cuenta vieja** hasta que Apple haya aprobado el
-   enrolamiento de Kengo (§7, Fase 5).
+2. **No borrar la app de la cuenta vieja** hasta que la app nueva esté aprobada
+   (con el bundle nuevo ya no hace falta borrarla; basta renombrarla para
+   liberar el nombre «Kengo»).
 3. **No convertir la cuenta personal a organización como Nodus Development.**
 4. **No enrolar con el Apple ID personal de Carlos.**
 5. **No preparar contratos ni autorizaciones** para el Resolution Center: Apple
@@ -458,6 +500,10 @@ constitución en PDF.
 ---
 
 ## 13. Interacción con la release 1.2.1
+
+> **Superado (2026-12-08)**: el build 8 no se publicó en iOS. Se envía la
+> **1.2.2 (9)** (commit `a8fc3294` + lo posterior) desde la cuenta de Kengo, la
+> misma versión que sale en Play. Lo de abajo queda como histórico.
 
 El commit `96a8361d` ("chore(release): preparar la versión 1.2.1 (build 8) para
 App Store y Play") dejó preparado:

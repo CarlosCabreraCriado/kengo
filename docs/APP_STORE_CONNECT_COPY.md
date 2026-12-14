@@ -256,7 +256,52 @@ Aparece en la ficha. Formato Apple-friendly:
 
 > Aparece en la pestaña "Novedades" de la ficha y en la pantalla de actualización dentro de la app. Aplica a cada versión `MARKETING_VERSION`, no a cada build TestFlight.
 
-**Versión 1.2.1 — hotfix, la que se envía a App Store y Play** **(629/4000)**:
+**Versión 1.2.2 — la que se envía a App Store (primera publicación desde la cuenta de KENGO S.C.) y a Play** **(1004/4000)**:
+
+> En Play sustituye a la 1.2.1 en producción. En App Store es la primera versión que se publica (app nueva, bundle `com.kengoapp.ios`), pero el texto vale igual: el usuario de iOS solo ve "Novedades" a partir de la siguiente actualización.
+
+```
+Kengo 1.2.2 trae mejoras en las sesiones y en la creación de planes.
+
+Novedades:
+• Avisos sonoros en la cuenta atrás de cada ejercicio, al empezar y al
+  terminar. No interrumpen la música que estés escuchando.
+• Al ampliar el vídeo, el temporizador sigue en marcha y ves en todo
+  momento cuánto queda.
+• Fisioterapeutas: añade ejercicios al plan directamente desde la lista
+  del catálogo.
+
+Mejoras:
+• El descanso por defecto entre series pasa a 20 segundos en todos los
+  planes y rutinas.
+• Al cambiar de clínica, los ejercicios que estabas preparando se quedan
+  en la clínica en la que los añadiste.
+
+Correcciones:
+• Arreglado el desplazamiento y los cierres inesperados en algunos móviles
+  Android.
+• Los planes terminados o eliminados ya no cuentan como ejercicios
+  pendientes.
+• Cambiar las fechas o los ejercicios de un plan en curso conserva el
+  historial de días anteriores.
+• Algunos iconos se mostraban como texto.
+
+Gracias por usar Kengo. Cuéntanos qué mejorarías en info@kengoapp.com.
+```
+
+**Versión 1.2.2 — corta para Play** (Play Console admite **máx. 500 caracteres** en "Novedades"; pegar entre las etiquetas `<es-ES>`) **(436/500)**:
+
+```
+• Avisos sonoros en la cuenta atrás y al terminar cada ejercicio, sin cortar tu música.
+• El temporizador sigue en marcha con el vídeo ampliado.
+• Fisios: añade ejercicios al plan desde la lista del catálogo.
+• Descanso por defecto de 20 s.
+• Arreglados el desplazamiento y cierres inesperados en algunos Android.
+• Los planes terminados o eliminados ya no cuentan como pendientes.
+• Correcciones en iconos y al editar planes en curso.
+```
+
+**Versión 1.2.1 — hotfix, publicada en Play (en iOS no salió de TestFlight)** **(629/4000)**:
 
 > En App Store Connect la 1.2.0 nunca pasó de TestFlight: se renombra la versión a 1.2.1 y se usa este texto. En Play sí se publicó la 1.2.0, así que este texto va en "Novedades" de la nueva versión de producción.
 

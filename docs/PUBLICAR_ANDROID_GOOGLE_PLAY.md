@@ -233,7 +233,7 @@ Reglas de versionado para cada subida posterior:
 
 - `versionCode` **entero, siempre creciente** — Play rechaza un valor repetido.
 - `versionName` visible al usuario; mantenerlo alineado con `package.json`
-  (hoy `1.2.1`).
+  (hoy `1.2.2`, versionCode `9`).
 
 ---
 

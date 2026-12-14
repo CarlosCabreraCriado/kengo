@@ -55,7 +55,7 @@ Total: ~40 min de trabajo manual + 99 € (Apple Developer).
 
 1. En el proyecto Firebase → "Add app" → icono iOS **🍎**.
 2. Campos:
-   - **Apple bundle ID**: `com.kengoapp.app` (mismo que Android; coincide con `appId` de `capacitor.config.ts`).
+   - **Apple bundle ID**: `com.kengoapp.ios` (distinto de Android: `com.kengoapp.app` quedó atado a la cuenta personal de TestFlight y no se puede reutilizar; el bundle de iOS vive en `PRODUCT_BUNDLE_IDENTIFIER` del pbxproj, no en `capacitor.config.ts`).
    - **App nickname** (opcional): `Kengo iOS`.
    - **App Store ID** (opcional): **déjalo en blanco** hasta que publiques en App Store.
 3. **Register app** → descarga `GoogleService-Info.plist`. Guárdalo en local; lo colocas en el paso 10.
@@ -174,7 +174,7 @@ Sin estas dos capabilities el plugin no registra y no llega ninguna notificació
 2. Botón **+ Capability** (arriba a la izquierda):
    - Buscar y añadir **Push Notifications**.
    - Buscar y añadir **Background Modes** → dentro del bloque que aparece, marca el checkbox **Remote notifications**.
-3. **Signing**: asegúrate de que el team está seleccionado (el de tu Apple Developer Account del paso 4) y que el "Bundle Identifier" sigue siendo `com.kengoapp.app`. Xcode debe poder firmar para device.
+3. **Signing**: asegúrate de que el team está seleccionado (el de tu Apple Developer Account del paso 4) y que el "Bundle Identifier" sigue siendo `com.kengoapp.ios`. Xcode debe poder firmar para device.
 
 Resultado: la pestaña debe mostrar dos secciones — "Push Notifications" (sin opciones) y "Background Modes" con "Remote notifications" marcado.
 
