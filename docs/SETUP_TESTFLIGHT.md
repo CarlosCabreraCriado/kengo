@@ -2,7 +2,7 @@
 
 Guía operativa para llevar la app de Capacitor a TestFlight. El proyecto Xcode ya está generado, firmado en modo automático y configurado para Capacitor 8 con SPM; lo que queda es trabajo de cuenta Apple, App Store Connect y un par de retoques en `Info.plist` / entitlements.
 
-> Pre-requisito imprescindible: **cuenta de pago en Apple Developer Program** ($99/año) activa en el equipo `__TEAM_KENGO__` (el `DEVELOPMENT_TEAM` ya configurado en el proyecto). Sin esto, todo lo demás es inviable.
+> Pre-requisito imprescindible: **cuenta de pago en Apple Developer Program** ($99/año) activa en el equipo de KENGO S.C. (Team ID `56524JNTAP`). Ojo: el `DEVELOPMENT_TEAM` del proyecto sigue siendo el personal `LTZK7CBKWL` hasta que S11 del plan `prelanzamiento` lo cambie. Sin esto, todo lo demás es inviable.
 >
 > **Desde 2026-12 la app se publica desde la cuenta de organización de KENGO S.C.** (guideline 5.1.1(ix), ver `docs/HANDOFF_APPLE_CUENTA_ORGANIZACION.md`). El team personal antiguo (`LTZK7CBKWL`) y su bundle `com.kengoapp.app` quedan fuera de uso en iOS: ese bundle quedó atado a la cuenta personal al subir builds a TestFlight y no se puede liberar. Android sigue con `com.kengoapp.app`.
 
@@ -13,11 +13,11 @@ Guía operativa para llevar la app de Capacitor a TestFlight. El proyecto Xcode 
 | Elemento | Valor actual | Estado para TestFlight |
 |---|---|---|
 | Bundle ID | `com.kengoapp.ios` | ✅ listo |
-| Apple Developer Team | `__TEAM_KENGO__` | ✅ listo |
+| Apple Developer Team | `56524JNTAP` (KENGO S.C.) | ⚠️ el pbxproj aún tiene `LTZK7CBKWL`: se cambia en S11 del plan `prelanzamiento` |
 | Code Sign Style | `Automatic` | ✅ listo (Xcode gestiona certs y profiles) |
-| iOS Deployment Target | `15.0` | ✅ válido (Apple exige iOS 12+; recomendado 13+) |
-| `MARKETING_VERSION` | `1.2.1` | ✅ (hotfix, 2026-10-01) |
-| `CURRENT_PROJECT_VERSION` | `8` | ⚠️ hay que incrementarlo en cada subida |
+| iOS Deployment Target | `16.0` | ✅ alineado con `.browserslistrc` |
+| `MARKETING_VERSION` | `1.2.2` | ⚠️ la salida será `1.2.3` (decisión D9 de `prelanzamiento`, se fija en S11) |
+| `CURRENT_PROJECT_VERSION` | `9` | ⚠️ la salida será `10` (D9); incrementarlo en cada subida |
 | `aps-environment` (entitlements) | `production` | ✅ aplicado (ver §3.1) |
 | Push Notifications | AppDelegate cablea APNs ↔ Firebase | ✅ código listo. Falta APNs Auth Key + capability "Push Notifications" en Apple Developer |
 | `ITSAppUsesNonExemptEncryption` | `false` en `Info.plist` | ✅ aplicado (ver §3.2); evita el estado "Missing Compliance" |
@@ -25,7 +25,8 @@ Guía operativa para llevar la app de Capacitor a TestFlight. El proyecto Xcode 
 | Launch Screen | `LaunchScreen.storyboard` | ✅ listo |
 | Permisos en `Info.plist` | cámara + fotos (lectura/escritura) | ✅ con descripciones en español |
 | URL scheme | `kengo://` (retorno Stripe) | ✅ listo |
-| `GoogleService-Info.plist` | presente, bundle ID coincide | ✅ listo |
+| Associated Domains (entitlements) | `applinks:kengoapp.com`, `webcredentials:kengoapp.com` | ✅ AASA publicada con `56524JNTAP.com.kengoapp.ios` (2026-12-14) |
+| `GoogleService-Info.plist` | presente, pero con `BUNDLE_ID` `com.kengoapp.app` | ❌ hay que dar de alta `com.kengoapp.ios` en Firebase y sustituirlo (S11) |
 | Servicio Web (Convex / Firebase / R2) en producción | activo según `environment.native.ts` | ✅ listo |
 
 **Lo único que toca el código** está en §3 (4 cambios pequeños). El resto es configuración fuera del repo: Apple Developer, App Store Connect, Firebase y Xcode Organizer.
@@ -34,7 +35,7 @@ Guía operativa para llevar la app de Capacitor a TestFlight. El proyecto Xcode 
 
 ## 1. Apple Developer Portal (developer.apple.com)
 
-Hazlo logueado con la cuenta dueña del team `__TEAM_KENGO__`.
+Hazlo logueado con la cuenta dueña del team `56524JNTAP` (KENGO S.C.).
 
 ### 1.1 Registrar el App ID
 
@@ -43,7 +44,7 @@ Hazlo logueado con la cuenta dueña del team `__TEAM_KENGO__`.
 3. Description: `Kengo`. Bundle ID: **Explicit** = `com.kengoapp.ios`.
 4. **Capabilities** — marca al menos:
    - **Push Notifications** (obligatorio: el código ya las pide).
-   - **Associated Domains** (opcional: solo si vais a configurar Universal Links en el futuro — hoy se usa el scheme `kengo://`, así que es opcional).
+   - **Associated Domains** (obligatorio: `App.entitlements` declara `applinks:kengoapp.com` y `webcredentials:kengoapp.com` para el enlace mágico y las invitaciones; sin la capability el Archive falla al firmar).
    - **Sign in with Apple** — solo si lo añades en el futuro.
 5. Guarda.
 
@@ -54,7 +55,7 @@ Hazlo logueado con la cuenta dueña del team `__TEAM_KENGO__`.
 1. **Keys → + (Create a key)**.
 2. Name: `Kengo APNs`. Marca solo **Apple Push Notifications service (APNs)**.
 3. **Continue → Register → Download** el `.p8`. Solo se descarga una vez.
-4. Anota el **Key ID** y el **Team ID** (`__TEAM_KENGO__`).
+4. Anota el **Key ID** y el **Team ID** (`56524JNTAP`).
 5. Sube el `.p8` a **Firebase Console → Project Settings → Cloud Messaging → Apple app configuration → APNs Authentication Key → Upload**, indicando Key ID + Team ID.
 
 ### 1.3 Certificados y provisioning
@@ -131,7 +132,7 @@ Para evitar que Apple te pregunte en cada build "¿usas cifrado no exento?", añ
 
 ### 3.3 Incrementar build number
 
-Cada subida a TestFlight necesita un `CFBundleVersion` (`CURRENT_PROJECT_VERSION`) único y monótonamente creciente. Hoy está en `8`. **Un build ya subido no se puede reutilizar**: si App Store Connect rechaza el binario por número repetido, es esto.
+Cada subida a TestFlight necesita un `CFBundleVersion` (`CURRENT_PROJECT_VERSION`) único y monótonamente creciente. Hoy está en `9`; la próxima subida es `10`. **Un build ya subido no se puede reutilizar**: si App Store Connect rechaza el binario por número repetido, es esto.
 
 Opciones:
 - **Manual**: en Xcode, target `App`, pestaña General, campo `Build` → poner `1` ahora, subir a `2`, `3`, ... en cada upload.
@@ -176,7 +177,7 @@ npm run cap:open:ios
 En Xcode:
 1. Panel izquierdo → selecciona el proyecto `App` → target `App`.
 2. Pestaña **Signing & Capabilities**:
-   - Team: `KENGO S.C. (__TEAM_KENGO__)` o como esté nombrado.
+   - Team: `KENGO S.C. (56524JNTAP)` o como esté nombrado.
    - Bundle Identifier: `com.kengoapp.ios`.
    - Confirma que las capabilities **Push Notifications** y **Background Modes → Remote notifications** estén presentes. Si no, click **+ Capability** para añadirlas (la segunda ya está vía `UIBackgroundModes` en `Info.plist`, pero la UI de Xcode debe reflejarla).
 3. En la barra superior, selecciona destino **Any iOS Device (arm64)** — **NO** un simulador (no se puede archivar para simulador).
@@ -247,8 +248,8 @@ En **Test Information** rellena:
 
 ## 6. Checklist final antes del primer upload
 
-- [ ] Apple Developer Program activo (cuenta `__TEAM_KENGO__`).
-- [ ] App ID `com.kengoapp.ios` creado con capability **Push Notifications**.
+- [x] Apple Developer Program activo (cuenta `56524JNTAP`).
+- [ ] App ID `com.kengoapp.ios` creado con capabilities **Push Notifications** y **Associated Domains**.
 - [ ] APNs Auth Key generada y subida a Firebase Console (si push es part del MVP TestFlight).
 - [ ] App registrada en App Store Connect (nombre: Kengo, bundle ID coincide).
 - [ ] App Privacy completado en App Store Connect.

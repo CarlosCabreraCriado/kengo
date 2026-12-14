@@ -102,6 +102,10 @@ clinic, not by the individual user, and is paid on the web with Stripe outside
 the app. The app sells nothing and unlocks no feature through purchase; all
 purchase call-to-actions are hidden in native builds. Patients are invited by
 their clinic and pay nothing.
+The clinic subscription screen may show the clinic's current plan and its price
+with the note that the subscription is managed from the web version, with no
+link or button. This is account status information for a multiplatform service
+whose subscription is purchased on the web (guideline 3.1.3(b)), not an offer.
 
 ACCOUNT DELETION (guideline 5.1.1(v))
 In the app: "Perfil" (Profile) tab -> "Cuenta" section -> tap it to expand ->

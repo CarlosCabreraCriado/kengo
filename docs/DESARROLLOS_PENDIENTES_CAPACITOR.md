@@ -126,8 +126,8 @@ Nada de lo implementado ha pisado un simulador/emulador real todavía. El códig
 
   Pendiente: activar la capability *Associated Domains* en el App ID del portal de Apple Developer. Sin eso, iOS ignora el entitlement en silencio.
 
-- [ ] **C5. `assetlinks.json` — falta la huella SHA-256**
-  El fichero ya existe en `apps/app/public/.well-known/assetlinks.json`, pero con marcadores `PENDIENTE_*`. Hay que sustituirlos por **dos** huellas:
+- [x] **C5. `assetlinks.json` — huellas SHA-256**
+  **Hecho el 2026-12-14**: `apps/app/public/.well-known/assetlinks.json` lleva las **dos** huellas, desplegado y verificado:
 
   1. La de la **clave de firma de Play** (Play Console → Integridad de la app → Certificado de la clave de firma). Es la que Google usa para validar, porque con Play App Signing la app se re-firma en el servidor.
   2. La de la **clave de subida** (el keystore local), para que las builds locales también verifiquen.

@@ -8,11 +8,11 @@
 Documentos relacionados: `RESPUESTA_APPLE_2_1B_BUSINESS_MODEL.md` (rechazo
 anterior, ya contestado), `APP_STORE_CONNECT_COPY.md` (ficha),
 `CUENTAS_REVISION_TIENDAS.md` (credenciales de revisión), `SETUP_TESTFLIGHT.md`
-y `SETUP_PUSH_NOTIFICATIONS.md` (ambos citan el team viejo).
+y `SETUP_PUSH_NOTIFICATIONS.md`.
 
 ---
 
-## 00. Estado a 2026-12-08 — cuenta concedida, en reconfiguración
+## 00. Estado a 2026-12-14 — cuenta concedida, en reconfiguración
 
 - **Enrolamiento aprobado** (fases 0–2 cerradas): KENGO S.C. tiene cuenta del
   Developer Program como organización. **Carlos es Admin** en ella (fase 3
@@ -24,12 +24,18 @@ y `SETUP_PUSH_NOTIFICATIONS.md` (ambos citan el team viejo).
   `com.kengoapp.app` (Play no cambia nada).
 - **Solo iPhone** (`TARGETED_DEVICE_FAMILY = 1`): sin capturas de iPad ni
   revisión en tablet.
-- Versión que se envía: **1.2.2 (9)**, la misma que sale en Play.
+- Versión que se envía: **1.2.3 (10)** en iOS y Play (decisión D9 del plan
+  `docs/planes/prelanzamiento/`; se fija en su S11), porque el código cambia
+  respecto a la 1.2.2 (9).
 - Ya en el repo: bundle ID e iPhone-only en el pbxproj, `PrivacyInfo.xcprivacy`,
   notas 1.2.2 en `APP_STORE_CONNECT_COPY.md` §8.
-- Pendiente de datos de la cuenta: Team ID nuevo (pbxproj + AASA), app iOS
+- **Team ID de KENGO S.C.: `56524JNTAP`.** La AASA lleva
+  `56524JNTAP.com.kengoapp.ios` junto a `LTZK7CBKWL.com.kengoapp.app` y está
+  desplegada y verificada con `curl -i` (2026-12-14).
+- Pendiente (S11 de `prelanzamiento`): `DEVELOPMENT_TEAM` en el pbxproj, app iOS
   `com.kengoapp.ios` en Firebase (`GoogleService-Info.plist` nuevo) y clave
-  APNs del team nuevo subida a Firebase.
+  APNs del team nuevo subida a Firebase. Pasos del envío en
+  `docs/CHECKLIST_ENVIO_STORES.md`.
 - Pasos de consola, en orden: ver §9 (actualizado) y la checklist de la fase 6.
 
 ---
@@ -296,7 +302,7 @@ En la cuenta **personal**, sin prisa pero antes de crear la app en la de Kengo:
 
 Cuenta de Kengo (Carlos, Admin), en este orden:
 
-- [ ] Developer → Membership: apuntar el **Team ID**. Comprobar en *Business*
+- [x] Developer → Membership: apuntar el **Team ID** (`56524JNTAP`). Comprobar en *Business*
       que el Account Holder aceptó el Program License Agreement.
 - [ ] Identifiers → App ID explícito `com.kengoapp.ios` con **Push
       Notifications** y **Associated Domains**.
@@ -306,8 +312,9 @@ Cuenta de Kengo (Carlos, Admin), en este orden:
       `GoogleService-Info.plist` → Cloud Messaging → subir la .p8 (Key ID +
       Team ID nuevos). El backend no cambia: `FCM_SERVICE_ACCOUNT` es del
       proyecto, no de la app.
-- [ ] Repo: Team ID en pbxproj, plist de Firebase, AASA con los dos appIDs →
-      commit + push (Railway despliega la AASA) → `curl -i` mirando el body.
+- [x] Repo: AASA con los dos appIDs → commit + push (Railway despliega la
+      AASA) → `curl -i` mirando el body (2026-12-14).
+- [ ] Repo: Team ID en pbxproj y plist de Firebase (S11 de `prelanzamiento`).
 - [ ] App Store Connect → Business → declarar estatus de **trader** (DSA,
       obligatorio para distribuir en la UE).
 - [ ] App Store Connect → Nueva app: iOS, «Kengo», español (España),
@@ -398,10 +405,10 @@ bundle ID de iOS pasa a `com.kengoapp.ios` (ver Fase 5).
 | `CFBundleURLName`, `UIRequiredDeviceCapabilities = arm64` | `apps/app/ios/App/App/Info.plist` — **hecho 2026-12-08** |
 | `PrivacyInfo.xcprivacy` (UserDefaults CA92.1, FileTimestamp C617.1) | `apps/app/ios/App/App/` + Resources del target — **hecho 2026-12-08** |
 | `GoogleService-Info.plist` de la app iOS nueva de Firebase | `apps/app/ios/App/App/GoogleService-Info.plist` |
-| `appIDs` (applinks) y `apps` (webcredentials) de la AASA: **añadir** `TEAM.com.kengoapp.ios`, mantener el viejo | `apps/app/public/.well-known/apple-app-site-association:5,42` |
+| `appIDs` (applinks) y `apps` (webcredentials) de la AASA: **añadir** `56524JNTAP.com.kengoapp.ios`, mantener el viejo | `apps/app/public/.well-known/apple-app-site-association` — **hecho 2026-12-14** |
 | Clave APNs `.p8` nueva | Generar en el team de Kengo → subir a Firebase Console (Key ID **y** Team ID nuevos), borrar la vieja |
 | Certificado de distribución y perfiles | Regenerar en el team nuevo (o *Automatically manage signing*) |
-| Referencias al team viejo | `docs/SETUP_TESTFLIGHT.md`, `docs/SETUP_PUSH_NOTIFICATIONS.md` |
+| Referencias al team viejo | `docs/SETUP_TESTFLIGHT.md`, `docs/SETUP_PUSH_NOTIFICATIONS.md` — **actualizadas 2026-12-14** |
 
 Dos cosas que rompen cosas si se olvidan:
 

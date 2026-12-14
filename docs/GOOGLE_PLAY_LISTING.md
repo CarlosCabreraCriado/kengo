@@ -107,7 +107,7 @@ Obligatoria para la categoría Health & Fitness. Puntos clave:
 
 - [x] **Keystore de release** y bloque `signingConfigs` en `apps/app/android/app/build.gradle` — hecho; las credenciales viven en `keystore.properties`, fuera del repositorio.
 - [ ] Activar **Play App Signing** y obtener el SHA-256 de la clave de firma.
-- [ ] Rellenar `apps/app/public/.well-known/assetlinks.json` con **las dos** huellas (la de subida y la que genera Google al re-firmar). Hoy contiene marcadores `PENDIENTE_*`.
+- [x] Rellenar `apps/app/public/.well-known/assetlinks.json` con **las dos** huellas (la de subida y la que genera Google al re-firmar). Hecho y desplegado el 2026-12-14.
 - [ ] Verificar los App Links tras el despliegue:
       ```bash
       adb shell pm verify-app-links --re-verify com.kengoapp.app

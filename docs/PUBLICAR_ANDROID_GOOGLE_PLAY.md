@@ -13,17 +13,17 @@ actual del repo hasta producción en Google Play.
 |---|---|
 | Proyecto Android (Capacitor 8) | ✅ existe en `apps/app/android` |
 | `applicationId` | ✅ `com.kengoapp.app` (inmutable tras publicar) |
-| `versionCode` / `versionName` | ✅ `8` / `1.2.1` |
+| `versionCode` / `versionName` | ✅ `9` / `1.2.2` en el repo; la salida será `10` / `1.2.3` (D9 del plan `prelanzamiento`, se fija en su S11) |
 | `minSdk` / `targetSdk` | ✅ 24 / 36 → cumple el requisito de Play de agosto 2026 |
 | R8 en release (`minifyEnabled`) | ✅ activado — **hay que validar un build release firmado** |
 | FCM (`google-services.json`) | ✅ presente, proyecto `kengo-7e804` |
 | Deep links `kengo://` + App Links | ✅ manifest acotado a `/magic` e `/invitacion` |
 | **Keystore de release + `signingConfigs`** | ✅ bloque en `app/build.gradle` leyendo `keystore.properties` (gitignored). Sin ese fichero el build sale sin firmar |
-| **`assetlinks.json`** | ❌ tiene marcadores `PENDIENTE_*` |
+| **`assetlinks.json`** | ✅ huellas de Play App Signing y de subida, desplegado y verificado (2026-12-14) |
 | Ficha en Play Console | ❌ sin crear |
 
-Los dos ❌ del final son los únicos bloqueantes duros de código/infra. El resto
-del trabajo es de consola y de verificación en dispositivo.
+El ❌ que queda es de consola, no de código. Los pasos del envío, en orden, están en
+`docs/CHECKLIST_ENVIO_STORES.md`.
 
 ---
 
@@ -109,8 +109,9 @@ Checklist mínimo antes de pasar de fase:
 - [ ] **Push (FCM)**: aceptar el permiso `POST_NOTIFICATIONS` (Android 13+), recibir
       una notificación con la app en background y en foreground, y comprobar que
       el icono no sale como cuadrado blanco.
-- [ ] **Stripe**: `/mi-clinica/suscripcion` → checkout con `4242 4242 4242 4242` →
-      vuelta a la app por `kengo://billing/return?status=success`.
+- [ ] **Pagos ocultos en nativo**: `/mi-clinica/suscripcion` no muestra checkout,
+      portal, pricing ni facturas, solo el aviso «se gestiona desde la versión web»
+      sin enlace (ver «Decisión de pagos» al final). No hay Checkout que probar en la app.
 - [ ] **Cámara y galería** en el avatar (permisos en primera ejecución).
 - [ ] **Edge-to-edge**: con `targetSdk 36`, Android 15+ dibuja bajo las barras de
       sistema sin posibilidad de opt-out. Revisar header, tab bar, CTAs y la
@@ -225,7 +226,7 @@ cd apps/app/android
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
-Repetir con esa APK los puntos de push, deep links y Stripe de la fase 2. Si algo
+Repetir con esa APK los puntos de push, deep links y pagos ocultos de la fase 2. Si algo
 se rompe solo en release, la causa suele ser ProGuard: añadir reglas `-keep` en
 `apps/app/android/app/proguard-rules.pro`.
 
@@ -233,7 +234,9 @@ Reglas de versionado para cada subida posterior:
 
 - `versionCode` **entero, siempre creciente** — Play rechaza un valor repetido.
 - `versionName` visible al usuario; mantenerlo alineado con `package.json`
-  (hoy `1.2.2`, versionCode `9`).
+  (hoy `1.2.2`, versionCode `9`; la siguiente salida es `1.2.3` / `10`).
+- Generar siempre un AAB nuevo con `bundleRelease`: no reutilizar un `.aab`
+  antiguo que haya en disco (el de octubre es 1.2.1 / 8).
 
 ---
 
@@ -260,9 +263,12 @@ Ahora ya existen las dos huellas. Sin este paso, abrir `https://kengoapp.com/mag
 desde el correo abre el navegador en lugar de la app, y `autoVerify` falla en
 silencio.
 
+> **Pasos 1-4 hechos el 2026-12-14** (S10 de `prelanzamiento`): firma de Play
+> `A1:44:BE:…:5A:5A:75` y subida `6F:8E:1B:…:2C:D5`. Queda solo el paso 5 en dispositivo.
+
 1. Copiar el SHA-256 del **certificado de la clave de firma de la app** en
    *Integridad de la app → Play App Signing*.
-2. Sustituir los dos marcadores de
+2. Poner las dos huellas en
    `apps/app/public/.well-known/assetlinks.json`:
    - huella de la **clave de firma de Play** (la que valida Google);
    - huella de la **clave de subida** (para que verifiquen también los builds locales).
@@ -398,7 +404,7 @@ obligatorio.
 
 ## Cambios de código que esta guía deja pendientes
 
-Ninguno aplicado todavía. Cuando se dé luz verde:
+Aplicados los puntos 1-3 (el 3, el 2026-12-14). Queda el 4:
 
 1. `.gitignore` — ignorar `keystore.properties`, `local.properties`, `*.jks`, `*.keystore`.
 2. `apps/app/android/app/build.gradle` — bloque `signingConfigs` + `signingConfig` en `release`.

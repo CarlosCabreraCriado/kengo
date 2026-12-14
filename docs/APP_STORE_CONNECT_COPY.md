@@ -259,6 +259,8 @@ Aparece en la ficha. Formato Apple-friendly:
 ## 8. "What's New in This Version" — release notes (max 4000, por versión)
 
 > Aparece en la pestaña "Novedades" de la ficha y en la pantalla de actualización dentro de la app. Aplica a cada versión `MARKETING_VERSION`, no a cada build TestFlight.
+>
+> **La salida prevista es la 1.2.3 (10)** (decisión D9 del plan `prelanzamiento`, se fija en su S11): si se confirma, cambiar el número en el texto de la 1.2.2 y reutilizarlo.
 
 **Versión 1.2.2 — la que se envía a App Store (primera publicación desde la cuenta de KENGO S.C.) y a Play** **(1004/4000)**:
 
@@ -448,6 +450,20 @@ Flujos críticos a validar:
 Si algo no funciona como esperas, mándanos un email a info@kengoapp.com con el flujo que probabas y, si puedes, una captura.
 ```
 
+### 9.6 App Review Information → Notes (envío a App Store)
+
+> El texto completo, en inglés y listo para pegar, vive **solo** en `docs/CUENTAS_REVISION_TIENDAS.md` §3: no se
+> duplica aquí para que no diverjan. Lo que debe cubrir, y por qué:
+
+- **Pagos (3.1.1 / 3.1.3(b))**: nada se vende en la app; la suscripción la contrata la clínica en la web con Stripe.
+  La pantalla de suscripción en nativo **sí muestra importes** y el aviso «se gestiona desde la versión web», sin
+  enlace (decisión D3 del plan `prelanzamiento`): las notas lo presentan como información de estado de un servicio
+  multiplataforma, 3.1.3(b). Argumento completo, por si App Review pregunta: `docs/RESPUESTA_APPLE_2_1B_BUSINESS_MODEL.md` §3.
+- **Borrado de cuenta (5.1.1(v))**: pestaña **Perfil → sección «Cuenta» (acordeón colapsado: hay que tocarla) →
+  «Eliminar mi cuenta»**; también sin app en `https://www.kengoapp.com/eliminar-cuenta`. Pedir que no borren
+  `review-fisio@kengoapp.com` (es propietaria de la clínica demo y el borrado la cierra en cascada).
+- **Cuentas de revisión**: §9.4.
+
 ---
 
 ## 10. Screenshots y App Preview (mediados visuales)
@@ -490,7 +506,8 @@ App Preview (vídeos): opcional. Si lo añades, formato 1080×1920 vertical, 15-
 - [ ] Support URL, Marketing URL, Privacy Policy URL publicadas, respondiendo 200 y con el `<title>` correcto (no el de la portada).
 - [ ] `https://kengoapp.com/.well-known/apple-app-site-association` devuelve `Content-Type: application/json` y **JSON en el body** (no `<!doctype html>`).
 - [ ] Copyright = `© 2026 KENGO SC` (igual que §7).
-- [ ] Release Notes v1.2.1 pegadas (§8).
+- [ ] Release Notes de la versión que se envía pegadas (§8).
+- [ ] Notes de App Review Information pegadas (§9.6, texto en `docs/CUENTAS_REVISION_TIENDAS.md` §3).
 - [ ] Beta App Description pegada (TestFlight).
 - [ ] Feedback Email = `info@kengoapp.com`.
 - [x] Demo accounts creadas en producción (2026-07-30) — ver `docs/CUENTAS_REVISION_TIENDAS.md`.

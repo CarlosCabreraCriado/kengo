@@ -4,6 +4,12 @@ Guía paso a paso para habilitar las notificaciones push iOS + Android en Kengo.
 
 > **Stack**: `@capacitor-firebase/messaging` (cliente, FCM token unificado iOS/Android) + `google-auth-library` en una Convex action (server, FCM HTTP v1 con OAuth2 service account).
 
+> **Estado a 2026-12-14.** Hechos: proyecto Firebase `kengo-7e804`, app Android `com.kengoapp.app` con su
+> `google-services.json`, `FCM_SERVICE_ACCOUNT` en Convex, cuenta Apple de organización (KENGO S.C., Team ID
+> `56524JNTAP`). **Pendiente** (S11 del plan `prelanzamiento`): registrar la app iOS `com.kengoapp.ios` en Firebase
+> (paso 3) y sustituir `GoogleService-Info.plist` (paso 10: el del repo aún es de `com.kengoapp.app`), y generar y
+> subir la clave APNs `.p8` del team nuevo (pasos 5-6). El backend no cambia.
+
 ---
 
 ## Resumen de lo que necesitas
@@ -69,7 +75,7 @@ Si todavía no tienes cuenta:
 
 1. https://developer.apple.com/programs/ → **Enroll** → 99 €/año.
 2. Verificación por Apple: puede tardar 24–48 h en activarse si pagas con tarjeta nueva.
-3. Anota tu **Team ID** (10 caracteres alfanuméricos): https://developer.apple.com/account → arriba a la derecha, junto a tu nombre.
+3. Anota tu **Team ID** (10 caracteres alfanuméricos): https://developer.apple.com/account → arriba a la derecha, junto a tu nombre. El de KENGO S.C. es `56524JNTAP` (ya activo).
 
 > **Sin Apple Developer activo no puedes generar APNs key ni firmar builds en device real.** Es bloqueante para iOS pero NO para Android.
 

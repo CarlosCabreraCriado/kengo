@@ -98,7 +98,7 @@ reescribe una resuelta: se supera con otra.
 | S07 | [Cliente: suscripciones, guards y modo](sesiones/S07-cliente-suscripciones-guards.md)        | —          | ✅ Completada · 2026-12-14 |       |
 | S08 | [Cliente: arranque sin red y sesión nativa](sesiones/S08-cliente-arranque-sesion.md)         | —          | ✅ Completada · 2026-12-14 | Timeout de `cargarMiUsuario` = overlay de reintento conservando usuario y caché, no vacía la sesión |
 | S09 | [Ajustes nativos de código](sesiones/S09-ajustes-nativos.md)                                 | —          | ✅ Completada · 2026-12-14 | `Package.swift` no se toca: la CLI deriva `.iOS(.v16)` del pbxproj en `cap sync`; diagnósticos de Sentry declarados sin vincular (`beforeSend` borra `event.user`) |
-| S10 | [Release: enlaces universales y documentación](sesiones/S10-release-enlaces-docs.md)         | S09        | ⬜ Pendiente |       |
+| S10 | [Release: enlaces universales y documentación](sesiones/S10-release-enlaces-docs.md)         | S09        | ✅ Completada · 2026-12-14 | Notas de revisión con 3.1.3(b) solo en `CUENTAS_REVISION_TIENDAS.md` §3; `APP_STORE_CONNECT_COPY.md` §9.6 remite allí; `.well-known` en commit propio para desplegar antes |
 | S11 | [Release: firma, push, Sentry y build](sesiones/S11-release-build.md)                        | S01–S10    | ⬜ Pendiente |       |
 | S12 | [Cierre del plan](sesiones/S12-cierre.md)                                                    | S01–S11    | ⬜ Pendiente |       |
 
@@ -115,11 +115,11 @@ y deja de destruir historia clínica de otras clínicas. Se pierde: crons pagina
 ## ⏳ Pendiente del usuario
 
 - [x] Cerrar el plan `seguridad` y ejecutar `/planes:multiplan reabrir prelanzamiento` → S01
-- [ ] Team ID de la cuenta de organización KENGO S.C. (Developer Portal → Membership) (S10) → S10
-- [ ] SHA-256 del certificado de firma de la app en Play Console → Integridad de la app → Firma de apps (S10) → S10
+- [x] Team ID de la cuenta de organización KENGO S.C. (Developer Portal → Membership): `56524JNTAP` (S10) → S10
+- [x] SHA-256 del certificado de firma de la app en Play Console → Integridad de la app → Firma de apps: `A1:44:BE:48:97:B8:79:F8:0C:44:E0:3C:05:B9:92:3F:A8:36:4A:A6:CC:51:93:61:FA:F8:C5:81:DD:5A:5A:75` (S10) → S10
 - [ ] Dar de alta la app iOS `com.kengoapp.ios` en el proyecto Firebase `kengo-7e804`, descargar su `GoogleService-Info.plist` y subir la clave APNs `.p8` del team nuevo (S11) → S11
 - [ ] DSN del proyecto de Sentry y DPA firmado (S11) → S11
-- [ ] Pegar el argumento 3.1.3(b) de `docs/RESPUESTA_APPLE_2_1B_BUSINESS_MODEL.md` en las notas de revisión de App Store Connect: la app muestra importes y textos «desde la versión web» en nativo (D3)
+- [ ] Pegar en App Store Connect → App Review Information → Notes el texto de `docs/CUENTAS_REVISION_TIENDAS.md` §3, que ya incluye el argumento 3.1.3(b) de los importes visibles en nativo (D3); orden completo del envío en `docs/CHECKLIST_ENVIO_STORES.md`
 - [ ] Borrar 8 rollups huérfanos de borrados antiguos (`clinicId` inexistente): 4 de `weeklyPatientRollup` y 4 de `monthlyPatientRollup`; listarlos con `npx convex run migrations/inspectDeletionOrphans:inspect '{"tabla":"weeklyPatientRollup","cursor":null}'` (y `monthlyPatientRollup`, paginando) y borrarlos desde el Dashboard (S01)
 - [x] QA: reglas del borrado (planes del fisio al propietario, purga de la clínica del propietario único, agregados coherentes, rechazo en impersonación) — verificado por Claude (`convex-test`, `convex/users/deletion.vitest.ts`) (S01)
 - [ ] QA: borrar la cuenta de un fisio de prueba no propietario y comprobar que sus pacientes conservan el plan con el propietario como fisio y que la suscripción baja una plaza; intentar borrar la cuenta desde una impersonación de soporte y ver el rechazo (S01)
@@ -149,6 +149,8 @@ y deja de destruir historia clínica de otras clínicas. Se pierde: crons pagina
 - [ ] QA: descargar e imprimir el PDF de un plan en iOS y Android: se abre en el navegador del sistema y desde ahí se guarda, comparte o imprime; en web, descargar e imprimir siguen igual — Claude no pudo abrirlo: el navegador de Playwright estaba ocupado por otra sesión (S09)
 - [ ] QA: con la app cerrada, pulsar una notificación de chat y de plan nuevo: abre la pantalla correspondiente (S09)
 - [ ] QA: tras reinstalar en Android no se restaura la sesión (allowBackup=false) y el teclado sigue sin tapar los inputs (S09)
+- [x] QA: AASA (`56524JNTAP.com.kengoapp.ios` + `LTZK7CBKWL.com.kengoapp.app`) y `assetlinks.json` (huella de Play App Signing + subida) servidos en `kengoapp.com` con body JSON válido y `Content-Type: application/json`; la CDN de Apple ya sirve la AASA nueva — verificado por Claude (`curl -i`, `python3 -m json.tool`) (S10)
+- [ ] QA: con el build de TestFlight del team nuevo, el enlace mágico y la invitación abiertos desde el correo abren la app en iOS; en Android `adb shell pm get-app-links com.kengoapp.app` dice `verified` con el AAB de Play (S10)
 
 ## Reglas de actualización de este INDEX
 
