@@ -92,7 +92,7 @@ reescribe una resuelta: se supera con otra.
 | S01 | [Borrado de cuenta: reglas correctas](sesiones/S01-borrado-reglas.md)                        | —          | ✅ Completada · 2026-12-14 | `_purgeClinic` deja de borrar `clinicOwnershipAudit` (regla de la sesión) |
 | S02 | [Borrado de cuenta: usuario por lotes](sesiones/S02-borrado-usuario-lotes.md)                | S01        | ✅ Completada · 2026-12-14 | Clínicas a purgar como primera fase (si no, la reasignación de propietario las salvaba); sin cursor: cada fase reconsulta por índice lo que le queda; `collectAndDeleteConvex` retirado |
 | S03 | [Borrado de cuenta: clínica por lotes](sesiones/S03-borrado-clinica-lotes.md)                | S02        | ✅ Completada · 2026-12-14 | Sin fase ni cursor de la clínica en `accountDeletions`: cada paso reconsulta lo que le queda y la clínica se borra solo al ver todo vacío; `purgeClinicForAccountDeletion` retirada |
-| S04 | [Cierre nocturno por lotes](sesiones/S04-cierre-nocturno.md)                                 | —          | ⬜ Pendiente |       |
+| S04 | [Cierre nocturno por lotes](sesiones/S04-cierre-nocturno.md)                                 | —          | ✅ Completada · 2026-12-14 | Deploy de Convex denegado por el clasificador de auto mode: queda al usuario |
 | S05 | [Alertas, recordatorios y sincronización](sesiones/S05-crons-resto.md)                       | —          | ⬜ Pendiente |       |
 | S06 | [Sesión de ejercicios sin pérdida de registros](sesiones/S06-sesion-sin-perdida.md)          | —          | ⬜ Pendiente |       |
 | S07 | [Cliente: suscripciones, guards y modo](sesiones/S07-cliente-suscripciones-guards.md)        | —          | ⬜ Pendiente |       |
@@ -131,6 +131,9 @@ y deja de destruir historia clínica de otras clínicas. Se pierde: crons pagina
 - [ ] Reparar restos de la clínica borrada `jx7986s7f881h99mr5qr29v3tx8jfg5q` (lanzado 2026-12-14): 3 `clinicMetricsSnapshot` (`n973j7747c8j4t01m2qmsdv6418kcsrw`, `n97cvma4x6vcvfdjbvkpgtz6z98kcd6z`, `n97abpgqqc0h5ww7jqbt9396ys8kc5kw`), borrables desde el Dashboard, y su namespace en el agregado `plansByClinicActive` sin ningún plan detrás (se vacía con `plansByClinicActive.clear` en una `internalMutation` aparte) (S03)
 - [x] QA: purga por lotes de una clínica grande al borrar a su propietario único, reanudación por el cron recogiendo lo creado entre pasos, otra clínica del propietario intacta, vía de soporte `run` por lotes e inspección de huérfanos — verificado por Claude (`convex-test`, `convex/users/deletion.vitest.ts`) (S03)
 - [ ] QA: borrar desde un dispositivo una cuenta de prueba propietaria de una clínica de pruebas con datos (pacientes, planes, sesiones, chat) y comprobar que la clínica desaparece y los pacientes siguen pudiendo entrar a sus otras clínicas (S03)
+- [ ] Desplegar Convex con el cierre nocturno por lotes y los reintentos del mantenimiento: `npm run convex:deploy` desde la raíz — el clasificador de auto mode denegó el deploy a Claude (S04)
+- [ ] Tras la primera noche con el deploy, revisar en el panel de Convex los logs de `nightly-session-close` (línea final con `cerradas=`, `pospuestas=`, `lotes=`, `clinicas=`) y de `[maintenance]` (ningún `ERROR` con `intento=3/3`) (S04)
+- [x] QA: cierre nocturno con más sesiones que el lote, pospuestas por TZ que no atascan al resto, un `recomputeClinic` por clínica, idempotencia al reejecutar y reintentos del orquestador — verificado por Claude (`convex-test`, `convex/sessions/nightlyClose.vitest.ts` y `convex/compliance/maintenance.vitest.ts`) (S04)
 
 ## Reglas de actualización de este INDEX
 

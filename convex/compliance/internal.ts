@@ -31,8 +31,11 @@
  * Reglas del encadenado:
  *  - Un paso puede devolver `cursor` para pedir que se le vuelva a invocar
  *    (batching por cursor). Los pasos pesados paginan internamente.
- *  - Si un paso lanza, se registra con `console.error` y se continúa con el
- *    siguiente: un fallo aislado ya no bloquea al resto.
+ *  - Si un paso lanza, se reintenta el MISMO lote (mismo cursor) hasta
+ *    `MAX_INTENTOS_POR_LOTE` veces con una espera creciente; solo tras el
+ *    último fallo se registra con `console.error` y se continúa con el
+ *    siguiente paso. Así un conflicto OCC o un fallo transitorio no descarta
+ *    el lote ni los que quedaban por detrás.
  *  - `ctx.runMutation` ejecuta el paso como sub-transacción: si lanza, sus
  *    escrituras se descartan y el orquestador (que casi no lee) sobrevive
  *    para programar el siguiente paso.
@@ -70,6 +73,65 @@ export interface MaintenanceStepResult {
  */
 const MAX_BATCHES_PER_STEP = 500;
 
+/** Intentos por lote antes de dar el paso por fallido y seguir con el siguiente. */
+export const MAX_INTENTOS_POR_LOTE = 3;
+
+/** Espera base entre reintentos de un lote fallido (se multiplica por el intento). */
+const ESPERA_REINTENTO_MS = 5_000;
+
+export interface LlamadaMantenimiento {
+  step: number;
+  cursor?: string;
+  batch?: number;
+  intento?: number;
+}
+
+/**
+ * Decide la siguiente invocación de `runMaintenanceStep` a partir del
+ * resultado del lote actual. Pura para poder testearla.
+ *
+ * - `ok` con cursor → mismo paso, siguiente lote (salvo tope de lotes).
+ * - `ok` sin cursor → paso siguiente.
+ * - `error` → mismo paso, mismo cursor y lote, `intento + 1`, mientras queden
+ *   intentos; si no, paso siguiente.
+ */
+export function siguienteLlamadaMantenimiento(
+  actual: LlamadaMantenimiento,
+  resultado: { ok: true; cursor?: string } | { ok: false },
+): { llamada: LlamadaMantenimiento; esperaMs: number; motivo: string } {
+  const batch = actual.batch ?? 0;
+  const intento = actual.intento ?? 0;
+  const siguientePaso = { llamada: { step: actual.step + 1 }, esperaMs: 0 };
+
+  if (!resultado.ok) {
+    if (intento + 1 < MAX_INTENTOS_POR_LOTE) {
+      return {
+        llamada: {
+          step: actual.step,
+          cursor: actual.cursor,
+          batch,
+          intento: intento + 1,
+        },
+        esperaMs: ESPERA_REINTENTO_MS * (intento + 1),
+        motivo: "reintento",
+      };
+    }
+    return { ...siguientePaso, motivo: "agotados-intentos" };
+  }
+
+  if (resultado.cursor) {
+    if (batch + 1 >= MAX_BATCHES_PER_STEP) {
+      return { ...siguientePaso, motivo: "tope-lotes" };
+    }
+    return {
+      llamada: { step: actual.step, cursor: resultado.cursor, batch: batch + 1 },
+      esperaMs: 0,
+      motivo: "siguiente-lote",
+    };
+  }
+  return { ...siguientePaso, motivo: "fin-paso" };
+}
+
 export const dailyMaintenance = internalMutation({
   args: {},
   handler: async (ctx): Promise<void> => {
@@ -87,6 +149,7 @@ export const runMaintenanceStep = internalMutation({
     step: v.number(),
     cursor: v.optional(v.string()),
     batch: v.optional(v.number()),
+    intento: v.optional(v.number()),
   },
   handler: async (ctx, args): Promise<void> => {
     const name = STEPS[args.step];
@@ -95,41 +158,41 @@ export const runMaintenanceStep = internalMutation({
       return;
     }
     const batch = args.batch ?? 0;
+    const intento = args.intento ?? 0;
 
-    let next: string | undefined;
+    let resultado: { ok: true; cursor?: string } | { ok: false };
     try {
       const res = await runStep(ctx, name, args.cursor);
-      next = res.cursor;
+      resultado = { ok: true, cursor: res.cursor };
       console.log(
         `[maintenance:${name}] lote=${batch} procesados=${res.procesados}` +
-          (next ? " (continúa)" : ""),
+          (res.cursor ? " (continúa)" : ""),
       );
     } catch (err) {
-      console.error(
-        `[maintenance:${name}] lote=${batch} ERROR — se continúa con el siguiente paso`,
-        err,
-      );
+      resultado = { ok: false };
+      const ultimo = intento + 1 >= MAX_INTENTOS_POR_LOTE;
+      const msg =
+        `[maintenance:${name}] lote=${batch} intento=${intento + 1}/${MAX_INTENTOS_POR_LOTE} ERROR` +
+        (ultimo
+          ? " — se continúa con el siguiente paso"
+          : " — se reintenta el mismo lote");
+      if (ultimo) console.error(msg, err);
+      else console.warn(msg, err);
     }
 
-    if (next && batch + 1 >= MAX_BATCHES_PER_STEP) {
+    const { llamada, esperaMs, motivo } = siguienteLlamadaMantenimiento(
+      { step: args.step, cursor: args.cursor, batch, intento },
+      resultado,
+    );
+    if (motivo === "tope-lotes") {
       console.error(
         `[maintenance:${name}] alcanzado MAX_BATCHES_PER_STEP=${MAX_BATCHES_PER_STEP}; se aborta el paso`,
       );
-      next = undefined;
-    }
-
-    if (next) {
-      await ctx.scheduler.runAfter(
-        0,
-        internal.compliance.internal.runMaintenanceStep,
-        { step: args.step, cursor: next, batch: batch + 1 },
-      );
-      return;
     }
     await ctx.scheduler.runAfter(
-      0,
+      esperaMs,
       internal.compliance.internal.runMaintenanceStep,
-      { step: args.step + 1 },
+      llamada,
     );
   },
 });

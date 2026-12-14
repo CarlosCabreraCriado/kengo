@@ -251,6 +251,7 @@ export async function closeImpl(
   sessionId: Id<"sessions">,
   motivoCierre: "auto_completitud" | "cron_nocturno",
   freshCounts?: DayCounts,
+  opts: { omitirClinica?: boolean } = {},
 ): Promise<void> {
   const session = await ctx.db.get(sessionId);
   if (!session) return;
@@ -275,14 +276,18 @@ export async function closeImpl(
     fecha: session.fecha,
   });
 
-  // Trigger snapshots (BN3: tiempo real). Se hacen síncronos.
+  // Trigger snapshots (BN3: tiempo real). Se hacen síncronos. El cierre
+  // nocturno omite la clínica (`omitirClinica`): la recalcula una sola vez por
+  // clínica al terminar de paginar, en su propia transacción.
   if (session.clinicId) {
     await ctx.runMutation(internal.snapshots.internal.recomputePatient, {
       pacienteId: session.pacienteId,
     });
-    await ctx.runMutation(internal.snapshots.internal.recomputeClinic, {
-      clinicId: session.clinicId,
-    });
+    if (!opts.omitirClinica) {
+      await ctx.runMutation(internal.snapshots.internal.recomputeClinic, {
+        clinicId: session.clinicId,
+      });
+    }
   }
 
   // Alerta dolor_alto si dolorMax >= AS2 (default 8). Se relee el doc:
@@ -302,6 +307,9 @@ export async function closeImpl(
   }
 }
 
+/** Tamaño de lote del cierre nocturno: sesiones por transacción. */
+export const NIGHTLY_CLOSE_BATCH = 50;
+
 /**
  * Invocado por el cron `nightly-session-close`. Cierra como
  * `completada_parcial` las sesiones `en_curso` cuyo día ya terminó EN LA TZ
@@ -312,37 +320,85 @@ export async function closeImpl(
  * de Madrid (Canarias, América) — cerrarlas ahí truncaría el día del paciente.
  * Para TZs por delante de Madrid la sesión se cierra un ciclo más tarde
  * (inofensivo: sigue abierta unas horas extra, nada la reabre mal).
+ *
+ * Por lotes: cada invocación cierra como mucho `NIGHTLY_CLOSE_BATCH` sesiones
+ * en su propia transacción y se reprograma con el cursor del índice. El cursor
+ * es imprescindible: las sesiones pospuestas por TZ siguen `en_curso` en el
+ * índice, y un `take` repetido se atascaría en ellas. La clínica no se
+ * recalcula por sesión: se acumulan las clínicas tocadas y, al terminar, se
+ * programa un único `recomputeClinic` por clínica.
+ *
+ * Idempotente: cada lote es atómico y solo cierra sesiones aún `en_curso`.
  */
 export const closeOpenSessionsAtEndOfDay = internalMutation({
-  args: {},
-  handler: async (ctx): Promise<{ cerradas: number }> => {
-    const hoyMadrid = getCurrentDateInTz(DEFAULT_TZ);
+  args: {
+    cursor: v.optional(v.union(v.string(), v.null())),
+    hoyMadrid: v.optional(v.string()),
+    clinicas: v.optional(v.array(v.id("clinics"))),
+    cerradas: v.optional(v.number()),
+    pospuestas: v.optional(v.number()),
+    lote: v.optional(v.number()),
+  },
+  handler: async (ctx, args): Promise<{ cerradas: number }> => {
+    const hoyMadrid = args.hoyMadrid ?? getCurrentDateInTz(DEFAULT_TZ);
+    const lote = args.lote ?? 0;
     // Índice `by_estado_fecha`: solo las sesiones `en_curso` con fecha
     // estrictamente anterior a hoy-Madrid. Evita escanear toda la tabla.
-    const abiertas = await ctx.db
+    const page = await ctx.db
       .query("sessions")
       .withIndex("by_estado_fecha", (q) =>
         q.eq("estado", "en_curso").lt("fecha", hoyMadrid),
       )
-      .collect();
+      .paginate({ cursor: args.cursor ?? null, numItems: NIGHTLY_CLOSE_BATCH });
 
     const tzCache = new TzCache(ctx);
+    const clinicas = new Set<Id<"clinics">>(args.clinicas ?? []);
     let cerradas = 0;
     let pospuestas = 0;
-    for (const s of abiertas) {
-      if (!s.fecha) continue;
+    for (const s of page.page) {
+      if (!s.fecha || s.estado !== "en_curso") continue;
       const tz = await tzCache.get(s.pacienteId);
       if (!shouldCloseSession(s.fecha, tz)) {
         // Su día local aún no acabó (TZ por detrás de Madrid): mañana caerá.
         pospuestas += 1;
         continue;
       }
-      await closeImpl(ctx, s._id, "cron_nocturno");
+      await closeImpl(ctx, s._id, "cron_nocturno", undefined, {
+        omitirClinica: true,
+      });
+      if (s.clinicId) clinicas.add(s.clinicId);
       cerradas += 1;
     }
+
+    const totalCerradas = (args.cerradas ?? 0) + cerradas;
+    const totalPospuestas = (args.pospuestas ?? 0) + pospuestas;
+
+    if (!page.isDone) {
+      await ctx.scheduler.runAfter(
+        0,
+        internal.sessions.internal.closeOpenSessionsAtEndOfDay,
+        {
+          cursor: page.continueCursor,
+          hoyMadrid,
+          clinicas: [...clinicas],
+          cerradas: totalCerradas,
+          pospuestas: totalPospuestas,
+          lote: lote + 1,
+        },
+      );
+      return { cerradas };
+    }
+
+    for (const clinicId of clinicas) {
+      await ctx.scheduler.runAfter(
+        0,
+        internal.snapshots.internal.recomputeClinic,
+        { clinicId },
+      );
+    }
     console.log(
-      `[nightly-session-close] hoyMadrid=${hoyMadrid} cerradas=${cerradas}` +
-        `/${abiertas.length} pospuestas=${pospuestas}`,
+      `[nightly-session-close] hoyMadrid=${hoyMadrid} cerradas=${totalCerradas}` +
+        ` pospuestas=${totalPospuestas} lotes=${lote + 1} clinicas=${clinicas.size}`,
     );
     return { cerradas };
   },
