@@ -1,5 +1,35 @@
-import { Id } from "../_generated/dataModel";
-import { MutationCtx } from "../_generated/server";
+import { Doc, Id } from "../_generated/dataModel";
+import { MutationCtx, QueryCtx } from "../_generated/server";
+
+/**
+ * Devuelve la conversación si `userId` es uno de sus dos participantes y
+ * conserva la membresía en su clínica (defensa en profundidad: un expulsado
+ * que guarde el id no puede seguir leyendo ni marcando). Mismos mensajes de
+ * error que tenían `listMessages`/`markAsRead` antes de extraerla.
+ */
+export async function assertConversationParticipant(
+  ctx: QueryCtx | MutationCtx,
+  userId: Id<"users">,
+  conversationId: Id<"conversations">,
+): Promise<Doc<"conversations">> {
+  const conv = await ctx.db.get(conversationId);
+  if (!conv) {
+    throw new Error("Conversación no encontrada");
+  }
+  if (conv.pacienteId !== userId && conv.fisioId !== userId) {
+    throw new Error("No tienes acceso a esta conversación");
+  }
+  const membership = await ctx.db
+    .query("clinicMemberships")
+    .withIndex("by_userId_clinicId", (q) =>
+      q.eq("userId", userId).eq("clinicId", conv.clinicId),
+    )
+    .unique();
+  if (!membership) {
+    throw new Error("No tienes acceso a esta conversación");
+  }
+  return conv;
+}
 
 /**
  * Ids de las clínicas donde el usuario tiene membresía vigente. Una sola

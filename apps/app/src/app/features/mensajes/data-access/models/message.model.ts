@@ -9,4 +9,5 @@ export interface Message {
 
 export type ThreadItem =
   | { kind: 'message'; message: Message }
-  | { kind: 'day'; label: string };
+  /** `key`: fecha local `YYYY-M-D`, estable entre páginas para el `track`. */
+  | { kind: 'day'; key: string; label: string };

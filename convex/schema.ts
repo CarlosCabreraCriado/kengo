@@ -724,7 +724,10 @@ export default defineSchema({
     senderId: v.id("users"),
     text: v.string(),
     readAt: v.optional(v.number()),
-  }).index("by_conversationId", ["conversationId"]),
+  })
+    .index("by_conversationId", ["conversationId"])
+    // `markAsRead` lee solo los no leídos (`readAt` ausente) del hilo.
+    .index("by_conversationId_readAt", ["conversationId", "readAt"]),
 
   // === BILLING / SUSCRIPCIONES STRIPE ===
   // Cache local del estado de suscripción de cada clínica. El componente

@@ -60,6 +60,9 @@ function dayLabel(date: Date, today: Date): string {
   return raw.charAt(0).toUpperCase() + raw.slice(1);
 }
 
+/** Mensajes por página del chat (decisión D4 del plan `rendimiento`). */
+export const MESSAGES_PAGE_SIZE = 50;
+
 interface RawConversation {
   _id: string;
   _creationTime: number;
@@ -144,12 +147,14 @@ export class MensajesService implements SessionResettable {
     },
   );
 
-  private readonly messagesQuery = this.convex.watchQuery(
-    api.conversations.queries.listMessages,
+  /** Hilo paginado: llega del más reciente al más antiguo, de 50 en 50 (D4). */
+  private readonly messagesQuery = this.convex.watchPaginatedQuery(
+    api.conversations.queries.listMessagesPaginated,
     () => {
       const id = this._activeConversationId();
       return id ? { conversationId: id as Id<'conversations'> } : 'skip';
     },
+    { initialNumItems: MESSAGES_PAGE_SIZE },
   );
 
   private readonly meId = computed(() => this.session.usuario()?.convexId ?? '');
@@ -199,23 +204,40 @@ export class MensajesService implements SessionResettable {
   readonly messages = computed<ThreadItem[]>(() => {
     const id = this._activeConversationId();
     if (!id) return [];
-    const raw = (this.messagesQuery.value() ?? []) as RawMessage[];
+    const raw = this.messagesQuery.results() as RawMessage[];
     if (raw.length === 0) return [];
 
     const today = new Date();
     const items: ThreadItem[] = [];
     let lastDayKey = '';
-    for (const r of raw) {
+    // La query entrega del más reciente al más antiguo: se recorre al revés
+    // para pintar en orden cronológico.
+    for (let i = raw.length - 1; i >= 0; i--) {
+      const r = raw[i];
       const date = new Date(r._creationTime);
       const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
       if (key !== lastDayKey) {
-        items.push({ kind: 'day', label: dayLabel(date, today) });
+        items.push({ kind: 'day', key, label: dayLabel(date, today) });
         lastDayKey = key;
       }
       items.push({ kind: 'message', message: this.mapMessage(r) });
     }
     return items;
   });
+
+  /** Quedan mensajes anteriores por pedir al servidor. */
+  readonly canLoadOlder = computed(
+    () => this.messagesQuery.status() === 'CanLoadMore',
+  );
+  readonly loadingOlder = computed(
+    () => this.messagesQuery.status() === 'LoadingMore',
+  );
+
+  /** Pide la página anterior del hilo activo. `false` si no había nada que pedir. */
+  loadOlder(): boolean {
+    if (!this.canLoadOlder()) return false;
+    return this.messagesQuery.loadMore(MESSAGES_PAGE_SIZE);
+  }
 
   resetSessionState(): void {
     this._activeConversationId.set(null);

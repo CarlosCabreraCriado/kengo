@@ -8,14 +8,18 @@ import {
   InjectionToken,
   NgZone,
   Injector,
+  computed,
   type Signal,
   type WritableSignal,
 } from '@angular/core';
 import { ConvexClient } from 'convex/browser';
+import type { PaginationStatus } from 'convex/browser';
 import type {
   FunctionReference,
   FunctionArgs,
   FunctionReturnType,
+  PaginationOptions,
+  PaginationResult,
 } from 'convex/server';
 import { environment } from '../../../environments/environment';
 import type { ConvexTokenResult } from '../auth/services/better-auth.service';
@@ -25,6 +29,38 @@ export interface ConvexQueryResult<T> {
   readonly value: Signal<T | undefined>;
   readonly isLoading: Signal<boolean>;
   readonly error: Signal<Error | null>;
+}
+
+/** Query pública cuyo último argumento es `paginationOpts`. */
+export type PaginatedQueryReference = FunctionReference<
+  'query',
+  'public',
+  { paginationOpts: PaginationOptions },
+  PaginationResult<unknown>
+>;
+/** Args de una query paginada sin `paginationOpts` (los pone el cliente). */
+export type PaginatedQueryArgs<Query extends PaginatedQueryReference> = Omit<
+  FunctionArgs<Query>,
+  'paginationOpts'
+>;
+export type PaginatedQueryItem<Query extends PaginatedQueryReference> =
+  FunctionReturnType<Query>['page'][number];
+
+/** Lo que entrega `onPaginatedUpdate_experimental` (no se exporta en `convex/browser`). */
+interface PaginatedQueryResult<T> {
+  results: T[];
+  status: PaginationStatus;
+  loadMore: (numItems: number) => boolean;
+}
+
+export interface ConvexPaginatedQueryResult<T> {
+  /** Todas las páginas cargadas, en el orden de la query. */
+  readonly results: Signal<T[]>;
+  readonly status: Signal<PaginationStatus>;
+  readonly isLoading: Signal<boolean>;
+  readonly error: Signal<Error | null>;
+  /** Pide `numItems` más. `false` si ya está cargando o no hay más. */
+  loadMore(numItems: number): boolean;
 }
 
 export type ConvexTokenError = 'timeout' | 'network' | 'server-error';
@@ -220,8 +256,87 @@ export class ConvexService {
     argsFn: () => FunctionArgs<Query> | 'skip',
     options?: { injector?: Injector; requireAuth?: boolean },
   ): ConvexQueryResult<FunctionReturnType<Query>> {
-    const value: WritableSignal<FunctionReturnType<Query> | undefined> =
-      signal(undefined);
+    return this.watch<FunctionArgs<Query>, FunctionReturnType<Query>>(
+      argsFn,
+      (args, onValue, onError) =>
+        this.client.onUpdate(query, args, onValue, onError),
+      options,
+    );
+  }
+
+  /**
+   * Suscripción reactiva a una query paginada (`paginationOpts` en sus args,
+   * `PaginationResult` como respuesta). Pide `initialNumItems` y acumula las
+   * páginas que se vayan pidiendo con `loadMore`; todas siguen siendo
+   * reactivas. `argsFn` devuelve los args SIN `paginationOpts`; al cambiar,
+   * la paginación vuelve a empezar desde la primera página.
+   *
+   * Usa `onPaginatedUpdate_experimental` del cliente de Convex, que gestiona
+   * el troceo y la unión de páginas como `usePaginatedQuery` de React. Mismo
+   * auth gate y mismo ciclo de vida que `watchQuery`.
+   */
+  watchPaginatedQuery<Query extends PaginatedQueryReference>(
+    query: Query,
+    argsFn: () => PaginatedQueryArgs<Query> | 'skip',
+    options: {
+      initialNumItems: number;
+      injector?: Injector;
+      requireAuth?: boolean;
+    },
+  ): ConvexPaginatedQueryResult<PaginatedQueryItem<Query>> {
+    let loadMoreActual: ((numItems: number) => boolean) | null = null;
+    const base = this.watch<
+      PaginatedQueryArgs<Query>,
+      PaginatedQueryResult<PaginatedQueryItem<Query>>
+    >(
+      argsFn,
+      (args, onValue, onError) => {
+        loadMoreActual = null;
+        return this.client.onPaginatedUpdate_experimental(
+          query,
+          args as FunctionArgs<Query>,
+          { initialNumItems: options.initialNumItems },
+          (result) => {
+            const r = result as unknown as PaginatedQueryResult<
+              PaginatedQueryItem<Query>
+            >;
+            loadMoreActual = r.loadMore;
+            onValue(r);
+          },
+          onError,
+        );
+      },
+      options,
+    );
+
+    const results = computed(() => base.value()?.results ?? []);
+    const status = computed<PaginationStatus>(
+      () => base.value()?.status ?? 'LoadingFirstPage',
+    );
+    return {
+      results,
+      status,
+      isLoading: base.isLoading,
+      error: base.error,
+      loadMore: (numItems: number) => loadMoreActual?.(numItems) ?? false,
+    };
+  }
+
+  /**
+   * Núcleo común de `watchQuery`/`watchPaginatedQuery`: re-suscribe al
+   * cambiar los args o el estado de auth y da de baja al destruir el contexto
+   * de quien llama.
+   */
+  private watch<Args, Value>(
+    argsFn: () => Args | 'skip',
+    subscribe: (
+      args: Args,
+      onValue: (v: Value) => void,
+      onError: (e: Error) => void,
+    ) => () => void,
+    options?: { injector?: Injector; requireAuth?: boolean },
+  ): ConvexQueryResult<Value> {
+    const value: WritableSignal<Value | undefined> = signal(undefined);
     const isLoading = signal(true);
     const error = signal<Error | null>(null);
 
@@ -256,10 +371,9 @@ export class ConvexService {
           value.set(undefined);
           isLoading.set(true);
 
-          currentUnsubscribe = this.client.onUpdate(
-            query,
+          currentUnsubscribe = subscribe(
             currentArgs,
-            (result: FunctionReturnType<Query>) => {
+            (result: Value) => {
               this.ngZone.run(() => {
                 value.set(result);
                 isLoading.set(false);

@@ -10,7 +10,10 @@ import {
 } from "../_helpers/permissions";
 import { assertCanAccessClinic } from "../_helpers/authorization";
 import { membershipEsPaciente } from "../_helpers/patientAccess";
-import { computeUnreadBadgeForUser } from "./helpers";
+import {
+  assertConversationParticipant,
+  computeUnreadBadgeForUser,
+} from "./helpers";
 
 const MAX_MESSAGE_LENGTH = 4000;
 const PREVIEW_LENGTH = 200;
@@ -252,36 +255,24 @@ export const markAsRead = mutation({
   args: { conversationId: v.id("conversations") },
   handler: async (ctx, args) => {
     const me = await getAuthenticatedUser(ctx);
-
-    const conv = await ctx.db.get(args.conversationId);
-    if (!conv) {
-      throw new Error("Conversación no encontrada");
-    }
-    if (conv.pacienteId !== me._id && conv.fisioId !== me._id) {
-      throw new Error("No tienes acceso a esta conversación");
-    }
-    const membership = await ctx.db
-      .query("clinicMemberships")
-      .withIndex("by_userId_clinicId", (q) =>
-        q.eq("userId", me._id).eq("clinicId", conv.clinicId),
-      )
-      .unique();
-    if (!membership) {
-      throw new Error("No tienes acceso a esta conversación");
-    }
+    const conv = await assertConversationParticipant(
+      ctx,
+      me._id,
+      args.conversationId,
+    );
 
     const iAmPaciente = me._id === conv.pacienteId;
 
-    const allMsgs = await ctx.db
+    // Solo los no leídos (`readAt` ausente), por índice: antes se leía el
+    // hilo entero en cada apertura.
+    const sinLeer = await ctx.db
       .query("messages")
-      .withIndex("by_conversationId", (q) =>
-        q.eq("conversationId", args.conversationId),
+      .withIndex("by_conversationId_readAt", (q) =>
+        q.eq("conversationId", args.conversationId).eq("readAt", undefined),
       )
       .collect();
 
-    const unread = allMsgs.filter(
-      (m) => m.senderId !== me._id && m.readAt === undefined,
-    );
+    const unread = sinLeer.filter((m) => m.senderId !== me._id);
 
     const now = Date.now();
     await Promise.all(unread.map((m) => ctx.db.patch(m._id, { readAt: now })));

@@ -63,7 +63,7 @@ ausentes, JavaScript inicial del cliente y código de migración ya aplicado. **
 | D1  | Alcance                      | ✅ Resuelta    | Hallazgos MEDIA y BAJA de la auditoría del 2026-12-14 — usuario 2026-12-14                                        |
 | D2  | Orden respecto a la release  | ✅ Resuelta    | Tercero de tres planes encadenados: `seguridad` → `prelanzamiento` → `rendimiento` — usuario 2026-12-14           |
 | D3  | Convenciones y autonomía     | ✅ Resuelta    | Las mismas de los otros dos planes: `master`, `/commit` con `(SXX)`, push por sesión, deploy de Convex por Claude, QA manual al final, planes de sesión automáticos, QA autónomo sin escribir datos reales — usuario 2026-12-14 |
-| D4  | Tamaño de página del chat    | ⬜ Por defecto | 50 mensajes por página; se confirma en S01                                                                        |
+| D4  | Tamaño de página del chat    | ✅ Resuelta    | 50 mensajes por página — usuario 2026-12-14                                                                       |
 | D5  | Catálogo de ejercicios       | ⬜ Por defecto | Se mantiene la carga completa en cliente si el catálogo tiene menos de 1.000 ejercicios; solo se arreglan los accesos por índice y la autenticación; se mide y se confirma en S02 |
 | D6  | Presupuesto del bundle       | ⬜ Por defecto | `maximumError` del inicial a 1 MB y aviso a 700 KB; se confirma en S08 con la medida real                         |
 | D7  | Orígenes `localhost` en producción | ⬜ Por defecto | Se mantienen `localhost:4200/4210` en los orígenes de confianza de Better-Auth, porque `/verify` y el QA autónomo corren la app local contra producción; se confirma en S07 |
@@ -77,7 +77,7 @@ reescribe una resuelta: se supera con otra.
 
 | #   | Sesión                                                                      | Depende de | Estado       | Notas |
 | --- | --------------------------------------------------------------------------- | ---------- | ------------ | ----- |
-| S01 | [Chat paginado](sesiones/S01-chat-paginado.md)                              | —          | ⬜ Pendiente |       |
+| S01 | [Chat paginado](sesiones/S01-chat-paginado.md)                              | —          | ✅ Completada · 2026-12-14 | Cliente paginado con la API experimental de paginación del cliente Convex 1.40 |
 | S02 | [Catálogo de ejercicios](sesiones/S02-catalogo-ejercicios.md)               | —          | ⬜ Pendiente |       |
 | S03 | [Panel del fisio y alertas](sesiones/S03-panel-y-alertas.md)                | —          | ⬜ Pendiente |       |
 | S04 | [Listados y búsqueda de pacientes](sesiones/S04-listados-y-busqueda.md)     | —          | ⬜ Pendiente |       |
@@ -102,6 +102,8 @@ robustez de la capa HTTP, reducción del bundle y limpieza.
 ## ⏳ Pendiente del usuario
 
 - [x] Cerrar el plan `prelanzamiento` y ejecutar `/planes:multiplan reabrir rendimiento` → S01
+- [ ] QA: chat entre dos dispositivos (o web + móvil): abrir un hilo largo (>50 mensajes) y subir hasta «Cargar mensajes anteriores» sin salto de scroll; enviar, ver doble check de leído y badge a 0 al abrir. No se pudo en local: el navegador de Playwright estaba en uso por otra sesión (S01)
+- [ ] QA: con la app nativa publicada (1.2.x), el chat sigue mostrando los últimos 200 mensajes vía `listMessages` (S01)
 
 ## Reglas de actualización de este INDEX
 

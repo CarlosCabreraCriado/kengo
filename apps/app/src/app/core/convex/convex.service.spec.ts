@@ -116,3 +116,71 @@ describe('ConvexService — watchQuery', () => {
     expect(bajas[1]).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('ConvexService — watchPaginatedQuery', () => {
+  let clientFake: {
+    subscribeToConnectionState: jasmine.Spy;
+    onPaginatedUpdate_experimental: jasmine.Spy;
+    setAuth: jasmine.Spy;
+  };
+  let emitir: (r: unknown) => void;
+  let baja: jasmine.Spy;
+  let service: ConvexService;
+
+  beforeEach(() => {
+    baja = jasmine.createSpy('baja');
+    clientFake = {
+      subscribeToConnectionState: jasmine
+        .createSpy('subscribeToConnectionState')
+        .and.returnValue(() => undefined),
+      onPaginatedUpdate_experimental: jasmine
+        .createSpy('onPaginatedUpdate_experimental')
+        .and.callFake(
+          (_q: unknown, _a: unknown, _o: unknown, cb: (r: unknown) => void) => {
+            emitir = cb;
+            return baja;
+          },
+        ),
+      setAuth: jasmine.createSpy('setAuth'),
+    };
+    TestBed.configureTestingModule({
+      providers: [{ provide: CONVEX_CLIENT, useValue: clientFake }],
+    });
+    service = TestBed.inject(ConvexService);
+  });
+
+  it('pide una sola página inicial y expone resultados, estado y loadMore', () => {
+    const hijo = createEnvironmentInjector(
+      [],
+      TestBed.inject(EnvironmentInjector),
+    );
+    const r = runInInjectionContext(hijo, () =>
+      service.watchPaginatedQuery(
+        api.conversations.queries.listMessagesPaginated,
+        () => ({ conversationId: 'c1' as never }),
+        { initialNumItems: 50, requireAuth: false },
+      ),
+    );
+    TestBed.tick();
+
+    expect(clientFake.onPaginatedUpdate_experimental).toHaveBeenCalledTimes(1);
+    const [, args, opts] =
+      clientFake.onPaginatedUpdate_experimental.calls.mostRecent().args;
+    expect(args).toEqual({ conversationId: 'c1' });
+    expect(opts).toEqual({ initialNumItems: 50 });
+    expect(r.status()).toBe('LoadingFirstPage');
+    expect(r.loadMore(50)).toBeFalse();
+
+    const loadMore = jasmine.createSpy('loadMore').and.returnValue(true);
+    emitir({ results: [{ _id: 'm2' }, { _id: 'm1' }], status: 'CanLoadMore', loadMore });
+
+    expect(r.results().length).toBe(2);
+    expect(r.status()).toBe('CanLoadMore');
+    expect(r.isLoading()).toBeFalse();
+    expect(r.loadMore(50)).toBeTrue();
+    expect(loadMore).toHaveBeenCalledOnceWith(50);
+
+    hijo.destroy();
+    expect(baja).toHaveBeenCalledTimes(1);
+  });
+});

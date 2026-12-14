@@ -1,9 +1,14 @@
 import { v } from "convex/values";
+import { paginationOptsValidator } from "convex/server";
 import { query } from "../_generated/server";
-import { Id } from "../_generated/dataModel";
+import { Doc, Id } from "../_generated/dataModel";
 import { getAuthenticatedUser } from "../_helpers/permissions";
 import { batchGetMap } from "../_helpers/batchGet";
-import { computeUnreadBadgeForUser, getMemberClinicIdSet } from "./helpers";
+import {
+  assertConversationParticipant,
+  computeUnreadBadgeForUser,
+  getMemberClinicIdSet,
+} from "./helpers";
 
 export const listMyConversations = query({
   args: {},
@@ -119,47 +124,67 @@ export const listMyConversations = query({
   },
 });
 
+function toClientMessage(m: Doc<"messages">) {
+  return {
+    _id: m._id,
+    _creationTime: m._creationTime,
+    conversationId: m.conversationId,
+    senderId: m.senderId,
+    text: m.text,
+    readAt: m.readAt ?? null,
+  };
+}
+
+/** Tope de `listMessages`: el hilo completo solo lo piden las apps publicadas. */
+const LEGACY_MESSAGES_LIMIT = 200;
+
+/**
+ * Hilo de mensajes en orden cronológico. Se conserva para las apps nativas ya
+ * publicadas (misma firma y respuesta), pero acotada a los últimos
+ * `LEGACY_MESSAGES_LIMIT` mensajes. El cliente actual usa
+ * `listMessagesPaginated`.
+ */
 export const listMessages = query({
   args: { conversationId: v.id("conversations") },
   handler: async (ctx, args) => {
     const me = await getAuthenticatedUser(ctx);
+    await assertConversationParticipant(ctx, me._id, args.conversationId);
 
-    const conv = await ctx.db.get(args.conversationId);
-    if (!conv) {
-      throw new Error("Conversación no encontrada");
-    }
-    if (conv.pacienteId !== me._id && conv.fisioId !== me._id) {
-      throw new Error("No tienes acceso a esta conversación");
-    }
-    // Defensa en profundidad: si el usuario perdió la membresía en la clínica
-    // de la conversación (expulsión, baja), no puede seguir leyendo aunque
-    // figure como pacienteId/fisioId del documento.
-    const membership = await ctx.db
-      .query("clinicMemberships")
-      .withIndex("by_userId_clinicId", (q) =>
-        q.eq("userId", me._id).eq("clinicId", conv.clinicId),
-      )
-      .unique();
-    if (!membership) {
-      throw new Error("No tienes acceso a esta conversación");
-    }
-
-    const msgs = await ctx.db
+    const recientes = await ctx.db
       .query("messages")
       .withIndex("by_conversationId", (q) =>
         q.eq("conversationId", args.conversationId),
       )
-      .order("asc")
-      .collect();
+      .order("desc")
+      .take(LEGACY_MESSAGES_LIMIT);
 
-    return msgs.map((m) => ({
-      _id: m._id,
-      _creationTime: m._creationTime,
-      conversationId: m.conversationId,
-      senderId: m.senderId,
-      text: m.text,
-      readAt: m.readAt ?? null,
-    }));
+    return recientes.reverse().map(toClientMessage);
+  },
+});
+
+/**
+ * Hilo de mensajes paginado, del más reciente al más antiguo. El cliente
+ * invierte cada página para pintarla en orden cronológico y pide la siguiente
+ * («cargar anteriores») al llegar arriba.
+ */
+export const listMessagesPaginated = query({
+  args: {
+    conversationId: v.id("conversations"),
+    paginationOpts: paginationOptsValidator,
+  },
+  handler: async (ctx, args) => {
+    const me = await getAuthenticatedUser(ctx);
+    await assertConversationParticipant(ctx, me._id, args.conversationId);
+
+    const result = await ctx.db
+      .query("messages")
+      .withIndex("by_conversationId", (q) =>
+        q.eq("conversationId", args.conversationId),
+      )
+      .order("desc")
+      .paginate(args.paginationOpts);
+
+    return { ...result, page: result.page.map(toClientMessage) };
   },
 });
 
