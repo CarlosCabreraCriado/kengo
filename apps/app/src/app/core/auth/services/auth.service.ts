@@ -460,14 +460,25 @@ export class AuthService {
   /**
    * Establece contraseña para un usuario sin password (post magic link).
    * Usa el endpoint HTTP `/api/auth/convex-set-password` que delega en Better-Auth.
+   * El servidor identifica al usuario por el JWT de Convex de la cabecera
+   * `Authorization`; el `email` del cuerpo se ignora (se mantiene por
+   * compatibilidad).
    */
   async establecerPassword(password: string): Promise<void> {
     const email = this.sessionService.usuario()?.email;
     if (!email) throw new Error('Usuario no autenticado');
 
+    const token = await this.betterAuth.getConvexToken();
+    if (!token.ok) {
+      throw new Error('Tu sesión ha caducado. Vuelve a iniciar sesión e inténtalo de nuevo.');
+    }
+
     const res = await fetch(`${env.CONVEX_SITE_URL}/api/auth/convex-set-password`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.token}`,
+      },
       body: JSON.stringify({ email, password }),
     });
     const body = await res.json().catch(() => ({ success: false }));

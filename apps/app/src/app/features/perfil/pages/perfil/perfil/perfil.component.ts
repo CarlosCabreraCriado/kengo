@@ -390,37 +390,26 @@ export class PerfilComponent implements OnInit, OnDestroy {
   // === MÉTODOS DE SEGURIDAD ===
 
   async cambiarPassword() {
-    const { currentPassword, newPassword, confirmPassword } =
-      this.formularioPassword.value;
+    const { newPassword, confirmPassword } = this.formularioPassword.value;
 
     if (this.formularioPassword.invalid) {
       return;
     }
 
-    if (newPassword !== confirmPassword) {
+    if (!newPassword || newPassword !== confirmPassword) {
       return;
     }
 
     this.cambiandoPassword.set(true);
 
     try {
-      const usuario = this.sessionService.usuario();
-      if (!usuario?.email) throw new Error('Usuario no autenticado');
-
-      const res = await fetch(`${env.CONVEX_SITE_URL}/api/auth/convex-set-password`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: usuario.email, password: newPassword }),
-      });
-
-      const body = await res.json().catch(() => ({ success: false }));
-      if (!res.ok || !body?.success) {
-        throw new Error(body?.message || 'Error al cambiar la contraseña');
-      }
-
+      await this.authService.establecerPassword(newPassword);
       this.formularioPassword.reset();
+      this.toast.success('Contraseña actualizada.');
     } catch (e) {
-      // error handled silently for now
+      this.toast.error(
+        e instanceof Error && e.message ? e.message : 'Error al cambiar la contraseña',
+      );
     } finally {
       this.cambiandoPassword.set(false);
     }
