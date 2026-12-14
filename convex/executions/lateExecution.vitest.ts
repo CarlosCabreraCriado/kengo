@@ -272,3 +272,39 @@ describe("executions.create con realizadoEn (D6)", () => {
     expect(rollup?.totalCompletados).toBe(1);
   });
 });
+
+describe("sesión cerrada cuyos conteos cambian", () => {
+  it("recalcula el estado: no queda «completada» con ejercicios pendientes", async () => {
+    const t = crearT();
+    const { paciente, planExerciseId } = await escenario(t);
+
+    // 1 de 1: se auto-cierra como completada.
+    await comoUsuario(t, paciente).mutation(
+      api.executions.mutations.create,
+      entrada(planExerciseId),
+    );
+    await drenar(t);
+    const [cerrada] = await sesiones(t, paciente._id);
+    expect(cerrada.estado).toBe("completada");
+
+    // El plan del día gana un ejercicio y se recalculan los conteos.
+    await t.run(async (ctx) => {
+      const pe = await ctx.db.get(planExerciseId);
+      await ctx.db.insert("planExercises", {
+        tipo: "repeticiones",
+        planId: pe!.planId,
+        exerciseId: pe!.exerciseId,
+        sort: 1,
+      });
+    });
+    await t.mutation(internal.sessions.internal.recomputeAggregatesAndCheckAutoClose, {
+      sessionId: cerrada._id,
+    });
+    await drenar(t);
+
+    const despues = await t.run(async (ctx) => ctx.db.get(cerrada._id));
+    expect(despues!.totalEsperados).toBe(2);
+    expect(despues!.totalCompletados).toBe(1);
+    expect(despues!.estado).toBe("completada_parcial");
+  });
+});

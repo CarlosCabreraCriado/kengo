@@ -117,7 +117,9 @@ robustez de la capa HTTP, reducción del bundle y limpieza.
 - [x] Confirmado por el usuario con `migrations/inspectPendientes:inspect`: 0 `conversations.archivedAt` (eliminado del esquema) y 0 rutinas de clínica sin `clinicId`; borradas 39 migraciones aplicadas (S09)
 - [x] Backfill de `tipo` lanzado por el usuario (171 + 14 filas); con `inspectPendientes` a 0, `tipo` pasa a obligatorio en `exercises`, `planExercises` y `routineExercises` y se retiran ambas migraciones (S09)
 - [x] `repairTimezoneFechas:validate` da 3 incoherentes de un solo paciente canario (27-jul, ya reparado una vez: historial con TZ mixta); aceptadas tal cual por el usuario 2026-12-14. `repairTimezoneFechas` no es una migración: la usa `users.syncTimezone` y se queda (S09)
-- [ ] Migraciones que se quedan con trabajo: `repairSessionsIntegrity:validate` (26 sesiones con denormalizados desactualizados), `purgeOrphanConversations:run` (dry-run por defecto) y `dropStaleClinicBilling` (4 clínicas de pruebas); borrarlas cuando salgan a 0 (S09)
+- [ ] Sesiones cerradas con estado incoherente con sus totales (10, fallo ya corregido en `recomputeAggregatesAndCheckAutoCloseImpl`): `npx convex run migrations/repairEstadoSesiones:run '{"cursor":null,"apply":true,"numItems":5000}'` (hay ~2.150 sesiones: una página; si devuelve `isDone: false`, repetir con su `continueCursor`) (S09)
+- [x] `repairSessionsIntegrity:validate`: las 17 sesiones cuyos esperados difieren del cálculo actual porque los planes cambiaron después de entrenar se aceptan como historia tal cual (excepción conocida del validador) — usuario 2026-12-14 (S09)
+- [ ] Migraciones que se quedan con trabajo: `purgeOrphanConversations:run` (dry-run por defecto) y `dropStaleClinicBilling` (4 clínicas de pruebas); borrarlas cuando salgan a 0 (S09)
 
 ## Reglas de actualización de este INDEX
 

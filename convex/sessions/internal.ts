@@ -216,6 +216,15 @@ export async function recomputeAggregatesAndCheckAutoCloseImpl(
   ) {
     await closeImpl(ctx, sessionId, "auto_completitud", counts);
   } else {
+    // Sesión ya cerrada cuyos conteos cambian (ejecución editada o tardía,
+    // reparación de la cadena de planes): el estado sigue a los conteos, como
+    // en `repairSessionCounts`. Sin esto quedaba «completada» con 5 de 13.
+    if (session.estado !== "en_curso") {
+      const estado = computeEstadoSesion(counts);
+      if (estado !== session.estado) {
+        await ctx.db.patch(sessionId, { estado });
+      }
+    }
     // Sesión sigue abierta: mantener el rollup del día fresco para que el
     // detalle del paciente (badge "Inactivo", timeline) refleje la actividad
     // en curso sin esperar al cierre o al cron nocturno. `closeImpl` ya

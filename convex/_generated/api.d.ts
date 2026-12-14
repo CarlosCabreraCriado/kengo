@@ -104,6 +104,7 @@ import type * as migrations_dropStaleClinicBilling from "../migrations/dropStale
 import type * as migrations_inspectDeletionOrphans from "../migrations/inspectDeletionOrphans.js";
 import type * as migrations_inspectHuerfanosClinica from "../migrations/inspectHuerfanosClinica.js";
 import type * as migrations_purgeOrphanConversations from "../migrations/purgeOrphanConversations.js";
+import type * as migrations_repairEstadoSesiones from "../migrations/repairEstadoSesiones.js";
 import type * as migrations_repairSessionsIntegrity from "../migrations/repairSessionsIntegrity.js";
 import type * as migrations_repairTimezoneFechas from "../migrations/repairTimezoneFechas.js";
 import type * as notificationPreferences_mutations from "../notificationPreferences/mutations.js";
@@ -249,6 +250,7 @@ declare const fullApi: ApiFromModules<{
   "migrations/inspectDeletionOrphans": typeof migrations_inspectDeletionOrphans;
   "migrations/inspectHuerfanosClinica": typeof migrations_inspectHuerfanosClinica;
   "migrations/purgeOrphanConversations": typeof migrations_purgeOrphanConversations;
+  "migrations/repairEstadoSesiones": typeof migrations_repairEstadoSesiones;
   "migrations/repairSessionsIntegrity": typeof migrations_repairSessionsIntegrity;
   "migrations/repairTimezoneFechas": typeof migrations_repairTimezoneFechas;
   "notificationPreferences/mutations": typeof notificationPreferences_mutations;
