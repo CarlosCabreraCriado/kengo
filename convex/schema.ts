@@ -472,6 +472,14 @@ export default defineSchema({
     actualizadoEn: v.number(),
   }).index("by_clinicId_ventana", ["clinicId", "ventana"]),
 
+  // Marca «recálculo de clínica programado» (plan `rendimiento` S05): el
+  // cierre de una sesión no recalcula `clinicMetricsSnapshot` en línea, deja
+  // esta marca y programa un único `recomputeClinicPendiente`, que la borra.
+  // Transitoria: vive unos segundos.
+  clinicMetricsRecomputePending: defineTable({
+    clinicId: v.id("clinics"),
+  }).index("by_clinicId", ["clinicId"]),
+
   // === USO DE EJERCICIOS POR CLÍNICA (rollup mensual) ===
   exerciseUsageRollup: defineTable({
     clinicId: v.id("clinics"),

@@ -21,6 +21,7 @@ import {
   shouldCloseSession,
 } from "../_helpers/datetime";
 import { TzCache } from "../_helpers/patientTz";
+import { programarRecalculoClinica } from "../snapshots/internal";
 import { Doc } from "../_generated/dataModel";
 
 const AS2_DOLOR_ALTO_THRESHOLD = 8;
@@ -230,7 +231,7 @@ export async function recomputeAggregatesAndCheckAutoCloseImpl(
  * Cierra una sesión:
  * - Update estado, motivoCierre, fechaFin.
  * - Trigger rollups.recomputeDayAndPropagate.
- * - Trigger snapshots.recomputePatient + recomputeClinic (BN3 tiempo real).
+ * - Trigger snapshots.recomputePatient + recálculo diferido de la clínica.
  * - Trigger alerts.createDolorAltoAlert si dolorMax >= AS2.
  */
 export const close = internalMutation({
@@ -276,17 +277,17 @@ export async function closeImpl(
     fecha: session.fecha,
   });
 
-  // Trigger snapshots (BN3: tiempo real). Se hacen síncronos. El cierre
-  // nocturno omite la clínica (`omitirClinica`): la recalcula una sola vez por
-  // clínica al terminar de paginar, en su propia transacción.
+  // Trigger snapshots (BN3: tiempo real). El del paciente es síncrono; el de
+  // la clínica se programa deduplicado (unos segundos por detrás) para que
+  // los cierres simultáneos de una clínica no recalculen —ni choquen— cada
+  // uno. El cierre nocturno omite la clínica (`omitirClinica`): la recalcula
+  // una sola vez por clínica al terminar de paginar.
   if (session.clinicId) {
     await ctx.runMutation(internal.snapshots.internal.recomputePatient, {
       pacienteId: session.pacienteId,
     });
     if (!opts.omitirClinica) {
-      await ctx.runMutation(internal.snapshots.internal.recomputeClinic, {
-        clinicId: session.clinicId,
-      });
+      await programarRecalculoClinica(ctx, session.clinicId);
     }
   }
 

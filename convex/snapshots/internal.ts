@@ -6,11 +6,13 @@ import {
   QueryCtx,
 } from "../_generated/server";
 import { Doc, Id } from "../_generated/dataModel";
+import { internal } from "../_generated/api";
 import {
   CLINIC_REF_TZ,
   getDateOffsetInTz,
   anioMes,
   diffDaysYMD,
+  previousAnioMes,
 } from "../_helpers/datetime";
 import { getPatientToday, getPatientTz } from "../_helpers/patientTz";
 import { computeRiskScore, computeRachaActual } from "../_helpers/rollupComputation";
@@ -333,6 +335,57 @@ export const recomputeClinic = internalMutation({
   },
 });
 
+/** Retraso del recálculo diferido: agrupa los cierres de una ráfaga. */
+export const RECOMPUTE_CLINIC_DELAY_MS = 5_000;
+
+/**
+ * Programa el recálculo de `clinicMetricsSnapshot` de una clínica sin hacerlo
+ * en la transacción del llamador (plan `rendimiento`, S05). Si ya hay uno
+ * pendiente (marca en `clinicMetricsRecomputePending`), no hace nada: N
+ * cierres seguidos producen un único recálculo. `recomputeClinicPendiente`
+ * borra la marca en la misma transacción en que recalcula, así que un cierre
+ * que llega después programa otro y la clínica nunca queda sin recalcular.
+ */
+export async function programarRecalculoClinica(
+  ctx: MutationCtx,
+  clinicId: Id<"clinics">,
+): Promise<void> {
+  const pendiente = await ctx.db
+    .query("clinicMetricsRecomputePending")
+    .withIndex("by_clinicId", (q) => q.eq("clinicId", clinicId))
+    .first();
+  if (pendiente) return;
+  await ctx.db.insert("clinicMetricsRecomputePending", { clinicId });
+  await ctx.scheduler.runAfter(
+    RECOMPUTE_CLINIC_DELAY_MS,
+    internal.snapshots.internal.recomputeClinicPendiente,
+    { clinicId },
+  );
+}
+
+/** Ejecuta el recálculo que dejó programado `programarRecalculoClinica`. */
+export const recomputeClinicPendiente = internalMutation({
+  args: { clinicId: v.id("clinics") },
+  handler: async (ctx, args): Promise<void> => {
+    const marcas = await ctx.db
+      .query("clinicMetricsRecomputePending")
+      .withIndex("by_clinicId", (q) => q.eq("clinicId", args.clinicId))
+      .collect();
+    for (const m of marcas) await ctx.db.delete(m._id);
+    // Clínica purgada mientras tanto: no se resucita su snapshot.
+    if (!(await ctx.db.get(args.clinicId))) return;
+    for (const ventana of VENTANAS) {
+      await recomputeClinicForWindow(ctx, args.clinicId, ventana);
+    }
+  },
+});
+
+/**
+ * Tope de alertas pendientes que se cuentan en el snapshot de la clínica: por
+ * encima, el valor se satura (la UI lista las 50 más recientes, D8).
+ */
+export const ALERTAS_PENDIENTES_TOPE = 1000;
+
 async function recomputeClinicForWindow(
   ctx: MutationCtx,
   clinicId: Id<"clinics">,
@@ -380,14 +433,14 @@ async function recomputeClinicForWindow(
     hasta,
   );
 
-  // Alertas pendientes.
+  // Alertas pendientes, con tope (no `.collect()` de toda la clínica).
   const alertasPendientes = (
     await ctx.db
       .query("physioAlerts")
       .withIndex("by_clinicId_estado", (q) =>
         q.eq("clinicId", clinicId).eq("estado", "pendiente"),
       )
-      .collect()
+      .take(ALERTAS_PENDIENTES_TOPE)
   ).length;
 
   const existing = await ctx.db
@@ -562,6 +615,27 @@ interface CursorUsoEjercicios {
   clinicId: Id<"clinics">;
   execCursor: string | null;
   acumulado: Record<string, UsoEjercicioAcumulado>;
+  /** Mes en curso del recorrido; ausente en cursores anteriores a S05. */
+  anioMes?: string;
+  /** Meses que quedan por recorrer después de `anioMes`. */
+  mesesPendientes?: string[];
+}
+
+/**
+ * Días del mes (en `CLINIC_REF_TZ`) en que el recálculo diario repasa también
+ * el mes anterior: a las 03:00 UTC del día 1 el último día del mes aún no ha
+ * terminado en las TZ americanas, y la `fecha` de cada ejecución es la local
+ * del paciente. Con el día 2 se cubren todas las TZ (hasta UTC−12).
+ */
+const DIAS_REPASO_MES_ANTERIOR = 2;
+
+/** Meses que recorre una pasada del recálculo diario, en orden. */
+export function mesesUsoEjercicios(hoy: string): string[] {
+  const actual = anioMes(hoy);
+  const dia = Number(hoy.slice(8, 10));
+  return dia <= DIAS_REPASO_MES_ANTERIOR
+    ? [previousAnioMes(actual), actual]
+    : [actual];
 }
 
 function parseCursorUso(cursor: string | undefined): CursorUsoEjercicios | null {
@@ -609,22 +683,33 @@ export const recomputeExerciseUsage = internalMutation({
     args,
   ): Promise<{ procesados: number; cursor?: string }> => {
     // TZ: rollup a nivel clínica → mes en curso según la referencia única
-    // intencional para agregados multi-paciente.
-    const targetAnioMes =
-      args.anioMes ?? anioMes(getDateOffsetInTz(CLINIC_REF_TZ, 0));
-    const desde = `${targetAnioMes}-01`;
-    const hasta = `${targetAnioMes}-31`; // approx; comparación es lexicográfica YYYY-MM-DD
+    // intencional para agregados multi-paciente. Los primeros días del mes
+    // se repasa antes el anterior (ver `mesesUsoEjercicios`).
+    const meses = args.anioMes
+      ? [args.anioMes]
+      : mesesUsoEjercicios(getDateOffsetInTz(CLINIC_REF_TZ, 0));
 
-    const estado =
+    const estado: CursorUsoEjercicios | null =
       parseCursorUso(args.cursor) ??
       (await (async () => {
         const primera = await siguienteClinica(ctx, null);
         return primera
-          ? { clinicId: primera, execCursor: null, acumulado: {} }
+          ? {
+              clinicId: primera,
+              execCursor: null,
+              acumulado: {},
+              anioMes: meses[0],
+              mesesPendientes: meses.slice(1),
+            }
           : null;
       })());
     if (!estado) return { procesados: 0 };
     const clinicId = estado.clinicId;
+    // Cursor anterior a S05 (sin `anioMes`): mes en curso, sin más meses.
+    const targetAnioMes = estado.anioMes ?? meses[meses.length - 1];
+    const mesesPendientes = estado.mesesPendientes ?? [];
+    const desde = `${targetAnioMes}-01`;
+    const hasta = `${targetAnioMes}-31`; // approx; comparación es lexicográfica YYYY-MM-DD
 
     const page = await ctx.db
       .query("exerciseExecutions")
@@ -691,6 +776,8 @@ export const recomputeExerciseUsage = internalMutation({
         clinicId,
         execCursor: page.continueCursor,
         acumulado,
+        anioMes: targetAnioMes,
+        mesesPendientes,
       };
       return { procesados: 0, cursor: JSON.stringify(siguiente) };
     }
@@ -734,11 +821,26 @@ export const recomputeExerciseUsage = internalMutation({
     }
 
     const proxima = await siguienteClinica(ctx, clinicId);
-    if (!proxima) return { procesados };
+    if (proxima) {
+      const siguiente: CursorUsoEjercicios = {
+        clinicId: proxima,
+        execCursor: null,
+        acumulado: {},
+        anioMes: targetAnioMes,
+        mesesPendientes,
+      };
+      return { procesados, cursor: JSON.stringify(siguiente) };
+    }
+    // Fin de las clínicas de este mes: se empieza el siguiente, si queda.
+    const [mesSiguiente, ...resto] = mesesPendientes;
+    const primera = mesSiguiente ? await siguienteClinica(ctx, null) : null;
+    if (!mesSiguiente || !primera) return { procesados };
     const siguiente: CursorUsoEjercicios = {
-      clinicId: proxima,
+      clinicId: primera,
       execCursor: null,
       acumulado: {},
+      anioMes: mesSiguiente,
+      mesesPendientes: resto,
     };
     return { procesados, cursor: JSON.stringify(siguiente) };
   },

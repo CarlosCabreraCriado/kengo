@@ -10,6 +10,7 @@ import {
   endOfISOWeek,
   endOfMonth,
   getDateOffsetInTz,
+  previousAnioMes,
   rangeOfDates,
   startOfISOWeek,
   startOfMonth,
@@ -560,12 +561,6 @@ async function aggregateDailies(
   };
 }
 
-function previousAnioMes(anioMesStr: string): string {
-  const [y, m] = anioMesStr.split("-").map(Number);
-  const prev = new Date(Date.UTC(y, m - 2, 1));
-  return `${prev.getUTCFullYear()}-${String(prev.getUTCMonth() + 1).padStart(2, "0")}`;
-}
-
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
@@ -608,15 +603,22 @@ const MATERIALIZE_LOOKBACK_DAYS = 7;
  * métricas resultantes (adherencia, racha) ignoran los días "no abiertos" y
  * por tanto inflan la adherencia real.
  *
- * Batchea pacientes con `ctx.scheduler.runAfter(0, ...)` cada
- * `MATERIALIZE_PATIENT_BATCH` para no exceder límites de transacción.
+ * Por lotes: cada invocación procesa una página de `MATERIALIZE_PATIENT_BATCH`
+ * planes activos y se reprograma con el cursor del índice.
  * Invocado por el cron `daily-materialize-missing-rollups` a las 02:30 UTC,
  * entre `nightly-session-close` y `daily-maintenance`.
  */
 export const materializeMissingDailyRollupsForYesterday = internalMutation({
   args: {
     fecha: v.optional(v.string()),
+    cursor: v.optional(v.union(v.string(), v.null())),
+    // Obsoleto (batching por posición previo a `rendimiento` S05): se acepta
+    // para que un lote ya programado no falle la validación; se ignora.
     skipPatients: v.optional(v.number()),
+    procesadosPrevios: v.optional(v.number()),
+    materializadosPrevios: v.optional(v.number()),
+    // Override para tests; por defecto `MATERIALIZE_PATIENT_BATCH`.
+    tamLote: v.optional(v.number()),
   },
   handler: async (
     ctx,
@@ -626,25 +628,22 @@ export const materializeMissingDailyRollupsForYesterday = internalMutation({
     procesados: number;
     completado: boolean;
   }> => {
-    const skip = args.skipPatients ?? 0;
     const tzCache = new TzCache(ctx);
 
-    const paresOrdenados = await listActivePatientPairs(ctx);
-    const pares = paresOrdenados.slice(skip);
+    // Una página de planes activos por lote (coste lineal en el número de
+    // pares): el cursor del índice pasa al siguiente lote en lugar de releer
+    // y reordenar todos los planes activos en cada uno.
+    const page = await ctx.db
+      .query("plans")
+      .withIndex("by_estado", (q) => q.eq("estado", "activo"))
+      .paginate({
+        cursor: args.cursor ?? null,
+        numItems: args.tamLote ?? MATERIALIZE_PATIENT_BATCH,
+      });
+    const pares = paresDePlanes(page.page);
 
     let materializados = 0;
-    let procesados = 0;
     for (const { pacienteId, clinicId, fechaInicioMin } of pares) {
-      if (procesados >= MATERIALIZE_PATIENT_BATCH) {
-        await ctx.scheduler.runAfter(
-          0,
-          internal.rollups.internal.materializeMissingDailyRollupsForYesterday,
-          { fecha: args.fecha, skipPatients: skip + procesados },
-        );
-        return { materializados, procesados, completado: false };
-      }
-      procesados += 1;
-
       // Override manual: un único día global. Sin override: ayer y los
       // `MATERIALIZE_LOOKBACK_DAYS - 1` días anteriores en la TZ del paciente.
       const tz = await tzCache.get(pacienteId);
@@ -674,10 +673,30 @@ export const materializeMissingDailyRollupsForYesterday = internalMutation({
       }
     }
 
+    const procesados = pares.length;
+    const totalProcesados = (args.procesadosPrevios ?? 0) + procesados;
+    const totalMaterializados =
+      (args.materializadosPrevios ?? 0) + materializados;
+
+    if (!page.isDone) {
+      await ctx.scheduler.runAfter(
+        0,
+        internal.rollups.internal.materializeMissingDailyRollupsForYesterday,
+        {
+          fecha: args.fecha,
+          cursor: page.continueCursor,
+          procesadosPrevios: totalProcesados,
+          materializadosPrevios: totalMaterializados,
+          tamLote: args.tamLote,
+        },
+      );
+      return { materializados, procesados, completado: false };
+    }
+
     console.log(
       `[materialize-missing-rollups] fechaBase=${args.fecha ?? "ayer-por-TZ"} ` +
         `lookback=${args.fecha ? 1 : MATERIALIZE_LOOKBACK_DAYS} ` +
-        `procesados=${skip + procesados} materializados=${materializados} completado=true`,
+        `procesados=${totalProcesados} materializados=${totalMaterializados} completado=true`,
     );
     return { materializados, procesados, completado: true };
   },
@@ -691,26 +710,21 @@ interface ActivePatientPair {
 }
 
 /**
- * Devuelve la lista ordenada y sin duplicados de pares `(pacienteId,
- * clinicId)` con al menos un plan en estado "activo", leída directamente de
- * `plans` (fuente de verdad). La ordenación `(clinicId, pacienteId)` es
- * explícita y estable para que el batching por `skipPatients` no salte ni
- * repita pares entre llamadas encadenadas.
+ * Pares `(pacienteId, clinicId)` sin duplicados de una página de planes
+ * activos, leídos de `plans` (fuente de verdad, no del aggregate
+ * `patientsWithActivePlanByClinic`, que depende de un sweep diario).
+ *
+ * Un par con planes en varias páginas se revisa una vez por página:
+ * idempotente (los rollups ya creados se saltan) y la unión de las cotas
+ * `fechaInicioMin` de cada página equivale a la cota global del par.
  *
  * No se filtra por `fechaFin`: un plan recién vencido puede tener días
  * pendientes dentro de la ventana de lookback, y para fechas fuera de la
  * vigencia `recomputeDayAndPropagateImpl` simplemente no crea rollup.
  */
-async function listActivePatientPairs(
-  ctx: MutationCtx,
-): Promise<ActivePatientPair[]> {
-  const activos = await ctx.db
-    .query("plans")
-    .withIndex("by_estado", (q) => q.eq("estado", "activo"))
-    .collect();
-
+function paresDePlanes(planes: Doc<"plans">[]): ActivePatientPair[] {
   const byKey = new Map<string, ActivePatientPair>();
-  for (const p of activos) {
+  for (const p of planes) {
     if (!p.clinicId) continue;
     const key = `${p.clinicId}|${p.pacienteId}`;
     const prev = byKey.get(key);
@@ -729,8 +743,5 @@ async function listActivePatientPairs(
       prev.fechaInicioMin = p.fechaInicio;
     }
   }
-
-  return Array.from(byKey.entries())
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-    .map(([, pair]) => pair);
+  return [...byKey.values()];
 }

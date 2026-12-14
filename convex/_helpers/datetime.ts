@@ -226,3 +226,10 @@ export function rangeOfDates(desdeYMD: string, hastaYMD: string): string[] {
   }
   return out;
 }
+
+/** Mes anterior a `YYYY-MM` (`2026-01` → `2025-12`). */
+export function previousAnioMes(anioMesStr: string): string {
+  const [y, m] = anioMesStr.split("-").map(Number);
+  const prev = new Date(Date.UTC(y, m - 2, 1));
+  return `${prev.getUTCFullYear()}-${String(prev.getUTCMonth() + 1).padStart(2, "0")}`;
+}

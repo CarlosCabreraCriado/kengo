@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { crearClinica, crearMembresia, crearT, crearUsuario, type T } from "../test.setup";
+import { mesesUsoEjercicios } from "./internal";
 
 const AHORA = new Date("2026-12-15T10:00:00.000Z");
 const MES = "2026-12";
@@ -182,5 +183,45 @@ describe("recomputeExerciseUsage", () => {
     await clinicaConEjecuciones(t, GRANDE);
     await recorrer(t, undefined, "cursor-antiguo-de-paginate");
     expect(await rollups(t)).toHaveLength(2);
+  });
+
+  it("el día 1 repasa el mes anterior: una ejecución del día 31 cuenta en su mes", async () => {
+    // 2027-01-01 03:00 UTC (04:00 Madrid): el cron diario ya está en enero.
+    vi.setSystemTime(new Date("2027-01-01T03:00:00.000Z"));
+    const t = crearT();
+    const { ejercicios } = await clinicaConEjecuciones(t, [
+      { paciente: 0, ejercicio: 0, completado: true, fecha: "2026-12-31" },
+      { paciente: 1, ejercicio: 0, completado: false, fecha: "2026-12-31" },
+      { paciente: 0, ejercicio: 1, completado: true, fecha: "2027-01-01" },
+    ]);
+
+    await recorrer(t);
+
+    const filas = await rollups(t);
+    const dic = filas.filter((f) => f.anioMes === "2026-12");
+    expect(dic).toHaveLength(1);
+    expect(dic[0]).toMatchObject({
+      exerciseId: ejercicios[0],
+      vecesCompletado: 1,
+      vecesParcial: 1,
+      pacientesUnicos: 2,
+    });
+    expect(filas.filter((f) => f.anioMes === "2027-01")).toHaveLength(1);
+  });
+
+  it("el día 3 ya solo recorre el mes en curso", () => {
+    expect(mesesUsoEjercicios("2027-01-01")).toEqual(["2026-12", "2027-01"]);
+    expect(mesesUsoEjercicios("2027-03-02")).toEqual(["2027-02", "2027-03"]);
+    expect(mesesUsoEjercicios("2027-01-03")).toEqual(["2027-01"]);
+  });
+
+  it("un cursor sin mes (anterior a rendimiento S05) sigue con el mes en curso", async () => {
+    const t = crearT();
+    const { clinic } = await clinicaConEjecuciones(t, GRANDE);
+    const cursor = JSON.stringify({ clinicId: clinic._id, execCursor: null, acumulado: {} });
+    await recorrer(t, undefined, cursor);
+    const filas = await rollups(t);
+    expect(filas).toHaveLength(2);
+    expect(filas.every((f) => f.anioMes === MES)).toBe(true);
   });
 });

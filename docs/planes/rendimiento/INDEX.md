@@ -82,7 +82,7 @@ reescribe una resuelta: se supera con otra.
 | S02 | [Catálogo de ejercicios](sesiones/S02-catalogo-ejercicios.md)               | —          | ✅ Completada · 2026-12-14 | `listCategories` y `getExerciseById` también exigen sesión; QA con script Playwright headless (MCP ocupado) |
 | S03 | [Panel del fisio y alertas](sesiones/S03-panel-y-alertas.md)                | —          | ✅ Completada · 2026-12-14 | `getPatientMetrics` limita a los asignados del fisio (antes veía toda la clínica); `listForCurrentFisio` respeta `numItems` (D8) |
 | S04 | [Listados y búsqueda de pacientes](sesiones/S04-listados-y-busqueda.md)     | —          | ✅ Completada · 2026-12-14 | `listEnCursoPacientesInClinics` no usa el agregado como prefiltro (deriva hasta el sweep diario y solo cuenta la clínica propia): acota por los extremos de «hoy» UTC−12/UTC+14 y solo lee la TZ si el veredicto depende de ella; `cargarMetricas` también cancela la petición anterior |
-| S05 | [Recalculados y rollups](sesiones/S05-recalculados-rollups.md)              | —          | ⬜ Pendiente |       |
+| S05 | [Recalculados y rollups](sesiones/S05-recalculados-rollups.md)              | —          | ✅ Completada · 2026-12-14 | Marca transitoria `clinicMetricsRecomputePending` para deduplicar el recálculo (5 s); alertas pendientes con tope 1000; el uso mensual repasa el mes anterior los días 1 y 2 |
 | S06 | [Validaciones, push y códigos](sesiones/S06-validaciones-push-codigos.md)   | —          | ⬜ Pendiente |       |
 | S07 | [HTTP, Stripe y subidas](sesiones/S07-http-stripe-subidas.md)               | —          | ⬜ Pendiente |       |
 | S08 | [Bundle y render del cliente](sesiones/S08-bundle-cliente.md)               | —          | ⬜ Pendiente |       |
