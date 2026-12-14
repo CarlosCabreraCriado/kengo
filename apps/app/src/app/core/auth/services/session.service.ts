@@ -497,6 +497,9 @@ export class SessionService {
       esPaciente: esPaciente ?? true,
       numero_colegiado: u.numeroColegiado || undefined,
       timezone: u.timezone || undefined,
+      pendienteActivacion:
+        typeof u.externalId === 'string' && u.externalId.startsWith('pending-'),
+      esEquipo: u.esEquipo === true,
     };
   }
 

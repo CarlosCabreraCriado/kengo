@@ -103,6 +103,28 @@ export const assign = mutation({
     ]);
     await requireActiveSubscription(ctx, args.clinicId);
 
+    // S05 (plan `seguridad`): mismas comprobaciones que `bulkAssign`. Sin ellas
+    // se podía asignar como responsable a alguien ajeno a la clínica (que
+    // pasaba a ver al paciente) o asignar a un usuario que no es su paciente.
+    const membresiaPaciente = await ctx.db
+      .query("clinicMemberships")
+      .withIndex("by_userId_clinicId", (q) =>
+        q.eq("userId", args.pacienteId).eq("clinicId", args.clinicId),
+      )
+      .first();
+    if (!membershipEsPaciente(membresiaPaciente)) {
+      throw new Error("El paciente no pertenece a la clínica seleccionada.");
+    }
+    const membresiaFisio = await ctx.db
+      .query("clinicMemberships")
+      .withIndex("by_userId_clinicId", (q) =>
+        q.eq("userId", args.fisioId).eq("clinicId", args.clinicId),
+      )
+      .first();
+    if (!membresiaFisio || !tieneGestion(membresiaFisio.puesto)) {
+      throw new Error("El responsable no es fisio o admin de la clínica.");
+    }
+
     // Check if assignment already exists
     const existing = await ctx.db
       .query("assignments")

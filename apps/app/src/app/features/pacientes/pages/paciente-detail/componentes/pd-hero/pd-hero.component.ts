@@ -65,15 +65,17 @@ export interface PdHeroMeta {
               <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
               @if (menuOpen()) {
                 <ul class="pd-hero__menu" role="menu" (mousedown)="$event.preventDefault()">
-                  <li
-                    role="menuitem"
-                    tabindex="0"
-                    (click)="editarPaciente.emit(); closeMenu()"
-                    (keyup.enter)="editarPaciente.emit(); closeMenu()"
-                  >
-                    <span class="material-symbols-outlined" aria-hidden="true">edit</span>
-                    Editar paciente
-                  </li>
+                  @if (puedeEditar()) {
+                    <li
+                      role="menuitem"
+                      tabindex="0"
+                      (click)="editarPaciente.emit(); closeMenu()"
+                      (keyup.enter)="editarPaciente.emit(); closeMenu()"
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                      Editar paciente
+                    </li>
+                  }
                   @if (puedeEliminar()) {
                     <li
                       role="menuitem"
@@ -186,15 +188,17 @@ export interface PdHeroMeta {
               <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
               @if (menuOpen()) {
                 <ul class="pd-hero__menu" role="menu" (mousedown)="$event.preventDefault()">
-                  <li
-                    role="menuitem"
-                    tabindex="0"
-                    (click)="editarPaciente.emit(); closeMenu()"
-                    (keyup.enter)="editarPaciente.emit(); closeMenu()"
-                  >
-                    <span class="material-symbols-outlined" aria-hidden="true">edit</span>
-                    Editar paciente
-                  </li>
+                  @if (puedeEditar()) {
+                    <li
+                      role="menuitem"
+                      tabindex="0"
+                      (click)="editarPaciente.emit(); closeMenu()"
+                      (keyup.enter)="editarPaciente.emit(); closeMenu()"
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                      Editar paciente
+                    </li>
+                  }
                   @if (puedeEliminar()) {
                     <li
                       role="menuitem"
@@ -418,6 +422,8 @@ export class PdHeroComponent {
   readonly isMobile = input<boolean>(false);
   readonly puedeEliminar = input<boolean>(false);
   readonly esPerfilPropio = input<boolean>(false);
+  /** Falso para miembros del equipo que también son pacientes: sus datos no se editan desde aquí (S05). */
+  readonly puedeEditar = input<boolean>(true);
 
   readonly editarPaciente = output<void>();
   readonly gestionarAcceso = output<void>();

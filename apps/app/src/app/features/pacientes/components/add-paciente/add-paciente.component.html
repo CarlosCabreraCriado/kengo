@@ -99,6 +99,7 @@
           formControlName="email"
           [required]="true"
           [error]="emailError"
+          [hint]="emailBloqueado ? 'Ya activó su cuenta: su email no se puede cambiar' : ''"
           autocomplete="email"
         ></ui2-input>
 

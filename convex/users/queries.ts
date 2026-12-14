@@ -146,6 +146,18 @@ export const getById = query({
       // Solo se permite consultar datos de otro usuario cuando existe una
       // relación clínica-profesional vigente (fisio/admin sobre un paciente).
       await assertCanAccessPaciente(ctx, requester._id, args.userId);
+      const user = await ctx.db.get(args.userId);
+      if (!user) return null;
+      // S05: el cliente oculta «Editar paciente» a los miembros del equipo
+      // que también son pacientes (`updatePatient` los rechaza).
+      const membresias = await ctx.db
+        .query("clinicMemberships")
+        .withIndex("by_userId", (q) => q.eq("userId", args.userId))
+        .collect();
+      return {
+        ...user,
+        esEquipo: membresias.some((m) => tieneGestion(m.puesto)),
+      };
     }
     return await ctx.db.get(args.userId);
   },

@@ -89,7 +89,7 @@ reescribe una resuelta: se supera con otra.
 | S02 | [Endpoints sin autenticación](sesiones/S02-endpoints-sin-autenticacion.md)     | S01        | ✅ Completada · 2026-12-14 | Desplegado en dos commits (web+CORS, luego Convex) para respetar el orden de los tres pasos |
 | S03 | [Enlaces mágicos: quién y hasta cuándo](sesiones/S03-enlaces-magicos.md)       | S01        | ✅ Completada · 2026-12-14 | El aviso de vinculación a un usuario staff enlaza al login en vez de omitirse; el PDF de un staff sale sin QR |
 | S04 | [Altas, códigos de fisio y PDF](sesiones/S04-altas-y-pdf.md)                   | S01, S03   | ✅ Completada · 2026-12-14 | D12 sin caducidad (elección del usuario); la rama de alta con contraseña de `createPatient` era inalcanzable y se eliminó; el email de los códigos se valida antes que la suscripción |
-| S05 | [Escalada de privilegios y email](sesiones/S05-escalada-y-email.md)            | S01        | ⬜ Pendiente |       |
+| S05 | [Escalada de privilegios y email](sesiones/S05-escalada-y-email.md)            | S01        | ✅ Completada · 2026-12-14 | `getById` añade `esEquipo` y el cliente deriva `pendienteActivacion` de `externalId` para decidir qué se edita; `updatePatient` usa `mutationWithTriggers` porque la cascada cierra planes |
 | S06 | [Aislamiento de datos](sesiones/S06-aislamiento-datos.md)                      | S01        | ⬜ Pendiente |       |
 | S07 | [Cierre del plan](sesiones/S07-cierre.md)                                      | S01–S06    | ⬜ Pendiente |       |
 
@@ -112,6 +112,8 @@ clínica (suplantar al propietario, hacerse admin), el email sin verificar y las
 - [ ] QA: en la web, como fisio, QR de un paciente desde la ficha, envío del enlace por email y alta de un paciente nuevo con su enlace; no se hizo porque escribe en producción (crea token y envía email) (S03)
 - [x] QA: alta directa con el email de un paciente pendiente rechazada sin duplicar `users`; activación por enlace mágico (`consume-access-token` + `/magic-link/verify`) y por recuperación con código revinculan la fila; código de fisio sin email y PDF desde otra clínica rechazados — verificado por Claude (convex-test); llamadas anónimas al PDF y a `accessCodes.create` rechazadas en producción — verificado por Claude (curl) (S04)
 - [ ] QA: activar en la app instalada un paciente nuevo por enlace mágico y otro por recuperación de contraseña; PDF de un plan por descarga y por email (llega al paciente aunque se escriba otra dirección); no se hizo porque escribe en producción (S04)
+- [x] QA: un fisio no puede darse admin ni crear membresías de staff, ni editar al propietario ni a sí mismo; reenviar el mismo email no falla; el email de una cuenta activa no cambia; email duplicado rechazado; corregir el de un pendiente actualiza `externalId` y el código nominal; `updateProfile` ignora el email; `assign` con paciente o responsable ajeno rechazado — verificado por Claude (convex-test); llamadas anónimas a `updatePatient`, `assign` y `updateProfile` rechazadas en producción — verificado por Claude (curl) (S05)
+- [ ] QA: en la web, como fisio, editar nombre y teléfono de un paciente activo (el email sale bloqueado) y corregir el email de uno pendiente; el perfil muestra el email no editable con la ayuda de soporte; la ficha de un miembro del equipo no ofrece «Editar paciente»; no se hizo con Playwright porque escribe en producción y las credenciales de `.env.e2e` no son accesibles (S05)
 
 ## Reglas de actualización de este INDEX
 

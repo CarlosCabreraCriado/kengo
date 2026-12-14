@@ -58,6 +58,10 @@ export interface Usuario {
    * Ausente si nunca sincronizó → tratar como Europe/Madrid.
    */
   timezone?: string;
+  /** Paciente dado de alta por un fisio que aún no ha activado su cuenta (su email aún se puede corregir). */
+  pendienteActivacion?: boolean;
+  /** Miembro del staff (fisio/admin) en alguna clínica; solo lo rellena la vista de un fisio sobre otro usuario. */
+  esEquipo?: boolean;
 }
 
 /**

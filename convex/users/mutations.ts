@@ -17,6 +17,8 @@ import {
   assertCapacidadFisios,
 } from "../_helpers/capacity";
 import { getManagedClinicIds } from "../_helpers/patientAccess";
+import { mutation as mutationWithTriggers } from "../_helpers/mutationWithTriggers";
+import { cascadeRemovePatient } from "../_helpers/patientCascade";
 
 function buildSearchableText(
   firstName?: string | null,
@@ -121,8 +123,9 @@ export const updateProfile = mutation({
     const patch: Record<string, unknown> = {};
     if (args.firstName !== undefined) patch["firstName"] = args.firstName;
     if (args.lastName !== undefined) patch["lastName"] = args.lastName;
-    if (args.email !== undefined)
-      patch["email"] = args.email.toLowerCase().trim();
+    // S05 (plan `seguridad`): el email no se cambia desde el perfil (no hay
+    // verificación, D7). El argumento se conserva porque las apps instaladas
+    // lo reenvían siempre; se ignora sin error.
     if (args.telefono !== undefined) patch["telefono"] = args.telefono;
     if (args.direccion !== undefined) patch["direccion"] = args.direccion;
     if (args.postal !== undefined) patch["postal"] = args.postal;
@@ -131,15 +134,11 @@ export const updateProfile = mutation({
 
     if (Object.keys(patch).length === 0) return user._id;
 
-    if (
-      args.firstName !== undefined ||
-      args.lastName !== undefined ||
-      args.email !== undefined
-    ) {
+    if (args.firstName !== undefined || args.lastName !== undefined) {
       patch["searchableText"] = buildSearchableText(
         args.firstName ?? user.firstName,
         args.lastName ?? user.lastName,
-        (args.email ?? user.email)?.toLowerCase().trim(),
+        user.email?.toLowerCase().trim(),
       );
     }
 
@@ -363,10 +362,18 @@ export const upsertPatientWithMembership = internalMutation({
 });
 
 /**
- * Actualiza datos básicos de un paciente y reconcilia sus membresías de clínica.
- * Mutation regular llamable desde el frontend (con permisos del fisio).
+ * Actualiza datos básicos de un paciente y reconcilia sus membresías de
+ * paciente en las clínicas que gestiona el fisio.
+ *
+ * S05 (plan `seguridad`):
+ *   - Nunca edita al propio fisio ni a un miembro del staff (fisio/admin en
+ *     cualquier clínica, aunque también sea paciente).
+ *   - Solo reconcilia membresías `paciente`; la gestión de puestos de staff es
+ *     exclusiva de `clinicMemberships.add/promoteToAdmin/expel*`.
+ *   - El email solo se corrige en un paciente pendiente de activar y sin
+ *     colisionar con otro usuario; reenviar el actual se ignora.
  */
-export const updatePatient = mutation({
+export const updatePatient = mutationWithTriggers({
   args: {
     patientId: v.id("users"),
     firstName: v.optional(v.string()),
@@ -383,6 +390,8 @@ export const updatePatient = mutation({
       v.array(
         v.object({
           clinicId: v.id("clinics"),
+          // Los tres literales se conservan por compatibilidad de firma; solo
+          // `paciente` se acepta.
           puesto: v.union(
             v.literal("fisio"),
             v.literal("paciente"),
@@ -404,48 +413,118 @@ export const updatePatient = mutation({
       await requireAnyActiveSubscriptionForUser(ctx, fisio._id);
     }
     const patientId: Id<"users"> = args.patientId;
+    if (patientId === fisio._id) {
+      throw new ConvexError({
+        code: "NO_ACCESO",
+        message: "Edita tus propios datos desde tu perfil.",
+      });
+    }
     // El paciente debe ser accesible por el fisio (miembro paciente de una
     // clínica que gestiona). Sin esto, un fisio podía editar datos o
     // reconciliar membresías de un paciente de una clínica ajena.
     await assertCanAccessPaciente(ctx, fisio._id, patientId);
 
+    const membresiasPaciente = await ctx.db
+      .query("clinicMemberships")
+      .withIndex("by_userId", (q) => q.eq("userId", patientId))
+      .collect();
+    if (membresiasPaciente.some((m) => tieneGestion(m.puesto))) {
+      throw new ConvexError({
+        code: "NO_ACCESO",
+        message:
+          "No puedes editar los datos de un miembro del equipo de una clínica.",
+      });
+    }
+
+    const current = await ctx.db.get(patientId);
+    if (!current) {
+      throw new ConvexError({
+        code: "NO_ENCONTRADO",
+        message: "Paciente no encontrado.",
+      });
+    }
+
     // Patch de datos básicos
     const patch: Record<string, unknown> = {};
     if (args.firstName !== undefined) patch["firstName"] = args.firstName;
     if (args.lastName !== undefined) patch["lastName"] = args.lastName;
-    if (args.email !== undefined)
-      patch["email"] = args.email.toLowerCase().trim();
     if (args.telefono !== undefined) patch["telefono"] = args.telefono;
+
+    const emailActual = current.email.toLowerCase().trim();
+    const emailNuevo = args.email?.toLowerCase().trim();
+    const cambiaEmail = !!emailNuevo && emailNuevo !== emailActual;
+    if (cambiaEmail) {
+      if (!current.externalId.startsWith("pending-")) {
+        throw new ConvexError({
+          code: "EMAIL_NO_EDITABLE",
+          message:
+            "El email de un paciente que ya ha activado su cuenta no se puede cambiar. Escribe a soporte si necesitas corregirlo.",
+        });
+      }
+      const otros = await ctx.db
+        .query("users")
+        .withIndex("by_email", (q) => q.eq("email", emailNuevo))
+        .collect();
+      if (otros.some((u) => u._id !== patientId)) {
+        throw new ConvexError({
+          code: "EMAIL_EN_USO",
+          message: "Ya existe una cuenta con ese email.",
+        });
+      }
+      patch["email"] = emailNuevo;
+      patch["externalId"] = `pending-${emailNuevo}`;
+
+      // El código nominal del paciente está vinculado a su email: se corrige
+      // en las clínicas donde es paciente.
+      for (const m of membresiasPaciente) {
+        const codigos = await ctx.db
+          .query("accessCodes")
+          .withIndex("by_clinicId", (q) => q.eq("clinicId", m.clinicId))
+          .collect();
+        for (const c of codigos) {
+          if (
+            c.tipo === "paciente" &&
+            c.email?.toLowerCase().trim() === emailActual
+          ) {
+            await ctx.db.patch(c._id, { email: emailNuevo });
+          }
+        }
+      }
+    }
 
     if (
       args.firstName !== undefined ||
       args.lastName !== undefined ||
-      args.email !== undefined
+      cambiaEmail
     ) {
-      const current = await ctx.db.get(patientId);
-      if (current) {
-        patch["searchableText"] = buildSearchableText(
-          args.firstName ?? current.firstName,
-          args.lastName ?? current.lastName,
-          (args.email ?? current.email)?.toLowerCase().trim(),
-        );
-      }
+      patch["searchableText"] = buildSearchableText(
+        args.firstName ?? current.firstName,
+        args.lastName ?? current.lastName,
+        cambiaEmail ? emailNuevo : emailActual,
+      );
     }
 
     if (Object.keys(patch).length > 0) {
       await ctx.db.patch(patientId, patch);
     }
 
-    // Reconciliar membresías si se proporcionan. La reconciliación se limita
-    // ESTRICTAMENTE a las clínicas que el fisio gestiona: nunca se tocan las
-    // membresías del paciente en clínicas ajenas (ni se borran ni se crean).
+    // Reconciliar membresías de paciente si se proporcionan. La reconciliación
+    // se limita ESTRICTAMENTE a las clínicas que el fisio gestiona: nunca se
+    // tocan las membresías del paciente en clínicas ajenas.
     if (args.clinicMemberships) {
+      for (const m of args.clinicMemberships) {
+        if (m.puesto !== "paciente") {
+          throw new ConvexError({
+            code: "NO_ACCESO",
+            message:
+              "Los puestos de fisio o admin se gestionan desde el equipo de la clínica.",
+          });
+        }
+      }
+
       const managedClinicIds = new Set(
         (await getManagedClinicIds(ctx, fisio._id)).map((id) => String(id)),
       );
-
-      // Rechazar cualquier intento de crear membresía en una clínica que el
-      // fisio no gestiona.
       for (const m of args.clinicMemberships) {
         if (!managedClinicIds.has(String(m.clinicId))) {
           throw new ConvexError({
@@ -456,62 +535,32 @@ export const updatePatient = mutation({
         }
       }
 
-      const existing = await ctx.db
-        .query("clinicMemberships")
-        .withIndex("by_userId", (q) => q.eq("userId", patientId!))
-        .collect();
-
-      const desiredKeys = new Set(
-        args.clinicMemberships.map((m) => `${m.clinicId}-${m.puesto}`),
+      const deseadas = new Set(
+        args.clinicMemberships.map((m) => String(m.clinicId)),
       );
-      const existingKeys = new Set(
-        existing.map((m) => `${m.clinicId}-${m.puesto}`),
+      const existentes = new Set(
+        membresiasPaciente.map((m) => String(m.clinicId)),
       );
 
-      // Clínicas cuyo número de asientos facturables cambia en esta llamada
-      // (altas o bajas): al final hay que resincronizar la quantity de Stripe.
-      const clinicasFacturablesTocadas = new Set<string>();
-
-      // Eliminar las que ya no están, SOLO en clínicas gestionadas.
-      for (const m of existing) {
+      // Bajas (solo membresías `paciente` en clínicas gestionadas; el usuario
+      // no tiene otras, se ha comprobado arriba), con la misma cascada que
+      // `clinicMemberships.remove`.
+      for (const m of membresiasPaciente) {
         if (!managedClinicIds.has(String(m.clinicId))) continue;
-        if (!desiredKeys.has(`${m.clinicId}-${m.puesto}`)) {
-          if (m.puesto === "fisio" || m.puesto === "admin") {
-            clinicasFacturablesTocadas.add(String(m.clinicId));
-          }
-          await ctx.db.delete(m._id);
-        }
+        if (deseadas.has(String(m.clinicId))) continue;
+        await ctx.db.delete(m._id);
+        await cascadeRemovePatient(ctx, patientId, m.clinicId);
       }
 
-      // Crear las nuevas (ya validado que su clínica es gestionada).
+      // Altas
       for (const m of args.clinicMemberships) {
-        if (!existingKeys.has(`${m.clinicId}-${m.puesto}`)) {
-          const esFacturable = m.puesto === "fisio" || m.puesto === "admin";
-          // M-4: esta vía también da de alta asientos facturables, así que
-          // tiene que pasar por el mismo techo que `clinicMemberships.add` y
-          // `accessCodes.consume`. Sin esto se podía superar el tope de la
-          // clínica por la puerta de atrás.
-          if (esFacturable) {
-            await assertCapacidadFisios(ctx, m.clinicId);
-            clinicasFacturablesTocadas.add(String(m.clinicId));
-          }
-          await ctx.db.insert("clinicMemberships", {
-            userId: patientId,
-            clinicId: m.clinicId,
-            puesto: m.puesto,
-            tambienEsPaciente: esFacturable ? true : undefined,
-          });
-        }
-      }
-
-      // Mantener la quantity de Stripe en sintonía con los asientos reales
-      // (no-op en clínicas con contrato a medida, donde Stripe manda).
-      for (const clinicId of clinicasFacturablesTocadas) {
-        await ctx.scheduler.runAfter(
-          0,
-          internal.billing.internal.syncQuantityFromMemberships,
-          { clinicId: clinicId as Id<"clinics"> },
-        );
+        if (existentes.has(String(m.clinicId))) continue;
+        await ctx.db.insert("clinicMemberships", {
+          userId: patientId,
+          clinicId: m.clinicId,
+          puesto: "paciente",
+        });
+        existentes.add(String(m.clinicId));
       }
     }
 

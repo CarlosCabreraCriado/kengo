@@ -311,7 +311,6 @@ export class PerfilComponent implements OnInit, OnDestroy {
       await this.convex.mutation(api.users.mutations.updateProfile, {
         firstName: payload.first_name ?? undefined,
         lastName: payload.last_name ?? undefined,
-        email: payload.email ?? undefined,
         telefono: payload.telefono ?? undefined,
         direccion: payload.direccion ?? undefined,
         postal: payload.postal ?? undefined,

@@ -76,6 +76,8 @@ export class AddPacienteDialogComponent {
   loading = signal(false);
   error = signal<string | null>(null);
   isEdit = computed(() => !!this.data.usuario);
+  readonly emailBloqueado =
+    !!this.data.usuario && !this.data.usuario.pendienteActivacion;
 
   resultado = signal<Resultado | null>(null);
 
@@ -102,7 +104,15 @@ export class AddPacienteDialogComponent {
   form = this.fb.group({
     first_name: [this.data.usuario?.first_name ?? '', Validators.required],
     last_name: [this.data.usuario?.last_name ?? ''],
-    email: [this.data.usuario?.email ?? '', emailRequired],
+    // S05: en edición, el email solo se corrige si el paciente aún no ha
+    // activado su cuenta; el servidor rechaza el resto.
+    email: [
+      {
+        value: this.data.usuario?.email ?? '',
+        disabled: this.emailBloqueado,
+      },
+      emailRequired,
+    ],
     telefono: [this.data.usuario?.telefono ?? ''],
   });
 

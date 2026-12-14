@@ -140,6 +140,7 @@ interface DialogClosedResult {
             [isMobile]="isMovil()"
             [puedeEliminar]="puedeEliminarPaciente()"
             [esPerfilPropio]="esPerfilPropio()"
+            [puedeEditar]="!paciente()!.esEquipo"
             (enviarMensaje)="onEnviarMensaje()"
             (activarModoPaciente)="onActivarModoPaciente()"
             (crearPlan)="crearPlan()"
@@ -932,7 +933,7 @@ export class PacienteDetailComponent implements OnInit, OnDestroy {
 
   editarPaciente(): void {
     const p = this.paciente();
-    if (!p) return;
+    if (!p || p.esEquipo) return;
     this.dialogService
       .open(AddPacienteDialogComponent, {
         maxWidth: '520px',
