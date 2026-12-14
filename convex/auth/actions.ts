@@ -3,6 +3,7 @@
 import { v } from "convex/values";
 import { action } from "../_generated/server";
 import { internal } from "../_generated/api";
+import { codigoNumerico } from "../_helpers/randomCode";
 import {
   welcomeEmailTemplate,
   passwordResetEmailTemplate,
@@ -22,7 +23,7 @@ interface AuthResult {
 }
 
 function generateCode(): string {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  return codigoNumerico(6);
 }
 
 function expirationFromNow(minutes: number): string {

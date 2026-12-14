@@ -128,10 +128,11 @@ export class PushNotificationService implements SessionResettable {
       this._permissionState.set(perm.receive as PermissionState);
       if (perm.receive !== 'granted') {
         this._initialized.set(true);
-        // Sin permiso no se registrará token, pero el dispositivo puede
-        // arrastrar filas de `pushTokens` de una cuenta anterior que seguirían
-        // recibiendo sus pushes. `unregisterPushToken` borra por deviceId,
-        // sea de quien sea la fila. Best-effort.
+        // Sin permiso no se registrará token, pero puede quedar una fila de
+        // `pushTokens` de este usuario en el dispositivo de una sesión con
+        // permiso. `unregisterPushToken` borra las filas propias del
+        // deviceId (las de otra cuenta las barre `registerPushToken`).
+        // Best-effort.
         void this.getDeviceId()
           .then((deviceId) =>
             this.convex.mutation(api.push.mutations.unregisterPushToken, {

@@ -1,6 +1,7 @@
 import { v, ConvexError } from "convex/values";
 import { mutation } from "../_generated/server";
 import { internal } from "../_generated/api";
+import { codigoDeAlfabeto } from "../_helpers/randomCode";
 import {
   getAuthenticatedUser,
   checkClinicPermission,
@@ -287,9 +288,5 @@ export const reactivate = mutation({
 
 function generateRandomCode(length: number): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let code = "";
-  for (let i = 0; i < length; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return code;
+  return codigoDeAlfabeto(chars, length);
 }

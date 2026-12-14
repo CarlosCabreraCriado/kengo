@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation } from "../_helpers/mutationWithTriggers";
 import { internal } from "../_generated/api";
 import { Doc, Id } from "../_generated/dataModel";
@@ -34,6 +34,7 @@ import {
 import {
   decidirEdicion,
   ejerciciosCambian,
+  MOTIVO_FECHAS_INVALIDAS,
   notasFisioCambiadas,
 } from "../_helpers/planEdicion";
 import {
@@ -65,6 +66,48 @@ async function schedulePushNuevoPlan(
 }
 
 const ejercicioPlanArgs = ejercicioPrescritoArgs;
+
+export const FECHA_INVALIDA = "FECHA_INVALIDA";
+const FORMATO_YMD = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * Normaliza una fecha de plan recibida del cliente: vacía (`""`, el valor
+ * inicial del formulario) o `null` equivalen a ausente; cualquier otra debe
+ * ser un día real en formato `YYYY-MM-DD`. Las fechas se comparan como
+ * texto en todo el backend, así que un formato distinto rompería el orden.
+ */
+function normalizarFechaPlan(
+  campo: string,
+  valor: string | null | undefined,
+): string | undefined {
+  if (valor === undefined || valor === null || valor === "") return undefined;
+  const m = FORMATO_YMD.exec(valor);
+  if (m) {
+    const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    const fecha = new Date(Date.UTC(y, mo - 1, d));
+    if (
+      fecha.getUTCFullYear() === y &&
+      fecha.getUTCMonth() === mo - 1 &&
+      fecha.getUTCDate() === d
+    ) {
+      return valor;
+    }
+  }
+  throw new ConvexError({
+    code: FECHA_INVALIDA,
+    message: `${campo} debe ser una fecha válida con formato AAAA-MM-DD.`,
+  });
+}
+
+function normalizarFechasPlan(args: {
+  fechaInicio?: string | null;
+  fechaFin?: string | null;
+}): { fechaInicio?: string; fechaFin?: string } {
+  return {
+    fechaInicio: normalizarFechaPlan("fechaInicio", args.fechaInicio),
+    fechaFin: normalizarFechaPlan("fechaFin", args.fechaFin),
+  };
+}
 
 /**
  * Un plan con `planSucesor` es historia: `modificado` (versionado) o cerrado
@@ -121,6 +164,13 @@ export const create = mutation({
   },
   handler: async (ctx, args) => {
     const fisio = await getAuthenticatedUser(ctx);
+    const { fechaInicio, fechaFin } = normalizarFechasPlan(args);
+    if (fechaInicio && fechaFin && fechaFin < fechaInicio) {
+      throw new ConvexError({
+        code: FECHA_INVALIDA,
+        message: MOTIVO_FECHAS_INVALIDAS,
+      });
+    }
 
     await assertCanAccessClinic(ctx, fisio._id, args.clinicId, PUESTOS_GESTION);
 
@@ -144,7 +194,7 @@ export const create = mutation({
     // Activación evaluada en el día del PACIENTE (su TZ, fallback Madrid).
     const today = getCurrentDateInTz(tzOf(paciente));
     const estadoInicial: "activo" | "borrador" =
-      args.fechaInicio && args.fechaFin && args.fechaFin >= today
+      fechaInicio && fechaFin && fechaFin >= today
         ? "activo"
         : "borrador";
 
@@ -152,8 +202,8 @@ export const create = mutation({
       titulo: args.titulo,
       descripcion: args.descripcion,
       estado: estadoInicial,
-      fechaInicio: args.fechaInicio,
-      fechaFin: args.fechaFin,
+      fechaInicio,
+      fechaFin,
       pacienteId: args.pacienteId,
       fisioId: fisio._id,
       clinicId: args.clinicId,
@@ -390,8 +440,7 @@ export const update = mutation({
       {
         titulo: args.titulo,
         descripcion: args.descripcion,
-        fechaInicio: args.fechaInicio,
-        fechaFin: args.fechaFin,
+        ...normalizarFechasPlan(args),
         ejercicios: args.ejercicios,
       },
       user._id,
@@ -513,8 +562,7 @@ export const version = mutation({
       {
         titulo: args.titulo,
         descripcion: args.descripcion,
-        fechaInicio: args.fechaInicio,
-        fechaFin: args.fechaFin,
+        ...normalizarFechasPlan(args),
         ejercicios: args.ejercicios,
       },
       user._id,

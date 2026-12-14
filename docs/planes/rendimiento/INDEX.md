@@ -83,7 +83,7 @@ reescribe una resuelta: se supera con otra.
 | S03 | [Panel del fisio y alertas](sesiones/S03-panel-y-alertas.md)                | —          | ✅ Completada · 2026-12-14 | `getPatientMetrics` limita a los asignados del fisio (antes veía toda la clínica); `listForCurrentFisio` respeta `numItems` (D8) |
 | S04 | [Listados y búsqueda de pacientes](sesiones/S04-listados-y-busqueda.md)     | —          | ✅ Completada · 2026-12-14 | `listEnCursoPacientesInClinics` no usa el agregado como prefiltro (deriva hasta el sweep diario y solo cuenta la clínica propia): acota por los extremos de «hoy» UTC−12/UTC+14 y solo lee la TZ si el veredicto depende de ella; `cargarMetricas` también cancela la petición anterior |
 | S05 | [Recalculados y rollups](sesiones/S05-recalculados-rollups.md)              | —          | ✅ Completada · 2026-12-14 | Marca transitoria `clinicMetricsRecomputePending` para deduplicar el recálculo (5 s); alertas pendientes con tope 1000; el uso mensual repasa el mes anterior los días 1 y 2 |
-| S06 | [Validaciones, push y códigos](sesiones/S06-validaciones-push-codigos.md)   | —          | ⬜ Pendiente |       |
+| S06 | [Validaciones, push y códigos](sesiones/S06-validaciones-push-codigos.md)   | —          | ✅ Completada · 2026-12-14 | La nota larga se recorta a 2.000 en vez de rechazarse (el textarea no tiene `maxLength`); validación también en `applyFeedbackBatch`; fecha vacía = ausente |
 | S07 | [HTTP, Stripe y subidas](sesiones/S07-http-stripe-subidas.md)               | —          | ⬜ Pendiente |       |
 | S08 | [Bundle y render del cliente](sesiones/S08-bundle-cliente.md)               | —          | ⬜ Pendiente |       |
 | S09 | [Limpieza de migraciones y esquema](sesiones/S09-limpieza-migraciones.md)   | S01–S07    | ⬜ Pendiente |       |
@@ -108,6 +108,7 @@ robustez de la capa HTTP, reducción del bundle y limpieza.
 - [x] QA: catálogo con sesión (lista de 579, filtro «Hombro» → 118, detalle con categorías por caché y en carga directa vía `getExerciseById`; `listExercises` no se suscribe fuera del catálogo) — verificado por Claude (Playwright headless) (S02)
 - [x] QA: inicio del fisio (KPIs, actividad reciente, planes por vencer), campana de notificaciones y `/mis-pacientes` cargan con las funciones desplegadas, sin errores de Convex en consola — verificado por Claude (Playwright headless, solo lectura) (S03)
 - [x] QA: `/mis-pacientes` con búsqueda (nombre con y sin tilde, prefijo, nombre + apellido, email, sin resultados) y ficha de un paciente activo con historial, sin errores de Convex en consola — verificado por Claude (Playwright headless, solo lectura) (S04)
+- [ ] QA: en un móvil, cerrar sesión e iniciar con otra cuenta; recibir un push de la cuenta nueva y ninguno de la anterior (S06)
 
 ## Reglas de actualización de este INDEX
 

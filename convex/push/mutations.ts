@@ -76,21 +76,23 @@ export const registerPushToken = mutation({
 });
 
 /**
- * Borra TODOS los push tokens del dispositivo dado, sean del usuario que
- * sean. Se invoca en logout (y cuando el permiso de push está denegado) para
- * que el dispositivo deje de recibir pushes de cualquier cuenta anterior: si
- * quedó una fila de otro usuario para este `deviceId`, es residuo de una
- * sesión previa y seguiría empujando su badge al icono. `getAuthenticatedUser`
- * se mantiene como gate: solo un usuario legítimo del dispositivo puede
- * limpiarlo.
+ * Borra los push tokens del USUARIO AUTENTICADO en el dispositivo dado. Se
+ * invoca en logout (y cuando el permiso de push está denegado) para que el
+ * dispositivo deje de recibir pushes de la cuenta que sale. Solo toca filas
+ * propias: antes borraba por `deviceId` sin mirar el dueño, y cualquier
+ * usuario que conociera un `deviceId` podía dar de baja los tokens de otro.
+ * Las filas de otra cuenta en este dispositivo las barre `registerPushToken`
+ * al registrar el token de la nueva sesión (y el cron de 60 días).
  */
 export const unregisterPushToken = mutation({
   args: { deviceId: v.string() },
   handler: async (ctx, { deviceId }) => {
-    await getAuthenticatedUser(ctx);
+    const user = await getAuthenticatedUser(ctx);
     const rows = await ctx.db
       .query("pushTokens")
-      .withIndex("by_deviceId", (q) => q.eq("deviceId", deviceId))
+      .withIndex("by_userId_deviceId", (q) =>
+        q.eq("userId", user._id).eq("deviceId", deviceId),
+      )
       .collect();
     for (const r of rows) {
       await ctx.db.delete(r._id);
@@ -101,9 +103,9 @@ export const unregisterPushToken = mutation({
 
 /**
  * Borra un push token por id. Internal: solo lo invoca la action FCM cuando
- * FCM confirma que el token ya no está registrado (404 / UNREGISTERED /
- * registration-token-not-registered). NO se borra por errores genéricos de
- * argumento, que pueden deberse a un payload malformado y no al token.
+ * FCM confirma que el token ya no sirve (`isTokenStale` en `./fcmErrors`).
+ * NO se borra por errores genéricos de argumento, que pueden deberse a un
+ * payload malformado y no al token.
  */
 export const deletePushTokenById = internalMutation({
   args: { tokenId: v.id("pushTokens") },

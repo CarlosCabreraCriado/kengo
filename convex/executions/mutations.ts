@@ -20,6 +20,57 @@ export const REALIZADO_EN_MAX_ADELANTO_MS = 5 * 60 * 1000;
 /** Código del `ConvexError` que el cliente usa para descartar el registro. */
 export const REGISTRO_CADUCADO = "REGISTRO_CADUCADO";
 
+/** Longitud máxima de la nota del paciente; lo que exceda se recorta. */
+export const NOTA_PACIENTE_MAX = 2000;
+/** Máximo de entradas por llamada en las mutations por lotes. */
+export const LOTE_MAX = 200;
+export const VALOR_FUERA_DE_RANGO = "VALOR_FUERA_DE_RANGO";
+export const LOTE_DEMASIADO_GRANDE = "LOTE_DEMASIADO_GRANDE";
+
+function assertEscala(campo: string, valor: number | undefined): void {
+  if (valor === undefined) return;
+  if (!Number.isInteger(valor) || valor < 0 || valor > 10) {
+    throw new ConvexError({
+      code: VALOR_FUERA_DE_RANGO,
+      message: `${campo} debe ser un entero entre 0 y 10.`,
+    });
+  }
+}
+
+/**
+ * Valida el feedback de una ejecución y devuelve la entrada saneada. Las
+ * escalas fuera de 0–10 se rechazan (generarían alertas de dolor falsas; la
+ * UI solo ofrece 0–10). La nota NO se rechaza por larga: el textarea del
+ * feedback no tiene `maxLength` y las apps publicadas pueden enviar más, así
+ * que se recorta a `NOTA_PACIENTE_MAX` para no dejar el registro atascado en
+ * la cola de reintentos del cliente.
+ */
+function sanearFeedback<
+  T extends { dolorEscala?: number; esfuerzoEscala?: number; notaPaciente?: string },
+>(entrada: T): T {
+  assertEscala("dolorEscala", entrada.dolorEscala);
+  assertEscala("esfuerzoEscala", entrada.esfuerzoEscala);
+  if (
+    entrada.notaPaciente !== undefined &&
+    entrada.notaPaciente.length > NOTA_PACIENTE_MAX
+  ) {
+    return {
+      ...entrada,
+      notaPaciente: entrada.notaPaciente.slice(0, NOTA_PACIENTE_MAX),
+    };
+  }
+  return entrada;
+}
+
+function assertTamanoLote(n: number): void {
+  if (n > LOTE_MAX) {
+    throw new ConvexError({
+      code: LOTE_DEMASIADO_GRANDE,
+      message: `Como máximo ${LOTE_MAX} registros por envío.`,
+    });
+  }
+}
+
 /**
  * La fecha civil de una execution se deriva SIEMPRE en servidor con la zona
  * horaria persistida del paciente (`users.timezone`, fallback Europe/Madrid).
@@ -210,7 +261,7 @@ export const create = mutation({
   args: exerciseExecutionArgs,
   handler: async (ctx, args): Promise<Id<"exerciseExecutions">> => {
     const user = await getAuthenticatedUser(ctx);
-    return await createImpl(ctx, user, args);
+    return await createImpl(ctx, user, sanearFeedback(args));
   },
 });
 
@@ -225,6 +276,8 @@ export const createBatch = mutation({
   handler: async (ctx, args): Promise<Id<"exerciseExecutions">[]> => {
     const user = await getAuthenticatedUser(ctx);
     if (args.entradas.length === 0) return [];
+    assertTamanoLote(args.entradas.length);
+    const entradas = args.entradas.map(sanearFeedback);
 
     const ids: Id<"exerciseExecutions">[] = [];
     const sesionesAfectadas = new Set<Id<"sessions">>();
@@ -234,7 +287,7 @@ export const createBatch = mutation({
     const planIdCache = new Map<Id<"planExercises">, Id<"plans">>();
     const clinicIdCache = new Map<Id<"plans">, Id<"clinics">>();
 
-    for (const entrada of args.entradas) {
+    for (const entrada of entradas) {
       let planId = planIdCache.get(entrada.planExerciseId);
       if (!planId) {
         const planExercise = await ctx.db.get(entrada.planExerciseId);
@@ -316,11 +369,13 @@ export const applyFeedbackBatch = mutation({
   handler: async (ctx, args): Promise<Id<"exerciseExecutions">[]> => {
     const user = await getAuthenticatedUser(ctx);
     if (args.entradas.length === 0) return [];
+    assertTamanoLote(args.entradas.length);
+    const entradas = args.entradas.map(sanearFeedback);
 
     const sesionesAfectadas = new Set<Id<"sessions">>();
     const ids: Id<"exerciseExecutions">[] = [];
 
-    for (const entrada of args.entradas) {
+    for (const entrada of entradas) {
       const execution = await ctx.db.get(entrada.executionId);
       if (!execution) {
         throw new Error(`execution no encontrada: ${entrada.executionId}`);

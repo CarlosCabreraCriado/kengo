@@ -1,6 +1,7 @@
 "use node";
 
 import { Resend } from "resend";
+import { enviarConLimite } from "../_helpers/resend";
 import { ConvexError, v } from "convex/values";
 import { action } from "../_generated/server";
 import { internal } from "../_generated/api";
@@ -73,7 +74,7 @@ export const sendByEmail = action({
     const nombre = target.firstName || target.email.split("@")[0] || "";
     const resend = new Resend(apiKey);
 
-    const { error } = await resend.emails.send({
+    const { error } = await enviarConLimite(resend, {
       from: "Kengo <noreply@kengoapp.com>",
       to: target.email,
       subject: `${nombre}, tu acceso a Kengo está listo`,

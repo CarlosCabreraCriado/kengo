@@ -1,6 +1,7 @@
 "use node";
 
 import { Resend } from "resend";
+import { enviarConLimite } from "../_helpers/resend";
 import { v } from "convex/values";
 import { internalAction } from "../_generated/server";
 import {
@@ -36,7 +37,7 @@ export const sendEmail = internalAction({
 
     const resend = new Resend(apiKey);
 
-    const { error } = await resend.emails.send({
+    const { error } = await enviarConLimite(resend, {
       from: "Kengo <noreply@kengoapp.com>",
       to: args.to,
       subject: args.subject,
@@ -80,7 +81,7 @@ export const sendPlanPdfEmail = internalAction({
     const appUrl = process.env["APP_URL"] || "https://kengoapp.com";
     const resend = new Resend(apiKey);
 
-    const { error } = await resend.emails.send({
+    const { error } = await enviarConLimite(resend, {
       from: "Kengo <noreply@kengoapp.com>",
       to: args.email,
       subject: `Tu plan de tratamiento: ${args.tituloPlan} - Kengo`,
@@ -124,7 +125,7 @@ export const sendTrialEndingEmail = internalAction({
     }
 
     const resend = new Resend(apiKey);
-    const { error } = await resend.emails.send({
+    const { error } = await enviarConLimite(resend, {
       from: "Kengo <noreply@kengoapp.com>",
       to: args.to,
       subject: args.tieneMetodoPago
@@ -163,7 +164,7 @@ export const sendPaymentFailedEmail = internalAction({
     }
 
     const resend = new Resend(apiKey);
-    const { error } = await resend.emails.send({
+    const { error } = await enviarConLimite(resend, {
       from: "Kengo <noreply@kengoapp.com>",
       to: args.to,
       subject: `[Kengo · ${args.clinicaNombre}] Hay un problema con el pago`,
@@ -203,7 +204,7 @@ export const sendWelcomeAfterCheckoutEmail = internalAction({
     }
 
     const resend = new Resend(apiKey);
-    const { error } = await resend.emails.send({
+    const { error } = await enviarConLimite(resend, {
       from: "Kengo <noreply@kengoapp.com>",
       to: args.to,
       subject: args.trialEnd
@@ -241,7 +242,7 @@ export const sendSubscriptionCanceledEmail = internalAction({
     }
 
     const resend = new Resend(apiKey);
-    const { error } = await resend.emails.send({
+    const { error } = await enviarConLimite(resend, {
       from: "Kengo <noreply@kengoapp.com>",
       to: args.to,
       subject: `[Kengo · ${args.clinicaNombre}] Suscripción cancelada`,
@@ -277,7 +278,7 @@ export const sendMigrationAnnouncementEmail = internalAction({
     }
 
     const resend = new Resend(apiKey);
-    const { error } = await resend.emails.send({
+    const { error } = await enviarConLimite(resend, {
       from: "Kengo <noreply@kengoapp.com>",
       to: args.to,
       subject: `Hemos lanzado planes de suscripción - ${args.clinicaNombre}`,
@@ -314,7 +315,7 @@ export const sendEnterpriseInvitationEmail = internalAction({
     }
 
     const resend = new Resend(apiKey);
-    const { error } = await resend.emails.send({
+    const { error } = await enviarConLimite(resend, {
       from: "Kengo <noreply@kengoapp.com>",
       to: args.to,
       subject: `Plan a medida para ${args.clinicaNombre} (+9 fisios)`,
@@ -351,7 +352,7 @@ export const sendTherapistInvitationEmail = internalAction({
     }
 
     const resend = new Resend(apiKey);
-    const { error } = await resend.emails.send({
+    const { error } = await enviarConLimite(resend, {
       from: "Kengo <noreply@kengoapp.com>",
       to: args.to,
       subject: `Te han invitado a unirte a ${args.nombreClinica} en Kengo`,
@@ -389,7 +390,7 @@ export const sendPatientInvitationEmail = internalAction({
     }
 
     const resend = new Resend(apiKey);
-    const { error } = await resend.emails.send({
+    const { error } = await enviarConLimite(resend, {
       from: "Kengo <noreply@kengoapp.com>",
       to: args.to,
       subject: "Tu invitación a Kengo",
@@ -430,7 +431,7 @@ export const sendPatientAddedToClinicEmail = internalAction({
       return false;
     }
     const resend = new Resend(apiKey);
-    const { error } = await resend.emails.send({
+    const { error } = await enviarConLimite(resend, {
       from: "Kengo <noreply@kengoapp.com>",
       to: args.to,
       subject: args.nombreClinica
@@ -475,7 +476,7 @@ export const sendContactForm = internalAction({
 
     const resend = new Resend(apiKey);
 
-    const { error } = await resend.emails.send({
+    const { error } = await enviarConLimite(resend, {
       from: "Kengo Contacto <noreply@kengoapp.com>",
       to: contactEmails,
       replyTo: args.email,
@@ -533,7 +534,7 @@ export const sendLeadNotification = internalAction({
 
     const resend = new Resend(apiKey);
 
-    const { error } = await resend.emails.send({
+    const { error } = await enviarConLimite(resend, {
       from: "Kengo Contacto <noreply@kengoapp.com>",
       to: contactEmails,
       replyTo: args.email,
@@ -578,7 +579,7 @@ export const sendBillingAnomalyAlert = internalAction({
 
     const resend = new Resend(apiKey);
 
-    const { error } = await resend.emails.send({
+    const { error } = await enviarConLimite(resend, {
       from: "Kengo Billing <noreply@kengoapp.com>",
       to: contactEmails,
       subject: `[Billing] ${args.asunto}`,
@@ -617,7 +618,7 @@ export const sendPaymentMethodRemovedEmail = internalAction({
       return false;
     }
     const resend = new Resend(apiKey);
-    const { error } = await resend.emails.send({
+    const { error } = await enviarConLimite(resend, {
       from: "Kengo <noreply@kengoapp.com>",
       to: args.to,
       subject: `[Kengo · ${args.clinicaNombre}] Hace falta un método de pago nuevo`,
@@ -653,7 +654,7 @@ export const sendOwnershipTransferredEmails = internalAction({
     const resend = new Resend(apiKey);
     const nombreAnterior = args.anterior?.nombre ?? "El propietario anterior";
 
-    const nuevo = await resend.emails.send({
+    const nuevo = await enviarConLimite(resend, {
       from: "Kengo <noreply@kengoapp.com>",
       to: args.nuevo.to,
       subject: `[Kengo · ${args.clinicaNombre}] Ahora eres el propietario de la clínica`,
@@ -672,7 +673,7 @@ export const sendOwnershipTransferredEmails = internalAction({
     }
 
     if (args.anterior) {
-      const anterior = await resend.emails.send({
+      const anterior = await enviarConLimite(resend, {
         from: "Kengo <noreply@kengoapp.com>",
         to: args.anterior.to,
         subject: `[Kengo · ${args.clinicaNombre}] Has transferido la propiedad de la clínica`,

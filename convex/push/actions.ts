@@ -5,6 +5,7 @@ import { JWT } from "google-auth-library";
 import { internalAction } from "../_generated/server";
 import { internal } from "../_generated/api";
 import { Doc } from "../_generated/dataModel";
+import { isTokenStale, isTransient } from "./fcmErrors";
 
 const FCM_SCOPE = "https://www.googleapis.com/auth/firebase.messaging";
 
@@ -66,20 +67,6 @@ const MAX_TRANSIENT_RETRIES = 2;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** ¿El status/cuerpo de FCM indican token muerto (borrar del registro)? */
-function isTokenStale(status: number, body: string): boolean {
-  return (
-    status === 404 ||
-    body.includes("UNREGISTERED") ||
-    body.includes("registration-token-not-registered")
-  );
-}
-
-/** ¿Es un error transitorio que merece reintento? (429 o 5xx) */
-function isTransient(status: number): boolean {
-  return status === 429 || status >= 500;
-}
-
 const NOTIFICATION_KEY = v.union(
   v.literal("chat"),
   v.literal("dailyReminder"),
@@ -105,8 +92,9 @@ const ANDROID_CHANNEL_BY_KEY = {
  * (chat) o desde el cron diario de recordatorios.
  *
  * Comportamiento de errores FCM:
- *  - 404 UNREGISTERED / 400 INVALID_ARGUMENT con detalle de token → borra el
- *    registro de `pushTokens` para que no se reintente.
+ *  - 404 UNREGISTERED, SENDER_ID_MISMATCH o 400 INVALID_ARGUMENT con detalle
+ *    de token (`isTokenStale`) → borra el registro de `pushTokens` para que
+ *    no se reintente.
  *  - Otros errores: log y continúa con el resto.
  *
  * Si `FCM_SERVICE_ACCOUNT` no está configurada, devuelve false (no rompe el
