@@ -119,7 +119,8 @@ robustez de la capa HTTP, reducción del bundle y limpieza.
 - [x] `repairTimezoneFechas:validate` da 3 incoherentes de un solo paciente canario (27-jul, ya reparado una vez: historial con TZ mixta); aceptadas tal cual por el usuario 2026-12-14. `repairTimezoneFechas` no es una migración: la usa `users.syncTimezone` y se queda (S09)
 - [x] Sesiones cerradas con estado incoherente con sus totales: `repairEstadoSesiones` lanzada por el usuario (10 corregidas, revalidado a 0; el validador queda en las 17 aceptadas) y retirada (S09)
 - [x] `repairSessionsIntegrity:validate`: las 17 sesiones cuyos esperados difieren del cálculo actual porque los planes cambiaron después de entrenar se aceptan como historia tal cual (excepción conocida del validador) — usuario 2026-12-14 (S09)
-- [ ] Migraciones que se quedan con trabajo: `purgeOrphanConversations:run` (dry-run por defecto) y `dropStaleClinicBilling` (4 clínicas de pruebas); borrarlas cuando salgan a 0 (S09)
+- [x] `purgeOrphanConversations` en dry-run: 0/262 huérfanas; retirada (S09)
+- [ ] Migraciones que se quedan con trabajo: `dropStaleClinicBilling` (4 clínicas de pruebas); borrarla cuando salga a 0 (S09)
 
 ## Reglas de actualización de este INDEX
 
