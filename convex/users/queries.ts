@@ -9,8 +9,8 @@ import {
 import {
   assertCanAccessClinic,
   assertCanAccessPaciente,
-  getUserClinicIds,
 } from "../_helpers/authorization";
+import { getManagedClinicIds } from "../_helpers/patientAccess";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -191,7 +191,9 @@ export const listPatientsByClinic = query({
       return { results: [], total: 0 };
     }
 
-    const userClinicIds = new Set(await getUserClinicIds(ctx, user._id));
+    // Solo clínicas donde quien llama gestiona: un paciente no lista a los
+    // demás pacientes de su clínica (S06, plan `seguridad`).
+    const userClinicIds = new Set(await getManagedClinicIds(ctx, user._id));
     for (const cid of resolvedIds) {
       if (!userClinicIds.has(cid)) {
         throw new Error("No tienes acceso a esta clínica");

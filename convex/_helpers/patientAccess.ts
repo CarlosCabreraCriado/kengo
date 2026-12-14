@@ -37,13 +37,50 @@ export async function resolveAndAssertPacienteId(
 }
 
 /**
- * Resuelve `pacienteId` y opcionalmente `clinicId`, validando ambos accesos.
- * Patrón estándar para queries del modo paciente que aceptan aislamiento por
- * clínica activa:
- *   - Sin `clinicId`: equivale a `resolveAndAssertPacienteId` (compat legacy).
- *   - Con `clinicId`: además del acceso al paciente, exige que (a) el caller
- *     pueda acceder a la clínica y (b) el paciente sea miembro con puesto
- *     `paciente` en esa clínica. Devuelve los ids tipados.
+ * `true` si un documento con `clinicId` puede devolverse a quien llama según
+ * `clinicIdsPermitidas` (ver `resolveAndAssertPacienteAndClinic`). `null`
+ * significa sin filtro. Los documentos sin `clinicId` (legado) no entran
+ * cuando hay filtro; quien los quiera admitir lo decide en su query.
+ */
+export function clinicaPermitida(
+  clinicId: Id<"clinics"> | undefined,
+  permitidas: Id<"clinics">[] | null,
+): boolean {
+  if (permitidas === null) return true;
+  return clinicId !== undefined && permitidas.includes(clinicId);
+}
+
+/**
+ * Planes del paciente que puede ver quien llama, para pasarlos como
+ * `planesPaciente` a los helpers de esperados. `undefined` si no hay filtro
+ * (el helper los carga). Los planes legados sin `clinicId` entran, como en
+ * `seleccionarPlanesQueCuentan`.
+ */
+export async function loadPlanesPermitidos(
+  ctx: AnyCtx,
+  pacienteId: Id<"users">,
+  permitidas: Id<"clinics">[] | null,
+): Promise<Doc<"plans">[] | undefined> {
+  if (permitidas === null) return undefined;
+  const planes = await ctx.db
+    .query("plans")
+    .withIndex("by_pacienteId", (q) => q.eq("pacienteId", pacienteId))
+    .collect();
+  return planes.filter(
+    (p) => p.clinicId === undefined || permitidas.includes(p.clinicId),
+  );
+}
+
+/**
+ * Resuelve `pacienteId` y `clinicId`, validando ambos accesos, y devuelve las
+ * clínicas cuyos datos puede ver quien llama (`clinicIdsPermitidas`):
+ *   - Con `clinicId`: exige que el caller pueda acceder a la clínica y que el
+ *     paciente sea paciente en ella → `[clinicId]`.
+ *   - Sin `clinicId`, el propio paciente → `null` (ve todo lo suyo).
+ *   - Sin `clinicId`, un fisio → las clínicas que comparte con el paciente
+ *     (`getSharedClinicIdsForPaciente`). Si es una sola, se devuelve también
+ *     como `clinicId` para que la query use su camino indexado (S06, plan
+ *     `seguridad`: aislamiento estricto aunque el cliente omita la clínica).
  */
 export async function resolveAndAssertPacienteAndClinic(
   ctx: AnyCtx,
@@ -53,6 +90,7 @@ export async function resolveAndAssertPacienteAndClinic(
 ): Promise<{
   pacienteId: Id<"users">;
   clinicId: Id<"clinics"> | undefined;
+  clinicIdsPermitidas: Id<"clinics">[] | null;
 }> {
   const targetPaciente = await resolveAndAssertPacienteId(
     ctx,
@@ -60,7 +98,23 @@ export async function resolveAndAssertPacienteAndClinic(
     userId,
   );
   if (!clinicId) {
-    return { pacienteId: targetPaciente, clinicId: undefined };
+    if (targetPaciente === userId) {
+      return {
+        pacienteId: targetPaciente,
+        clinicId: undefined,
+        clinicIdsPermitidas: null,
+      };
+    }
+    const compartidas = await getSharedClinicIdsForPaciente(
+      ctx,
+      userId,
+      targetPaciente,
+    );
+    return {
+      pacienteId: targetPaciente,
+      clinicId: compartidas.length === 1 ? compartidas[0] : undefined,
+      clinicIdsPermitidas: compartidas,
+    };
   }
   const targetClinic = clinicId as Id<"clinics">;
   await assertCanAccessClinic(ctx, userId, targetClinic);
@@ -73,7 +127,11 @@ export async function resolveAndAssertPacienteAndClinic(
   if (!membershipEsPaciente(pacienteEnClinica)) {
     throw new Error("El paciente no pertenece a esta clínica");
   }
-  return { pacienteId: targetPaciente, clinicId: targetClinic };
+  return {
+    pacienteId: targetPaciente,
+    clinicId: targetClinic,
+    clinicIdsPermitidas: [targetClinic],
+  };
 }
 
 /**

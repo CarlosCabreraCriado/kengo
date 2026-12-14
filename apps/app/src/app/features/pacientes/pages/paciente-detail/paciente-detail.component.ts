@@ -796,7 +796,15 @@ export class PacienteDetailComponent implements OnInit, OnDestroy {
 
     const records = (await this.convex.query(
       api.executions.queries.listByPacienteInRange,
-      { pacienteId, desde, hasta, soloCompletados: true },
+      {
+        pacienteId,
+        desde,
+        hasta,
+        soloCompletados: true,
+        ...(this.clinicaActiva.selectedClinicaId()
+          ? { clinicId: this.clinicaActiva.selectedClinicaId() as never }
+          : {}),
+      },
     )) as ConvexExecutionRecord[];
 
     return (records ?? []).map((r) => ({

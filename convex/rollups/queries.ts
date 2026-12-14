@@ -2,7 +2,11 @@ import { v } from "convex/values";
 import { query, QueryCtx } from "../_generated/server";
 import { Doc, Id } from "../_generated/dataModel";
 import { getAuthenticatedUser } from "../_helpers/permissions";
-import { resolveAndAssertPacienteAndClinic } from "../_helpers/patientAccess";
+import {
+  clinicaPermitida,
+  loadPlanesPermitidos,
+  resolveAndAssertPacienteAndClinic,
+} from "../_helpers/patientAccess";
 import {
   getActivePlansForPatientOnDate,
   getExpectedExercisesForPatientOnDate,
@@ -49,7 +53,11 @@ export const getDailyByPaciente = query({
   },
   handler: async (ctx, args) => {
     const user = await getAuthenticatedUser(ctx);
-    const { pacienteId: targetUserId, clinicId: targetClinicId } =
+    const {
+      pacienteId: targetUserId,
+      clinicId: targetClinicId,
+      clinicIdsPermitidas: permitidas,
+    } =
       await resolveAndAssertPacienteAndClinic(
         ctx,
         args.pacienteId,
@@ -68,15 +76,17 @@ export const getDailyByPaciente = query({
               .lte("fecha", args.hasta),
           )
           .collect()
-      : await ctx.db
-          .query("dailyPatientRollup")
-          .withIndex("by_pacienteId_fecha", (q) =>
-            q
-              .eq("pacienteId", targetUserId)
-              .gte("fecha", args.desde)
-              .lte("fecha", args.hasta),
-          )
-          .collect();
+      : (
+          await ctx.db
+            .query("dailyPatientRollup")
+            .withIndex("by_pacienteId_fecha", (q) =>
+              q
+                .eq("pacienteId", targetUserId)
+                .gte("fecha", args.desde)
+                .lte("fecha", args.hasta),
+            )
+            .collect()
+        ).filter((d) => clinicaPermitida(d.clinicId, permitidas));
 
     const virtuales = await buildVirtualDailiesForGaps(
       ctx,
@@ -85,6 +95,7 @@ export const getDailyByPaciente = query({
       args.desde,
       args.hasta,
       persisted,
+      await loadPlanesPermitidos(ctx, targetUserId, permitidas),
     );
     if (virtuales.length === 0) return persisted;
 
@@ -109,6 +120,7 @@ async function buildVirtualDailiesForGaps(
   desde: string,
   hasta: string,
   persisted: Doc<"dailyPatientRollup">[],
+  planesPermitidos?: Doc<"plans">[],
 ): Promise<VirtualDailyRollup[]> {
   const ayer = addDaysToYMD(await getPatientToday(ctx, pacienteId), -1);
   const hastaPasado = hasta < ayer ? hasta : ayer;
@@ -130,7 +142,8 @@ async function buildVirtualDailiesForGaps(
   const ahora = Date.now();
   const out: VirtualDailyRollup[] = [];
   // Se leen una vez: el bucle evalúa hasta `MAX_VIRTUAL_DAYS` días.
-  const planesPaciente = await loadPlanesPaciente(ctx, pacienteId);
+  const planesPaciente =
+    planesPermitidos ?? (await loadPlanesPaciente(ctx, pacienteId));
   for (const fecha of huecos) {
     const planes = (
       await getActivePlansForPatientOnDate(
@@ -186,7 +199,11 @@ export const getWeeklyByPaciente = query({
   },
   handler: async (ctx, args) => {
     const user = await getAuthenticatedUser(ctx);
-    const { pacienteId: targetUserId, clinicId: targetClinicId } =
+    const {
+      pacienteId: targetUserId,
+      clinicId: targetClinicId,
+      clinicIdsPermitidas: permitidas,
+    } =
       await resolveAndAssertPacienteAndClinic(
         ctx,
         args.pacienteId,
@@ -207,7 +224,7 @@ export const getWeeklyByPaciente = query({
         .collect();
     }
 
-    return await ctx.db
+    const semanas = await ctx.db
       .query("weeklyPatientRollup")
       .withIndex("by_pacienteId_anioSemana", (q) =>
         q
@@ -216,6 +233,7 @@ export const getWeeklyByPaciente = query({
           .lte("anioSemana", args.hastaAnioSemana),
       )
       .collect();
+    return semanas.filter((r) => clinicaPermitida(r.clinicId, permitidas));
   },
 });
 
@@ -234,7 +252,11 @@ export const getMonthlyByPaciente = query({
   },
   handler: async (ctx, args) => {
     const user = await getAuthenticatedUser(ctx);
-    const { pacienteId: targetUserId, clinicId: targetClinicId } =
+    const {
+      pacienteId: targetUserId,
+      clinicId: targetClinicId,
+      clinicIdsPermitidas: permitidas,
+    } =
       await resolveAndAssertPacienteAndClinic(
         ctx,
         args.pacienteId,
@@ -255,7 +277,7 @@ export const getMonthlyByPaciente = query({
         .collect();
     }
 
-    return await ctx.db
+    const meses = await ctx.db
       .query("monthlyPatientRollup")
       .withIndex("by_pacienteId_anioMes", (q) =>
         q
@@ -264,5 +286,6 @@ export const getMonthlyByPaciente = query({
           .lte("anioMes", args.hastaAnioMes),
       )
       .collect();
+    return meses.filter((r) => clinicaPermitida(r.clinicId, permitidas));
   },
 });

@@ -6,7 +6,11 @@ import {
   getAuthenticatedUser,
   tieneGestion,
 } from "../_helpers/permissions";
-import { resolveAndAssertPacienteAndClinic } from "../_helpers/patientAccess";
+import {
+  clinicaPermitida,
+  loadPlanesPermitidos,
+  resolveAndAssertPacienteAndClinic,
+} from "../_helpers/patientAccess";
 import { assertCanAccessPlan } from "../_helpers/authorization";
 import { batchGetMap } from "../_helpers/batchGet";
 import { getDateOffsetInTz, getDiaSemana } from "../_helpers/datetime";
@@ -276,7 +280,7 @@ export const listByPaciente = query({
   },
   handler: async (ctx, args) => {
     const user = await getAuthenticatedUser(ctx);
-    const { pacienteId: targetId, clinicId: targetClinicId } =
+    const { pacienteId: targetId, clinicIdsPermitidas: permitidas } =
       await resolveAndAssertPacienteAndClinic(
         ctx,
         args.pacienteId,
@@ -301,9 +305,7 @@ export const listByPaciente = query({
         (p) => p.estado !== "cancelado" && p.estado !== "modificado",
       );
     }
-    if (targetClinicId) {
-      plans = plans.filter((p) => p.clinicId === targetClinicId);
-    }
+    plans = plans.filter((p) => clinicaPermitida(p.clinicId, permitidas));
     return await attachUserNames(ctx, plans);
   },
 });
@@ -328,7 +330,7 @@ export const getActiveForPatientToday = query({
   },
   handler: async (ctx, args) => {
     const user = await getAuthenticatedUser(ctx);
-    const { pacienteId: targetId, clinicId: targetClinicId } =
+    const { pacienteId: targetId, clinicIdsPermitidas: permitidas } =
       await resolveAndAssertPacienteAndClinic(
         ctx,
         args.pacienteId,
@@ -349,8 +351,7 @@ export const getActiveForPatientToday = query({
     const filtered = activePlans.filter((p) => {
       if (p.fechaInicio && p.fechaInicio > today) return false;
       if (p.fechaFin && p.fechaFin < today) return false;
-      if (targetClinicId && p.clinicId !== targetClinicId) return false;
-      return true;
+      return clinicaPermitida(p.clinicId, permitidas);
     });
 
     return await enrichPlans(ctx, filtered);
@@ -366,7 +367,7 @@ export const getActiveAndFuture = query({
   },
   handler: async (ctx, args) => {
     const user = await getAuthenticatedUser(ctx);
-    const { pacienteId: targetId, clinicId: targetClinicId } =
+    const { pacienteId: targetId, clinicIdsPermitidas: permitidas } =
       await resolveAndAssertPacienteAndClinic(
         ctx,
         args.pacienteId,
@@ -384,8 +385,7 @@ export const getActiveAndFuture = query({
 
     const filtered = activePlans.filter((p) => {
       if (p.fechaFin && p.fechaFin < today) return false;
-      if (targetClinicId && p.clinicId !== targetClinicId) return false;
-      return true;
+      return clinicaPermitida(p.clinicId, permitidas);
     });
 
     return await enrichPlans(ctx, filtered);
@@ -415,7 +415,11 @@ export const getNextSessionForPatient = query({
   },
   handler: async (ctx, args) => {
     const user = await getAuthenticatedUser(ctx);
-    const { pacienteId: targetId, clinicId: targetClinicId } =
+    const {
+      pacienteId: targetId,
+      clinicId: targetClinicId,
+      clinicIdsPermitidas: permitidas,
+    } =
       await resolveAndAssertPacienteAndClinic(
         ctx,
         args.pacienteId,
@@ -425,7 +429,9 @@ export const getNextSessionForPatient = query({
     const lookahead = args.maxDaysLookahead ?? 30;
     const tz = await getPatientTz(ctx, targetId);
     // Se leen una vez: el bucle evalúa hasta `lookahead` días.
-    const planesPaciente = await loadPlanesPaciente(ctx, targetId);
+    const planesPaciente =
+      (await loadPlanesPermitidos(ctx, targetId, permitidas)) ??
+      (await loadPlanesPaciente(ctx, targetId));
 
     for (let offset = 1; offset <= lookahead; offset++) {
       const fecha = getDateOffsetInTz(tz, offset);

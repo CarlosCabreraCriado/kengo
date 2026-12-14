@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { query } from "../_generated/server";
-import { getAuthenticatedUser } from "../_helpers/permissions";
+import { getAuthenticatedUser, tieneGestion } from "../_helpers/permissions";
 import { assertCanAccessClinic } from "../_helpers/authorization";
 import { batchGet, batchGetMap } from "../_helpers/batchGet";
 
@@ -47,6 +47,12 @@ export const myClinicsList = query({
   },
 });
 
+/**
+ * Miembros de una clínica. Con puesto de gestión, el documento completo de
+ * cada miembro. Sin él (paciente), solo el staff y sus datos de contacto
+ * profesional (D13, plan `seguridad`): nunca otros pacientes ni DNI,
+ * dirección, fecha de nacimiento o `externalId`.
+ */
 export const getMembers = query({
   args: { clinicId: v.id("clinics") },
   handler: async (ctx, args) => {
@@ -60,20 +66,36 @@ export const getMembers = query({
       .query("clinicMemberships")
       .withIndex("by_clinicId", (q) => q.eq("clinicId", args.clinicId))
       .collect();
+    const gestiona = memberships.some(
+      (m) => m.userId === user._id && tieneGestion(m.puesto),
+    );
+    const visibles = gestiona
+      ? memberships
+      : memberships.filter((m) => tieneGestion(m.puesto));
 
     const users = await batchGet(
       ctx,
-      memberships.map((m) => m.userId),
+      visibles.map((m) => m.userId),
     );
 
-    return memberships
+    return visibles
       .map((m, i) => {
-        const user = users[i];
-        if (!user) return null;
+        const u = users[i];
+        if (!u) return null;
+        const isOwner = ownerUserId !== undefined && u._id === ownerUserId;
+        if (gestiona) return { ...u, puesto: m.puesto, isOwner };
         return {
-          ...user,
+          _id: u._id,
+          _creationTime: u._creationTime,
+          firstName: u.firstName,
+          lastName: u.lastName,
+          avatar: u.avatar,
+          email: u.email,
+          emailVerified: u.emailVerified,
+          telefono: u.telefono,
+          numeroColegiado: u.numeroColegiado,
           puesto: m.puesto,
-          isOwner: ownerUserId !== undefined && user._id === ownerUserId,
+          isOwner,
         };
       })
       .filter((m): m is NonNullable<typeof m> => m !== null);

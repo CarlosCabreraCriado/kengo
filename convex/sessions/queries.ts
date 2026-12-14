@@ -2,7 +2,11 @@ import { v } from "convex/values";
 import { query } from "../_generated/server";
 import { Doc, Id } from "../_generated/dataModel";
 import { getAuthenticatedUser } from "../_helpers/permissions";
-import { resolveAndAssertPacienteAndClinic } from "../_helpers/patientAccess";
+import {
+  clinicaPermitida,
+  loadPlanesPermitidos,
+  resolveAndAssertPacienteAndClinic,
+} from "../_helpers/patientAccess";
 import { assertCanAccessSession } from "../_helpers/authorization";
 import { batchGetMap } from "../_helpers/batchGet";
 import {
@@ -31,7 +35,7 @@ export const listByPaciente = query({
   },
   handler: async (ctx, args) => {
     const user = await getAuthenticatedUser(ctx);
-    const { pacienteId: targetId, clinicId: targetClinicId } =
+    const { pacienteId: targetId, clinicIdsPermitidas: permitidas } =
       await resolveAndAssertPacienteAndClinic(
         ctx,
         args.pacienteId,
@@ -44,9 +48,7 @@ export const listByPaciente = query({
       .withIndex("by_pacienteId", (q) => q.eq("pacienteId", targetId))
       .collect();
 
-    return targetClinicId
-      ? sessions.filter((s) => s.clinicId === targetClinicId)
-      : sessions;
+    return sessions.filter((s) => clinicaPermitida(s.clinicId, permitidas));
   },
 });
 
@@ -63,7 +65,7 @@ export const listRecentByPaciente = query({
   },
   handler: async (ctx, args) => {
     const user = await getAuthenticatedUser(ctx);
-    const { pacienteId: targetUserId, clinicId: targetClinicId } =
+    const { pacienteId: targetUserId, clinicIdsPermitidas: permitidas } =
       await resolveAndAssertPacienteAndClinic(
         ctx,
         args.pacienteId,
@@ -75,7 +77,7 @@ export const listRecentByPaciente = query({
     // Cuando filtramos por clínica, sobre-leemos para tener margen tras el
     // filtro en memoria (el índice no incluye `clinicId`). Para pacientes con
     // planes mayoritariamente en una sola clínica el coste es despreciable.
-    const fetchSize = targetClinicId ? Math.max(limit * 5, 25) : limit;
+    const fetchSize = permitidas ? Math.max(limit * 5, 25) : limit;
     const rawSessions = await ctx.db
       .query("sessions")
       .withIndex("by_pacienteId_fecha", (q) =>
@@ -83,8 +85,10 @@ export const listRecentByPaciente = query({
       )
       .order("desc")
       .take(fetchSize);
-    const sessions = targetClinicId
-      ? rawSessions.filter((s) => s.clinicId === targetClinicId).slice(0, limit)
+    const sessions = permitidas
+      ? rawSessions
+          .filter((s) => clinicaPermitida(s.clinicId, permitidas))
+          .slice(0, limit)
       : rawSessions;
 
     const planIds = sessions
@@ -137,7 +141,7 @@ export const getLastActivityByPaciente = query({
   },
   handler: async (ctx, args) => {
     const user = await getAuthenticatedUser(ctx);
-    const { pacienteId: targetUserId, clinicId: targetClinicId } =
+    const { pacienteId: targetUserId, clinicIdsPermitidas: permitidas } =
       await resolveAndAssertPacienteAndClinic(
         ctx,
         args.pacienteId,
@@ -154,7 +158,7 @@ export const getLastActivityByPaciente = query({
       )
       .order("desc")) {
       if (++leidas > LAST_ACTIVITY_MAX_READS) break;
-      if (targetClinicId && s.clinicId !== targetClinicId) continue;
+      if (!clinicaPermitida(s.clinicId, permitidas)) continue;
       if (s.esSintetica) continue;
       if ((s.totalCompletados ?? 0) <= 0) continue;
       return {
@@ -184,7 +188,11 @@ export const getByPacienteAndDateWithExecutions = query({
   },
   handler: async (ctx, args) => {
     const user = await getAuthenticatedUser(ctx);
-    const { pacienteId: targetUserId, clinicId: targetClinicId } =
+    const {
+      pacienteId: targetUserId,
+      clinicId: targetClinicId,
+      clinicIdsPermitidas: permitidas,
+    } =
       await resolveAndAssertPacienteAndClinic(
         ctx,
         args.pacienteId,
@@ -198,9 +206,9 @@ export const getByPacienteAndDateWithExecutions = query({
         q.eq("pacienteId", targetUserId).eq("fecha", args.fecha),
       )
       .collect();
-    const sessions = targetClinicId
-      ? rawSessions.filter((s) => s.clinicId === targetClinicId)
-      : rawSessions;
+    const sessions = rawSessions.filter((s) =>
+      clinicaPermitida(s.clinicId, permitidas),
+    );
 
     const allExecutions = await Promise.all(
       sessions.map((s) =>
@@ -236,6 +244,7 @@ export const getByPacienteAndDateWithExecutions = query({
       args.fecha,
       getDiaSemana(args.fecha),
       targetClinicId ?? undefined,
+      await loadPlanesPermitidos(ctx, targetUserId, permitidas),
     );
     const expectedPlanExerciseIds = new Set(
       expectedHoy.map((e) => e.planExerciseId),
@@ -336,7 +345,11 @@ export const getDayDetailByPaciente = query({
   },
   handler: async (ctx, args) => {
     const user = await getAuthenticatedUser(ctx);
-    const { pacienteId: targetUserId, clinicId: targetClinicId } =
+    const {
+      pacienteId: targetUserId,
+      clinicId: targetClinicId,
+      clinicIdsPermitidas: permitidas,
+    } =
       await resolveAndAssertPacienteAndClinic(
         ctx,
         args.pacienteId,
@@ -347,6 +360,11 @@ export const getDayDetailByPaciente = query({
     const fecha = args.fecha;
     const diaSemana = getDiaSemana(fecha);
     const clinicId = targetClinicId ?? undefined;
+    const planesPermitidos = await loadPlanesPermitidos(
+      ctx,
+      targetUserId,
+      permitidas,
+    );
 
     // 1. Planes vigentes ese día (sin versiones supersedidas).
     const planes = await getActivePlansForPatientOnDate(
@@ -354,6 +372,7 @@ export const getDayDetailByPaciente = query({
       targetUserId,
       fecha,
       clinicId,
+      planesPermitidos,
     );
 
     // 2. Esperados por plan (idéntico al rollup), enriquecidos con el plan
@@ -365,6 +384,7 @@ export const getDayDetailByPaciente = query({
       fecha,
       diaSemana,
       clinicId,
+      planesPermitidos,
     );
     const expected: ExpectedSlot[] = [];
     for (const it of expectedItems) {
@@ -395,9 +415,9 @@ export const getDayDetailByPaciente = query({
         q.eq("pacienteId", targetUserId).eq("fecha", fecha),
       )
       .collect();
-    const executions = targetClinicId
-      ? allExecs.filter((e) => e.clinicId === targetClinicId)
-      : allExecs;
+    const executions = allExecs.filter((e) =>
+      clinicaPermitida(e.clinicId, permitidas),
+    );
 
     // 5. Conteo canónico por IDENTIDAD (mismo helper que sesión y rollup):
     //    `totalCompletados` = esperados matcheados (dedup, con fallback

@@ -1,10 +1,11 @@
 import { v } from "convex/values";
 import { paginationOptsValidator } from "convex/server";
 import { query } from "../_generated/server";
+import { Id } from "../_generated/dataModel";
 import { getAuthenticatedUser } from "../_helpers/permissions";
 import {
+  clinicaPermitida,
   resolveAndAssertPacienteAndClinic,
-  resolveAndAssertPacienteId,
 } from "../_helpers/patientAccess";
 import { getPatientToday } from "../_helpers/patientTz";
 
@@ -13,7 +14,8 @@ import { getPatientToday } from "../_helpers/patientTz";
  * Sustituye al equivalente legacy `records.queries.listByPacienteAndDate`.
  *
  * Aislamiento por clínica: si se pasa `clinicId`, sólo devuelve ejecuciones de
- * esa clínica. Sin `clinicId` mantiene el comportamiento legado (agregado).
+ * esa clínica. Sin `clinicId`, el paciente ve todas las suyas y un fisio solo
+ * las de las clínicas que comparte con él.
  */
 export const listByPacienteAndDate = query({
   args: {
@@ -23,7 +25,7 @@ export const listByPacienteAndDate = query({
   },
   handler: async (ctx, args) => {
     const user = await getAuthenticatedUser(ctx);
-    const { pacienteId: targetUserId, clinicId: targetClinicId } =
+    const { pacienteId: targetUserId, clinicIdsPermitidas: permitidas } =
       await resolveAndAssertPacienteAndClinic(
         ctx,
         args.pacienteId,
@@ -38,8 +40,7 @@ export const listByPacienteAndDate = query({
       )
       .collect();
 
-    if (!targetClinicId) return executions;
-    return executions.filter((e) => e.clinicId === targetClinicId);
+    return executions.filter((e) => clinicaPermitida(e.clinicId, permitidas));
   },
 });
 
@@ -52,6 +53,7 @@ export const listByPacienteAndDate = query({
 export const listByPacienteInRange = query({
   args: {
     pacienteId: v.optional(v.string()),
+    clinicId: v.optional(v.id("clinics")),
     desde: v.string(),
     hasta: v.optional(v.string()),
     soloCompletados: v.optional(v.boolean()),
@@ -59,11 +61,16 @@ export const listByPacienteInRange = query({
   },
   handler: async (ctx, args) => {
     const user = await getAuthenticatedUser(ctx);
-    const targetUserId = await resolveAndAssertPacienteId(
-      ctx,
-      args.pacienteId,
-      user._id,
-    );
+    const { pacienteId: targetUserId, clinicIdsPermitidas: permitidas } =
+      await resolveAndAssertPacienteAndClinic(
+        ctx,
+        args.pacienteId,
+        args.clinicId,
+        user._id,
+      );
+    const visible = (e: { clinicId?: Id<"clinics">; completado: boolean }) =>
+      clinicaPermitida(e.clinicId, permitidas) &&
+      (!args.soloCompletados || e.completado);
     const hasta = args.hasta ?? (await getPatientToday(ctx, targetUserId));
 
     if (args.paginationOpts) {
@@ -76,8 +83,8 @@ export const listByPacienteInRange = query({
             .lte("fecha", hasta),
         )
         .paginate(args.paginationOpts);
-      if (args.soloCompletados) {
-        return { ...result, page: result.page.filter((r) => r.completado) };
+      if (permitidas || args.soloCompletados) {
+        return { ...result, page: result.page.filter(visible) };
       }
       return result;
     }
@@ -92,9 +99,7 @@ export const listByPacienteInRange = query({
       )
       .collect();
 
-    return args.soloCompletados
-      ? records.filter((r) => r.completado)
-      : records;
+    return records.filter(visible);
   },
 });
 
@@ -115,7 +120,7 @@ export const listByPacienteAndDateExpanded = query({
   },
   handler: async (ctx, args) => {
     const user = await getAuthenticatedUser(ctx);
-    const { pacienteId: targetUserId, clinicId: targetClinicId } =
+    const { pacienteId: targetUserId, clinicIdsPermitidas: permitidas } =
       await resolveAndAssertPacienteAndClinic(
         ctx,
         args.pacienteId,
@@ -130,9 +135,9 @@ export const listByPacienteAndDateExpanded = query({
       )
       .collect();
 
-    const byClinic = targetClinicId
-      ? executions.filter((e) => e.clinicId === targetClinicId)
-      : executions;
+    const byClinic = executions.filter((e) =>
+      clinicaPermitida(e.clinicId, permitidas),
+    );
     const filtered = args.soloCompletados
       ? byClinic.filter((e) => e.completado)
       : byClinic;
