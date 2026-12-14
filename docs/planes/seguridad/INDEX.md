@@ -91,7 +91,7 @@ reescribe una resuelta: se supera con otra.
 | S04 | [Altas, códigos de fisio y PDF](sesiones/S04-altas-y-pdf.md)                   | S01, S03   | ✅ Completada · 2026-12-14 | D12 sin caducidad (elección del usuario); la rama de alta con contraseña de `createPatient` era inalcanzable y se eliminó; el email de los códigos se valida antes que la suscripción |
 | S05 | [Escalada de privilegios y email](sesiones/S05-escalada-y-email.md)            | S01        | ✅ Completada · 2026-12-14 | `getById` añade `esEquipo` y el cliente deriva `pendienteActivacion` de `externalId` para decidir qué se edita; `updatePatient` usa `mutationWithTriggers` porque la cascada cierra planes |
 | S06 | [Aislamiento de datos](sesiones/S06-aislamiento-datos.md)                      | S01        | ✅ Completada · 2026-12-14 | `users.getById` sin cambio: ya lanzaba si quien llama no es el usuario ni lo gestiona; `getFisioResponsable` también se cierra (un paciente solo pide el suyo); con una sola clínica compartida el helper la devuelve como `clinicId` |
-| S07 | [Cierre del plan](sesiones/S07-cierre.md)                                      | S01–S06    | ⬜ Pendiente |       |
+| S07 | [Cierre del plan](sesiones/S07-cierre.md)                                      | S01–S06    | ✅ Completada · 2026-12-14 |       |
 
 Estados: `⬜ Pendiente` · `🔄 En curso · YYYY-MM-DD` (se marca AL EMPEZAR, por si la sesión se interrumpe) ·
 `✅ Completada · YYYY-MM-DD` · `⬜ Sin fecha` (aplazada fuera de la ruta crítica).
@@ -104,18 +104,7 @@ clínica (suplantar al propietario, hacerse admin), el email sin verificar y las
 
 ## ⏳ Pendiente del usuario
 
-- [ ] Avisar a las clínicas de que, hasta actualizar la app, «establecer contraseña» y «cambiar contraseña» solo funcionan en la web, y de que los QR de acceso con más de 30 días o 10 usos hay que regenerarlos (S02, S03)
-- [x] QA: `convex-set-password` sin token devuelve 401 y el preflight admite `Authorization`; `accessCodes.listByClinic`, `accessTokens.listByUser` y `plans.listEnCursoPacientesInClinics` rechazan llamadas anónimas — verificado por Claude (curl contra producción) (S02)
-- [ ] QA: establecer contraseña tras un enlace mágico y cambiarla desde el perfil, en la web (S02)
-- [ ] QA: en la web, como fisio, la pantalla de códigos de la clínica, la lista de pacientes (filtro «Activos») y la ficha de un paciente con enlace activo siguen cargando; no se pudo hacer con Playwright porque leer las credenciales de `.env.e2e` fue denegado (S02)
-- [x] QA: un usuario staff no puede emitir, listar ni consumir enlace; un token antiguo de 31 días o con 10 usos sale `activo: false` y no se consume; `consume-access-token` sigue respondiendo en producción tras el deploy — verificado por Claude (convex-test + curl contra producción) (S03)
-- [ ] QA: en la web, como fisio, QR de un paciente desde la ficha, envío del enlace por email y alta de un paciente nuevo con su enlace; no se hizo porque escribe en producción (crea token y envía email) (S03)
-- [x] QA: alta directa con el email de un paciente pendiente rechazada sin duplicar `users`; activación por enlace mágico (`consume-access-token` + `/magic-link/verify`) y por recuperación con código revinculan la fila; código de fisio sin email y PDF desde otra clínica rechazados — verificado por Claude (convex-test); llamadas anónimas al PDF y a `accessCodes.create` rechazadas en producción — verificado por Claude (curl) (S04)
-- [ ] QA: activar en la app instalada un paciente nuevo por enlace mágico y otro por recuperación de contraseña; PDF de un plan por descarga y por email (llega al paciente aunque se escriba otra dirección); no se hizo porque escribe en producción (S04)
-- [x] QA: un fisio no puede darse admin ni crear membresías de staff, ni editar al propietario ni a sí mismo; reenviar el mismo email no falla; el email de una cuenta activa no cambia; email duplicado rechazado; corregir el de un pendiente actualiza `externalId` y el código nominal; `updateProfile` ignora el email; `assign` con paciente o responsable ajeno rechazado — verificado por Claude (convex-test); llamadas anónimas a `updatePatient`, `assign` y `updateProfile` rechazadas en producción — verificado por Claude (curl) (S05)
-- [ ] QA: en la web, como fisio, editar nombre y teléfono de un paciente activo (el email sale bloqueado) y corregir el email de uno pendiente; el perfil muestra el email no editable con la ayuda de soporte; la ficha de un miembro del equipo no ofrece «Editar paciente»; no se hizo con Playwright porque escribe en producción y las credenciales de `.env.e2e` no son accesibles (S05)
-- [x] QA: un paciente no recibe a otros pacientes en `getMembers` ni en `listPatientsByClinic`, y del staff solo el contacto profesional; un fisio de A sin `clinicId` no recibe planes, sesiones ni ejecuciones del paciente en B, y el paciente sin `clinicId` ve todo lo suyo; los tests fallan con el código anterior — verificado por Claude (convex-test); llamadas anónimas a `listByPacienteInRange` y `listPatientsByClinic` rechazadas en producción y el nuevo `clinicId` desplegado — verificado por Claude (curl) (S06)
-- [ ] QA: en la web y en la app instalada, como paciente, «mi clínica» con el detalle de un miembro del equipo y el chat; como fisio, la lista de pacientes y la ficha de un paciente compartido con otra clínica (plan, sesiones, calendario, actividad); no se hizo porque las credenciales de `.env.e2e` no son accesibles (S06)
+Nada pendiente: QA manual hecha y correcta y aviso a las clínicas enviado (2026-12-14); ver [`arquitectura.md`](arquitectura.md).
 
 ## Reglas de actualización de este INDEX
 

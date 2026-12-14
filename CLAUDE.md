@@ -44,7 +44,12 @@ For detailed information about the database structure (tables, columns, relation
 
 ## Code Quality Verification
 
-After making code changes, ALWAYS run `/verify` before committing to catch lint errors, type errors, and test failures early. Never commit code that introduces new lint warnings or type errors — fix them before committing.
+After making code changes, ALWAYS run `/verify` before committing to catch lint errors, type errors, and test failures early. Never commit code that introduces new lint warnings or type errors — fix them before committing. If you touched `convex/`, also run `npx tsc -p convex/tsconfig.json --noEmit` and `npm run test:convex`.
+
+## Seguridad y tests de backend
+
+Toda función pública de Convex que reciba un id valida el acceso con los `assertCanAccess*` de `convex/_helpers/authorization.ts` (o `resolveAndAssertPacienteAndClinic`) antes de leer, y cada regla de autorización tiene su test `convex-test` (`*.vitest.ts`, arnés `crearT`/`comoUsuario` en `convex/test.setup.ts`) que corre en `npm run test:convex` y en CI. Los enlaces mágicos son solo para pacientes puros (nunca staff) y caducan a los 30 días / 10 usos; `convex-set-password` exige sesión y toma el email de la identidad; una fila `pending-*` solo se revincula con permiso en `relinkGrants`. Las apps nativas instaladas no se actualizan: al endurecer una función se conserva su firma y su respuesta.
+Reference: docs/planes/seguridad/arquitectura.md
 
 ## Subdirectory Instructions
 

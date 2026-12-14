@@ -3,27 +3,28 @@
 Plan en **12 sesiones, en 3 bloques**, abierto el 2026-12-14 tras una auditoría de la app y grilling con el usuario.
 Objetivo: (I) hacer fiables el borrado de cuenta y los crons nocturnos, (II) corregir la pérdida de registros y los
 fallos de arranque del cliente, y (III) dejar la app lista para enviar a App Store (bundle `com.kengoapp.ios`,
-cuenta KENGO S.C.) y a Google Play. **Aparcado hasta que cierre `seguridad`.**
+cuenta KENGO S.C.) y a Google Play.
 **Este archivo es la ÚNICA memoria entre sesiones**. Se actualiza solo según las reglas del final.
 
 - Detalle de cada sesión: [`sesiones/`](sesiones/).
 - Para avanzar: `/planes:sesion prelanzamiento` (una sesión por invocación, en una conversación nueva).
 - Referencias vivas: `docs/HANDOFF_APPLE_CUENTA_ORGANIZACION.md`, `docs/SETUP_TESTFLIGHT.md`,
   `docs/PUBLICAR_ANDROID_GOOGLE_PLAY.md`, `docs/SETUP_PUSH_NOTIFICATIONS.md`, `docs/CUENTAS_REVISION_TIENDAS.md`,
-  `docs/planes/seguridad/arquitectura.md` (cuando exista). Planes hermanos:
+  `docs/planes/seguridad/arquitectura.md`. Planes hermanos:
   [`../seguridad/INDEX.md`](../seguridad/INDEX.md), [`../rendimiento/INDEX.md`](../rendimiento/INDEX.md).
 
 ## Contexto mínimo (fijo, no crece)
 
-- **Estado de partida** (HEAD `f85e908a`, 2026-12-14; lo actualiza el cierre de `seguridad`): versión 1.2.2
+- **Estado de partida** (HEAD `538dee6b`, 2026-12-14, tras cerrar `seguridad`): versión 1.2.2
   (build/versionCode 9) en `package.json`, environments, pbxproj y `build.gradle`. Cambios sin commit en
   `apps/app/ios/App/App.xcodeproj/project.pbxproj`, `Info.plist`, cinco docs de release, y `PrivacyInfo.xcprivacy`
   sin trackear: los commitea S09 como primer paso. El borrado de cuenta es la acción Node `deleteMyAccount`
   (`convex/users/deletionActions.ts`) que llama a una única `internalMutation` `collectAndDeleteConvex`
   (`convex/migrations/deleteUserByEmailMutation.ts`) y a `purgeUser` (Better-Auth y avatar en R2). El servidor fecha
   las ejecuciones con el instante de llegada (`derivePatientFecha` en `convex/executions/mutations.ts`). Sentry está
-  integrado con `SENTRY_DSN: ''` en los tres environments. Se da por hecho que `npm run test:convex` y el arnés de
-  tests existen (`seguridad` S01).
+  integrado con `SENTRY_DSN: ''` en los tres environments. `npm run test:convex` y el arnés `convex-test` existen
+  (`convex/test.setup.ts`, CI en `.github/workflows/tests.yml`); los enlaces mágicos solo son de pacientes puros
+  y caducan, y `convex-set-password` exige sesión (ver `seguridad/arquitectura.md`).
 - **Invariantes heredados**: reglas de multiclínica de `CLAUDE.md`; reglas de autorización de
   `docs/planes/seguridad/arquitectura.md`; ningún host de la ruta crítica tras el proxy de Cloudflare;
   `npx convex ...` desde la raíz y nunca `codegen`/`dev`; textos legales solo en `libs/shared/legal`; no eliminar
@@ -113,7 +114,7 @@ y deja de destruir historia clínica de otras clínicas. Se pierde: crons pagina
 
 ## ⏳ Pendiente del usuario
 
-- [ ] Cerrar el plan `seguridad` y ejecutar `/planes:multiplan reabrir prelanzamiento` → S01
+- [x] Cerrar el plan `seguridad` y ejecutar `/planes:multiplan reabrir prelanzamiento` → S01
 - [ ] Team ID de la cuenta de organización KENGO S.C. (Developer Portal → Membership) (S10) → S10
 - [ ] SHA-256 del certificado de firma de la app en Play Console → Integridad de la app → Firma de apps (S10) → S10
 - [ ] Dar de alta la app iOS `com.kengoapp.ios` en el proyecto Firebase `kengo-7e804`, descargar su `GoogleService-Info.plist` y subir la clave APNs `.p8` del team nuevo (S11) → S11
