@@ -76,9 +76,10 @@ cuenta KENGO S.C.) y a Google Play.
 | D6  | Registros enviados tarde               | ✅ Resuelta    | El cliente envía la hora real del ejercicio y el servidor la acepta si tiene menos de 48 horas — usuario 2026-12-14                              |
 | D7  | Versión mínima de iOS                  | ✅ Resuelta    | `IPHONEOS_DEPLOYMENT_TARGET` 16.0, alineado con `.browserslistrc` — usuario 2026-12-14                                                           |
 | D8  | Copia de seguridad en Android          | ✅ Resuelta    | `android:allowBackup="false"` — usuario 2026-12-14                                                                                               |
-| D9  | Versión de salida                      | ⬜ Por defecto | 1.2.3 (build y versionCode 10), porque el código cambia respecto a la 1.2.2 (9); se confirma en S11                                              |
-| D10 | Sentry en la web                       | ⬜ Por defecto | DSN también en `environment.prod.ts`, no solo en nativo (la política de privacidad ya nombra a Sentry); se confirma en S11                       |
+| D9  | Versión de salida                      | ✅ Resuelta    | 1.2.3 (build y versionCode 10), porque el código cambia respecto a la 1.2.2 (9) — usuario 2026-12-14                                             |
+| D10 | Sentry en la web                       | ✅ Superada    | La sustituye D12                                                                                                                                 |
 | D11 | Acceso durante un borrado en curso     | ✅ Resuelta | Mientras haya un `accountDeletions` abierto, `getAuthenticatedUser` rechaza al usuario y el email no puede volver a registrarse — usuario 2026-12-14 |
+| D12 | Sentry solo en nativo                  | ✅ Resuelta    | DSN solo en `environment.native.ts`: `initSentry()` no arranca en web y activarlo allí exige código nuevo; la web queda fuera de este plan — usuario 2026-12-14 |
 
 Estados: `✅ Resuelta` · `⬜ Abierta` · `⬜ Por defecto` (propuesta pendiente de confirmar en la sesión que la aplica)
 · `✅ Superada` (indicar «La sustituye Dn»). Toda resolución termina con quién y cuándo (`— usuario 2026-10-05`,
@@ -99,7 +100,7 @@ reescribe una resuelta: se supera con otra.
 | S08 | [Cliente: arranque sin red y sesión nativa](sesiones/S08-cliente-arranque-sesion.md)         | —          | ✅ Completada · 2026-12-14 | Timeout de `cargarMiUsuario` = overlay de reintento conservando usuario y caché, no vacía la sesión |
 | S09 | [Ajustes nativos de código](sesiones/S09-ajustes-nativos.md)                                 | —          | ✅ Completada · 2026-12-14 | `Package.swift` no se toca: la CLI deriva `.iOS(.v16)` del pbxproj en `cap sync`; diagnósticos de Sentry declarados sin vincular (`beforeSend` borra `event.user`) |
 | S10 | [Release: enlaces universales y documentación](sesiones/S10-release-enlaces-docs.md)         | S09        | ✅ Completada · 2026-12-14 | Notas de revisión con 3.1.3(b) solo en `CUENTAS_REVISION_TIENDAS.md` §3; `APP_STORE_CONNECT_COPY.md` §9.6 remite allí; `.well-known` en commit propio para desplegar antes |
-| S11 | [Release: firma, push, Sentry y build](sesiones/S11-release-build.md)                        | S01–S10    | ⬜ Pendiente |       |
+| S11 | [Release: firma, push, Sentry y build](sesiones/S11-release-build.md)                        | S01–S10    | ✅ Completada · 2026-12-14 | Versión 1.2.3 también en la raíz de `package-lock.json` |
 | S12 | [Cierre del plan](sesiones/S12-cierre.md)                                                    | S01–S11    | ⬜ Pendiente |       |
 
 Estados: `⬜ Pendiente` · `🔄 En curso · YYYY-MM-DD` (se marca AL EMPEZAR, por si la sesión se interrumpe) ·
@@ -152,6 +153,15 @@ y deja de destruir historia clínica de otras clínicas. Se pierde: crons pagina
 - [ ] QA: tras reinstalar en Android no se restaura la sesión (allowBackup=false) y el teclado sigue sin tapar los inputs (S09)
 - [x] QA: AASA (`56524JNTAP.com.kengoapp.ios` + `LTZK7CBKWL.com.kengoapp.app`) y `assetlinks.json` (huella de Play App Signing + subida) servidos en `kengoapp.com` con body JSON válido y `Content-Type: application/json`; la CDN de Apple ya sirve la AASA nueva — verificado por Claude (`curl -i`, `python3 -m json.tool`) (S10)
 - [ ] QA: con el build de TestFlight del team nuevo, el enlace mágico y la invitación abiertos desde el correo abren la app en iOS; en Android `adb shell pm get-app-links com.kengoapp.app` dice `verified` con el AAB de Play (S10)
+- [ ] Archive y subida a App Store Connect desde Xcode siguiendo `docs/CHECKLIST_ENVIO_STORES.md` §2 (team `56524JNTAP`, 1.2.3 (10)); si el código cambia antes, `npm run cap:sync` desde la raíz (S11)
+- [ ] `cd apps/app/android && ./gradlew bundleRelease` y subida del AAB 1.2.3 (10) a pruebas internas de Play (`docs/CHECKLIST_ENVIO_STORES.md` §3) (S11)
+- [x] QA: team `56524JNTAP` en Debug y Release, plist de Firebase con `BUNDLE_ID` `com.kengoapp.ios` (`plutil -lint` OK), 1.2.3 (10) en `package.json`, environments, pbxproj y `build.gradle`; ambos `cap:sync` sin errores con `SentryCapacitor` y `.iOS(.v16)` en `Package.swift`, `errorPath` en `capacitor.config.json` y la versión y el DSN en los bundles copiados — verificado por Claude (`grep`, `plutil`, `cap sync`) (S11)
+- [ ] QA: el Archive pasa sin avisos de firma y el build llega a «Ready to Test» en TestFlight; se instala en un iPhone (S11)
+- [ ] QA: el AAB se instala desde el enlace de prueba interna de Play (S11)
+- [ ] QA: push de chat y de plan nuevo llegan en iOS (app de Firebase nueva + APNs del team nuevo) y en Android (S11)
+- [ ] QA: el enlace mágico y la invitación desde el correo abren la app en iOS y en Android (S11)
+- [ ] QA: un error de prueba en el build nativo llega al proyecto `kengo-app` de Sentry con release `kengo-app@1.2.3` y sin datos del usuario (S11)
+- [ ] QA: borrar una cuenta de prueba desde el perfil en el build nativo (S11)
 
 ## Reglas de actualización de este INDEX
 

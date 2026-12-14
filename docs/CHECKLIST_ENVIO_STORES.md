@@ -17,8 +17,9 @@ orden y lo que no se puede saltar.
 Requiere del usuario, antes: app iOS `com.kengoapp.ios` en Firebase `kengo-7e804` con su
 `GoogleService-Info.plist`, clave APNs `.p8` del team nuevo subida a Firebase, y DSN de Sentry con DPA firmado.
 
-- `DEVELOPMENT_TEAM = 56524JNTAP` en el pbxproj, plist de Firebase nuevo, versión 1.2.3 (10) en `package.json`,
-  environments, pbxproj y `build.gradle`, DSN de Sentry.
+- [x] `DEVELOPMENT_TEAM = 56524JNTAP` en el pbxproj, plist de Firebase nuevo, versión 1.2.3 (10) en `package.json`,
+  environments, pbxproj y `build.gradle`, DSN de Sentry (solo nativo) — hecho en S11 (2026-12-14).
+- [x] `npm run cap:sync:ios` y `cap:sync:android` con el bundle 1.2.3 — hecho en S11; repetirlo si cambia el código.
 
 ## 2. iOS — Archive y subida
 
@@ -53,7 +54,7 @@ Guía: `docs/APP_STORE_CONNECT_COPY.md`.
 
 1. [ ] **App Privacy** (§2), coherente con `PrivacyInfo.xcprivacy` y con Sentry (diagnósticos sin vincular al
       usuario).
-2. [ ] Novedades de la versión (§8), con el número que fije S11.
+2. [ ] Novedades de la versión 1.2.3 (§8).
 3. [ ] **App Review Information**: *Sign-in required* con `review-fisio@kengoapp.com` y las **Notes** de
       `docs/CUENTAS_REVISION_TIENDAS.md` §3 (incluyen el argumento 3.1.3(b) de los importes visibles en nativo y la
       ruta del borrado de cuenta: Perfil → «Cuenta» → «Eliminar mi cuenta»). Contraseñas en el gestor.

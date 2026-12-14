@@ -2,7 +2,7 @@
 
 Guía operativa para llevar la app de Capacitor a TestFlight. El proyecto Xcode ya está generado, firmado en modo automático y configurado para Capacitor 8 con SPM; lo que queda es trabajo de cuenta Apple, App Store Connect y un par de retoques en `Info.plist` / entitlements.
 
-> Pre-requisito imprescindible: **cuenta de pago en Apple Developer Program** ($99/año) activa en el equipo de KENGO S.C. (Team ID `56524JNTAP`). Ojo: el `DEVELOPMENT_TEAM` del proyecto sigue siendo el personal `LTZK7CBKWL` hasta que S11 del plan `prelanzamiento` lo cambie. Sin esto, todo lo demás es inviable.
+> Pre-requisito imprescindible: **cuenta de pago en Apple Developer Program** ($99/año) activa en el equipo de KENGO S.C. (Team ID `56524JNTAP`). El `DEVELOPMENT_TEAM` del proyecto ya es `56524JNTAP` (S11 de `prelanzamiento`). Sin esto, todo lo demás es inviable.
 >
 > **Desde 2026-12 la app se publica desde la cuenta de organización de KENGO S.C.** (guideline 5.1.1(ix), ver `docs/HANDOFF_APPLE_CUENTA_ORGANIZACION.md`). El team personal antiguo (`LTZK7CBKWL`) y su bundle `com.kengoapp.app` quedan fuera de uso en iOS: ese bundle quedó atado a la cuenta personal al subir builds a TestFlight y no se puede liberar. Android sigue con `com.kengoapp.app`.
 
@@ -13,11 +13,11 @@ Guía operativa para llevar la app de Capacitor a TestFlight. El proyecto Xcode 
 | Elemento | Valor actual | Estado para TestFlight |
 |---|---|---|
 | Bundle ID | `com.kengoapp.ios` | ✅ listo |
-| Apple Developer Team | `56524JNTAP` (KENGO S.C.) | ⚠️ el pbxproj aún tiene `LTZK7CBKWL`: se cambia en S11 del plan `prelanzamiento` |
+| Apple Developer Team | `56524JNTAP` (KENGO S.C.) | ✅ fijado en el pbxproj (Debug y Release) |
 | Code Sign Style | `Automatic` | ✅ listo (Xcode gestiona certs y profiles) |
 | iOS Deployment Target | `16.0` | ✅ alineado con `.browserslistrc` |
-| `MARKETING_VERSION` | `1.2.2` | ⚠️ la salida será `1.2.3` (decisión D9 de `prelanzamiento`, se fija en S11) |
-| `CURRENT_PROJECT_VERSION` | `9` | ⚠️ la salida será `10` (D9); incrementarlo en cada subida |
+| `MARKETING_VERSION` | `1.2.3` | ✅ versión de salida (D9 de `prelanzamiento`) |
+| `CURRENT_PROJECT_VERSION` | `10` | ✅ incrementarlo en cada subida |
 | `aps-environment` (entitlements) | `production` | ✅ aplicado (ver §3.1) |
 | Push Notifications | AppDelegate cablea APNs ↔ Firebase | ✅ código listo. Falta APNs Auth Key + capability "Push Notifications" en Apple Developer |
 | `ITSAppUsesNonExemptEncryption` | `false` en `Info.plist` | ✅ aplicado (ver §3.2); evita el estado "Missing Compliance" |
@@ -26,7 +26,7 @@ Guía operativa para llevar la app de Capacitor a TestFlight. El proyecto Xcode 
 | Permisos en `Info.plist` | cámara + fotos (lectura/escritura) | ✅ con descripciones en español |
 | URL scheme | `kengo://` (retorno Stripe) | ✅ listo |
 | Associated Domains (entitlements) | `applinks:kengoapp.com`, `webcredentials:kengoapp.com` | ✅ AASA publicada con `56524JNTAP.com.kengoapp.ios` (2026-12-14) |
-| `GoogleService-Info.plist` | presente, pero con `BUNDLE_ID` `com.kengoapp.app` | ❌ hay que dar de alta `com.kengoapp.ios` en Firebase y sustituirlo (S11) |
+| `GoogleService-Info.plist` | `BUNDLE_ID` `com.kengoapp.ios` (Firebase `kengo-7e804`) | ✅ sustituido en S11 (2026-12-14) |
 | Servicio Web (Convex / Firebase / R2) en producción | activo según `environment.native.ts` | ✅ listo |
 
 **Lo único que toca el código** está en §3 (4 cambios pequeños). El resto es configuración fuera del repo: Apple Developer, App Store Connect, Firebase y Xcode Organizer.
@@ -250,7 +250,7 @@ En **Test Information** rellena:
 
 - [x] Apple Developer Program activo (cuenta `56524JNTAP`).
 - [ ] App ID `com.kengoapp.ios` creado con capabilities **Push Notifications** y **Associated Domains**.
-- [ ] APNs Auth Key generada y subida a Firebase Console (si push es part del MVP TestFlight).
+- [x] APNs Auth Key generada y subida a Firebase Console (si push es part del MVP TestFlight).
 - [ ] App registrada en App Store Connect (nombre: Kengo, bundle ID coincide).
 - [ ] App Privacy completado en App Store Connect.
 - [ ] Cambio §3.1 aplicado: `aps-environment = production`.

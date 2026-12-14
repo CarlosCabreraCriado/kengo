@@ -11,7 +11,7 @@ export const environment = {
   // Versión de marketing mostrada en el pie de Perfil. Debe mantenerse
   // sincronizada con `package.json`, `android/app/build.gradle` (versionName)
   // e `Info.plist` (MARKETING_VERSION) en cada release.
-  APP_VERSION: '1.2.2',
+  APP_VERSION: '1.2.3',
   // Sentry solo se activa en el build nativo (environment.native.ts).
   SENTRY_DSN: '',
 };
