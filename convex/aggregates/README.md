@@ -127,7 +127,7 @@ Antes de cambiar el query consumer de un aggregate, ejecutar un script
 |----|--------|
 | H1 (Fase 1) | Backfill + reescribir `getPatientMetrics` rama adherencia |
 | H3 (Fase 1) | Backfill + reescribir `getActividadDiariaClinica` |
-| ~~H5 (Fase 2)~~ | ✅ Hecho: `recomputePatient` lee adherencia/dolor de aggregates y escribe a `patientsByClinic{Adherencia,RiskScore}`. Re-namespacing de executions a `[pacienteId, clinicId]` y backfills en `migrations/backfillExecutionsByPaciente.ts` + `migrations/backfillPatientDirectAggregates.ts`. |
+| ~~H5 (Fase 2)~~ | ✅ Hecho: `recomputePatient` lee adherencia/dolor de aggregates y escribe a `patientsByClinic{Adherencia,RiskScore}`. Re-namespacing de executions a `[pacienteId, clinicId]` y backfills `backfillExecutionsByPaciente` + `backfillPatientDirectAggregates` (aplicados y retirados en el plan `rendimiento`, S09). |
 | H6 (Fase 2) | Reescribir `recomputeClinic` |
 | H4 (Fase 2) | Añadir trigger custom para `executionsByExercise` (join con `planExercises`) |
 | F7-close (Fase 2) | Eliminar `scheduler.runAfter` post-execution |

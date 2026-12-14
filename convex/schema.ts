@@ -128,7 +128,7 @@ export default defineSchema({
     //   - Las clínicas nuevas reciben `ownerUserId = createdBy` en `clinics.create`.
     //
     // Histórico: el campo fue introducido como opcional para permitir el
-    // backfill (`migrations/backfillClinicOwner`). Tras la migración y
+    // backfill (`backfillClinicOwner`, ya retirado). Tras la migración y
     // resolución manual de clínicas sin admins, se promovió a no-opcional.
     ownerUserId: v.id("users"),
   })
@@ -208,8 +208,8 @@ export default defineSchema({
     .index("by_userId_exerciseId", ["userId", "exerciseId"]),
 
   // === PLANES DE TRATAMIENTO ===
-  // `clinicId` es obligatorio tras el backfill (ver migrations/
-  // backfillPlanClinicId*.ts). Todo plan creado a partir de aquí pertenece
+  // `clinicId` es obligatorio tras el backfill (`backfillPlanClinicId*`, ya
+  // retirados). Todo plan creado a partir de aquí pertenece
   // estrictamente a una clínica; las queries y mutations validan acceso
   // contra esa clínica.
   plans: defineTable({
@@ -545,10 +545,9 @@ export default defineSchema({
   // Reglas:
   //   - `visibilidad === "privado"` → `clinicId` debe ser `undefined`
   //     (rutina personal del autor).
-  //   - `visibilidad === "clinica"` → `clinicId` es obligatorio, pero
-  //     se declara opcional mientras dura el backfill (ver
-  //     `convex/migrations/backfillRoutineClinicId.ts`). Las mutations son
-  //     las que aplican la regla a partir del deploy de la migración.
+  //   - `visibilidad === "clinica"` → `clinicId` es obligatorio. El schema
+  //     no puede expresar la condición (las privadas no lo llevan), así que
+  //     el campo es opcional y la regla la aplican las mutations.
   routines: defineTable({
     nombre: v.string(),
     descripcion: v.optional(v.string()),
@@ -706,10 +705,6 @@ export default defineSchema({
   // las cascadas en `clinicMemberships.remove`/`expelPatient`/`expelMember`
   // borran (hard-delete) la conversación y sus mensajes; si vuelve a unirse,
   // se empieza una conversación nueva.
-  // `archivedAt` queda como campo deprecado por compatibilidad con documentos
-  // pre-migración `migrations/dedupeUsersFromPendingMerge:cleanupArchived…`;
-  // el código actual ni lo lee ni lo escribe. Se eliminará del schema en un
-  // commit posterior cuando no queden documentos con valor.
   conversations: defineTable({
     pacienteId: v.id("users"),
     fisioId: v.id("users"),
@@ -719,7 +714,6 @@ export default defineSchema({
     lastMessageSenderId: v.optional(v.id("users")),
     pacienteUnreadCount: v.number(),
     fisioUnreadCount: v.number(),
-    archivedAt: v.optional(v.number()),
   })
     .index("by_pacienteId_lastMessageAt", ["pacienteId", "lastMessageAt"])
     .index("by_fisioId_lastMessageAt", ["fisioId", "lastMessageAt"])

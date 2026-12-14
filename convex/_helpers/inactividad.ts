@@ -23,8 +23,8 @@ type Ctx = QueryCtx | MutationCtx;
  * rollups); `tz` opcional evita una relectura de users si el caller ya la
  * resolvió. Fallback: `hoy` (⇒ 0 días de inactividad ⇒ nunca alerta) si no
  * se puede resolver ninguna cota. Consumidores: el cálculo de
- * `inactividadDias` en `snapshots.internal`, el guard de la regla diaria en
- * `alerts.internal` y la limpieza `purgeStaleInactividadAlerts`.
+ * `inactividadDias` en `snapshots.internal` y el guard de la regla diaria en
+ * `alerts.internal`.
  */
 export async function getReferenciaInactividad(
   ctx: Ctx,

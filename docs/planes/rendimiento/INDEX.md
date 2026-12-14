@@ -86,7 +86,7 @@ reescribe una resuelta: se supera con otra.
 | S06 | [Validaciones, push y códigos](sesiones/S06-validaciones-push-codigos.md)   | —          | ✅ Completada · 2026-12-14 | La nota larga se recorta a 2.000 en vez de rechazarse (el textarea no tiene `maxLength`); validación también en `applyFeedbackBatch`; fecha vacía = ausente |
 | S07 | [HTTP, Stripe y subidas](sesiones/S07-http-stripe-subidas.md)               | —          | ✅ Completada · 2026-12-14 | Empate de segundo por rango de tipo (deleted > updated/invoice > created); mismo rango sigue en orden de llegada; IP solo de `X-Real-IP` (sin ella, solo bucket de email); `orgId` de facturas también validado |
 | S08 | [Bundle y render del cliente](sesiones/S08-bundle-cliente.md)               | —          | ✅ Completada · 2026-12-14 | Inicial 1,07 MB → 900 KB (260 → 233 KB transferidos); el carrito del shell va en `@defer (on idle)`; el SW pasa a `lazy` todos los `.js` salvo `main`/`polyfills` (los chunks iniciales también se llaman `chunk-*`) |
-| S09 | [Limpieza de migraciones y esquema](sesiones/S09-limpieza-migraciones.md)   | S01–S07    | ⬜ Pendiente |       |
+| S09 | [Limpieza de migraciones y esquema](sesiones/S09-limpieza-migraciones.md)   | S01–S07    | ✅ Completada · 2026-12-14 | `tipo` no se promueve: 171 `planExercises` + 14 `routineExercises` sin él (las escrituras nuevas ya lo fijan); `routines.clinicId` no es promovible (las privadas no llevan clínica); se quedan 4 migraciones vivas y 6 con trabajo o diagnóstico |
 | S10 | [Cierre del plan](sesiones/S10-cierre.md)                                   | S01–S09    | ⬜ Pendiente |       |
 
 Estados: `⬜ Pendiente` · `🔄 En curso · YYYY-MM-DD` (se marca AL EMPEZAR, por si la sesión se interrumpe) ·
@@ -114,6 +114,9 @@ robustez de la capa HTTP, reducción del bundle y limpieza.
 - [x] QA: login de e2e (`npm run e2e:setup`) y shell con OnPush en móvil y escritorio (inicio, `/mis-pacientes`, `/ejercicios`, `/mensajes`, `/perfil`, carrito diferido montado), sin errores de Convex ni de Angular en consola — verificado por Claude (Playwright headless, solo lectura) (S08)
 - [ ] QA: en un dispositivo, sesión de ejercicios completa (vídeo con pantalla completa, feedback con nota, pantalla final) y subida de imagen (avatar y galería al crear/editar clínica, quitando una imagen nueva) (S08)
 - [ ] QA: en la web publicada, tras un deploy, aparece el toast «Hay una versión nueva de Kengo» y «Actualizar» recarga a la versión nueva (S08)
+- [x] Confirmado por el usuario con `migrations/inspectPendientes:inspect`: 0 `conversations.archivedAt` (eliminado del esquema) y 0 rutinas de clínica sin `clinicId`; borradas 39 migraciones aplicadas (S09)
+- [ ] Backfill de `tipo`: `npx convex run migrations/backfillTipoEjercicio:run`; con `migrations/inspectPendientes:inspect` a 0, promover `tipo` a obligatorio en `exercises`, `planExercises` y `routineExercises` y borrar ambas migraciones (S09)
+- [ ] Migraciones que se quedan con trabajo: `repairTimezoneFechas:validate` (3 incoherentes), `repairSessionsIntegrity:validate` (26 sesiones con denormalizados desactualizados), `purgeOrphanConversations:run` (dry-run por defecto) y `dropStaleClinicBilling` (4 clínicas de pruebas); borrarlas cuando salgan a 0 (S09)
 
 ## Reglas de actualización de este INDEX
 

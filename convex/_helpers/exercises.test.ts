@@ -93,7 +93,7 @@ test("mantiene la invariante de métrica (duración descarta repeticiones)", () 
   assert.equal(out.tipo, "duracion");
 });
 
-test("tipo null se trata como legacy (repeticiones)", () => {
+test("tipo null se guarda como repeticiones", () => {
   const out = sanearEjercicioPrescrito({
     exerciseId: "ex1",
     sort: 1,
@@ -101,7 +101,7 @@ test("tipo null se trata como legacy (repeticiones)", () => {
     repeticiones: 10,
     duracionSeg: 30,
   });
-  assert.equal(out.tipo, undefined);
+  assert.equal(out.tipo, "repeticiones");
   assert.equal(out.repeticiones, 10);
   assert.equal(out.duracionSeg, undefined);
 });

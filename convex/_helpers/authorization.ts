@@ -251,9 +251,9 @@ export async function assertCanAccessSession(
  * Reglas:
  *   - "privado": solo el autor.
  *   - "clinica" con clinicId: cualquier fisio/admin de esa clínica.
- *   - "clinica" sin clinicId: solo el autor. Es un estado ilegal una vez
- *     ejecutado `migrations/backfillRoutineClinicId:resolvePendientes`;
- *     denegar a terceros evita que estas rutinas crucen fronteras de clínica.
+ *   - "clinica" sin clinicId: solo el autor. Es un estado ilegal (el backfill
+ *     dejó 0 en producción); denegar a terceros evita que estas rutinas
+ *     crucen fronteras de clínica.
  *
  * Los pacientes quedan fuera a propósito, aunque sean miembros de la clínica:
  * las rutinas son la biblioteca de plantillas del equipo, no contenido

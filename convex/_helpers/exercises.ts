@@ -43,7 +43,7 @@ export interface EjercicioPrescritoEntrada<ExerciseId> {
 export interface EjercicioPrescrito<ExerciseId> {
   exerciseId: ExerciseId;
   sort: number;
-  tipo?: TipoEjercicio;
+  tipo: TipoEjercicio;
   series?: number;
   repeticiones?: number;
   duracionSeg?: number;
@@ -75,7 +75,8 @@ export function sanearEjercicioPrescrito<ExerciseId>(
   return normalizarMetricaEjercicio({
     exerciseId: ej.exerciseId,
     sort: ej.sort,
-    tipo: sinNulo(ej.tipo),
+    // Sin tipo (clientes antiguos) = repeticiones, como lo lee todo el código.
+    tipo: ej.tipo ?? "repeticiones",
     series: numeroValido(ej.series),
     repeticiones: numeroValido(ej.repeticiones),
     duracionSeg: numeroValido(ej.duracionSeg),
