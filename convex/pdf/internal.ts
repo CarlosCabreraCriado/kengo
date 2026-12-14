@@ -1,6 +1,7 @@
 import { v } from "convex/values";
-import { internalQuery } from "../_generated/server";
+import { internalMutation, internalQuery } from "../_generated/server";
 import { tieneGestion } from "../_helpers/permissions";
+import { assertCanManagePlan } from "../_helpers/authorization";
 
 export const getPlanDataForPdf = internalQuery({
   args: { planId: v.id("plans"), requesterExternalId: v.string() },
@@ -13,41 +14,29 @@ export const getPlanDataForPdf = internalQuery({
       .unique();
     if (!requester) throw new Error("Usuario no encontrado");
 
-    const plan = await ctx.db.get(args.planId);
-    if (!plan) throw new Error("Plan no encontrado");
+    // S04 (plan `seguridad`): se autoriza contra la clínica del plan
+    // (`plan.clinicId`), no contra las clínicas del fisio que lo creó. Solo
+    // gestión: el PDF acuña el enlace mágico del paciente.
+    let plan;
+    try {
+      plan = await assertCanManagePlan(ctx, requester._id, args.planId);
+    } catch {
+      throw new Error("No autorizado para acceder a este plan");
+    }
 
-    const [fisioMemberships, pacienteMemberships, requesterMemberships] =
-      await Promise.all([
-        ctx.db
-          .query("clinicMemberships")
-          .withIndex("by_userId", (q) => q.eq("userId", plan.fisioId))
-          .collect(),
-        ctx.db
-          .query("clinicMemberships")
-          .withIndex("by_userId", (q) => q.eq("userId", plan.pacienteId))
-          .collect(),
-        ctx.db
-          .query("clinicMemberships")
-          .withIndex("by_userId", (q) => q.eq("userId", requester._id))
-          .collect(),
-      ]);
-
+    const [fisioMemberships, pacienteMemberships] = await Promise.all([
+      ctx.db
+        .query("clinicMemberships")
+        .withIndex("by_userId", (q) => q.eq("userId", plan.fisioId))
+        .collect(),
+      ctx.db
+        .query("clinicMemberships")
+        .withIndex("by_userId", (q) => q.eq("userId", plan.pacienteId))
+        .collect(),
+    ]);
     const clinicasDelPaciente = new Set(
       pacienteMemberships.map((m) => m.clinicId),
     );
-    const clinicasDelPlan = new Set(
-      fisioMemberships
-        .filter((m) => tieneGestion(m.puesto))
-        .map((m) => m.clinicId)
-        .filter((c) => clinicasDelPaciente.has(c)),
-    );
-
-    const autorizado = requesterMemberships.some(
-      (m) => tieneGestion(m.puesto) && clinicasDelPlan.has(m.clinicId),
-    );
-    if (!autorizado) {
-      throw new Error("No autorizado para acceder a este plan");
-    }
 
     const planExercises = await ctx.db
       .query("planExercises")
@@ -76,13 +65,19 @@ export const getPlanDataForPdf = internalQuery({
     if (!paciente) throw new Error("Paciente no encontrado");
     if (!fisio) throw new Error("Fisio no encontrado");
 
-    const membershipFisio =
-      fisioMemberships.find(
-        (m) => tieneGestion(m.puesto) && clinicasDelPaciente.has(m.clinicId),
-      ) ?? fisioMemberships.find((m) => tieneGestion(m.puesto));
-    if (!membershipFisio) throw new Error("Fisio sin clínica asignada");
+    // Clínica del PDF: la del plan; en planes legados sin `clinicId`, la
+    // primera clínica de gestión del fisio que comparte con el paciente.
+    let clinicaId = plan.clinicId;
+    if (!clinicaId) {
+      const membershipFisio =
+        fisioMemberships.find(
+          (m) => tieneGestion(m.puesto) && clinicasDelPaciente.has(m.clinicId),
+        ) ?? fisioMemberships.find((m) => tieneGestion(m.puesto));
+      if (!membershipFisio) throw new Error("Fisio sin clínica asignada");
+      clinicaId = membershipFisio.clinicId;
+    }
 
-    const clinica = await ctx.db.get(membershipFisio.clinicId);
+    const clinica = await ctx.db.get(clinicaId);
     if (!clinica) throw new Error("Clínica no encontrada");
 
     return {
@@ -119,6 +114,15 @@ export const getPlanDataForPdf = internalQuery({
         numero_colegiado: fisio.numeroColegiado,
       },
     };
+  },
+});
+
+/** Borra el PDF generado (lleva el enlace mágico del paciente). */
+export const deleteStoredPdf = internalMutation({
+  args: { storageId: v.id("_storage") },
+  handler: async (ctx, args) => {
+    const existe = await ctx.db.system.get(args.storageId);
+    if (existe) await ctx.storage.delete(args.storageId);
   },
 });
 

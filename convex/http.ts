@@ -580,6 +580,8 @@ http.route({
         }
 
         const name = `${convexUser.firstName} ${convexUser.lastName}`.trim() || email;
+        // D12: permiso para que `auth.ts:onCreate` revincule la fila pendiente.
+        await ctx.runMutation(internal.auth.mutations.grantRelink, { email });
         await auth.api.signUpEmail({
           body: { email, password: nuevaPassword, name },
         });
@@ -664,8 +666,9 @@ http.route({
       const resetToken = getPendingResetToken(email);
       if (!resetToken) {
         // En el flujo legítimo (magic link → /establecer-password) el BA user
-        // ya existe (lo crea `auth.api.signInMagicLink` en
-        // `consume-access-token`). Llegar aquí sin BA user indica un bug
+        // ya existe: lo crea `/magic-link/verify`, que el cliente llama con el
+        // token que devuelve `consume-access-token` (`signInMagicLink` solo
+        // genera el token). Llegar aquí sin BA user indica un bug
         // aguas arriba — no enmascararlo creando uno nuevo.
         console.error("[HTTP set-password] BA user no existe para email autenticado", { email });
         return new Response(
@@ -739,6 +742,11 @@ http.route({
     }
 
     const email = result.email as string;
+
+    // D12: si el paciente aún no ha activado su cuenta, `/magic-link/verify`
+    // creará su usuario de Better-Auth; el permiso deja que `auth.ts:onCreate`
+    // revincule la fila pendiente (sin él, rechaza el alta).
+    await ctx.runMutation(internal.auth.mutations.grantRelink, { email });
 
     // Paso 2: generar magic link Better-Auth para el email del paciente
     const auth = createAuth(ctx);

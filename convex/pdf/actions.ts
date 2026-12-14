@@ -19,6 +19,9 @@ interface PdfGenerationResult {
   >;
 }
 
+/** Margen para que el cliente descargue el PDF antes de borrarlo. */
+const MS_BORRADO_DESCARGA = 10 * 60 * 1000;
+
 async function generatePlanPdfInternal(
   ctx: ActionCtx,
   planId: Id<"plans">,
@@ -94,7 +97,15 @@ export const generatePlanPdf = action({
       internal.billing.internal.assertActiveSubscriptionByPlanId,
       { planId: args.planId },
     );
-    return await generatePlanPdfInternal(ctx, args.planId);
+    const result = await generatePlanPdfInternal(ctx, args.planId);
+    // S04: el PDF lleva el enlace mágico del paciente; no se deja en
+    // `_storage` más allá de lo que tarda el cliente en descargarlo.
+    await ctx.scheduler.runAfter(
+      MS_BORRADO_DESCARGA,
+      internal.pdf.internal.deleteStoredPdf,
+      { storageId: result.storageId },
+    );
+    return result;
   },
 });
 
@@ -111,19 +122,26 @@ export const generateAndSendPlanPdf = action({
     );
     const result = await generatePlanPdfInternal(ctx, args.planId);
 
-    const sent: boolean = await ctx.runAction(
-      internal.email.actions.sendPlanPdfEmail,
-      {
-        email: args.email,
+    // S04 (plan `seguridad`): el PDF lleva el enlace mágico del paciente, así
+    // que solo se envía a su email. `args.email` se acepta para no romper la
+    // firma de las apps instaladas y se ignora.
+    let sent: boolean;
+    try {
+      sent = await ctx.runAction(internal.email.actions.sendPlanPdfEmail, {
+        email: result.paciente.email,
         storageId: result.storageId,
         filename: result.filename,
         nombrePaciente: `${result.paciente.firstName} ${result.paciente.lastName}`,
         nombreFisio: `${result.fisio.firstName} ${result.fisio.lastName}`,
         tituloPlan: result.plan.titulo,
         nombreClinica: result.clinica.nombre,
-      },
-    );
+      });
+    } finally {
+      await ctx.runMutation(internal.pdf.internal.deleteStoredPdf, {
+        storageId: result.storageId,
+      });
+    }
 
-    return { ok: sent, url: result.url };
+    return { ok: sent, url: null };
   },
 });

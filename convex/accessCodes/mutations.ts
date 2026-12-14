@@ -30,17 +30,6 @@ export const create = mutation({
       "fisio",
       "admin",
     ]);
-    await requireActiveSubscription(ctx, args.clinicId);
-
-    // Validación preventiva de los límites del plan. Aunque `consume` también
-    // los verifica, hacerlo aquí evita generar códigos que van a fallar al
-    // canjearse y permite mostrar al admin el camino comercial (ventas o
-    // variante ilimitada) en el momento de la generación.
-    if (args.tipo === "fisioterapeuta") {
-      await assertCapacidadFisios(ctx, args.clinicId);
-    } else {
-      await assertCapacidadPacientes(ctx, args.clinicId);
-    }
 
     // Los códigos son invitaciones nominales: requieren email vinculado
     // tanto para pacientes como para fisios.
@@ -51,6 +40,27 @@ export const create = mutation({
         message:
           "Los códigos de paciente deben estar vinculados a un email.",
       });
+    }
+    // S04 (plan `seguridad`): un código de fisio sin email lo podía canjear
+    // cualquiera que lo viera y entrar como profesional de la clínica.
+    if (args.tipo === "fisioterapeuta" && !emailNorm) {
+      throw new ConvexError({
+        code: "EMAIL_OBLIGATORIO",
+        message:
+          "Los códigos de fisioterapeuta deben estar vinculados a un email.",
+      });
+    }
+
+    await requireActiveSubscription(ctx, args.clinicId);
+
+    // Validación preventiva de los límites del plan. Aunque `consume` también
+    // los verifica, hacerlo aquí evita generar códigos que van a fallar al
+    // canjearse y permite mostrar al admin el camino comercial (ventas o
+    // variante ilimitada) en el momento de la generación.
+    if (args.tipo === "fisioterapeuta") {
+      await assertCapacidadFisios(ctx, args.clinicId);
+    } else {
+      await assertCapacidadPacientes(ctx, args.clinicId);
     }
 
     const codigo = generateRandomCode(8);

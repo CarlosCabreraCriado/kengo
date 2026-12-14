@@ -7,28 +7,21 @@ import { Id } from "../_generated/dataModel";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function getSiteUrl(): string {
-  return process.env["SITE_URL"]!;
-}
-
-function getAppUrl(): string {
-  return process.env["APP_URL"] || "https://kengoapp.com";
-}
-
 /**
  * Crea un paciente completo desde el flujo "añadir paciente" del fisio.
  *
  * Orquesta:
  *  1. Validar email/clínica
- *  2. Crear cuenta Better-Auth (si tiene password) — requireEmailVerification=false
- *  3. Crear/upsert documento `users` + clinicMembership(puesto=paciente)
- *  4. Auto-asignar al fisio creador como responsable
- *  5. Generar magic link (access token, 30 días) y código de acceso nominal
+ *  2. Crear/upsert documento `users` (`pending-<email>`) + clinicMembership(puesto=paciente)
+ *  3. Auto-asignar al fisio creador como responsable
+ *  4. Generar magic link (access token, 30 días) y código de acceso nominal
  *     (accessCode tipo paciente, email vinculado, 1 uso, 30 días)
- *  6. Enviar email al paciente con ambos
+ *  5. Enviar email al paciente con ambos
  *
  * Idempotente: si el email ya existe en la app, reutiliza el usuario y
- * solo asegura la membresía. El password se omite si la cuenta ya existe.
+ * solo asegura la membresía. La cuenta de Better-Auth no se crea aquí: la
+ * crea el paciente al activar (enlace mágico o recuperación de contraseña),
+ * ver D12 en `auth.ts:onCreate`.
  */
 export const createPatient = action({
   args: {
@@ -36,6 +29,10 @@ export const createPatient = action({
     lastName: v.string(),
     email: v.string(),
     telefono: v.optional(v.string()),
+    /**
+     * Ignorado. Las apps instaladas envían una contraseña temporal aleatoria;
+     * se acepta para no romper su firma (plan `seguridad`, S04).
+     */
     password: v.optional(v.string()),
     clinicId: v.id("clinics"),
     /**
@@ -147,36 +144,6 @@ export const createPatient = action({
       throw err;
     }
     void created;
-
-    // Crear cuenta Better-Auth si no existe y se proporciona password. Va
-    // DESPUÉS del upsert: el trigger `auth.ts:onCreate` ve la fila `users`
-    // en estado `pending-<email>` y hace rebind del externalId al id BA
-    // real (ver `auth.ts:99-126`).
-    const exists = await ctx.runQuery(internal.auth.queries.emailExists, { email });
-    if (!exists && args.password && args.password.length >= 6) {
-      const siteUrl = getSiteUrl();
-      const name = `${firstName} ${lastName}`.trim();
-      try {
-        // Origin requerido por el plugin crossDomain de Better-Auth: las
-        // llamadas server-to-server desde Node no añaden Origin automáticamente.
-        const res = await fetch(`${siteUrl}/api/auth/sign-up/email`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Origin: getAppUrl(),
-          },
-          body: JSON.stringify({ email, password: args.password, name }),
-        });
-        if (!res.ok) {
-          const body = await res.text();
-          console.error("[createPatient] Better-Auth signup failed:", res.status, body);
-          // No abortamos — el paciente queda en estado pending y podrá
-          // activar con el magic link / código generados a continuación.
-        }
-      } catch (err) {
-        console.error("[createPatient] Better-Auth signup error:", err);
-      }
-    }
 
     // Resolver el fisio creador (autenticado) — reutilizamos la identity ya
     // validada arriba. Necesario para autoasignación y atribución del access

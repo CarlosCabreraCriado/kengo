@@ -73,7 +73,7 @@ clínicas, y dejar una batería de tests de autorización que impida que vuelvan
 | D9  | Caducidad de enlaces                | ✅ Resuelta    | 30 días y 10 usos, también para los ya emitidos (contando desde su creación) — usuario 2026-12-14                                                                                    |
 | D10 | Tests en CI                         | ✅ Resuelta    | Workflow que ejecuta `npm run test:convex` en cada push a `master`, creado en S01 — Claude, por la revisión adversarial 2026-12-14                                                   |
 | D11 | Impersonación                       | ✅ Resuelta    | Solo se bloquea el borrado de cuenta (plan `prelanzamiento`); el resto es riesgo aceptado — usuario 2026-12-14                                                                       |
-| D12 | Alta directa de Better-Auth         | ⬜ Por defecto | El trigger `onCreate` solo revincula una fila `pending-<email>` si existe un permiso de revinculación de vida corta escrito por un flujo propio; se confirma en S04                  |
+| D12 | Alta directa de Better-Auth         | ✅ Resuelta    | El trigger `onCreate` solo revincula una fila `pending-<email>` si existe un permiso en `relinkGrants`, sin caducidad y consumido al usarse, escrito por el enlace mágico o el reset de contraseña; sin permiso lanza — usuario 2026-12-14 |
 | D13 | Datos del staff visibles al paciente | ⬜ Por defecto | El paciente sigue viendo nombre, avatar, email, teléfono y número de colegiado de los fisios de su clínica (son datos profesionales de contacto); se confirma en S06               |
 
 Estados: `✅ Resuelta` · `⬜ Abierta` · `⬜ Por defecto` (propuesta pendiente de confirmar en la sesión que la aplica)
@@ -88,7 +88,7 @@ reescribe una resuelta: se supera con otra.
 | S01 | [Infraestructura de tests de backend](sesiones/S01-infra-tests.md)             | —          | ✅ Completada · 2026-12-14 | `convex-test` clavado a 0.0.54: las posteriores exigen convex ≥ 1.43 (instalado 1.40) |
 | S02 | [Endpoints sin autenticación](sesiones/S02-endpoints-sin-autenticacion.md)     | S01        | ✅ Completada · 2026-12-14 | Desplegado en dos commits (web+CORS, luego Convex) para respetar el orden de los tres pasos |
 | S03 | [Enlaces mágicos: quién y hasta cuándo](sesiones/S03-enlaces-magicos.md)       | S01        | ✅ Completada · 2026-12-14 | El aviso de vinculación a un usuario staff enlaza al login en vez de omitirse; el PDF de un staff sale sin QR |
-| S04 | [Altas, códigos de fisio y PDF](sesiones/S04-altas-y-pdf.md)                   | S01, S03   | ⬜ Pendiente |       |
+| S04 | [Altas, códigos de fisio y PDF](sesiones/S04-altas-y-pdf.md)                   | S01, S03   | ✅ Completada · 2026-12-14 | D12 sin caducidad (elección del usuario); la rama de alta con contraseña de `createPatient` era inalcanzable y se eliminó; el email de los códigos se valida antes que la suscripción |
 | S05 | [Escalada de privilegios y email](sesiones/S05-escalada-y-email.md)            | S01        | ⬜ Pendiente |       |
 | S06 | [Aislamiento de datos](sesiones/S06-aislamiento-datos.md)                      | S01        | ⬜ Pendiente |       |
 | S07 | [Cierre del plan](sesiones/S07-cierre.md)                                      | S01–S06    | ⬜ Pendiente |       |
@@ -110,6 +110,8 @@ clínica (suplantar al propietario, hacerse admin), el email sin verificar y las
 - [ ] QA: en la web, como fisio, la pantalla de códigos de la clínica, la lista de pacientes (filtro «Activos») y la ficha de un paciente con enlace activo siguen cargando; no se pudo hacer con Playwright porque leer las credenciales de `.env.e2e` fue denegado (S02)
 - [x] QA: un usuario staff no puede emitir, listar ni consumir enlace; un token antiguo de 31 días o con 10 usos sale `activo: false` y no se consume; `consume-access-token` sigue respondiendo en producción tras el deploy — verificado por Claude (convex-test + curl contra producción) (S03)
 - [ ] QA: en la web, como fisio, QR de un paciente desde la ficha, envío del enlace por email y alta de un paciente nuevo con su enlace; no se hizo porque escribe en producción (crea token y envía email) (S03)
+- [x] QA: alta directa con el email de un paciente pendiente rechazada sin duplicar `users`; activación por enlace mágico (`consume-access-token` + `/magic-link/verify`) y por recuperación con código revinculan la fila; código de fisio sin email y PDF desde otra clínica rechazados — verificado por Claude (convex-test); llamadas anónimas al PDF y a `accessCodes.create` rechazadas en producción — verificado por Claude (curl) (S04)
+- [ ] QA: activar en la app instalada un paciente nuevo por enlace mágico y otro por recuperación de contraseña; PDF de un plan por descarga y por email (llega al paciente aunque se escriba otra dirección); no se hizo porque escribe en producción (S04)
 
 ## Reglas de actualización de este INDEX
 

@@ -252,3 +252,35 @@ export const createMembershipFromCode = internalMutation({
     return { clinicId: codeDoc.clinicId };
   },
 });
+
+// ─── PERMISOS DE REVINCULACIÓN (D12) ───
+
+/**
+ * Deja un permiso para que el trigger `auth.ts:onCreate` revincule la fila
+ * `pending-<email>` al usuario de Better-Auth que va a crearse. Solo lo llaman
+ * los flujos propios de activación (`consume-access-token` y
+ * `convex-reset-password`) justo antes de que Better-Auth cree el usuario.
+ *
+ * No hace nada si la fila no está pendiente (ya hay cuenta, o no existe) y
+ * mantiene un único permiso por email. Sin caducidad: se consume al usarse.
+ */
+export const grantRelink = internalMutation({
+  args: { email: v.string() },
+  handler: async (ctx, args): Promise<boolean> => {
+    const email = args.email.toLowerCase().trim();
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_email", (q) => q.eq("email", email))
+      .unique();
+    if (!user || !user.externalId.startsWith("pending-")) return false;
+
+    const existente = await ctx.db
+      .query("relinkGrants")
+      .withIndex("by_email", (q) => q.eq("email", email))
+      .first();
+    if (!existente) {
+      await ctx.db.insert("relinkGrants", { email, creadoEn: Date.now() });
+    }
+    return true;
+  },
+});

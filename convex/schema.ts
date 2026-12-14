@@ -596,6 +596,16 @@ export default defineSchema({
     .index("by_token", ["token"])
     .index("by_userId", ["userId"]),
 
+  // === PERMISOS DE REVINCULACIÓN (D12, plan `seguridad` S04) ===
+  // El trigger `auth.ts:onCreate` solo revincula una fila `pending-<email>` a
+  // un usuario de Better-Auth recién creado si existe un permiso para ese
+  // email. Lo escriben únicamente los flujos propios de activación
+  // (`consume-access-token` y `convex-reset-password`); se consume al usarse.
+  relinkGrants: defineTable({
+    email: v.string(),
+    creadoEn: v.number(),
+  }).index("by_email", ["email"]),
+
   // === CÓDIGOS RECUPERACIÓN / VERIFICACIÓN ===
   recoveryCodes: defineTable({
     email: v.string(),

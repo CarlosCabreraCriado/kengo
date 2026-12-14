@@ -126,6 +126,25 @@ export const authComponent = createClient<DataModel, typeof authSchema>(
             throw new Error("EMAIL_ALREADY_LINKED");
           }
 
+          // D12 (plan `seguridad`): una fila pendiente solo se revincula si un
+          // flujo propio de activación (enlace mágico o reset con código) dejó
+          // un permiso para este email. Un alta directa en
+          // `/api/auth/sign-up/email` no lo tiene: se rechaza aquí, sin
+          // insertar un segundo `users` con el mismo email (rompería los
+          // `.unique()` sobre `by_email`).
+          const grants = await ctx.db
+            .query("relinkGrants")
+            .withIndex("by_email", (q) => q.eq("email", doc.email))
+            .collect();
+          if (grants.length === 0) {
+            console.error("[auth.onCreate] Rebind rechazado: sin permiso", {
+              email: doc.email,
+              attemptedExternalId: doc._id,
+            });
+            throw new Error("PENDING_REQUIRES_GRANT");
+          }
+          for (const g of grants) await ctx.db.delete(g._id);
+
           console.info("[auth.onCreate] Rebind pending → BA user", {
             email: doc.email,
             from: existing.externalId,
