@@ -28,6 +28,9 @@ export const getById = query({
   },
 });
 
+/** Máximo de sesiones que devuelve `listByPaciente` (un año de días). */
+export const LIST_BY_PACIENTE_MAX = 366;
+
 export const listByPaciente = query({
   args: {
     pacienteId: v.id("users"),
@@ -43,12 +46,17 @@ export const listByPaciente = query({
         user._id,
       );
 
+    // Tope (S04, plan `rendimiento`): las LIST_BY_PACIENTE_MAX sesiones más
+    // recientes, devueltas en orden cronológico ascendente.
     const sessions = await ctx.db
       .query("sessions")
-      .withIndex("by_pacienteId", (q) => q.eq("pacienteId", targetId))
-      .collect();
+      .withIndex("by_pacienteId_fecha", (q) => q.eq("pacienteId", targetId))
+      .order("desc")
+      .take(LIST_BY_PACIENTE_MAX);
 
-    return sessions.filter((s) => clinicaPermitida(s.clinicId, permitidas));
+    return sessions
+      .reverse()
+      .filter((s) => clinicaPermitida(s.clinicId, permitidas));
   },
 });
 

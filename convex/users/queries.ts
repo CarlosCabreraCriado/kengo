@@ -163,6 +163,40 @@ export const getById = query({
   },
 });
 
+/** Minúsculas y sin tildes, para comparar texto de búsqueda. */
+function normalizarBusqueda(texto: string): string {
+  return texto
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+function tokensBusqueda(texto: string): string[] {
+  return normalizarBusqueda(texto).split(/\s+/).filter(Boolean);
+}
+
+/**
+ * Cada token del término es prefijo de alguna palabra del usuario (nombre,
+ * apellidos o email; el email cuenta también por sus partes).
+ */
+function coincideBusqueda(
+  u: { firstName?: string; lastName?: string; email?: unknown; searchableText?: unknown },
+  tokens: string[],
+): boolean {
+  const base =
+    typeof u.searchableText === "string" && u.searchableText.length > 0
+      ? u.searchableText
+      : [u.firstName, u.lastName, typeof u.email === "string" ? u.email : ""]
+          .filter(Boolean)
+          .join(" ");
+  const palabras = normalizarBusqueda(base)
+    .split(/[\s@._+-]+/)
+    .filter(Boolean);
+  const completo = normalizarBusqueda(base).split(/\s+/).filter(Boolean);
+  const todas = [...palabras, ...completo];
+  return tokens.every((tok) => todas.some((p) => p.startsWith(tok)));
+}
+
 /**
  * Lista pacientes (puesto="paciente") de una o varias clínicas. Deduplica
  * por userId cuando un paciente pertenece a múltiples clínicas del fisio.
@@ -229,17 +263,17 @@ export const listPatientsByClinic = query({
       [k: string]: unknown;
     }>;
 
-    if (args.search && args.search.trim().length > 0) {
-      const term = args.search.trim().toLowerCase();
-      const searchHits = await ctx.db
-        .query("users")
-        .withSearchIndex("search_users", (q) => q.search("searchableText", term))
-        .take(500);
-      filtered = searchHits.filter((u) => allowedUserIds.has(u._id));
-    } else {
-      const userIds = Array.from(allowedUserIds);
-      const users = await Promise.all(userIds.map((id) => ctx.db.get(id)));
-      filtered = users.filter((u): u is NonNullable<typeof u> => u !== null);
+    // Se parte siempre de las membresías de la clínica: el índice
+    // `search_users` es global (sin campo de filtro por clínica), y tomar sus
+    // N primeros resultados para filtrar después dejaba fuera a pacientes
+    // propios en cuanto había más coincidencias en otras clínicas (S04).
+    const userIds = Array.from(allowedUserIds);
+    const users = await Promise.all(userIds.map((id) => ctx.db.get(id)));
+    filtered = users.filter((u): u is NonNullable<typeof u> => u !== null);
+
+    const tokens = tokensBusqueda(args.search ?? "");
+    if (tokens.length > 0) {
+      filtered = filtered.filter((u) => coincideBusqueda(u, tokens));
     }
 
     filtered.sort((a, b) =>

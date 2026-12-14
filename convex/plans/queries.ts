@@ -164,6 +164,10 @@ async function loadPlanExercises(ctx: any, planId: any) {
 // y (fechaFin ≥ hoy o nula). "Hoy" se calcula en zona Europe/Madrid para
 // alinear con crons y rollups.
 
+/** Zonas con el «hoy» más retrasado (UTC−12) y más adelantado (UTC+14). */
+const TZ_MAS_RETRASADA = "Etc/GMT+12";
+const TZ_MAS_ADELANTADA = "Pacific/Kiritimati";
+
 export const listEnCursoPacientesInClinics = query({
   args: {
     clinicIds: v.array(v.id("clinics")),
@@ -204,19 +208,45 @@ export const listEnCursoPacientesInClinics = query({
       ),
     );
 
-    // "En curso hoy" se evalúa en el día de CADA paciente (su TZ).
+    // "En curso hoy" se evalúa en el día de CADA paciente (su TZ). Para no
+    // leer el usuario de cada paciente (S04, plan `rendimiento`), se acota
+    // primero con los extremos posibles de «hoy» en cualquier zona: si el
+    // veredicto es el mismo en ambos, no depende de la TZ. Sin planes
+    // activos, el paciente queda fuera sin más lecturas.
+    const now = new Date();
+    const hoyMin = getDateOffsetInTz(TZ_MAS_RETRASADA, 0, now);
+    const hoyMax = getDateOffsetInTz(TZ_MAS_ADELANTADA, 0, now);
     const tzCache = new TzCache(ctx);
     const results = await Promise.all(
       pacienteIds.map(async (pid) => {
-        const today = getDateOffsetInTz(await tzCache.get(pid), 0);
         const plans = await ctx.db
           .query("plans")
           .withIndex("by_pacienteId_estado", (q) =>
             q.eq("pacienteId", pid).eq("estado", "activo"),
           )
           .collect();
-        const enCurso = plans.some((p) => isPlanEnCurso(p, today));
-        return enCurso ? pid : null;
+        if (plans.length === 0) return null;
+        // Un plan en curso en ambos extremos lo está en todo el intervalo
+        // (sus límites son fechas): en curso para cualquier TZ.
+        if (
+          plans.some(
+            (p) => isPlanEnCurso(p, hoyMin) && isPlanEnCurso(p, hoyMax),
+          )
+        ) {
+          return pid;
+        }
+        // Ningún plan se solapa con el intervalo: fuera para cualquier TZ.
+        if (
+          !plans.some(
+            (p) =>
+              (!p.fechaInicio || p.fechaInicio <= hoyMax) &&
+              (!p.fechaFin || p.fechaFin >= hoyMin),
+          )
+        ) {
+          return null;
+        }
+        const today = getDateOffsetInTz(await tzCache.get(pid), 0, now);
+        return plans.some((p) => isPlanEnCurso(p, today)) ? pid : null;
       }),
     );
 
@@ -407,6 +437,9 @@ export const listExercisesByPlanId = query({
 
 // ─── GET NEXT SESSION FOR PATIENT ───
 
+/** Días máximos que mira `getNextSessionForPatient`. */
+export const NEXT_SESSION_MAX_LOOKAHEAD = 60;
+
 export const getNextSessionForPatient = query({
   args: {
     pacienteId: v.optional(v.string()),
@@ -426,7 +459,11 @@ export const getNextSessionForPatient = query({
         args.clinicId,
         user._id,
       );
-    const lookahead = args.maxDaysLookahead ?? 30;
+    // Tope (S04, plan `rendimiento`): cada día evaluado cuesta lecturas.
+    const lookahead = Math.min(
+      Math.max(1, Math.floor(args.maxDaysLookahead ?? 30)),
+      NEXT_SESSION_MAX_LOOKAHEAD,
+    );
     const tz = await getPatientTz(ctx, targetId);
     // Se leen una vez: el bucle evalúa hasta `lookahead` días.
     const planesPaciente =

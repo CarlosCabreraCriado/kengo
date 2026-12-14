@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { paginationOptsValidator } from "convex/server";
 import { query } from "../_generated/server";
 import { Id } from "../_generated/dataModel";
@@ -8,6 +8,14 @@ import {
   resolveAndAssertPacienteAndClinic,
 } from "../_helpers/patientAccess";
 import { getPatientToday } from "../_helpers/patientTz";
+import { diffDaysYMD } from "../_helpers/datetime";
+
+/** Rango máximo (días, inclusivo) de `listByPacienteInRange`. */
+export const RANGO_MAX_DIAS = 366;
+/** Tope de ejecuciones de la rama sin paginar de `listByPacienteInRange`. */
+export const RANGO_MAX_RESULTADOS = 5000;
+/** Tope de `paginationOpts.numItems` en `listByPacienteInRange`. */
+export const RANGO_MAX_PAGINA = 500;
 
 /**
  * Lista las ejecuciones de un paciente en una fecha (YYYY-MM-DD).
@@ -72,6 +80,13 @@ export const listByPacienteInRange = query({
       clinicaPermitida(e.clinicId, permitidas) &&
       (!args.soloCompletados || e.completado);
     const hasta = args.hasta ?? (await getPatientToday(ctx, targetUserId));
+    // Topes (S04, plan `rendimiento`): el cliente pide ~15 días.
+    if (diffDaysYMD(args.desde, hasta) + 1 > RANGO_MAX_DIAS) {
+      throw new ConvexError({
+        code: "RANGO_EXCEDIDO",
+        message: `El rango de fechas no puede superar ${RANGO_MAX_DIAS} días.`,
+      });
+    }
 
     if (args.paginationOpts) {
       const result = await ctx.db
@@ -82,7 +97,13 @@ export const listByPacienteInRange = query({
             .gte("fecha", args.desde)
             .lte("fecha", hasta),
         )
-        .paginate(args.paginationOpts);
+        .paginate({
+          ...args.paginationOpts,
+          numItems: Math.min(
+            Math.max(1, args.paginationOpts.numItems),
+            RANGO_MAX_PAGINA,
+          ),
+        });
       if (permitidas || args.soloCompletados) {
         return { ...result, page: result.page.filter(visible) };
       }
@@ -97,7 +118,7 @@ export const listByPacienteInRange = query({
           .gte("fecha", args.desde)
           .lte("fecha", hasta),
       )
-      .collect();
+      .take(RANGO_MAX_RESULTADOS);
 
     return records.filter(visible);
   },

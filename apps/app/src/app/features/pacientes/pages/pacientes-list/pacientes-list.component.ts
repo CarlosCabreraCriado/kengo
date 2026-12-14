@@ -15,6 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged, map } from 'rxjs/operators';
 import { assetUrl } from '../../../../core/utils/asset-url';
 
@@ -430,10 +431,16 @@ export class PacientesListComponent implements OnInit, OnDestroy {
     this.cargarMetricas();
   }
 
+  // Peticiones HTTP en vuelo: al relanzarse por una actualización reactiva se
+  // cancela la anterior, para que una respuesta vieja no pise a la nueva.
+  private asignacionesSub?: Subscription;
+  private metricasSub?: Subscription;
+
   private cargarAsignaciones() {
+    this.asignacionesSub?.unsubscribe();
     const cid = this.idsClinicas();
     if (!cid || cid.length === 0) return;
-    this.asignacionesService
+    this.asignacionesSub = this.asignacionesService
       .listarAsignaciones(String(cid[0]))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -538,7 +545,8 @@ export class PacientesListComponent implements OnInit, OnDestroy {
   }
 
   private cargarMetricas() {
-    this.metricasService
+    this.metricasSub?.unsubscribe();
+    this.metricasSub = this.metricasService
       .getMetricasBulk()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
