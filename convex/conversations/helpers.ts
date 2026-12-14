@@ -97,8 +97,7 @@ export async function computeUnreadBadgeForUser(
 /**
  * Borra una conversación junto con todos sus mensajes. Convex no cascadea,
  * así que iteramos `messages` por `by_conversationId` antes de borrar el
- * documento de `conversations`. La usan las cascadas de membresía y la
- * migración `purgeOrphanConversations`.
+ * documento de `conversations`. La usan las cascadas de membresía.
  */
 export async function deleteConversationWithMessages(
   ctx: MutationCtx,
