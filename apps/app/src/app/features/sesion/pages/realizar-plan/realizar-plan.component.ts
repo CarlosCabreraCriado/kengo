@@ -28,6 +28,7 @@ import {
   PreviewEjercicioData,
 } from '../../../../shared/ui/preview-ejercicio/preview-ejercicio-dialog.component';
 import { DialogService } from '../../../../shared/services/dialog/dialog.service';
+import { ToastService } from '../../../../shared/services/toast/toast.service';
 import { EjercicioPlan } from '../../../../../types/global';
 import {
   Ui2ButtonComponent,
@@ -272,6 +273,7 @@ export class RealizarPlanComponent implements OnInit, OnDestroy {
   private registroService = inject(SesionStateService);
   private dialogService = inject(DialogService);
   private pageLoader = inject(PageLoaderService);
+  private toast = inject(ToastService);
   private readonly PAGE_LOADER_KEY = 'realizar-plan';
 
   /** Datos críticos: plan/sesión cargado. */
@@ -391,16 +393,19 @@ export class RealizarPlanComponent implements OnInit, OnDestroy {
   }
 
   async onEnviarFeedbackFinal(data: FeedbackFinalData): Promise<void> {
-    await this.registroService.aplicarFeedbackFinal(data);
+    const todoEnviado = await this.registroService.aplicarFeedbackFinal(data);
+    if (!todoEnviado) {
+      // Los registros quedan en la cola persistente; el inicio muestra la
+      // tarjeta con «Reintentar» mientras sigan pendientes.
+      this.toast.info('Tus registros se guardarán cuando vuelva la conexión');
+    }
     await this.onVolverInicio();
   }
 
   async onVolverInicio(): Promise<void> {
-    // `finalizarSesion` drena `pendingExecutions` (executions que fallaron por
-    // red), limpia el hint de localStorage y resetea el estado. Es superset
-    // del antiguo `resetearEstado()`. El `await` garantiza que cuando
-    // `/inicio/paciente` reciba el push reactivo de Convex, los pendientes
-    // ya estén persistidos.
+    // `finalizarSesion` lanza el drenado de la cola persistente (sin
+    // esperarlo: lo pendiente se reintenta solo), limpia el hint si no queda
+    // nada por enviar y resetea el estado en pantalla.
     await this.registroService.finalizarSesion();
     this.router.navigate(['/inicio']);
   }

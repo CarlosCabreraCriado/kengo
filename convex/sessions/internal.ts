@@ -307,6 +307,24 @@ export async function closeImpl(
   }
 }
 
+/**
+ * Una sesión de un día ya terminado (en la TZ del paciente) nunca queda
+ * `en_curso`. `openOrResumeImpl` reabre la sesión al insertar una ejecución, y
+ * con los registros enviados tarde (D6) eso pasa con sesiones de ayer que el
+ * cron nocturno ya había cerrado: se vuelven a cerrar en la misma transacción
+ * (estado y rollup del día recalculados por `closeImpl`).
+ */
+export async function cerrarSiDiaTerminado(
+  ctx: MutationCtx,
+  sessionId: Id<"sessions">,
+  tz: string,
+): Promise<void> {
+  const session = await ctx.db.get(sessionId);
+  if (!session?.fecha || session.estado !== "en_curso") return;
+  if (!shouldCloseSession(session.fecha, tz)) return;
+  await closeImpl(ctx, sessionId, "cron_nocturno");
+}
+
 /** Tamaño de lote del cierre nocturno: sesiones por transacción. */
 export const NIGHTLY_CLOSE_BATCH = 50;
 

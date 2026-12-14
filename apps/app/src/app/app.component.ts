@@ -26,6 +26,7 @@ import { PlatformService } from './core/services/platform.service';
 import { OrientationLockService } from './core/services/orientation-lock.service';
 import { KeyboardService } from './core/services/keyboard.service';
 import { BackButtonService } from './core/services/back-button.service';
+import { SesionColaService } from './features/sesion/data-access/sesion-cola.service';
 import { AppLifecycleService } from './core/services/app-lifecycle.service';
 import { ExternalBrowserService } from './core/services/external-browser.service';
 import { PushNotificationService } from './core/services/push-notification.service';
@@ -106,6 +107,9 @@ export class AppComponent implements OnInit {
   private keyboard = inject(KeyboardService);
   private backButton = inject(BackButtonService);
   private appLifecycle = inject(AppLifecycleService);
+  // Cola persistente de la sesión de ejercicios: se instancia al arrancar
+  // para drenar lo que quedó sin enviar en la ejecución anterior.
+  private sesionCola = inject(SesionColaService);
   private externalBrowser = inject(ExternalBrowserService);
   private pushNotifications = inject(PushNotificationService);
   // Referenciado para forzar su creación en el bootstrap: arranca la

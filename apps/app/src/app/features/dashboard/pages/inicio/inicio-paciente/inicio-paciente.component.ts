@@ -26,6 +26,7 @@ import type { Id } from '../../../../../../../../../convex/_generated/dataModel'
 import { ClinicasService } from '../../../../clinica/data-access/clinicas.service';
 import { MensajesService } from '../../../../mensajes/data-access/mensajes.service';
 import { SesionStateService } from '../../../../sesion/data-access/sesion-state.service';
+import { EnviosPendientesAvisoComponent } from '../../../../sesion/ui/envios-pendientes-aviso.component';
 import type {
   AsignacionResponsable,
   Clinica,
@@ -74,6 +75,7 @@ function formatSets(ej: EjercicioUnificadoHoy): string {
   selector: 'app-inicio-paciente',
   standalone: true,
   imports: [
+    EnviosPendientesAvisoComponent,
     Ui2AvatarComponent,
     Ui2ButtonComponent,
     Ui2CardComponent,

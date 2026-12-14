@@ -101,6 +101,10 @@
   display: none;
 }
 
+.ip-envios-pendientes {
+  padding: 0 20px 12px;
+}
+
 .ip-hero-web__ring-num {
   font-family: KengoDisplay, kengoFont, sans-serif;
   font-size: 50px;

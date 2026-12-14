@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { MutationCtx } from "../_generated/server";
 import { mutation } from "../_helpers/mutationWithTriggers";
 import { internal } from "../_generated/api";
@@ -6,18 +6,33 @@ import { Doc, Id } from "../_generated/dataModel";
 import { getAuthenticatedUser } from "../_helpers/permissions";
 import { getClinicIdForPatient } from "../_helpers/expectedExercises";
 import {
+  cerrarSiDiaTerminado,
   openOrResumeImpl,
   recomputeAggregatesAndCheckAutoCloseImpl,
 } from "../sessions/internal";
 import { getCurrentDateInTz } from "../_helpers/datetime";
 import { tzOf } from "../_helpers/patientTz";
 
+/** Antigüedad máxima de un registro enviado tarde (D6, plan `prelanzamiento`). */
+export const REALIZADO_EN_MAX_ATRASO_MS = 48 * 60 * 60 * 1000;
+/** Tolerancia hacia el futuro por relojes de dispositivo algo adelantados. */
+export const REALIZADO_EN_MAX_ADELANTO_MS = 5 * 60 * 1000;
+/** Código del `ConvexError` que el cliente usa para descartar el registro. */
+export const REGISTRO_CADUCADO = "REGISTRO_CADUCADO";
+
 /**
- * La fecha civil de una execution se deriva SIEMPRE en servidor: instante
- * actual + zona horaria persistida del paciente (`users.timezone`, fallback
- * Europe/Madrid). La `fecha` que envíe el cliente es solo telemetría — así el
- * sistema es inmune a builds nativas desactualizadas y a clientes con reloj
- * o zona mal configurados.
+ * La fecha civil de una execution se deriva SIEMPRE en servidor con la zona
+ * horaria persistida del paciente (`users.timezone`, fallback Europe/Madrid).
+ * La `fecha` que envíe el cliente es solo telemetría — así el sistema es
+ * inmune a builds nativas desactualizadas y a clientes con zona mal
+ * configurada.
+ *
+ * El instante es el de llegada salvo que el cliente envíe `realizadoEn`
+ * (D6): la hora real del ejercicio, fijada al hacerlo y conservada en la cola
+ * de reintentos. Se acepta si cae entre «ahora − 48 h» y «ahora + 5 min»;
+ * fuera de esa ventana se rechaza con `ConvexError({ code:
+ * "REGISTRO_CADUCADO" })` para que el cliente lo descarte. Las apps
+ * instaladas sin el campo siguen fechándose con la hora de llegada.
  *
  * Devuelve la fecha que se debe persistir.
  */
@@ -25,8 +40,25 @@ function derivePatientFecha(
   pacienteId: Id<"users">,
   tz: string,
   fechaRecibida: string | undefined,
+  realizadoEn?: number,
 ): string {
-  const fecha = getCurrentDateInTz(tz);
+  let instante = new Date();
+  if (realizadoEn !== undefined) {
+    const ahora = instante.getTime();
+    if (
+      !Number.isFinite(realizadoEn) ||
+      realizadoEn < ahora - REALIZADO_EN_MAX_ATRASO_MS ||
+      realizadoEn > ahora + REALIZADO_EN_MAX_ADELANTO_MS
+    ) {
+      throw new ConvexError({
+        code: REGISTRO_CADUCADO,
+        message:
+          "Este registro tiene más de 48 horas y ya no se puede guardar.",
+      });
+    }
+    instante = new Date(realizadoEn);
+  }
+  const fecha = getCurrentDateInTz(tz, instante);
   if (fechaRecibida && fechaRecibida !== fecha) {
     console.warn(
       `[tz_mismatch] paciente=${pacienteId} fecha_recibida=${fechaRecibida} ` +
@@ -72,6 +104,9 @@ const exerciseExecutionArgs = {
   dolorEscala: v.optional(v.number()),
   esfuerzoEscala: v.optional(v.number()),
   notaPaciente: v.optional(v.string()),
+  // D6: instante real del ejercicio (ms epoch). Opcional: las apps 1.2.x no
+  // lo envían y se fechan con la hora de llegada.
+  realizadoEn: v.optional(v.number()),
 };
 
 interface ExecutionEntrada {
@@ -218,7 +253,12 @@ export const createBatch = mutation({
         clinicIdCache.set(planId, clinicId);
       }
 
-      const fecha = derivePatientFecha(user._id, tzOf(user), entrada.fecha);
+      const fecha = derivePatientFecha(
+        user._id,
+        tzOf(user),
+        entrada.fecha,
+        entrada.realizadoEn,
+      );
       const sessionId = await openOrResumeImpl(ctx, user._id, fecha, clinicId);
 
       const executionId = await upsertExecutionImpl(ctx, {
@@ -246,6 +286,7 @@ export const createBatch = mutation({
     // 1 recompute por sesión afectada al final del batch.
     for (const sessionId of sesionesAfectadas) {
       await recomputeAggregatesAndCheckAutoCloseImpl(ctx, sessionId);
+      await cerrarSiDiaTerminado(ctx, sessionId, tzOf(user));
     }
 
     return ids;
@@ -343,6 +384,7 @@ async function createImpl(
     dolorEscala?: number;
     esfuerzoEscala?: number;
     notaPaciente?: string;
+    realizadoEn?: number;
   },
 ): Promise<Id<"exerciseExecutions">> {
   const pacienteId = paciente._id;
@@ -352,7 +394,12 @@ async function createImpl(
 
   const clinicId = await resolveClinicIdForPlan(ctx, planId, pacienteId);
 
-  const fecha = derivePatientFecha(pacienteId, tzOf(paciente), args.fecha);
+  const fecha = derivePatientFecha(
+    pacienteId,
+    tzOf(paciente),
+    args.fecha,
+    args.realizadoEn,
+  );
 
   const sessionId = await openOrResumeImpl(ctx, pacienteId, fecha, clinicId);
 
@@ -366,6 +413,7 @@ async function createImpl(
   });
 
   await recomputeAggregatesAndCheckAutoCloseImpl(ctx, sessionId);
+  await cerrarSiDiaTerminado(ctx, sessionId, tzOf(paciente));
 
   if (args.completado && args.notaPaciente?.trim()) {
     await ctx.runMutation(internal.alerts.internal.createCommentAlert, {

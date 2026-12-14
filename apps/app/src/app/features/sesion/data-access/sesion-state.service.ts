@@ -15,6 +15,7 @@ import { api } from '../../../../../../../convex/_generated/api';
 import { Id } from '../../../../../../../convex/_generated/dataModel';
 import { SesionPersistenceService } from './sesion-persistence.service';
 import { SesionTemporizadorService } from './sesion-temporizador.service';
+import { CrearPayload, SesionColaService } from './sesion-cola.service';
 import {
   getDeviceTz,
   getDiaSemanaHoy,
@@ -35,15 +36,6 @@ import {
   ConfigSesionMultiPlan,
 } from '../../../../types/global';
 import { DESCANSO_DEFECTO_SEG } from '@kengo/shared-models';
-
-interface PendingExecutionPayload {
-  planExerciseId: Id<'planExercises'>;
-  fechaHora: string;
-  fecha: string;
-  completado: boolean;
-  repeticionesRealizadas?: number;
-  duracionRealSeg?: number;
-}
 
 /** Forma del execution expandido devuelto por
  *  `sessions.queries.getByPacienteAndDateWithExecutions`. */
@@ -69,11 +61,6 @@ interface SesionRehidratable {
   executions: ExecutionRehidratable[];
 }
 
-interface PendingExecution {
-  payload: PendingExecutionPayload;
-  registroBase: Omit<RegistroEjercicio, 'executionId' | 'id'>;
-}
-
 @Injectable({ providedIn: 'root' })
 export class SesionStateService {
   private convex = inject(ConvexService);
@@ -83,15 +70,12 @@ export class SesionStateService {
   private persistencia = inject(SesionPersistenceService);
   private temporizador = inject(SesionTemporizadorService);
   private logger = inject(LoggerService);
-
-  // Cola en memoria para reintentar inserts de executions que fallaron
-  // por red. Se drena en `aplicarFeedbackFinal` y `finalizarSesion`.
-  private pendingExecutions: PendingExecution[] = [];
-
-  // Guards anti-duplicados: ejercicios con insert en vuelo y flag de drain
-  // en curso (aplicarFeedbackFinal y finalizarSesion pueden solaparse).
-  private inFlightPlanExerciseIds = new Set<string>();
-  private draining = false;
+  /**
+   * Cola persistente de envíos (crear → feedback → completar). Sobrevive al
+   * cierre de la app y se drena sola al volver la red; el estado en pantalla
+   * de este servicio nunca la limpia.
+   */
+  private cola = inject(SesionColaService);
 
   // ========= Estado de la sesión =========
 
@@ -191,6 +175,19 @@ export class SesionStateService {
   readonly usuarioId = computed(() => this.sessionService.usuario()?.id ?? null);
 
   constructor() {
+    // Cada ejecución creada en servidor (ahora o en un reintento) actualiza
+    // su registro local con el `executionId`.
+    this.cola.alCrear((planExerciseId, executionId) => {
+      this.registrosSesion.update((regs) =>
+        regs.map((r) =>
+          r.planItemId === planExerciseId ||
+          this.tryResolvePlanExerciseId(r.planItemId) === planExerciseId
+            ? { ...r, executionId }
+            : r,
+        ),
+      );
+    });
+
     // Auto-guardar el hint de UI mientras la sesión está activa.
     effect(() => {
       const sessionId = this.sesionActualId();
@@ -464,9 +461,9 @@ export class SesionStateService {
       this.temporizador.iniciarDescanso(descanso, false);
       this.estadoPantalla.set('descanso');
     } else {
-      // Última serie del ejercicio: insertar execution (fire-and-forget) y
-      // descanso antes del siguiente. La inserción NO bloquea la UX: si
-      // falla, queda en `pendingExecutions` para reintentar al cierre.
+      // Última serie del ejercicio: encolar la execution (fire-and-forget) y
+      // descanso antes del siguiente. El envío NO bloquea la UX: si no llega,
+      // queda en la cola persistente y se reintenta sola.
       void this.registrarEjercicioCompletado();
 
       if (this.esUltimoEjercicio()) {
@@ -517,9 +514,9 @@ export class SesionStateService {
   }
 
   /**
-   * Insertar la execution en Convex inmediatamente al completar el
-   * ejercicio. Si la red falla, encola en `pendingExecutions` para
-   * reintentar en `aplicarFeedbackFinal`/`finalizarSesion`.
+   * Encola la execution al completar el ejercicio y drena la cola: con red
+   * llega al instante; sin ella queda persistida y se reintenta sola.
+   * `realizadoEn` se fija aquí y viaja en la cola, nunca se recalcula (D6).
    */
   async registrarEjercicioCompletado(): Promise<void> {
     const ejercicio = this.ejercicioActual();
@@ -530,9 +527,10 @@ export class SesionStateService {
       ? (ejercicio as EjercicioSesionMultiPlan).planItemId
       : ejercicio.id;
 
-    const fechaHora = new Date().toISOString();
-    // Solo telemetría: el backend deriva la fecha real con la TZ persistida
-    // del paciente (`derivePatientFecha`) e ignora esta.
+    const ahora = new Date();
+    const fechaHora = ahora.toISOString();
+    // Solo telemetría: el backend deriva la fecha con la TZ persistida del
+    // paciente (`derivePatientFecha`) a partir de `realizadoEn`.
     const fecha = getTodayYmd(getDeviceTz());
 
     let planExerciseId: Id<'planExercises'>;
@@ -543,47 +541,29 @@ export class SesionStateService {
       return;
     }
 
-    // Guard anti-duplicados: no relanzar si ya hay un insert en vuelo para
-    // este ejercicio (doble pulsación / reentrada tras rehidratar). El
-    // backend deduplica igualmente por identidad, pero así evitamos filas
-    // locales y round-trips innecesarios.
-    if (this.inFlightPlanExerciseIds.has(planExerciseId)) return;
-    this.inFlightPlanExerciseIds.add(planExerciseId);
-
-    const payload: PendingExecutionPayload = {
+    const payload: CrearPayload = {
       planExerciseId,
       fechaHora,
       fecha,
       completado: true,
       repeticionesRealizadas: ejercicio.repeticiones,
       duracionRealSeg: ejercicio.duracionSeg,
+      realizadoEn: ahora.getTime(),
     };
 
-    const registroBase: Omit<RegistroEjercicio, 'executionId' | 'id'> = {
+    // El registro local se crea ya (sin executionId): la UI no espera a la
+    // red. `alCrear` le pone el id cuando el servidor responde.
+    this.upsertRegistroLocal({
       planItemId,
       pacienteId: userId,
       fechaHora,
       completado: true,
       repeticionesRealizadas: ejercicio.repeticiones,
       duracionRealSeg: ejercicio.duracionSeg,
-    };
+    });
 
-    try {
-      const executionId = await this.convex.mutation(
-        api.executions.mutations.create,
-        payload,
-      );
-
-      this.upsertRegistroLocal({
-        ...registroBase,
-        executionId: executionId as string,
-      });
-    } catch (error) {
-      this.logger.error('Error al registrar execution; encolando para retry:', error);
-      this.pendingExecutions.push({ payload, registroBase });
-    } finally {
-      this.inFlightPlanExerciseIds.delete(planExerciseId);
-    }
+    this.cola.encolarCrear(userId, payload);
+    await this.cola.drenar();
   }
 
   /**
@@ -606,16 +586,19 @@ export class SesionStateService {
   }
 
   /**
-   * Aplicar feedback final de todos los ejercicios y cerrar la sesión.
-   * Antes de aplicar, intenta drenar la cola de executions pendientes para
-   * que sus feedbacks no se pierdan. Después usa `applyFeedbackBatch` (1
-   * round-trip transaccional) y `sessions.complete`.
+   * Aplicar feedback final de todos los ejercicios y cerrar la sesión. Todo
+   * pasa por la cola persistente (crear → feedback → completar): lo que no
+   * llegue se queda en ella y se reintenta, nunca se descarta en silencio.
+   * El hint solo se limpia con la cola vacía.
+   *
+   * Devuelve true si todo llegó al servidor y false si quedan envíos
+   * pendientes (la UI avisa al paciente).
    */
   async aplicarFeedbackFinal(data: {
     feedbacks: { planItemId: string; dolor: number; nota?: string }[];
     observacionesGenerales?: string;
-  }): Promise<void> {
-    await this.drainPendingExecutions();
+  }): Promise<boolean> {
+    const userId = this.usuarioId();
 
     // Reflejar el feedback en cliente para que la UI quede consistente
     // antes del round-trip a Convex.
@@ -635,77 +618,31 @@ export class SesionStateService {
       }),
     );
 
-    const entradas = this.registrosSesion()
-      .filter((r) => !!r.executionId)
-      .map((r) => {
-        const feedback = data.feedbacks.find(
-          (f) => f.planItemId === r.planItemId,
-        );
-        if (!feedback) return null;
-        return {
-          executionId: r.executionId as Id<'exerciseExecutions'>,
-          dolorEscala: feedback.dolor,
-          notaPaciente: feedback.nota,
-        };
-      })
-      .filter((e): e is NonNullable<typeof e> => e !== null);
+    if (!userId) return this.cola.pendientes() === 0;
 
-    if (entradas.length > 0) {
-      try {
-        await this.convex.mutation(
-          api.executions.mutations.applyFeedbackBatch,
-          { entradas },
-        );
-      } catch (error) {
-        this.logger.error('Error al aplicar feedback batch:', error);
-      }
+    for (const reg of this.registrosSesion()) {
+      const feedback = data.feedbacks.find((f) => f.planItemId === reg.planItemId);
+      if (!feedback) continue;
+      const planExerciseId = this.tryResolvePlanExerciseId(reg.planItemId);
+      if (!planExerciseId) continue;
+      this.cola.encolarFeedback(userId, planExerciseId, reg.executionId, {
+        dolorEscala: feedback.dolor,
+        notaPaciente: feedback.nota,
+      });
     }
 
-    await this.cerrarSesionRemota(data.observacionesGenerales);
+    const clinicId = this.clinicaActiva.selectedClinicaId();
+    this.cola.encolarCompletar(userId, {
+      sessionId: (this.sesionActualId() ?? undefined) as Id<'sessions'> | undefined,
+      fecha: getTodayYmd(getDeviceTz()),
+      clinicId: (clinicId ?? undefined) as Id<'clinics'> | undefined,
+      fechaFin: new Date().toISOString(),
+      observacionesGenerales: data.observacionesGenerales || undefined,
+    });
 
-    this.persistencia.limpiar();
-  }
-
-  /**
-   * Reintenta los inserts de executions que fallaron (red caída u otro
-   * error transitorio). Los que sigan fallando permanecen en cola para
-   * un próximo intento.
-   */
-  private async drainPendingExecutions(): Promise<void> {
-    if (this.pendingExecutions.length === 0) return;
-    // `aplicarFeedbackFinal` y `finalizarSesion` pueden solaparse: un solo
-    // drain a la vez para no reenviar la misma cola dos veces.
-    if (this.draining) return;
-    this.draining = true;
-
-    try {
-      // Dedupe de la cola por planExerciseId conservando el último payload
-      // (reintentos de un mismo ejercicio encolados varias veces).
-      const porPlanExercise = new Map<string, PendingExecution>();
-      for (const pending of this.pendingExecutions) {
-        porPlanExercise.set(pending.payload.planExerciseId, pending);
-      }
-
-      const remaining: PendingExecution[] = [];
-      for (const pending of porPlanExercise.values()) {
-        try {
-          const executionId = await this.convex.mutation(
-            api.executions.mutations.create,
-            pending.payload,
-          );
-          this.upsertRegistroLocal({
-            ...pending.registroBase,
-            executionId: executionId as string,
-          });
-        } catch (error) {
-          this.logger.error('Reintento de execution falló; permanece en cola:', error);
-          remaining.push(pending);
-        }
-      }
-      this.pendingExecutions = remaining;
-    } finally {
-      this.draining = false;
-    }
+    const todoEnviado = await this.cola.drenar();
+    if (todoEnviado) this.persistencia.limpiar();
+    return todoEnviado;
   }
 
   /**
@@ -733,12 +670,13 @@ export class SesionStateService {
 
   /**
    * Finalizar la sesión sin pasar por feedback (e.g. usuario abandona).
-   * Drena pendientes para no perder executions inserts fallidos.
+   * Lanza un drenado sin esperarlo: la cola es persistente y se reintenta
+   * sola, así que salir de la pantalla no pierde nada ni bloquea al paciente.
    */
   async finalizarSesion(): Promise<boolean> {
     try {
-      await this.drainPendingExecutions();
-      this.persistencia.limpiar();
+      void this.cola.drenar();
+      if (this.cola.pendientes() === 0) this.persistencia.limpiar();
       this.resetearEstado();
       return true;
     } catch (error) {
@@ -748,7 +686,7 @@ export class SesionStateService {
   }
 
   /**
-   * Resetear todo el estado
+   * Resetear el estado en pantalla. No toca la cola persistente de envíos.
    */
   resetearEstado(): void {
     this.planActivo.set(null);
@@ -763,8 +701,6 @@ export class SesionStateService {
     this.feedbackActual.set(null);
     this.temporizador.reset();
     this.sesionActualId.set(null);
-    this.pendingExecutions = [];
-    this.inFlightPlanExerciseIds.clear();
     this.sesionEsExtra.set(false);
   }
 
@@ -831,28 +767,6 @@ export class SesionStateService {
     } catch (error) {
       this.logger.error('Error al consultar sesión de hoy:', error);
       return null;
-    }
-  }
-
-  /**
-   * Cerrar la sesión remota con observaciones (Convex mutation sessions.complete)
-   */
-  private async cerrarSesionRemota(
-    observacionesGenerales?: string,
-  ): Promise<boolean> {
-    const sesionId = this.sesionActualId();
-    if (!sesionId) return false;
-
-    try {
-      await this.convex.mutation(api.sessions.mutations.complete, {
-        sessionId: sesionId as Id<'sessions'>,
-        fechaFin: new Date().toISOString(),
-        observacionesGenerales: observacionesGenerales || undefined,
-      });
-      return true;
-    } catch (error) {
-      this.logger.error('Error al finalizar sesión:', error);
-      return false;
     }
   }
 
