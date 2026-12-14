@@ -621,6 +621,19 @@ http.route({
   handler: httpAction(async (ctx, request) => {
     const headers = corsHeaders(request);
 
+    // D5 (plan `seguridad`): solo el propio usuario puede establecer su
+    // contraseña. Exige `Authorization: Bearer <JWT de Convex>` y toma el
+    // email de la identidad (el de Better-Auth, que es el que busca
+    // `requestPasswordReset`). El `email` del cuerpo se acepta y se ignora.
+    const identity = await ctx.auth.getUserIdentity();
+    const email = identity?.email?.toLowerCase().trim();
+    if (!identity || !email) {
+      return new Response(
+        JSON.stringify({ success: false, message: "No autenticado" }),
+        { status: 401, headers },
+      );
+    }
+
     let body: { email?: string; password?: string };
     try {
       body = await request.json();
@@ -631,7 +644,6 @@ http.route({
       );
     }
 
-    const email = body.email?.toLowerCase().trim();
     const password = body.password;
 
     if (!email || !password || password.length < 6) {

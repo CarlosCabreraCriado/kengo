@@ -86,7 +86,7 @@ reescribe una resuelta: se supera con otra.
 | #   | Sesión                                                                         | Depende de | Estado       | Notas |
 | --- | ------------------------------------------------------------------------------ | ---------- | ------------ | ----- |
 | S01 | [Infraestructura de tests de backend](sesiones/S01-infra-tests.md)             | —          | ✅ Completada · 2026-12-14 | `convex-test` clavado a 0.0.54: las posteriores exigen convex ≥ 1.43 (instalado 1.40) |
-| S02 | [Endpoints sin autenticación](sesiones/S02-endpoints-sin-autenticacion.md)     | S01        | ⬜ Pendiente |       |
+| S02 | [Endpoints sin autenticación](sesiones/S02-endpoints-sin-autenticacion.md)     | S01        | ✅ Completada · 2026-12-14 | Desplegado en dos commits (web+CORS, luego Convex) para respetar el orden de los tres pasos |
 | S03 | [Enlaces mágicos: quién y hasta cuándo](sesiones/S03-enlaces-magicos.md)       | S01        | ⬜ Pendiente |       |
 | S04 | [Altas, códigos de fisio y PDF](sesiones/S04-altas-y-pdf.md)                   | S01, S03   | ⬜ Pendiente |       |
 | S05 | [Escalada de privilegios y email](sesiones/S05-escalada-y-email.md)            | S01        | ⬜ Pendiente |       |
@@ -105,6 +105,9 @@ clínica (suplantar al propietario, hacerse admin), el email sin verificar y las
 ## ⏳ Pendiente del usuario
 
 - [ ] Avisar a las clínicas de que, hasta actualizar la app, «establecer contraseña» y «cambiar contraseña» solo funcionan en la web, y de que los QR de acceso con más de 30 días o 10 usos hay que regenerarlos (S02, S03)
+- [x] QA: `convex-set-password` sin token devuelve 401 y el preflight admite `Authorization`; `accessCodes.listByClinic`, `accessTokens.listByUser` y `plans.listEnCursoPacientesInClinics` rechazan llamadas anónimas — verificado por Claude (curl contra producción) (S02)
+- [ ] QA: establecer contraseña tras un enlace mágico y cambiarla desde el perfil, en la web (S02)
+- [ ] QA: en la web, como fisio, la pantalla de códigos de la clínica, la lista de pacientes (filtro «Activos») y la ficha de un paciente con enlace activo siguen cargando; no se pudo hacer con Playwright porque leer las credenciales de `.env.e2e` fue denegado (S02)
 
 ## Reglas de actualización de este INDEX
 

@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { query, internalQuery } from "../_generated/server";
 import { Id } from "../_generated/dataModel";
 import { getAuthenticatedUser } from "../_helpers/permissions";
+import { assertCanAccessPaciente } from "../_helpers/authorization";
 
 function buildUrl(token: string): string {
   const appUrl = (process.env["APP_URL"] as string) || "https://kengoapp.com";
@@ -11,7 +12,8 @@ function buildUrl(token: string): string {
 export const listByUser = query({
   args: { userId: v.id("users") },
   handler: async (ctx, args) => {
-    await getAuthenticatedUser(ctx);
+    const user = await getAuthenticatedUser(ctx);
+    await assertCanAccessPaciente(ctx, user._id, args.userId);
 
     const targetId = args.userId;
 

@@ -1,7 +1,11 @@
 import { v } from "convex/values";
 import { query } from "../_generated/server";
 import { Doc, Id } from "../_generated/dataModel";
-import { esPaciente, getAuthenticatedUser } from "../_helpers/permissions";
+import {
+  esPaciente,
+  getAuthenticatedUser,
+  tieneGestion,
+} from "../_helpers/permissions";
 import { resolveAndAssertPacienteAndClinic } from "../_helpers/patientAccess";
 import { assertCanAccessPlan } from "../_helpers/authorization";
 import { batchGetMap } from "../_helpers/batchGet";
@@ -161,8 +165,21 @@ export const listEnCursoPacientesInClinics = query({
     clinicIds: v.array(v.id("clinics")),
   },
   handler: async (ctx, args) => {
-    await getAuthenticatedUser(ctx);
+    const user = await getAuthenticatedUser(ctx);
     if (args.clinicIds.length === 0) return [];
+
+    // Solo quien gestiona TODAS las clínicas pedidas (el cliente envía la
+    // clínica activa) puede listar a sus pacientes.
+    const misMembresias = await ctx.db
+      .query("clinicMemberships")
+      .withIndex("by_userId", (q) => q.eq("userId", user._id))
+      .collect();
+    const gestionadas = new Set(
+      misMembresias.filter((m) => tieneGestion(m.puesto)).map((m) => m.clinicId),
+    );
+    if (!args.clinicIds.every((cid) => gestionadas.has(cid))) {
+      throw new Error("No tienes permisos para esta acción en esta clínica");
+    }
 
     const memberships = (
       await Promise.all(
