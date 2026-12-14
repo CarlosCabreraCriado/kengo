@@ -74,8 +74,8 @@ cuenta KENGO S.C.) y a Google Play.
 | D4  | Planes al borrar la cuenta de un fisio | ✅ Resuelta    | Se conservan los de clínicas vivas y su `fisioId` pasa al propietario; el borrado va por lotes en segundo plano — usuario 2026-12-14             |
 | D5  | Impersonación                          | ✅ Resuelta    | Solo se bloquea el borrado de cuenta durante una impersonación; el resto es riesgo aceptado — usuario 2026-12-14                                 |
 | D6  | Registros enviados tarde               | ✅ Resuelta    | El cliente envía la hora real del ejercicio y el servidor la acepta si tiene menos de 48 horas — usuario 2026-12-14                              |
-| D7  | Versión mínima de iOS                  | ⬜ Por defecto | Subir `IPHONEOS_DEPLOYMENT_TARGET` a 16.0 para alinearlo con `.browserslistrc`; se confirma en S09                                               |
-| D8  | Copia de seguridad en Android          | ⬜ Por defecto | `android:allowBackup="false"`; se confirma en S09                                                                                                |
+| D7  | Versión mínima de iOS                  | ✅ Resuelta    | `IPHONEOS_DEPLOYMENT_TARGET` 16.0, alineado con `.browserslistrc` — usuario 2026-12-14                                                           |
+| D8  | Copia de seguridad en Android          | ✅ Resuelta    | `android:allowBackup="false"` — usuario 2026-12-14                                                                                               |
 | D9  | Versión de salida                      | ⬜ Por defecto | 1.2.3 (build y versionCode 10), porque el código cambia respecto a la 1.2.2 (9); se confirma en S11                                              |
 | D10 | Sentry en la web                       | ⬜ Por defecto | DSN también en `environment.prod.ts`, no solo en nativo (la política de privacidad ya nombra a Sentry); se confirma en S11                       |
 | D11 | Acceso durante un borrado en curso     | ✅ Resuelta | Mientras haya un `accountDeletions` abierto, `getAuthenticatedUser` rechaza al usuario y el email no puede volver a registrarse — usuario 2026-12-14 |
@@ -97,7 +97,7 @@ reescribe una resuelta: se supera con otra.
 | S06 | [Sesión de ejercicios sin pérdida de registros](sesiones/S06-sesion-sin-perdida.md)          | —          | ✅ Completada · 2026-12-14 | Aviso en toast + tarjeta del inicio (`sesion-completada` es código muerto); el feedback pendiente se fusiona en su `crear`; deploy de Convex denegado: el push espera al deploy |
 | S07 | [Cliente: suscripciones, guards y modo](sesiones/S07-cliente-suscripciones-guards.md)        | —          | ✅ Completada · 2026-12-14 |       |
 | S08 | [Cliente: arranque sin red y sesión nativa](sesiones/S08-cliente-arranque-sesion.md)         | —          | ✅ Completada · 2026-12-14 | Timeout de `cargarMiUsuario` = overlay de reintento conservando usuario y caché, no vacía la sesión |
-| S09 | [Ajustes nativos de código](sesiones/S09-ajustes-nativos.md)                                 | —          | ⬜ Pendiente |       |
+| S09 | [Ajustes nativos de código](sesiones/S09-ajustes-nativos.md)                                 | —          | ✅ Completada · 2026-12-14 | `Package.swift` no se toca: la CLI deriva `.iOS(.v16)` del pbxproj en `cap sync`; diagnósticos de Sentry declarados sin vincular (`beforeSend` borra `event.user`) |
 | S10 | [Release: enlaces universales y documentación](sesiones/S10-release-enlaces-docs.md)         | S09        | ⬜ Pendiente |       |
 | S11 | [Release: firma, push, Sentry y build](sesiones/S11-release-build.md)                        | S01–S10    | ⬜ Pendiente |       |
 | S12 | [Cierre del plan](sesiones/S12-cierre.md)                                                    | S01–S11    | ⬜ Pendiente |       |
@@ -145,6 +145,10 @@ y deja de destruir historia clínica de otras clínicas. Se pierde: crons pagina
 - [x] QA: `cargarMiUsuario` resuelve a los 8 s sin purgar la sesión, la sonda de assets sin `AbortSignal.timeout` y la copia a Preferences tras renovar el token como mucho una vez por hora — verificado por Claude (Karma, `session.service.spec.ts`, `asset-host.service.spec.ts`, `better-auth.service.spec.ts`); con el WebSocket de Convex colgado y sin caché de usuario, la recarga muestra «No podemos conectar» a los 8,4 s conservando la cookie — verificado por Claude (Playwright headless, solo lectura) (S08)
 - [ ] QA: arranque en frío en modo avión en iOS y Android: el splash desaparece en menos de 10 s y queda el estado sin conexión (S08)
 - [ ] QA: sesión nativa viva tras más de 7 días sin volver a iniciar sesión, usando la app a diario (S08)
+- [ ] Antes del Archive de S11, `npm run cap:sync` desde la raíz para regenerar `ios/App/CapApp-SPM/Package.swift` con `.iOS(.v16)` (S09)
+- [ ] QA: descargar e imprimir el PDF de un plan en iOS y Android: se abre en el navegador del sistema y desde ahí se guarda, comparte o imprime; en web, descargar e imprimir siguen igual — Claude no pudo abrirlo: el navegador de Playwright estaba ocupado por otra sesión (S09)
+- [ ] QA: con la app cerrada, pulsar una notificación de chat y de plan nuevo: abre la pantalla correspondiente (S09)
+- [ ] QA: tras reinstalar en Android no se restaura la sesión (allowBackup=false) y el teclado sigue sin tapar los inputs (S09)
 
 ## Reglas de actualización de este INDEX
 

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal, computed } from '@angular/core';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { Capacitor } from '@capacitor/core';
 
 import {
   Ui2DialogContentComponent,
@@ -12,6 +13,7 @@ import { ExternalBrowserService } from '../../../core/services/external-browser.
 import { SessionService } from '../../../core/auth/services/session.service';
 import { SubscriptionService } from '../../../core/billing/subscription.service';
 import { api } from '../../../../../../../convex/_generated/api';
+import type { Id } from '../../../../../../../convex/_generated/dataModel';
 
 export interface DialogoPdfData {
   planConvexId: string;
@@ -62,10 +64,22 @@ export class DialogoPdfComponent {
 
   private async generar(): Promise<{ url: string | null; filename: string } | null> {
     const res = await this.convex.action(api.pdf.actions.generatePlanPdf, {
-      planId: this.data.planConvexId as any,
+      planId: this.data.planConvexId as Id<'plans'>,
     });
     if (!res?.url) return null;
     return { url: res.url, filename: res.filename };
+  }
+
+  /**
+   * En la app nativa ni `<a download>` ni un `blob:` abierto fuera del WebView
+   * funcionan: se abre la URL https del PDF (vive 10 min en `_storage`) en el
+   * navegador del sistema. En iOS el visor de Safari ofrece compartir, guardar
+   * en Archivos e imprimir; en Android Chrome lo descarga.
+   */
+  private async abrirEnNativo(url: string): Promise<boolean> {
+    if (!Capacitor.isNativePlatform()) return false;
+    await this.externalBrowser.open(url);
+    return true;
   }
 
   async descargar() {
@@ -74,9 +88,10 @@ export class DialogoPdfComponent {
 
     try {
       const res = await this.generar();
-      if (!res) throw new Error('no url');
+      if (!res?.url) throw new Error('no url');
+      if (await this.abrirEnNativo(res.url)) return;
 
-      const response = await fetch(res.url!);
+      const response = await fetch(res.url);
       const blob = await response.blob();
       const blobUrl = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -97,9 +112,10 @@ export class DialogoPdfComponent {
 
     try {
       const res = await this.generar();
-      if (!res) throw new Error('no url');
+      if (!res?.url) throw new Error('no url');
+      if (await this.abrirEnNativo(res.url)) return;
 
-      const response = await fetch(res.url!);
+      const response = await fetch(res.url);
       const blob = await response.blob();
       const blobUrl = window.URL.createObjectURL(blob);
 
@@ -150,7 +166,7 @@ export class DialogoPdfComponent {
     try {
       const res = await this.convex.action(
         api.pdf.actions.generateAndSendPlanPdf,
-        { planId: this.data.planConvexId as any, email },
+        { planId: this.data.planConvexId as Id<'plans'>, email },
       );
       if (!res.ok) throw new Error('send failed');
       this.emailEnviado.set(true);

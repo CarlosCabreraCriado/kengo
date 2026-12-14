@@ -144,12 +144,16 @@ export class PushNotificationService implements SessionResettable {
         return;
       }
 
+      // Listeners antes del token: si `getToken`/`registerToken` fallan (sin
+      // red, carrera del token APNs), el tap que abrió la app en frío y los
+      // pushes en foreground no deben perderse hasta el reintento.
+      await this.registerListeners();
+
       const deviceId = await this.getDeviceId();
       const { token } = await messaging.getToken();
       this._token.set(token);
 
       await this.registerToken(token, deviceId);
-      await this.registerListeners();
       this._initialized.set(true);
       this.retriesScheduled = 0;
     } catch (err) {

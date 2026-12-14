@@ -1,10 +1,10 @@
 import type { CapacitorConfig } from '@capacitor/cli';
+import { KeyboardResize } from '@capacitor/keyboard';
 
 const config: CapacitorConfig = {
   appId: 'com.kengoapp.app',
   appName: 'Kengo',
   webDir: '../../dist/apps/app/browser',
-  bundledWebRuntime: false,
   server: {
     androidScheme: 'https',
     iosScheme: 'https',
@@ -41,10 +41,10 @@ const config: CapacitorConfig = {
     },
     Keyboard: {
       // En iOS la WKWebView se redimensiona sola al abrir el teclado y
-      // `100dvh` lo recoge sin saltos. En Android el modo `native` ha tenido
-      // bugs con `position: fixed` en versiones recientes del plugin, así que
-      // el `KeyboardService` lo sobrescribe a `Body` en runtime para Android.
-      resize: 'native',
+      // `100dvh` lo recoge sin saltos. Solo aplica a iOS: en Android el plugin
+      // no implementa `resize`/`setResizeMode`; allí el ajuste lo hace el
+      // sistema y `resizeOnFullScreen`.
+      resize: KeyboardResize.Native,
       resizeOnFullScreen: true,
     },
     FirebaseMessaging: {

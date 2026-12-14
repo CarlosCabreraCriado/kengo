@@ -88,12 +88,16 @@ Marca **Yes, we collect data**. Luego marca:
 | User Content | Other User Content | Sí | No | App Functionality (mensajes fisio↔paciente) |
 | Identifiers | User ID | Sí | No | App Functionality |
 | Identifiers | Device ID | Sí | No | App Functionality (token de push, `pushTokens.deviceId`) |
+| Diagnostics | Crash Data | No | No | App Functionality (Sentry) |
+| Diagnostics | Other Diagnostic Data | No | No | App Functionality (Sentry: breadcrumbs y contexto del error) |
 
-> **Revisar antes de enviar**: la versión anterior de esta tabla declaraba
-> `Usage Data → Product Interaction` y `Diagnostics` (Crash/Performance). No
-> declararlos si no hay SDK que los recoja: `IS_ANALYTICS_ENABLED` está en
-> `false` y no hay Crashlytics integrado. Declarar de más también genera
-> fricción en la revisión.
+> Esta tabla y `NSPrivacyCollectedDataTypes` de
+> `apps/app/ios/App/App/PrivacyInfo.xcprivacy` deben coincidir: si cambia una,
+> cambia la otra. No declarar `Usage Data → Product Interaction` ni
+> `Diagnostics → Performance Data`: `IS_ANALYTICS_ENABLED` está en `false` y
+> Sentry no tiene tracing activado. Los diagnósticos (Sentry) se declaran **no**
+> vinculados al usuario: `sendDefaultPii: false` y `beforeSend` borra
+> `event.user` (`apps/app/src/app/core/telemetry/sentry.ts`).
 
 ### 2.2 Tracking
 

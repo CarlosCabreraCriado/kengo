@@ -1,5 +1,5 @@
 import { Injectable, NgZone, effect, inject, signal } from '@angular/core';
-import { Keyboard, KeyboardResize } from '@capacitor/keyboard';
+import { Keyboard } from '@capacitor/keyboard';
 
 import { PlatformService } from './platform.service';
 
@@ -12,8 +12,9 @@ import { PlatformService } from './platform.service';
  * - iOS: usa los eventos `keyboardWillShow` / `keyboardWillHide` (más
  *   tempranos, vienen con `keyboardHeight`).
  * - Android: usa `keyboardDidShow` / `keyboardDidHide` (los `Will-` no son
- *   fiables en el plugin v8) y fuerza `KeyboardResize.Body` en runtime para
- *   evitar bugs con `position: fixed` que tiene `'native'` en Android.
+ *   fiables en el plugin v8). El plugin no implementa `setResizeMode` en
+ *   Android: el redimensionado lo hacen el sistema y `resizeOnFullScreen`
+ *   (`capacitor.config.ts`).
  * - Web / simulator: no-op (no se registra ningún listener).
  *
  * Hardware keyboard en iPad: ignoramos eventos con altura < 100 px para no
@@ -38,13 +39,6 @@ export class KeyboardService {
     document.documentElement.style.setProperty('--keyboard-height', '0px');
 
     if (!this.platform.isNative()) return;
-
-    if (this.platform.isAndroid()) {
-      Keyboard.setResizeMode({ mode: KeyboardResize.Body }).catch(() => {
-        // sin permisos / plugin no disponible: el comportamiento por defecto
-        // del WebView es suficiente.
-      });
-    }
 
     if (this.platform.isIOS()) {
       // iOS por defecto hace scroll del WKWebView para que el input enfocado

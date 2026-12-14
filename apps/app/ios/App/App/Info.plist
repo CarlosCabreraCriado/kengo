@@ -5,7 +5,7 @@
 	<key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>en</string>
+	<string>es</string>
 	<key>CFBundleDisplayName</key>
 	<string>Kengo</string>
 	<key>CFBundleExecutable</key>
@@ -39,8 +39,6 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Kengo necesita la cámara para que puedas hacer fotos para tu perfil y para imágenes de ejercicios.</string>
-	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Kengo guarda fotos editadas en tu galería cuando lo solicitas explícitamente.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Kengo necesita acceso a tu galería para seleccionar fotos para tu perfil y para imágenes de ejercicios.</string>
 	<key>UIBackgroundModes</key>
