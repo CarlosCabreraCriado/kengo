@@ -145,7 +145,7 @@ y deja de destruir historia clínica de otras clínicas. Se pierde: crons pagina
 - [x] QA: `cargarMiUsuario` resuelve a los 8 s sin purgar la sesión, la sonda de assets sin `AbortSignal.timeout` y la copia a Preferences tras renovar el token como mucho una vez por hora — verificado por Claude (Karma, `session.service.spec.ts`, `asset-host.service.spec.ts`, `better-auth.service.spec.ts`); con el WebSocket de Convex colgado y sin caché de usuario, la recarga muestra «No podemos conectar» a los 8,4 s conservando la cookie — verificado por Claude (Playwright headless, solo lectura) (S08)
 - [ ] QA: arranque en frío en modo avión en iOS y Android: el splash desaparece en menos de 10 s y queda el estado sin conexión (S08)
 - [ ] QA: sesión nativa viva tras más de 7 días sin volver a iniciar sesión, usando la app a diario (S08)
-- [ ] Antes del Archive de S11, `npm run cap:sync` desde la raíz para regenerar `ios/App/CapApp-SPM/Package.swift` con `.iOS(.v16)` (S09)
+- [x] Antes del Archive de S11, `npm run cap:sync` desde la raíz para regenerar `ios/App/CapApp-SPM/Package.swift` con `.iOS(.v16)` (S09)
 - [ ] QA: descargar e imprimir el PDF de un plan en iOS y Android: se abre en el navegador del sistema y desde ahí se guarda, comparte o imprime; en web, descargar e imprimir siguen igual — Claude no pudo abrirlo: el navegador de Playwright estaba ocupado por otra sesión (S09)
 - [ ] QA: con la app cerrada, pulsar una notificación de chat y de plan nuevo: abre la pantalla correspondiente (S09)
 - [ ] QA: tras reinstalar en Android no se restaura la sesión (allowBackup=false) y el teclado sigue sin tapar los inputs (S09)
