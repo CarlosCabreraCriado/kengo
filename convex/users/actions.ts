@@ -218,7 +218,8 @@ export const createPatient = action({
           creadoPor: requester._id as Id<"users">,
         },
       );
-      accessToken = { id: "", url: tokenResult.url };
+      // `null` si el usuario es staff en alguna clínica (D6): sin enlace.
+      if (tokenResult) accessToken = { id: "", url: tokenResult.url };
     } catch (err) {
       console.warn("[createPatient] generación de magic link falló:", err);
     }
@@ -228,32 +229,31 @@ export const createPatient = action({
     // registrado") ni invitación: solo un aviso de la clínica nueva.
     if (cuentaExistente) {
       let emailEnviado = false;
-      if (accessToken) {
-        try {
-          const clinica = await ctx.runQuery(
-            internal.clinics.internal.getById,
-            { clinicId: args.clinicId },
-          );
-          const nombreFisio = `${requester.firstName ?? ""} ${requester.lastName ?? ""}`.trim();
-          // Su nombre real: el upsert no pisa los datos de una cuenta activa,
-          // así que el del formulario puede no coincidir.
-          const paciente = await ctx.runQuery(
-            internal.users.internal.resolveUser,
-            { idOrUuid: userId },
-          );
-          emailEnviado = await ctx.runAction(
-            internal.email.actions.sendPatientAddedToClinicEmail,
-            {
-              to: email,
-              nombre: paciente?.firstName || firstName,
-              accessUrl: accessToken.url,
-              nombreFisio: nombreFisio || undefined,
-              nombreClinica: clinica?.nombre || undefined,
-            },
-          );
-        } catch (err) {
-          console.warn("[createPatient] aviso de vinculación falló:", err);
-        }
+      try {
+        const clinica = await ctx.runQuery(
+          internal.clinics.internal.getById,
+          { clinicId: args.clinicId },
+        );
+        const nombreFisio = `${requester.firstName ?? ""} ${requester.lastName ?? ""}`.trim();
+        // Su nombre real: el upsert no pisa los datos de una cuenta activa,
+        // así que el del formulario puede no coincidir.
+        const paciente = await ctx.runQuery(
+          internal.users.internal.resolveUser,
+          { idOrUuid: userId },
+        );
+        emailEnviado = await ctx.runAction(
+          internal.email.actions.sendPatientAddedToClinicEmail,
+          {
+            to: email,
+            nombre: paciente?.firstName || firstName,
+            // Sin enlace si es staff (D6): el email lleva al login.
+            accessUrl: accessToken?.url,
+            nombreFisio: nombreFisio || undefined,
+            nombreClinica: clinica?.nombre || undefined,
+          },
+        );
+      } catch (err) {
+        console.warn("[createPatient] aviso de vinculación falló:", err);
       }
       return {
         success: true,

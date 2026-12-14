@@ -145,6 +145,24 @@ export async function assertCanAccessPaciente(
 }
 
 /**
+ * True si el usuario no tiene puesto de gestión (fisio/admin) en ninguna
+ * clínica. Solo un paciente puro puede tener enlace mágico (D6, plan
+ * `seguridad`): el enlace da sesión completa como su titular, así que el de un
+ * miembro del staff dejaría a cualquier fisio que lo gestione entrar como él.
+ * `tambienEsPaciente` no cuenta: sigue siendo staff.
+ */
+export async function esPacientePuro(
+  ctx: AnyCtx,
+  userId: Id<"users">,
+): Promise<boolean> {
+  const memberships = await ctx.db
+    .query("clinicMemberships")
+    .withIndex("by_userId", (q) => q.eq("userId", userId))
+    .collect();
+  return !memberships.some((m) => tieneGestion(m.puesto));
+}
+
+/**
  * Lanza si `userId` no puede acceder al plan.
  * Reglas (aislamiento estricto):
  *   - Si el plan tiene `clinicId`, requerir que `userId` sea miembro de esa

@@ -39,7 +39,8 @@ async function generatePlanPdfInternal(
     requesterExternalId: identity.subject,
   });
 
-  const tokenResult: { token: string; url: string } = await ctx.runMutation(
+  // `null` si el paciente es staff (D6): el PDF se genera sin enlace.
+  const tokenResult: { token: string; url: string } | null = await ctx.runMutation(
     internal.accessTokens.mutations.getOrCreateForUser,
     {
       pacienteId: data.paciente.id as Id<"users">,
@@ -53,7 +54,7 @@ async function generatePlanPdfInternal(
     clinica: data.clinica,
     paciente: data.paciente,
     fisio: data.fisio,
-    magicLinkUrl: tokenResult.url,
+    magicLinkUrl: tokenResult?.url ?? null,
   };
 
   const pdfBuffer = await buildPdfBuffer(fullData);

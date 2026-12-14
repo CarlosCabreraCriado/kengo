@@ -78,7 +78,8 @@ export interface PlanPdfData {
     email: string;
     numero_colegiado?: string;
   };
-  magicLinkUrl: string;
+  /** Ausente si el paciente es staff (D6): el PDF sale sin QR de acceso. */
+  magicLinkUrl: string | null;
 }
 
 function hexToRgb(hex: string): { r: number; g: number; b: number } {
@@ -887,7 +888,9 @@ export async function buildPdfBuffer(data: PlanPdfData): Promise<Buffer> {
     );
   }
 
-  await renderQRSection(doc, data.magicLinkUrl, colorPrimario, colorFondoClaro);
+  if (data.magicLinkUrl) {
+    await renderQRSection(doc, data.magicLinkUrl, colorPrimario, colorFondoClaro);
+  }
   addFooterToAllPages(doc, data.clinica.nombre);
 
   doc.end();

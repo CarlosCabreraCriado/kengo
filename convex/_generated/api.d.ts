@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as _helpers_accessTokenVigencia from "../_helpers/accessTokenVigencia.js";
 import type * as _helpers_authorization from "../_helpers/authorization.js";
 import type * as _helpers_batchGet from "../_helpers/batchGet.js";
 import type * as _helpers_capacity from "../_helpers/capacity.js";
@@ -185,6 +186,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  "_helpers/accessTokenVigencia": typeof _helpers_accessTokenVigencia;
   "_helpers/authorization": typeof _helpers_authorization;
   "_helpers/batchGet": typeof _helpers_batchGet;
   "_helpers/capacity": typeof _helpers_capacity;

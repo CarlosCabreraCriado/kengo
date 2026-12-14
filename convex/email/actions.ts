@@ -419,7 +419,7 @@ export const sendPatientAddedToClinicEmail = internalAction({
   args: {
     to: v.string(),
     nombre: v.string(),
-    accessUrl: v.string(),
+    accessUrl: v.optional(v.string()),
     nombreFisio: v.optional(v.string()),
     nombreClinica: v.optional(v.string()),
   },
@@ -438,7 +438,7 @@ export const sendPatientAddedToClinicEmail = internalAction({
         : "Te han añadido a una nueva clínica en Kengo",
       html: patientAddedToClinicTemplate(
         args.nombre,
-        args.accessUrl,
+        args.accessUrl ?? null,
         args.nombreFisio ?? null,
         args.nombreClinica ?? null,
       ),

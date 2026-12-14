@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, internalMutation } from "../_generated/server";
 import {
   checkClinicPermission,
@@ -6,7 +6,21 @@ import {
   requireActiveSubscription,
   requireAnyActiveSubscriptionForUser,
 } from "../_helpers/permissions";
-import { assertCanAccessPaciente } from "../_helpers/authorization";
+import {
+  assertCanAccessPaciente,
+  esPacientePuro,
+} from "../_helpers/authorization";
+import {
+  DIAS_VIGENCIA_MAX,
+  ERROR_ENLACE_SOLO_PACIENTES,
+  USOS_MAX,
+  estaVigente,
+  finVigenciaMs,
+  motivoNoVigente,
+} from "../_helpers/accessTokenVigencia";
+
+const DIA_MS = 24 * 60 * 60 * 1000;
+
 
 function buildUrl(token: string): string {
   const appUrl = (process.env["APP_URL"] as string) || "https://kengoapp.com";
@@ -47,19 +61,22 @@ export const create = mutation({
     // podría acuñar un enlace de login para un usuario arbitrario (ATO).
     await assertCanAccessPaciente(ctx, requester._id, args.userId);
     const targetId = args.userId;
+    if (!(await esPacientePuro(ctx, targetId))) {
+      throw new ConvexError(ERROR_ENLACE_SOLO_PACIENTES);
+    }
 
+    // D9: el cliente instalado solo envía `clinicId`; los topes se aplican
+    // siempre en servidor y nunca se admiten valores mayores.
     const token = randomToken();
-    const fechaExpiracion = args.diasExpiracion
-      ? new Date(
-          Date.now() + args.diasExpiracion * 24 * 60 * 60 * 1000,
-        ).toISOString()
-      : undefined;
+    const dias = Math.min(args.diasExpiracion ?? DIAS_VIGENCIA_MAX, DIAS_VIGENCIA_MAX);
+    const usosMaximos = Math.min(args.usosMaximos ?? USOS_MAX, USOS_MAX);
+    const fechaExpiracion = new Date(Date.now() + dias * DIA_MS).toISOString();
 
     const id = await ctx.db.insert("accessTokens", {
       userId: targetId,
       token,
       usosActuales: 0,
-      usosMaximos: args.usosMaximos ?? undefined,
+      usosMaximos: usosMaximos > 0 ? usosMaximos : USOS_MAX,
       fechaExpiracion,
       activo: true,
       creadoPor: requester._id,
@@ -104,19 +121,16 @@ export const validateAndConsume = internalMutation({
       .unique();
 
     if (!tok) return { valid: false, error: "TOKEN_NO_ENCONTRADO" as const };
-    if (!tok.activo) return { valid: false, error: "TOKEN_REVOCADO" as const };
-    if (
-      tok.fechaExpiracion &&
-      new Date(tok.fechaExpiracion) < new Date()
-    ) {
-      return { valid: false, error: "TOKEN_EXPIRADO" as const };
-    }
-    if (tok.usosMaximos && tok.usosActuales >= tok.usosMaximos) {
-      return { valid: false, error: "TOKEN_AGOTADO" as const };
-    }
+    const motivo = motivoNoVigente(tok, Date.now());
+    if (motivo) return { valid: false, error: motivo };
 
     const user = await ctx.db.get(tok.userId);
     if (!user) return { valid: false, error: "USUARIO_NO_ENCONTRADO" as const };
+    // D6: cubre los enlaces emitidos antes de la regla a usuarios que son (o
+    // han pasado a ser) staff, sin migración.
+    if (!(await esPacientePuro(ctx, user._id))) {
+      return { valid: false, error: "TOKEN_REVOCADO" as const };
+    }
 
     await ctx.db.patch(tok._id, {
       usosActuales: tok.usosActuales + 1,
@@ -144,36 +158,37 @@ export const getOrCreateForUser = internalMutation({
     // Punto único de acuñación para `sendByEmail` y el flujo de PDF: exigimos
     // que `creadoPor` gestione al paciente destinatario del magic link.
     await assertCanAccessPaciente(ctx, args.creadoPor, args.pacienteId);
+    // D6: el staff nunca tiene enlace. Devolvemos `null` (no lanzamos) para que
+    // el alta y el PDF sigan adelante sin enlace; `sendByEmail` lo traduce a
+    // un error legible.
+    if (!(await esPacientePuro(ctx, args.pacienteId))) return null;
 
     const existing = await ctx.db
       .query("accessTokens")
       .withIndex("by_userId", (q) => q.eq("userId", args.pacienteId))
       .collect();
 
-    // Solo se reutiliza un token con margen de vida: el enlace se envía con
-    // la promesa de 30 días y reaprovechar uno a punto de caducar (p. ej. el
-    // que generó otra clínica para un paciente multiclínica) deja al paciente
-    // sin acceso a los pocos días.
-    const now = new Date();
-    const minExpiracion = now.getTime() + MIN_VIDA_REUTILIZABLE_MS;
+    // Solo se reutiliza un token vigente y con margen de vida: el enlace se
+    // envía con la promesa de 30 días y reaprovechar uno a punto de caducar
+    // (p. ej. el que generó otra clínica para un paciente multiclínica) deja
+    // al paciente sin acceso a los pocos días. Uno agotado no se reutiliza.
+    const ahora = Date.now();
+    const minFin = ahora + MIN_VIDA_REUTILIZABLE_MS;
     const activo = existing.find(
-      (t) =>
-        t.activo &&
-        (!t.fechaExpiracion ||
-          new Date(t.fechaExpiracion).getTime() > minExpiracion),
+      (t) => estaVigente(t, ahora) && finVigenciaMs(t) > minFin,
     );
     if (activo) return { token: activo.token, url: buildUrl(activo.token) };
 
     const token = randomToken();
     const fechaExpiracion = new Date(
-      now.getTime() + 30 * 24 * 60 * 60 * 1000,
+      ahora + DIAS_VIGENCIA_MAX * DIA_MS,
     ).toISOString();
 
     await ctx.db.insert("accessTokens", {
       userId: args.pacienteId,
       token,
       usosActuales: 0,
-      usosMaximos: undefined,
+      usosMaximos: USOS_MAX,
       fechaExpiracion,
       activo: true,
       creadoPor: args.creadoPor,

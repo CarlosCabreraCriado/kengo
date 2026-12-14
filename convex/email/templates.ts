@@ -639,7 +639,11 @@ ${codeBlock(codigo, "Tu código de acceso:")}
  */
 export function patientAddedToClinicTemplate(
   nombre: string,
-  accessUrl: string,
+  /**
+   * Enlace mágico. Ausente cuando el paciente es también profesional en
+   * alguna clínica (D6, plan `seguridad`): el botón lleva al login.
+   */
+  accessUrl: string | null,
   nombreFisio: string | null,
   nombreClinica: string | null,
 ): string {
@@ -658,12 +662,19 @@ export function patientAddedToClinicTemplate(
   ${remitente} en <strong style="color: ${BRAND_COLOR};">Kengo</strong>.
 </p>
 <p style="margin: 0 0 24px 0; color: #4a4a4a; font-size: 16px; line-height: 1.6;">
-  No necesitas registrarte de nuevo: entra con tu cuenta de siempre y elige la clínica desde el selector de clínicas. También puedes pulsar el botón para entrar directamente:
+  No necesitas registrarte de nuevo: entra con tu cuenta de siempre y elige la clínica desde el selector de clínicas.${accessUrl ? " También puedes pulsar el botón para entrar directamente:" : ""}
 </p>
-${ctaButton(accessUrl, "Acceder a mis ejercicios")}
+${
+  accessUrl
+    ? `${ctaButton(accessUrl, "Acceder a mis ejercicios")}
 <p style="margin: 0 0 12px 0; color: ${BRAND_COLOR}; font-size: 14px; font-weight: 500; line-height: 1.6; text-align: center;">
-  El enlace expira en 30 días.
-</p>
+  El enlace expira en 30 días o tras 10 usos.
+</p>`
+    : ctaButton(
+        `${process.env["APP_URL"] || "https://kengoapp.com"}/login`,
+        "Entrar en Kengo",
+      )
+}
 <p style="margin: 24px 0 0 0; color: #888888; font-size: 13px; line-height: 1.5; text-align: center;">
   Cada clínica solo ve los planes y el seguimiento que gestiona ella. Si no esperabas este mensaje, puedes ignorarlo.
 </p>`;

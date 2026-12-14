@@ -1,11 +1,12 @@
 "use node";
 
 import { Resend } from "resend";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { action } from "../_generated/server";
 import { internal } from "../_generated/api";
 import { accessLinkEmailTemplate } from "../email/templates";
 import { Id } from "../_generated/dataModel";
+import { ERROR_ENLACE_SOLO_PACIENTES } from "../_helpers/accessTokenVigencia";
 
 function buildUrl(token: string): string {
   const appUrl = (process.env["APP_URL"] as string) || "https://kengoapp.com";
@@ -52,13 +53,16 @@ export const sendByEmail = action({
     if (!target) throw new Error("Usuario destinatario no encontrado");
     if (!target.email) throw new Error("El usuario no tiene email registrado");
 
-    const { token, url } = await ctx.runMutation(
+    const enlace = await ctx.runMutation(
       internal.accessTokens.mutations.getOrCreateForUser,
       {
         pacienteId: target._id as Id<"users">,
         creadoPor: requester._id as Id<"users">,
       },
     );
+    // D6: el destinatario es staff y no puede tener enlace mágico.
+    if (!enlace) throw new ConvexError(ERROR_ENLACE_SOLO_PACIENTES);
+    const { token, url } = enlace;
 
     const apiKey = process.env["RESEND_API_KEY"];
     if (!apiKey) {
