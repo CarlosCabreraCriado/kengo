@@ -103,9 +103,13 @@ export class SessionService {
    * Effect que mantiene `_rolUsuario` consistente con `puedeAlternarModo`:
    * cuando el puesto activo no permite fisio, fuerza la preferencia a
    * `'paciente'`. Se ejecuta al cargar el usuario, al cambiar de clínica
-   * activa o al actualizar membresías.
+   * activa o al actualizar membresías; nunca con el usuario sin cargar.
    */
   private readonly sincronizadorModo = effect(() => {
+    // Sin usuario (arranque sin caché, logout) `puedeAlternarModo` es false
+    // sin significar nada: forzar aquí 'paciente' borraba el modo guardado
+    // de un fisio antes de que su usuario llegara a cargarse.
+    if (!this._usuario()) return;
     if (!this.puedeAlternarModo() && this._rolUsuario() !== 'paciente') {
       this._rolUsuario.set('paciente');
       try {

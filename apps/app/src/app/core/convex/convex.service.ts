@@ -5,6 +5,7 @@ import {
   effect,
   untracked,
   DestroyRef,
+  InjectionToken,
   NgZone,
   Injector,
   type Signal,
@@ -45,6 +46,15 @@ export class NotAuthenticatedError extends Error {
   }
 }
 
+/**
+ * Cliente de Convex que usa `ConvexService`. Es un token para que los specs
+ * puedan sustituirlo por uno falso sin abrir un WebSocket real.
+ */
+export const CONVEX_CLIENT = new InjectionToken<ConvexClient>('CONVEX_CLIENT', {
+  providedIn: 'root',
+  factory: () => new ConvexClient(environment.CONVEX_URL),
+});
+
 // Timeout por defecto al esperar a que el cliente reciba token. Coincide con
 // el timeout de `getConvexToken` para que ambos caduquen juntos y el caller
 // reciba un único error.
@@ -52,7 +62,7 @@ const WAIT_FOR_AUTH_DEFAULT_MS = 8000;
 
 @Injectable({ providedIn: 'root' })
 export class ConvexService {
-  private client: ConvexClient;
+  private client = inject(CONVEX_CLIENT);
   private ngZone = inject(NgZone);
   private destroyRef = inject(DestroyRef);
   private injector = inject(Injector);
@@ -76,12 +86,13 @@ export class ConvexService {
 
   // Refleja el último error recuperable al obtener token (timeout/network/5xx).
   // null cuando la auth está OK o cuando el fallo es por sesión real inválida.
+  // Funciones de baja de las `watchQuery` autenticadas vivas.
+  private readonly bajasAutenticadas = new Set<() => void>();
+
   private _tokenError = signal<ConvexTokenError | null>(null);
   readonly tokenError = this._tokenError.asReadonly();
 
   constructor() {
-    this.client = new ConvexClient(environment.CONVEX_URL);
-
     const unsubscribeState = this.client.subscribeToConnectionState((state) => {
       this.ngZone.run(() => {
         this.isConnected.set(state.isWebSocketConnected);
@@ -126,6 +137,10 @@ export class ConvexService {
    * Limpia la autenticación pasando un token nulo.
    */
   clearAuth(): void {
+    // Baja inmediata de las suscripciones autenticadas: el effect de cada
+    // `watchQuery` también lo haría al ver `isAuthenticated` a false, pero solo
+    // en el siguiente flush de effects.
+    for (const darDeBaja of this.bajasAutenticadas) darDeBaja();
     this.client.setAuth(async () => null);
     this._isAuthenticated.set(false);
     this._tokenError.set(null);
@@ -212,9 +227,14 @@ export class ConvexService {
 
     const requireAuth = options?.requireAuth !== false;
     let currentUnsubscribe: (() => void) | null = null;
+    const darDeBaja = (): void => {
+      currentUnsubscribe?.();
+      currentUnsubscribe = null;
+    };
+    if (requireAuth) this.bajasAutenticadas.add(darDeBaja);
 
     const effectRef = effect(
-      () => {
+      (onCleanup) => {
         // Lectura reactiva: cuando el estado de auth cambia el effect re-corre
         // y desuscribe (logout) o re-suscribe (login) automáticamente.
         const authed = requireAuth ? this._isAuthenticated() : true;
@@ -222,8 +242,7 @@ export class ConvexService {
 
         untracked(() => {
           // Limpiar suscripción anterior
-          currentUnsubscribe?.();
-          currentUnsubscribe = null;
+          darDeBaja();
 
           if (!authed || currentArgs === 'skip') {
             isLoading.set(false);
@@ -258,12 +277,24 @@ export class ConvexService {
             },
           );
         });
+
+        // Se ejecuta antes de cada re-ejecución y al destruir el effect, que
+        // Angular ata al contexto de quien llama (o a `options.injector`).
+        onCleanup(darDeBaja);
       },
       { injector: options?.injector },
     );
 
-    this.destroyRef.onDestroy(() => {
-      currentUnsubscribe?.();
+    // La baja va al `DestroyRef` del contexto de quien llama: el del propio
+    // servicio es raíz y no se destruye nunca, así que un componente que se
+    // destruía dejaba su suscripción de Convex viva.
+    const destroyRef =
+      options?.injector?.get(DestroyRef, null) ??
+      inject(DestroyRef, { optional: true }) ??
+      this.destroyRef;
+    destroyRef.onDestroy(() => {
+      darDeBaja();
+      this.bajasAutenticadas.delete(darDeBaja);
       effectRef.destroy();
     });
 
