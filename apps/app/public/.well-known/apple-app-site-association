@@ -2,7 +2,7 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["LTZK7CBKWL.com.kengoapp.app"],
+        "appIDs": ["56524JNTAP.com.kengoapp.ios", "LTZK7CBKWL.com.kengoapp.app"],
         "components": [
           {
             "/": "/legal/*",
@@ -39,6 +39,6 @@
     ]
   },
   "webcredentials": {
-    "apps": ["LTZK7CBKWL.com.kengoapp.app"]
+    "apps": ["56524JNTAP.com.kengoapp.ios", "LTZK7CBKWL.com.kengoapp.app"]
   }
 }
