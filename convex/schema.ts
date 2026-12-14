@@ -131,7 +131,10 @@ export default defineSchema({
     // backfill (`migrations/backfillClinicOwner`). Tras la migración y
     // resolución manual de clínicas sin admins, se promovió a no-opcional.
     ownerUserId: v.id("users"),
-  }).index("by_ownerUserId", ["ownerUserId"]),
+  })
+    .index("by_ownerUserId", ["ownerUserId"])
+    // Borrado de cuenta: localizar clínicas creadas por el usuario sin escanear.
+    .index("by_createdBy", ["createdBy"]),
 
   clinicFiles: defineTable({
     clinicId: v.id("clinics"),
@@ -393,7 +396,9 @@ export default defineSchema({
       "clinicId",
       "anioSemana",
     ])
-    .index("by_stale", ["stale"]),
+    .index("by_stale", ["stale"])
+    // Cascada de borrado de clínica.
+    .index("by_clinicId", ["clinicId"]),
 
   // === ROLLUPS MENSUALES POR PACIENTE ===
   // Particionados por clínica. `clinicId` obligatorio desde la sub-fase 3c.
@@ -420,7 +425,9 @@ export default defineSchema({
       "clinicId",
       "anioMes",
     ])
-    .index("by_stale", ["stale"]),
+    .index("by_stale", ["stale"])
+    // Cascada de borrado de clínica.
+    .index("by_clinicId", ["clinicId"]),
 
   // === SNAPSHOTS POR PACIENTE (para tabla de pacientes / dashboard) ===
   // Ventanas: 7d, 15d (usada por listado y detalle de pacientes) y 30d.
@@ -518,7 +525,9 @@ export default defineSchema({
   })
     .index("by_clinicId_estado", ["clinicId", "estado"])
     .index("by_clinicId_estado_severidad", ["clinicId", "estado", "severidad"])
-    .index("by_pacienteId_estado", ["pacienteId", "estado"]),
+    .index("by_pacienteId_estado", ["pacienteId", "estado"])
+    // Borrado de cuenta: limpiar `revisadaPor` sin escanear la tabla.
+    .index("by_revisadaPor", ["revisadaPor"]),
 
   // === RUTINAS ===
   // Reglas:
@@ -570,7 +579,9 @@ export default defineSchema({
     creadoPor: v.id("users"),
   })
     .index("by_clinicId", ["clinicId"])
-    .index("by_codigo", ["codigo"]),
+    .index("by_codigo", ["codigo"])
+    // Borrado de cuenta.
+    .index("by_creadoPor", ["creadoPor"]),
 
   // === ASIGNACIONES FISIO-PACIENTE ===
   assignments: defineTable({
@@ -594,7 +605,9 @@ export default defineSchema({
     creadoPor: v.id("users"),
   })
     .index("by_token", ["token"])
-    .index("by_userId", ["userId"]),
+    .index("by_userId", ["userId"])
+    // Borrado de cuenta.
+    .index("by_creadoPor", ["creadoPor"]),
 
   // === PERMISOS DE REVINCULACIÓN (D12, plan `seguridad` S04) ===
   // El trigger `auth.ts:onCreate` solo revincula una fila `pending-<email>` a
@@ -676,7 +689,9 @@ export default defineSchema({
       "pacienteId",
       "fisioId",
       "clinicId",
-    ]),
+    ])
+    // Cascada de borrado de clínica.
+    .index("by_clinicId", ["clinicId"]),
 
   messages: defineTable({
     conversationId: v.id("conversations"),

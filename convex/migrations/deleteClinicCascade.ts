@@ -15,13 +15,13 @@
  *   - clinicMemberships
  *   - clinicFiles
  *   - clinicBilling
- *   - clinicOwnershipAudit
+ *   - clinicPaymentMethods
  *   - plans (+ planExercises)
  *   - sessions (+ exerciseExecutions vinculados por sessionId)
  *   - exerciseExecutions (por clinicId, defensa en profundidad)
- *   - dailyPatientRollup (los rollups semanal/mensual van por pacienteId
- *     sin columna `clinicId`, así que no aplican)
+ *   - dailyPatientRollup / weeklyPatientRollup / monthlyPatientRollup
  *   - patientMetricsSnapshot / clinicMetricsSnapshot / exerciseUsageRollup
+ *   - agregado `patientsWithActivePlanByClinic` (namespace de la clínica)
  *   - physioAlerts
  *   - accessCodes
  *   - assignments
@@ -29,6 +29,12 @@
  *   - routines con visibilidad === "clinica" y clinicId match (+ routineExercises)
  *   - stripeWebhookEvents (clinicId opcional)
  *   - clinics (el documento principal, al final)
+ *
+ * Se conservan a propósito `clinicOwnershipAudit` (auditoría de cambios de
+ * propiedad) y `consents` (prueba de consentimiento, art. 7.1 RGPD).
+ *
+ * Usa `internalMutation` con triggers: borrar `plans`, `sessions` y
+ * `exerciseExecutions` mantiene al día sus agregados.
  *
  * NO se tocan tablas que viven por usuario (`pushTokens`, `accessTokens`,
  * `recoveryCodes`, `verificationCodes`, `exerciseFavorites`) ni `users`.
@@ -51,10 +57,12 @@
  */
 
 import { ConvexError, v } from "convex/values";
-import { internalMutation, internalQuery } from "../_generated/server";
+import { internalQuery } from "../_generated/server";
+import { internalMutation } from "../_helpers/mutationWithTriggers";
 import { Id } from "../_generated/dataModel";
 import { MutationCtx, QueryCtx } from "../_generated/server";
 import { _deleteAllPatientSnapshotsForClinic } from "../snapshots/internal";
+import { patientsWithActivePlanByClinic } from "../aggregates/patientsWithActivePlanByClinic";
 
 /** Cuenta documentos por tabla relacionada con la clínica. */
 async function recolectarCounts(
@@ -79,6 +87,9 @@ async function recolectarCounts(
     conversations,
     routines,
     webhookEvents,
+    paymentMethods,
+    weeklyRollups,
+    monthlyRollups,
   ] = await Promise.all([
     ctx.db
       .query("clinicMemberships")
@@ -138,10 +149,9 @@ async function recolectarCounts(
       .query("assignments")
       .withIndex("by_clinicId", (q) => q.eq("clinicId", clinicId))
       .collect(),
-    // conversations no tiene índice directo por clinicId — filtramos.
     ctx.db
       .query("conversations")
-      .filter((q) => q.eq(q.field("clinicId"), clinicId))
+      .withIndex("by_clinicId", (q) => q.eq("clinicId", clinicId))
       .collect(),
     ctx.db
       .query("routines")
@@ -150,6 +160,18 @@ async function recolectarCounts(
     ctx.db
       .query("stripeWebhookEvents")
       .withIndex("by_clinicId_createdMs", (q) => q.eq("clinicId", clinicId))
+      .collect(),
+    ctx.db
+      .query("clinicPaymentMethods")
+      .withIndex("by_clinicId", (q) => q.eq("clinicId", clinicId))
+      .collect(),
+    ctx.db
+      .query("weeklyPatientRollup")
+      .withIndex("by_clinicId", (q) => q.eq("clinicId", clinicId))
+      .collect(),
+    ctx.db
+      .query("monthlyPatientRollup")
+      .withIndex("by_clinicId", (q) => q.eq("clinicId", clinicId))
       .collect(),
   ]);
 
@@ -204,6 +226,9 @@ async function recolectarCounts(
     routines: routines.length,
     routineExercises: routineExercisesCount,
     stripeWebhookEvents: webhookEvents.length,
+    clinicPaymentMethods: paymentMethods.length,
+    weeklyPatientRollup: weeklyRollups.length,
+    monthlyPatientRollup: monthlyRollups.length,
   };
 }
 
@@ -318,6 +343,11 @@ export async function _purgeClinic(
     "by_clinicId_fecha",
     clinicId,
   );
+  await borrarPorIndice(ctx, "weeklyPatientRollup", "by_clinicId", clinicId);
+  await borrarPorIndice(ctx, "monthlyPatientRollup", "by_clinicId", clinicId);
+  // Agregado directo (sin trigger) de pacientes con plan en curso: se vacía
+  // el namespace de la clínica entero.
+  await patientsWithActivePlanByClinic.clear(ctx, { namespace: clinicId });
   // patientMetricsSnapshot: purgamos también las entradas en los 3
   // DirectAggregates particionados por (clinicId, ventana). Sin esta pasada
   // el borrado masivo dejaba aggregates con `id == pacienteId` apuntando a
@@ -350,7 +380,9 @@ export async function _purgeClinic(
   await borrarPorIndice(ctx, "clinicMemberships", "by_clinicId", clinicId);
   await borrarPorIndice(ctx, "clinicFiles", "by_clinicId", clinicId);
   await borrarPorIndice(ctx, "clinicBilling", "by_clinicId", clinicId);
-  await borrarPorIndice(ctx, "clinicOwnershipAudit", "by_clinicId", clinicId);
+  await borrarPorIndice(ctx, "clinicPaymentMethods", "by_clinicId", clinicId);
+  // `clinicOwnershipAudit` NO se borra: es la auditoría de los cambios de
+  // propiedad y debe sobrevivir a la clínica.
 
   await ctx.db.delete(clinicId);
 }
@@ -365,6 +397,9 @@ async function borrarPorIndice(
   table:
     | "exerciseExecutions"
     | "dailyPatientRollup"
+    | "weeklyPatientRollup"
+    | "monthlyPatientRollup"
+    | "clinicPaymentMethods"
     | "clinicMetricsSnapshot"
     | "exerciseUsageRollup"
     | "physioAlerts"
@@ -373,7 +408,6 @@ async function borrarPorIndice(
     | "clinicMemberships"
     | "clinicFiles"
     | "clinicBilling"
-    | "clinicOwnershipAudit"
     | "stripeWebhookEvents",
   indexName: string,
   clinicId: Id<"clinics">,
@@ -433,10 +467,9 @@ async function borrarConversacionesYMensajes(
   ctx: MutationCtx,
   clinicId: Id<"clinics">,
 ): Promise<void> {
-  // No hay índice directo por clinicId; usamos filter.
   const conversations = await ctx.db
     .query("conversations")
-    .filter((q) => q.eq(q.field("clinicId"), clinicId))
+    .withIndex("by_clinicId", (q) => q.eq("clinicId", clinicId))
     .collect();
   for (const c of conversations) {
     const messages = await ctx.db

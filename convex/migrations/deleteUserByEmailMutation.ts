@@ -6,13 +6,46 @@
  *
  * Se separa del action para que el borrado en Convex ocurra dentro de una
  * única transacción y para no forzar runtime Node en una mutation.
+ *
+ * Reglas (plan `prelanzamiento`, S01):
+ *   - `internalMutation` con triggers: borrar `sessions`, `plans` y
+ *     `exerciseExecutions` mantiene al día sus agregados.
+ *   - D4: los planes que el usuario lleva como fisio en clínicas que siguen
+ *     vivas no se borran — pasan al propietario de la clínica. Solo se borran
+ *     los de clínicas que ya no existen (las que el propietario cierra se
+ *     purgan antes, en `purgeClinicForAccountDeletion`).
+ *   - Toda lectura va por índice: nada de escanear tablas enteras.
+ *   - `consents` y `clinicOwnershipAudit` NO se borran: son la prueba del
+ *     consentimiento (art. 7.1 RGPD) y la auditoría de cambios de propiedad.
  */
 
 import { v } from "convex/values";
-import { internalMutation } from "../_generated/server";
+import { internalMutation } from "../_helpers/mutationWithTriggers";
+import type { MutationCtx } from "../_generated/server";
 import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { nombreCompleto } from "../billing/internal";
+import { _deletePatientSnapshotsForClinic } from "../snapshots/internal";
+import { patientsWithActivePlanByClinic } from "../aggregates/patientsWithActivePlanByClinic";
+
+/**
+ * Propietario vigente de la clínica, si sigue existiendo y no es el usuario
+ * que se borra. `null` si no hay a quién traspasar el contenido.
+ */
+async function propietarioVivo(
+  ctx: MutationCtx,
+  cache: Map<Id<"clinics">, Id<"users"> | null>,
+  clinicId: Id<"clinics"> | undefined,
+  userId: Id<"users">,
+): Promise<Id<"users"> | null> {
+  if (!clinicId) return null;
+  if (cache.has(clinicId)) return cache.get(clinicId) ?? null;
+  const clinic = await ctx.db.get(clinicId);
+  const owner =
+    clinic && clinic.ownerUserId !== userId ? clinic.ownerUserId : null;
+  cache.set(clinicId, owner);
+  return owner;
+}
 
 type DeleteStats = {
   clinicsReassigned: number;
@@ -22,6 +55,7 @@ type DeleteStats = {
   conversations: number;
   messages: number;
   plans: number;
+  plansReassigned: number;
   planExercises: number;
   routines: number;
   routineExercises: number;
@@ -94,6 +128,7 @@ export const collectAndDeleteConvex = internalMutation({
       conversations: 0,
       messages: 0,
       plans: 0,
+      plansReassigned: 0,
       planExercises: 0,
       routines: 0,
       routineExercises: 0,
@@ -130,8 +165,19 @@ export const collectAndDeleteConvex = internalMutation({
     //    antes la transferencia de propiedad (ver `users/deletion.ts`). Aquí
     //    se resuelve igualmente por si el borrado llega por la vía de
     //    mantenimiento (CLI).
-    const allClinics: Doc<"clinics">[] = await ctx.db.query("clinics").collect();
-    for (const clinic of allClinics) {
+    const clinicasCreadas = await ctx.db
+      .query("clinics")
+      .withIndex("by_createdBy", (q) => q.eq("createdBy", userId))
+      .collect();
+    const clinicasPropias = await ctx.db
+      .query("clinics")
+      .withIndex("by_ownerUserId", (q) => q.eq("ownerUserId", userId))
+      .collect();
+    const clinicasAfectadas = new Map<Id<"clinics">, Doc<"clinics">>();
+    for (const c of [...clinicasCreadas, ...clinicasPropias]) {
+      clinicasAfectadas.set(c._id, c);
+    }
+    for (const clinic of clinicasAfectadas.values()) {
       const esCreator = clinic.createdBy === userId;
       const esOwner = clinic.ownerUserId === userId;
       if (!esCreator && !esOwner) continue;
@@ -211,7 +257,12 @@ export const collectAndDeleteConvex = internalMutation({
       stats.conversations++;
     }
 
-    // 3. Planes (paciente o fisio) + sus planExercises en cascada.
+    // 3. Planes + sus planExercises en cascada.
+    //    - Como paciente: se borran (derecho de supresión).
+    //    - Como fisio de otro paciente (D4): si la clínica del plan sigue viva,
+    //      el plan pasa a su propietario; es historial clínico del paciente,
+    //      que sigue en la clínica. Solo se borra si no hay clínica viva.
+    const ownerCache = new Map<Id<"clinics">, Id<"users"> | null>();
     const plansAsPaciente = await ctx.db
       .query("plans")
       .withIndex("by_pacienteId", (q) => q.eq("pacienteId", userId))
@@ -221,7 +272,15 @@ export const collectAndDeleteConvex = internalMutation({
       .withIndex("by_fisioId", (q) => q.eq("fisioId", userId))
       .collect();
     const allPlans = new Map<Id<"plans">, Doc<"plans">>();
-    for (const p of [...plansAsPaciente, ...plansAsFisio]) {
+    for (const p of plansAsPaciente) allPlans.set(p._id, p);
+    for (const p of plansAsFisio) {
+      if (allPlans.has(p._id)) continue;
+      const owner = await propietarioVivo(ctx, ownerCache, p.clinicId, userId);
+      if (owner) {
+        await ctx.db.patch(p._id, { fisioId: owner });
+        stats.plansReassigned++;
+        continue;
+      }
       allPlans.set(p._id, p);
     }
     for (const plan of allPlans.values()) {
@@ -303,20 +362,50 @@ export const collectAndDeleteConvex = internalMutation({
       stats.monthlyRollups++;
     }
 
-    // 8. Snapshots por paciente (como paciente o como fisio).
+    // 8. Snapshots y agregados por paciente.
+    //    Como paciente: por cada clínica donde tenga snapshot o membresía, se
+    //    purgan los snapshots junto con sus entradas en los DirectAggregates
+    //    (`patientsByClinic*`) y su entrada en `patientsWithActivePlanByClinic`.
     const snapsAsPaciente = await ctx.db
       .query("patientMetricsSnapshot")
       .withIndex("by_pacienteId_ventana", (q) => q.eq("pacienteId", userId))
       .collect();
-    for (const s of snapsAsPaciente) {
-      await ctx.db.delete(s._id);
-      stats.patientSnapshots++;
+    const membershipsDelUsuario = await ctx.db
+      .query("clinicMemberships")
+      .withIndex("by_userId", (q) => q.eq("userId", userId))
+      .collect();
+    const clinicasComoPaciente = new Set<Id<"clinics">>([
+      ...snapsAsPaciente.map((s) => s.clinicId),
+      ...membershipsDelUsuario.map((m) => m.clinicId),
+    ]);
+    for (const clinicId of clinicasComoPaciente) {
+      const { deletedSnapshots } = await _deletePatientSnapshotsForClinic(
+        ctx,
+        userId,
+        clinicId,
+      );
+      stats.patientSnapshots += deletedSnapshots;
+      await patientsWithActivePlanByClinic.deleteIfExists(ctx, {
+        namespace: clinicId,
+        key: null,
+        id: userId,
+      });
     }
-    // Snapshots donde el usuario es fisio (sin índice solo por fisioId).
-    const allSnaps = await ctx.db.query("patientMetricsSnapshot").collect();
-    for (const s of allSnaps) {
-      if (s.fisioId === userId) {
-        await ctx.db.delete(s._id);
+    //    Como fisio: el snapshot es del paciente; pasa al propietario si la
+    //    clínica sigue viva (lo recalcula el cron con el fisio del plan).
+    const snapsAsFisio = await ctx.db
+      .query("patientMetricsSnapshot")
+      .withIndex("by_fisioId_ventana_adherencia", (q) =>
+        q.eq("fisioId", userId),
+      )
+      .collect();
+    for (const s of snapsAsFisio) {
+      if (s.pacienteId === userId) continue;
+      const owner = await propietarioVivo(ctx, ownerCache, s.clinicId, userId);
+      if (owner) {
+        await ctx.db.patch(s._id, { fisioId: owner });
+      } else {
+        await _deletePatientSnapshotsForClinic(ctx, s.pacienteId, s.clinicId);
         stats.patientSnapshots++;
       }
     }
@@ -332,13 +421,14 @@ export const collectAndDeleteConvex = internalMutation({
       deletedAlertIds.add(a._id);
       stats.physioAlertsDeleted++;
     }
-    const allAlerts = await ctx.db.query("physioAlerts").collect();
-    for (const a of allAlerts) {
+    const alertsRevisadas = await ctx.db
+      .query("physioAlerts")
+      .withIndex("by_revisadaPor", (q) => q.eq("revisadaPor", userId))
+      .collect();
+    for (const a of alertsRevisadas) {
       if (deletedAlertIds.has(a._id)) continue;
-      if (a.revisadaPor === userId) {
-        await ctx.db.patch(a._id, { revisadaPor: undefined });
-        stats.physioAlertsCleared++;
-      }
+      await ctx.db.patch(a._id, { revisadaPor: undefined });
+      stats.physioAlertsCleared++;
     }
 
     // 10. Asignaciones (paciente o fisio).
@@ -374,24 +464,25 @@ export const collectAndDeleteConvex = internalMutation({
       .query("accessTokens")
       .withIndex("by_userId", (q) => q.eq("userId", userId))
       .collect();
-    const allTokens = await ctx.db.query("accessTokens").collect();
+    const tokensCreados = await ctx.db
+      .query("accessTokens")
+      .withIndex("by_creadoPor", (q) => q.eq("creadoPor", userId))
+      .collect();
     const tokenIds = new Set<Id<"accessTokens">>();
-    for (const t of tokensAsUser) tokenIds.add(t._id);
-    for (const t of allTokens) {
-      if (t.creadoPor === userId) tokenIds.add(t._id);
-    }
+    for (const t of [...tokensAsUser, ...tokensCreados]) tokenIds.add(t._id);
     for (const tid of tokenIds) {
       await ctx.db.delete(tid);
       stats.accessTokens++;
     }
 
-    // 13. Códigos de acceso (creadoPor) — sin índice, scan completo.
-    const allAccessCodes = await ctx.db.query("accessCodes").collect();
-    for (const c of allAccessCodes) {
-      if (c.creadoPor === userId) {
-        await ctx.db.delete(c._id);
-        stats.accessCodes++;
-      }
+    // 13. Códigos de acceso (creadoPor).
+    const codigosCreados = await ctx.db
+      .query("accessCodes")
+      .withIndex("by_creadoPor", (q) => q.eq("creadoPor", userId))
+      .collect();
+    for (const c of codigosCreados) {
+      await ctx.db.delete(c._id);
+      stats.accessCodes++;
     }
 
     // 14. Códigos de verificación.
@@ -414,14 +505,19 @@ export const collectAndDeleteConvex = internalMutation({
       stats.recoveryCodes++;
     }
 
-    // 16. Membresías de clínica.
-    const memberships = await ctx.db
-      .query("clinicMemberships")
-      .withIndex("by_userId", (q) => q.eq("userId", userId))
-      .collect();
-    for (const m of memberships) {
+    // 16. Membresías de clínica. Si el puesto ocupaba plaza facturable
+    //     (fisio/admin) en una clínica que sigue viva, se reajusta la
+    //     cantidad de la suscripción de Stripe.
+    for (const m of membershipsDelUsuario) {
       await ctx.db.delete(m._id);
       stats.clinicMemberships++;
+      if (m.puesto !== "fisio" && m.puesto !== "admin") continue;
+      if (!(await ctx.db.get(m.clinicId))) continue;
+      await ctx.scheduler.runAfter(
+        0,
+        internal.billing.internal.syncQuantityFromMemberships,
+        { clinicId: m.clinicId },
+      );
     }
 
     // 17. Datos de notificaciones: token del dispositivo, preferencias y log
@@ -454,6 +550,9 @@ export const collectAndDeleteConvex = internalMutation({
       await ctx.db.delete(l._id);
       stats.pushSendLog++;
     }
+
+    // `consents` y `clinicOwnershipAudit` se conservan a propósito (ver
+    // cabecera): son prueba de consentimiento y auditoría.
 
     // 18. Documento `users` (al final, cuando ya no quedan referencias).
     await ctx.db.delete(userId);

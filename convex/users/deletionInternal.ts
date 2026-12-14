@@ -10,7 +10,9 @@
  */
 
 import { v } from "convex/values";
-import { internalMutation, internalQuery } from "../_generated/server";
+import { internalQuery } from "../_generated/server";
+import { internalMutation } from "../_helpers/mutationWithTriggers";
+import { components } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { _purgeClinic } from "../migrations/deleteClinicCascade";
 import {
@@ -83,5 +85,21 @@ export const purgeClinicForAccountDeletion = internalMutation({
       `[deletion] clínica "${clinic.nombre}" (${clinicId}) cerrada por borrado de cuenta de su propietario`,
     );
     return { purgada: true };
+  },
+});
+
+/**
+ * D5 (plan `prelanzamiento`): ¿la sesión de Better-Auth es una impersonación
+ * de soporte? `impersonatedBy` vive en la fila `session` del componente, no en
+ * la identidad de Convex; el JWT solo trae su `sessionId`.
+ */
+export const isImpersonatedSession = internalQuery({
+  args: { sessionId: v.string() },
+  handler: async (ctx, { sessionId }): Promise<boolean> => {
+    const session = (await ctx.runQuery(components.betterAuth.adapter.findOne, {
+      model: "session",
+      where: [{ field: "_id", value: sessionId }],
+    })) as { impersonatedBy?: string | null } | null;
+    return !!session?.impersonatedBy;
   },
 });

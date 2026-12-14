@@ -89,7 +89,7 @@ reescribe una resuelta: se supera con otra.
 
 | #   | Sesión                                                                                       | Depende de | Estado       | Notas |
 | --- | -------------------------------------------------------------------------------------------- | ---------- | ------------ | ----- |
-| S01 | [Borrado de cuenta: reglas correctas](sesiones/S01-borrado-reglas.md)                        | —          | ⬜ Pendiente |       |
+| S01 | [Borrado de cuenta: reglas correctas](sesiones/S01-borrado-reglas.md)                        | —          | ✅ Completada · 2026-12-14 | `_purgeClinic` deja de borrar `clinicOwnershipAudit` (regla de la sesión) |
 | S02 | [Borrado de cuenta: usuario por lotes](sesiones/S02-borrado-usuario-lotes.md)                | S01        | ⬜ Pendiente |       |
 | S03 | [Borrado de cuenta: clínica por lotes](sesiones/S03-borrado-clinica-lotes.md)                | S02        | ⬜ Pendiente |       |
 | S04 | [Cierre nocturno por lotes](sesiones/S04-cierre-nocturno.md)                                 | —          | ⬜ Pendiente |       |
@@ -120,6 +120,9 @@ y deja de destruir historia clínica de otras clínicas. Se pierde: crons pagina
 - [ ] Dar de alta la app iOS `com.kengoapp.ios` en el proyecto Firebase `kengo-7e804`, descargar su `GoogleService-Info.plist` y subir la clave APNs `.p8` del team nuevo (S11) → S11
 - [ ] DSN del proyecto de Sentry y DPA firmado (S11) → S11
 - [ ] Pegar el argumento 3.1.3(b) de `docs/RESPUESTA_APPLE_2_1B_BUSINESS_MODEL.md` en las notas de revisión de App Store Connect: la app muestra importes y textos «desde la versión web» en nativo (D3)
+- [ ] Borrar 8 rollups huérfanos de borrados antiguos (`clinicId` inexistente): 4 de `weeklyPatientRollup` y 4 de `monthlyPatientRollup`; listarlos con `npx convex run migrations/inspectDeletionOrphans:inspect '{"tabla":"weeklyPatientRollup","cursor":null}'` (y `monthlyPatientRollup`, paginando) y borrarlos desde el Dashboard (S01)
+- [x] QA: reglas del borrado (planes del fisio al propietario, purga de la clínica del propietario único, agregados coherentes, rechazo en impersonación) — verificado por Claude (`convex-test`, `convex/users/deletion.vitest.ts`) (S01)
+- [ ] QA: borrar la cuenta de un fisio de prueba no propietario y comprobar que sus pacientes conservan el plan con el propietario como fisio y que la suscripción baja una plaza; intentar borrar la cuenta desde una impersonación de soporte y ver el rechazo (S01)
 
 ## Reglas de actualización de este INDEX
 

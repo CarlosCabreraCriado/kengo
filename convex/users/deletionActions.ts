@@ -50,6 +50,22 @@ export const deleteMyAccount = action({
       throw new Error("No autenticado");
     }
 
+    // D5: un técnico de soporte que impersona al usuario no puede borrar su
+    // cuenta. El JWT de Better-Auth trae el `sessionId`; `impersonatedBy` se
+    // lee de la fila de sesión del componente.
+    const sessionId = (identity as { sessionId?: unknown }).sessionId;
+    if (typeof sessionId === "string" && sessionId.length > 0) {
+      const impersonada: boolean = await ctx.runQuery(
+        internal.users.deletionInternal.isImpersonatedSession,
+        { sessionId },
+      );
+      if (impersonada) {
+        throw new Error(
+          "IMPERSONATION_FORBIDDEN: no se puede eliminar la cuenta durante una impersonación",
+        );
+      }
+    }
+
     const check: {
       userId: Id<"users">;
       email: string;
