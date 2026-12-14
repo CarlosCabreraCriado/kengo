@@ -19,6 +19,7 @@ import type * as _helpers_fisioScope from "../_helpers/fisioScope.js";
 import type * as _helpers_inactividad from "../_helpers/inactividad.js";
 import type * as _helpers_mutationWithTriggers from "../_helpers/mutationWithTriggers.js";
 import type * as _helpers_patientAccess from "../_helpers/patientAccess.js";
+import type * as _helpers_patientCascade from "../_helpers/patientCascade.js";
 import type * as _helpers_patientTz from "../_helpers/patientTz.js";
 import type * as _helpers_pdfLayout from "../_helpers/pdfLayout.js";
 import type * as _helpers_permissions from "../_helpers/permissions.js";
@@ -197,6 +198,7 @@ declare const fullApi: ApiFromModules<{
   "_helpers/inactividad": typeof _helpers_inactividad;
   "_helpers/mutationWithTriggers": typeof _helpers_mutationWithTriggers;
   "_helpers/patientAccess": typeof _helpers_patientAccess;
+  "_helpers/patientCascade": typeof _helpers_patientCascade;
   "_helpers/patientTz": typeof _helpers_patientTz;
   "_helpers/pdfLayout": typeof _helpers_pdfLayout;
   "_helpers/permissions": typeof _helpers_permissions;
