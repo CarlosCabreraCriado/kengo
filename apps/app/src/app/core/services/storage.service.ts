@@ -59,6 +59,9 @@ export class StorageService {
         filename: file.name,
         contentType,
         size: file.size,
+        // El PUT (fetch con `File` y CapacitorHttp con `dataType: 'file'`)
+        // envía exactamente `file.size` bytes: R2 rechaza otro tamaño.
+        firmarTamano: true,
         prefix,
       });
     } catch (err) {

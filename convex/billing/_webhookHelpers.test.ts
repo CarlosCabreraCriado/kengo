@@ -120,6 +120,21 @@ test("isOutOfOrderEvent: evento más nuevo o igual → false (estricto)", () => 
   assert.equal(isOutOfOrderEvent(1000, 1000), false);
 });
 
+test("isOutOfOrderEvent: mismo segundo → decide el rango", () => {
+  // deleted (2) ya aplicado; llega un updated (1) del mismo segundo → descartar.
+  assert.equal(isOutOfOrderEvent(1000, 1000, 2, 1), true);
+  // updated (1) ya aplicado; llega un deleted (2) del mismo segundo → aplicar.
+  assert.equal(isOutOfOrderEvent(1000, 1000, 1, 2), false);
+  // Mismo rango → orden de llegada.
+  assert.equal(isOutOfOrderEvent(1000, 1000, 1, 1), false);
+  // Sin rango guardado (filas previas) → comportamiento anterior.
+  assert.equal(isOutOfOrderEvent(1000, 1000, undefined, 0), false);
+});
+
+test("isOutOfOrderEvent: el rango no salva a un evento de un segundo anterior", () => {
+  assert.equal(isOutOfOrderEvent(2000, 1000, 0, 2), true);
+});
+
 test("isOutOfOrderEvent: sin timestamp previo o sin timestamp de evento → false", () => {
   assert.equal(isOutOfOrderEvent(undefined, 1000), false);
   assert.equal(isOutOfOrderEvent(2000, undefined), false);

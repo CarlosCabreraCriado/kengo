@@ -66,7 +66,7 @@ ausentes, JavaScript inicial del cliente y código de migración ya aplicado. **
 | D4  | Tamaño de página del chat    | ✅ Resuelta    | 50 mensajes por página — usuario 2026-12-14                                                                       |
 | D5  | Catálogo de ejercicios       | ✅ Resuelta    | Carga completa en cliente: 579 visibles (602 con archivados), 22 categorías, ~368 KB en `listExercises`; suscrita solo con una pantalla del catálogo montada — usuario 2026-12-14 (medida con `exercises/inspeccion:medirCatalogo`) |
 | D6  | Presupuesto del bundle       | ⬜ Por defecto | `maximumError` del inicial a 1 MB y aviso a 700 KB; se confirma en S08 con la medida real                         |
-| D7  | Orígenes `localhost` en producción | ⬜ Por defecto | Se mantienen `localhost:4200/4210` en los orígenes de confianza de Better-Auth, porque `/verify` y el QA autónomo corren la app local contra producción; se confirma en S07 |
+| D7  | Orígenes `localhost` en producción | ✅ Resuelta | Se mantienen `localhost:4200/4210` en los orígenes de confianza de Better-Auth y en el CORS, porque `/verify` y el QA autónomo corren la app local contra producción — usuario 2026-12-14 |
 | D8  | Paginación de alertas del fisio | ✅ Resuelta | `alerts.listForCurrentFisio` respeta `paginationOpts.numItems` (50 en el cliente, máx. 200): lista y badge quedan en las 50 pendientes más recientes — usuario 2026-12-14 |
 
 Estados: `✅ Resuelta` · `⬜ Abierta` · `⬜ Por defecto` (propuesta pendiente de confirmar en la sesión que la aplica)
@@ -84,7 +84,7 @@ reescribe una resuelta: se supera con otra.
 | S04 | [Listados y búsqueda de pacientes](sesiones/S04-listados-y-busqueda.md)     | —          | ✅ Completada · 2026-12-14 | `listEnCursoPacientesInClinics` no usa el agregado como prefiltro (deriva hasta el sweep diario y solo cuenta la clínica propia): acota por los extremos de «hoy» UTC−12/UTC+14 y solo lee la TZ si el veredicto depende de ella; `cargarMetricas` también cancela la petición anterior |
 | S05 | [Recalculados y rollups](sesiones/S05-recalculados-rollups.md)              | —          | ✅ Completada · 2026-12-14 | Marca transitoria `clinicMetricsRecomputePending` para deduplicar el recálculo (5 s); alertas pendientes con tope 1000; el uso mensual repasa el mes anterior los días 1 y 2 |
 | S06 | [Validaciones, push y códigos](sesiones/S06-validaciones-push-codigos.md)   | —          | ✅ Completada · 2026-12-14 | La nota larga se recorta a 2.000 en vez de rechazarse (el textarea no tiene `maxLength`); validación también en `applyFeedbackBatch`; fecha vacía = ausente |
-| S07 | [HTTP, Stripe y subidas](sesiones/S07-http-stripe-subidas.md)               | —          | ⬜ Pendiente |       |
+| S07 | [HTTP, Stripe y subidas](sesiones/S07-http-stripe-subidas.md)               | —          | ✅ Completada · 2026-12-14 | Empate de segundo por rango de tipo (deleted > updated/invoice > created); mismo rango sigue en orden de llegada; IP solo de `X-Real-IP` (sin ella, solo bucket de email); `orgId` de facturas también validado |
 | S08 | [Bundle y render del cliente](sesiones/S08-bundle-cliente.md)               | —          | ⬜ Pendiente |       |
 | S09 | [Limpieza de migraciones y esquema](sesiones/S09-limpieza-migraciones.md)   | S01–S07    | ⬜ Pendiente |       |
 | S10 | [Cierre del plan](sesiones/S10-cierre.md)                                   | S01–S09    | ⬜ Pendiente |       |
@@ -109,6 +109,8 @@ robustez de la capa HTTP, reducción del bundle y limpieza.
 - [x] QA: inicio del fisio (KPIs, actividad reciente, planes por vencer), campana de notificaciones y `/mis-pacientes` cargan con las funciones desplegadas, sin errores de Convex en consola — verificado por Claude (Playwright headless, solo lectura) (S03)
 - [x] QA: `/mis-pacientes` con búsqueda (nombre con y sin tilde, prefijo, nombre + apellido, email, sin resultados) y ficha de un paciente activo con historial, sin errores de Convex en consola — verificado por Claude (Playwright headless, solo lectura) (S04)
 - [ ] QA: en un móvil, cerrar sesión e iniciar con otra cuenta; recibir un push de la cuenta nueva y ninguno de la anterior (S06)
+- [ ] QA: subir una foto (avatar o logo) desde web, iOS y Android con el build nuevo (`firmarTamano`) y con la app publicada; R2 no escribe en local sin tocar producción (S07)
+- [ ] Cuando las versiones publicadas envíen `firmarTamano`, hacerlo obligatorio en `storage.actions.generateUploadUrl` (S07)
 
 ## Reglas de actualización de este INDEX
 

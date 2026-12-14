@@ -1,5 +1,5 @@
 import { httpRouter } from "convex/server";
-import { httpAction } from "./_generated/server";
+import { httpAction, type ActionCtx } from "./_generated/server";
 import { internal, components } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { registerRoutes as registerStripeRoutes } from "@convex-dev/stripe";
@@ -7,6 +7,7 @@ import {
   resolveInvoiceSubscriptionId,
   resolveVarianteFromPriceId,
   esPriceAMedida,
+  rangoEvento,
 } from "./billing/_webhookHelpers";
 import {
   idDeRef,
@@ -55,7 +56,22 @@ registerStripeRoutes(http, components.stripe, {
         case "checkout.session.completed": {
           const orgId = (event.data.object as { metadata?: Record<string, string> })
             .metadata?.["orgId"];
-          return orgId ? (orgId as Id<"clinics">) : undefined;
+          if (!orgId) return undefined;
+          // Un `orgId` que no es id de una clínica existente (metadata puesta
+          // a mano en el Dashboard, clínica borrada) haría lanzar a las
+          // mutaciones con `v.id("clinics")` y Stripe reintentaría el evento
+          // durante días. Se registra y el evento se sella sin efectos.
+          const clinicId = await ctx.runQuery(
+            internal.billing.internal.normalizeClinicId,
+            { orgId },
+          );
+          if (!clinicId) {
+            console.warn(
+              `[stripe webhook] metadata.orgId inválido "${orgId}" en ${event.id} (${event.type}) — sin efectos`,
+            );
+            return undefined;
+          }
+          return clinicId;
         }
         case "payment_method.attached":
         case "payment_method.detached":
@@ -93,7 +109,12 @@ registerStripeRoutes(http, components.stripe, {
             components.stripe.public.getSubscription,
             { stripeSubscriptionId: subscriptionId },
           );
-          return sub?.orgId ? (sub.orgId as Id<"clinics">) : undefined;
+          if (!sub?.orgId) return undefined;
+          const clinicId = await ctx.runQuery(
+            internal.billing.internal.normalizeClinicId,
+            { orgId: sub.orgId },
+          );
+          return clinicId ?? undefined;
         }
         default:
           return undefined;
@@ -101,6 +122,7 @@ registerStripeRoutes(http, components.stripe, {
     };
 
     const eventCreatedMs = event.created * 1000;
+    const eventRank = rangoEvento(event.type);
     const clinicId = await resolveClinicId();
 
     // Id de la subscription del evento, para descartar eventos de una S1 zombi
@@ -125,7 +147,7 @@ registerStripeRoutes(http, components.stripe, {
     // quedó a medias, se reprocesa. Esto evita perder eventos ante fallos
     // transitorios (el componente Stripe ya hace upserts idempotentes en sus
     // tablas internas, pero nuestro `onEvent` no estaría protegido sin esto).
-    const { skip } = await ctx.runMutation(
+    const { skip, enCurso } = await ctx.runMutation(
       internal.billing.internal.claimWebhookEvent,
       {
         eventId: event.id,
@@ -139,6 +161,14 @@ registerStripeRoutes(http, components.stripe, {
         `[stripe webhook] evento duplicado ${event.id} (${event.type}) — ignorado`,
       );
       return;
+    }
+    if (enCurso) {
+      // Otra entrega concurrente del mismo evento lo está procesando. Se
+      // responde error para que Stripe reintente más tarde: si la otra
+      // termina, el reintento se salta; si falla, lo reprocesa.
+      throw new Error(
+        `[stripe webhook] evento ${event.id} (${event.type}) en curso en otra entrega`,
+      );
     }
 
     try {
@@ -176,6 +206,7 @@ registerStripeRoutes(http, components.stripe, {
             variante,
             limiteFisios: esAMedida ? (item?.quantity ?? null) : null,
             eventCreatedMs,
+            eventRank,
             stripeSubscriptionId: eventSubscriptionId,
           });
           // Titularidad: el default de la subscription manda sobre el del
@@ -319,7 +350,7 @@ registerStripeRoutes(http, components.stripe, {
           if (!clinicId) break;
           const { applied } = await ctx.runMutation(
             internal.billing.internal.markCanceled,
-            { clinicId, eventCreatedMs, stripeSubscriptionId: eventSubscriptionId },
+            { clinicId, eventCreatedMs, eventRank, stripeSubscriptionId: eventSubscriptionId },
           );
           // Email de cancelación al propietario SOLO si la cancelación se
           // aplicó de verdad (no cuando el evento era de una S1 zombi o llegó
@@ -350,6 +381,7 @@ registerStripeRoutes(http, components.stripe, {
             {
               clinicId,
               eventCreatedMs,
+              eventRank,
               stripeSubscriptionId: eventSubscriptionId,
               invoiceId: invoice.id,
               amountPaid: invoice.amount_paid,
@@ -367,6 +399,7 @@ registerStripeRoutes(http, components.stripe, {
               clinicId,
               gracePeriodDays: days,
               eventCreatedMs,
+              eventRank,
               stripeSubscriptionId: eventSubscriptionId,
             },
           );
@@ -417,11 +450,51 @@ registerStripeRoutes(http, components.stripe, {
       );
     } catch (err) {
       console.error("[stripe webhook] Error procesando evento", event.type, err);
+      // Se libera el reclamo para que el reintento no espere a que caduque.
+      await ctx.runMutation(internal.billing.internal.releaseWebhookEvent, {
+        eventId: event.id,
+      });
       // Re-lanzamos para que Stripe reintente el webhook automáticamente.
       throw err;
     }
   },
 });
+
+// ─── Rate limit de formularios públicos ───
+
+/**
+ * IP del cliente para el rate limit. El backend no está tras Cloudflare, así
+ * que `cf-connecting-ip` la puede fijar cualquiera, y Railway no documenta
+ * cómo trata un `x-forwarded-for` que ya traiga el cliente. Railway sí
+ * documenta `X-Real-IP` como la IP remota que ve su edge
+ * (docs.railway.com/networking/public-networking/specs-and-limits). Sin ella
+ * no hay bucket de IP (uno común «unknown» bloquearía a todos los visitantes)
+ * y queda solo el del email.
+ */
+function ipCliente(request: Request): string | null {
+  return request.headers.get("x-real-ip")?.trim() || null;
+}
+
+/**
+ * Consume un intento en cada bucket (IP y recurso, p. ej. el email) y solo
+ * permite el envío si ninguno ha agotado su cupo: cambiar de IP no sirve para
+ * insistir con el mismo email, ni cambiar de email desde la misma IP.
+ */
+async function permitirEnvio(
+  ctx: ActionCtx,
+  buckets: (string | null)[],
+): Promise<boolean> {
+  let allowed = true;
+  for (const bucket of buckets) {
+    if (bucket === null) continue;
+    const res = await ctx.runMutation(
+      internal.contact.internal.hitContactRateLimit,
+      { bucket },
+    );
+    allowed = allowed && res.allowed;
+  }
+  return allowed;
+}
 
 // ─── CORS helpers ───
 
@@ -839,15 +912,12 @@ http.route({
       );
     }
 
-    // B-13: rate limit por IP para frenar spam vía Resend.
-    const ip =
-      request.headers.get("cf-connecting-ip") ??
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-      "unknown";
-    const { allowed } = await ctx.runMutation(
-      internal.contact.internal.hitContactRateLimit,
-      { bucket: ip },
-    );
+    // B-13: rate limit por IP y por email para frenar spam vía Resend.
+    const ip = ipCliente(request);
+    const allowed = await permitirEnvio(ctx, [
+      ip,
+      `email:${email.toLowerCase()}`,
+    ]);
     if (!allowed) {
       return new Response(
         JSON.stringify({
@@ -930,14 +1000,11 @@ http.route({
 
     // Mismo rate limit que el contacto genérico, con bucket propio para que
     // un formulario no agote el cupo del otro.
-    const ip =
-      request.headers.get("cf-connecting-ip") ??
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-      "unknown";
-    const { allowed } = await ctx.runMutation(
-      internal.contact.internal.hitContactRateLimit,
-      { bucket: `lead:${ip}` },
-    );
+    const ip = ipCliente(request);
+    const allowed = await permitirEnvio(ctx, [
+      ip && `lead:${ip}`,
+      `lead-email:${validacion.lead.email.toLowerCase()}`,
+    ]);
     if (!allowed) {
       return new Response(
         JSON.stringify({

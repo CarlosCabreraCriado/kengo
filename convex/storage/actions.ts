@@ -21,9 +21,9 @@ const ALLOWED_CONTENT_TYPES: Record<string, RegExp> = {
 };
 
 /**
- * Límite lógico de tamaño (coincide con el máximo del frontend). R2 no lo
- * impone en la presigned URL, pero el cliente lo declara y se rechaza aquí
- * antes de firmar; sirve de documentación y de primera barrera.
+ * Límite lógico de tamaño (coincide con el máximo del frontend). Se rechaza
+ * aquí antes de firmar; con `firmarTamano` además va firmado en la URL y R2
+ * rechaza un fichero de otro tamaño.
  */
 export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
 
@@ -63,6 +63,12 @@ export const generateUploadUrl = action({
     contentType: v.string(),
     /** Tamaño en bytes declarado por el cliente (opcional por compatibilidad). */
     size: v.optional(v.number()),
+    /**
+     * Firma `size` como `Content-Length` en la URL: R2 rechaza un cuerpo de
+     * otro tamaño. Solo lo envían los clientes que lo garantizan (web y
+     * nativo desde 1.2.3); las apps publicadas antes siguen sin firmarlo.
+     */
+    firmarTamano: v.optional(v.boolean()),
     prefix: v.union(
       v.literal("avatars"),
       v.literal("logos"),
@@ -82,6 +88,9 @@ export const generateUploadUrl = action({
     if (!ALLOWED_CONTENT_TYPES[args.prefix].test(args.contentType)) {
       throw new Error(`Tipo de archivo no permitido: ${args.contentType}`);
     }
+    if (args.firmarTamano && (args.size === undefined || args.size <= 0)) {
+      throw new Error("Falta el tamaño del archivo");
+    }
     if (args.size !== undefined && args.size > MAX_UPLOAD_BYTES) {
       throw new Error("El archivo supera el tamaño máximo (8 MB)");
     }
@@ -95,6 +104,9 @@ export const generateUploadUrl = action({
       Bucket: r2Bucket(),
       Key: key,
       ContentType: args.contentType,
+      ...(args.firmarTamano && args.size !== undefined
+        ? { ContentLength: args.size }
+        : {}),
     });
     const uploadUrl = await getSignedUrl(client, command, { expiresIn: 300 });
 

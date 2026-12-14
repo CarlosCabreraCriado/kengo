@@ -12,8 +12,10 @@ import {
 } from "./_helpers";
 import {
   shouldSkipEvent,
+  esReclamoVigente,
   isForeignSubscriptionEvent,
   isOutOfOrderEvent,
+  marcaEventoAplicado,
   shouldGrantGraceOnPastDue,
 } from "./_webhookHelpers";
 
@@ -501,6 +503,8 @@ export const applySubscriptionEvent = internalMutation({
     variante: v.optional(v.union(v.literal("base"), v.literal("ilimitada"))),
     /** Timestamp del evento Stripe (`event.created * 1000`). */
     eventCreatedMs: v.optional(v.number()),
+    /** Rango del tipo de evento para desempatar el mismo segundo (`rangoEvento`). */
+    eventRank: v.optional(v.number()),
     /** Id de la subscription del evento (`event.data.object.id`). */
     stripeSubscriptionId: v.optional(v.string()),
     /**
@@ -530,7 +534,7 @@ export const applySubscriptionEvent = internalMutation({
     }
 
     // Ordering: si el evento es más antiguo que el último aplicado, ignorar.
-    if (existing && isOutOfOrderEvent(existing.lastStripeEventMs, args.eventCreatedMs)) {
+    if (existing && isOutOfOrderEvent(existing.lastStripeEventMs, args.eventCreatedMs, existing.lastStripeEventRank, args.eventRank)) {
       console.log(
         `[billing] applySubscriptionEvent stale (clinic=${args.clinicId}, eventMs=${args.eventCreatedMs}, lastMs=${existing.lastStripeEventMs}) — ignorado`,
       );
@@ -564,9 +568,7 @@ export const applySubscriptionEvent = internalMutation({
     ) {
       patch["stripeSubscriptionId"] = args.stripeSubscriptionId;
     }
-    if (args.eventCreatedMs !== undefined) {
-      patch["lastStripeEventMs"] = args.eventCreatedMs;
-    }
+    Object.assign(patch, marcaEventoAplicado(args.eventCreatedMs, args.eventRank));
 
     // Si la subscription vuelve a active/trialing tras un past_due, limpiar
     // el periodo de gracia que pudimos haber calculado nosotros.
@@ -609,7 +611,7 @@ export const applySubscriptionEvent = internalMutation({
       variante: args.variante,
       limiteFisios: args.limiteFisios ?? undefined,
       stripeSubscriptionId: args.stripeSubscriptionId,
-      lastStripeEventMs: args.eventCreatedMs,
+      ...marcaEventoAplicado(args.eventCreatedMs, args.eventRank),
       actualizadoEn: Date.now(),
     });
   },
@@ -798,7 +800,10 @@ export const claimWebhookEvent = internalMutation({
     createdMs: v.number(),
     clinicId: v.optional(v.id("clinics")),
   },
-  handler: async (ctx, args): Promise<{ skip: boolean }> => {
+  handler: async (
+    ctx,
+    args,
+  ): Promise<{ skip: boolean; enCurso?: boolean }> => {
     const existing = await ctx.db
       .query("stripeWebhookEvents")
       .withIndex("by_eventId", (q) => q.eq("eventId", args.eventId))
@@ -808,19 +813,94 @@ export const claimWebhookEvent = internalMutation({
       return { skip: true };
     }
 
-    // Si no existe todavía, lo registramos sin sellar (omitimos `processedAt`).
-    // Si existe pero quedó a medias, lo dejamos tal cual (ya está sin sellar)
-    // y reprocesamos.
+    const now = Date.now();
+    // Otra entrega del mismo evento lo está procesando ahora mismo: no se
+    // procesa dos veces. El caller responde error para que Stripe reintente
+    // más tarde (si la primera falla, el reintento lo procesará).
+    if (existing && esReclamoVigente(existing.claimedAt, now)) {
+      return { skip: false, enCurso: true };
+    }
+
+    // Sin registro → se crea sin sellar. Con registro a medias (intento previo
+    // que lanzó, o reclamo caducado) → se vuelve a reclamar y se reprocesa.
     if (!existing) {
       await ctx.db.insert("stripeWebhookEvents", {
         eventId: args.eventId,
         eventType: args.eventType,
         createdMs: args.createdMs,
         clinicId: args.clinicId,
+        claimedAt: now,
       });
+    } else {
+      await ctx.db.patch(existing._id, { claimedAt: now });
     }
 
     return { skip: false };
+  },
+});
+
+/**
+ * Libera el reclamo de un evento cuyo procesamiento lanzó, para que el
+ * reintento de Stripe no tenga que esperar a que caduque.
+ */
+export const releaseWebhookEvent = internalMutation({
+  args: { eventId: v.string() },
+  handler: async (ctx, { eventId }) => {
+    const existing = await ctx.db
+      .query("stripeWebhookEvents")
+      .withIndex("by_eventId", (q) => q.eq("eventId", eventId))
+      .unique();
+    if (existing && existing.processedAt === undefined) {
+      await ctx.db.patch(existing._id, { claimedAt: undefined });
+    }
+  },
+});
+
+/**
+ * Valida el `metadata.orgId` que llega en un evento de Stripe. Devuelve el id
+ * normalizado si apunta a una clínica existente y `null` en cualquier otro
+ * caso (texto arbitrario, id de otra tabla, clínica borrada), para que el
+ * webhook lo registre y responda 200 en vez de lanzar en bucle.
+ */
+export const normalizeClinicId = internalQuery({
+  args: { orgId: v.string() },
+  handler: async (ctx, { orgId }): Promise<Id<"clinics"> | null> => {
+    const clinicId = ctx.db.normalizeId("clinics", orgId);
+    if (!clinicId) return null;
+    const clinic = await ctx.db.get(clinicId);
+    return clinic ? clinicId : null;
+  },
+});
+
+/** Antigüedad a partir de la cual se purgan los registros de eventos. */
+const RETENCION_WEBHOOK_EVENTS_MS = 90 * 24 * 60 * 60 * 1000;
+const LOTE_PURGA_WEBHOOK_EVENTS = 200;
+
+/**
+ * Purga por lotes los `stripeWebhookEvents` de más de 90 días (cron semanal).
+ * Stripe solo reintenta durante 3 días: pasado ese plazo el registro ya no
+ * deduplica nada. Recorre por `_creationTime` ascendente y se reprograma
+ * mientras llene el lote.
+ */
+export const purgeOldWebhookEvents = internalMutation({
+  args: {},
+  handler: async (ctx): Promise<{ borrados: number }> => {
+    const limite = Date.now() - RETENCION_WEBHOOK_EVENTS_MS;
+    const lote = await ctx.db
+      .query("stripeWebhookEvents")
+      .withIndex("by_creation_time", (q) => q.lt("_creationTime", limite))
+      .take(LOTE_PURGA_WEBHOOK_EVENTS);
+    for (const fila of lote) {
+      await ctx.db.delete(fila._id);
+    }
+    if (lote.length === LOTE_PURGA_WEBHOOK_EVENTS) {
+      await ctx.scheduler.runAfter(
+        0,
+        internal.billing.internal.purgeOldWebhookEvents,
+        {},
+      );
+    }
+    return { borrados: lote.length };
   },
 });
 
@@ -851,9 +931,10 @@ export const markCanceled = internalMutation({
   args: {
     clinicId: v.id("clinics"),
     eventCreatedMs: v.optional(v.number()),
+    eventRank: v.optional(v.number()),
     stripeSubscriptionId: v.optional(v.string()),
   },
-  handler: async (ctx, { clinicId, eventCreatedMs, stripeSubscriptionId }) => {
+  handler: async (ctx, { clinicId, eventCreatedMs, eventRank, stripeSubscriptionId }) => {
     const existing = await ctx.db
       .query("clinicBilling")
       .withIndex("by_clinicId", (q) => q.eq("clinicId", clinicId))
@@ -865,15 +946,13 @@ export const markCanceled = internalMutation({
       );
       return { applied: false };
     }
-    if (isOutOfOrderEvent(existing.lastStripeEventMs, eventCreatedMs)) {
+    if (isOutOfOrderEvent(existing.lastStripeEventMs, eventCreatedMs, existing.lastStripeEventRank, eventRank)) {
       return { applied: false };
     }
     await ctx.db.patch(existing._id, {
       estadoLocal: "canceled",
       actualizadoEn: Date.now(),
-      ...(eventCreatedMs !== undefined
-        ? { lastStripeEventMs: eventCreatedMs }
-        : {}),
+      ...marcaEventoAplicado(eventCreatedMs, eventRank),
     });
     return { applied: true };
   },
@@ -892,11 +971,12 @@ export const markPastDueWithGrace = internalMutation({
     clinicId: v.id("clinics"),
     gracePeriodDays: v.number(),
     eventCreatedMs: v.optional(v.number()),
+    eventRank: v.optional(v.number()),
     stripeSubscriptionId: v.optional(v.string()),
   },
   handler: async (
     ctx,
-    { clinicId, gracePeriodDays, eventCreatedMs, stripeSubscriptionId },
+    { clinicId, gracePeriodDays, eventCreatedMs, eventRank, stripeSubscriptionId },
   ) => {
     const existing = await ctx.db
       .query("clinicBilling")
@@ -907,7 +987,7 @@ export const markPastDueWithGrace = internalMutation({
       if (isForeignSubscriptionEvent(existing.stripeSubscriptionId, stripeSubscriptionId)) {
         return;
       }
-      if (isOutOfOrderEvent(existing.lastStripeEventMs, eventCreatedMs)) {
+      if (isOutOfOrderEvent(existing.lastStripeEventMs, eventCreatedMs, existing.lastStripeEventRank, eventRank)) {
         return;
       }
     }
@@ -922,9 +1002,7 @@ export const markPastDueWithGrace = internalMutation({
     ) {
       await ctx.db.patch(existing._id, {
         actualizadoEn: Date.now(),
-        ...(eventCreatedMs !== undefined
-          ? { lastStripeEventMs: eventCreatedMs }
-          : {}),
+        ...marcaEventoAplicado(eventCreatedMs, eventRank),
       });
       return;
     }
@@ -935,9 +1013,7 @@ export const markPastDueWithGrace = internalMutation({
         estadoLocal: "past_due",
         graceUntil,
         actualizadoEn: Date.now(),
-        ...(eventCreatedMs !== undefined
-          ? { lastStripeEventMs: eventCreatedMs }
-          : {}),
+        ...marcaEventoAplicado(eventCreatedMs, eventRank),
       });
     } else {
       await ctx.db.insert("clinicBilling", {
@@ -945,9 +1021,7 @@ export const markPastDueWithGrace = internalMutation({
         estadoLocal: "past_due",
         graceUntil,
         actualizadoEn: Date.now(),
-        ...(eventCreatedMs !== undefined
-          ? { lastStripeEventMs: eventCreatedMs }
-          : {}),
+        ...marcaEventoAplicado(eventCreatedMs, eventRank),
       });
     }
 
@@ -969,6 +1043,7 @@ export const markActiveAfterPayment = internalMutation({
   args: {
     clinicId: v.id("clinics"),
     eventCreatedMs: v.optional(v.number()),
+    eventRank: v.optional(v.number()),
     stripeSubscriptionId: v.optional(v.string()),
     // Datos de la factura cobrada, para detectar cobros anómalos.
     invoiceId: v.optional(v.string()),
@@ -977,7 +1052,7 @@ export const markActiveAfterPayment = internalMutation({
   },
   handler: async (
     ctx,
-    { clinicId, eventCreatedMs, stripeSubscriptionId, invoiceId, amountPaid, currency },
+    { clinicId, eventCreatedMs, eventRank, stripeSubscriptionId, invoiceId, amountPaid, currency },
   ) => {
     const existing = await ctx.db
       .query("clinicBilling")
@@ -1018,7 +1093,7 @@ export const markActiveAfterPayment = internalMutation({
         },
       );
     }
-    if (isOutOfOrderEvent(existing.lastStripeEventMs, eventCreatedMs)) {
+    if (isOutOfOrderEvent(existing.lastStripeEventMs, eventCreatedMs, existing.lastStripeEventRank, eventRank)) {
       return;
     }
     // B-7: recuperar también desde `unpaid` (el cron marcó unpaid al agotarse
@@ -1031,9 +1106,7 @@ export const markActiveAfterPayment = internalMutation({
         estadoLocal: "active",
         graceUntil: undefined,
         actualizadoEn: Date.now(),
-        ...(eventCreatedMs !== undefined
-          ? { lastStripeEventMs: eventCreatedMs }
-          : {}),
+        ...marcaEventoAplicado(eventCreatedMs, eventRank),
       });
     }
   },

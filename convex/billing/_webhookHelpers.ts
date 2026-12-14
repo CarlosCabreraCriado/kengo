@@ -45,6 +45,22 @@ export function shouldSkipEvent(
   return existing != null && existing.processedAt !== undefined;
 }
 
+/** Duración de un reclamo de evento sin sellar (más que cualquier `onEvent`). */
+export const RECLAMO_WEBHOOK_MS = 5 * 60 * 1000;
+
+/**
+ * `true` si otra entrega reclamó el evento hace menos de `RECLAMO_WEBHOOK_MS`
+ * y aún no lo ha sellado: se está procesando ahora mismo. Un reclamo sin
+ * `claimedAt` (registros previos a este campo, o liberado tras un fallo) no
+ * bloquea.
+ */
+export function esReclamoVigente(
+  claimedAt: number | undefined,
+  now: number,
+): boolean {
+  return claimedAt !== undefined && now - claimedAt < RECLAMO_WEBHOOK_MS;
+}
+
 /**
  * `true` si el evento pertenece a una subscription que NO es la vigente de la
  * clínica. Protege contra que los eventos de una S1 zombi (cancelada por
@@ -63,21 +79,56 @@ export function isForeignSubscriptionEvent(
 }
 
 /**
+ * Rango de un evento para desempatar eventos con el mismo `event.created`
+ * (resolución de 1 s): ante un empate gana el de rango mayor, sea cual sea el
+ * orden de entrega. Una cancelación definitiva no la deshace un `updated` del
+ * mismo segundo, y un `created` nunca pisa a un `updated` del mismo segundo.
+ */
+export function rangoEvento(eventType: string): number {
+  switch (eventType) {
+    case "customer.subscription.created":
+      return 0;
+    case "customer.subscription.deleted":
+      return 2;
+    default:
+      return 1;
+  }
+}
+
+/**
  * `true` si el evento es más antiguo que el último ya aplicado a la clínica
- * (Stripe no garantiza orden de entrega). Usamos comparación estricta: dos
- * eventos distintos con el mismo `event.created` (resolución 1 s) se aplican
- * ambos en orden de llegada; la reentrega exacta ya la filtra el dedup por
- * `event.id`.
+ * (Stripe no garantiza orden de entrega). Con el mismo `event.created` decide
+ * el rango (`rangoEvento`): se descarta si el último aplicado tenía rango
+ * mayor. Mismo segundo y mismo rango → se aplica (orden de llegada); la
+ * reentrega exacta ya la filtra el dedup por `event.id`.
  */
 export function isOutOfOrderEvent(
   lastAppliedMs: number | undefined,
   eventCreatedMs: number | undefined,
+  lastAppliedRank?: number,
+  eventRank?: number,
 ): boolean {
+  if (lastAppliedMs === undefined || eventCreatedMs === undefined) return false;
+  if (lastAppliedMs !== eventCreatedMs) return lastAppliedMs > eventCreatedMs;
   return (
-    lastAppliedMs !== undefined &&
-    eventCreatedMs !== undefined &&
-    lastAppliedMs > eventCreatedMs
+    lastAppliedRank !== undefined &&
+    eventRank !== undefined &&
+    lastAppliedRank > eventRank
   );
+}
+
+/**
+ * Campos que deja en `clinicBilling` un evento aplicado, para la guarda de
+ * orden de los siguientes. Vacío si el evento no trae timestamp.
+ */
+export function marcaEventoAplicado(
+  eventCreatedMs: number | undefined,
+  eventRank: number | undefined,
+): { lastStripeEventMs?: number; lastStripeEventRank?: number } {
+  if (eventCreatedMs === undefined) return {};
+  return eventRank === undefined
+    ? { lastStripeEventMs: eventCreatedMs }
+    : { lastStripeEventMs: eventCreatedMs, lastStripeEventRank: eventRank };
 }
 
 /**

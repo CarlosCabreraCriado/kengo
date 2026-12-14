@@ -35,7 +35,7 @@ describe('StorageService', () => {
     const result = await service.upload(file, 'logos');
 
     expect(action).toHaveBeenCalledWith(jasmine.anything(), {
-      filename: 'logo.png', contentType: 'image/png', size: 3, prefix: 'logos',
+      filename: 'logo.png', contentType: 'image/png', size: 3, firmarTamano: true, prefix: 'logos',
     });
     expect(fetchSpy).toHaveBeenCalledWith(signed.uploadUrl, jasmine.objectContaining({ method: 'PUT' }));
     expect(result).toEqual({ key: 'logos/x.png', url: signed.publicUrl });

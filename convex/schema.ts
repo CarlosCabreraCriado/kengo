@@ -781,6 +781,9 @@ export default defineSchema({
     // eventos que llegan fuera de orden — si recibimos uno con `event.created`
     // anterior a éste, lo ignoramos.
     lastStripeEventMs: v.optional(v.number()),
+    // Rango (`rangoEvento`) del último evento aplicado: desempata eventos con
+    // el mismo `event.created` (resolución de 1 s).
+    lastStripeEventRank: v.optional(v.number()),
     // Timestamp del envío del email de bienvenida tras el primer checkout.
     // Garantiza idempotencia: si la clínica reactiva tras un cancel, no se
     // reenvía la bienvenida.
@@ -913,6 +916,10 @@ export default defineSchema({
     // registro sin `processedAt` significa que el evento fue reclamado pero su
     // procesamiento quedó a medias (patrón de dos fases, ver billing/internal).
     processedAt: v.optional(v.number()),
+    // Momento del último reclamo sin sellar. Mientras es reciente, otra
+    // entrega concurrente del mismo evento no lo procesa (responde error y
+    // Stripe reintenta más tarde).
+    claimedAt: v.optional(v.number()),
   })
     .index("by_eventId", ["eventId"])
     .index("by_clinicId_createdMs", ["clinicId", "createdMs"]),

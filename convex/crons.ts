@@ -26,6 +26,14 @@ crons.weekly(
   {},
 );
 
+// Purga semanal de `stripeWebhookEvents` con más de 90 días (por lotes).
+crons.weekly(
+  "purge-stripe-webhook-events",
+  { dayOfWeek: "sunday", hourUTC: 4, minuteUTC: 30 },
+  internal.billing.internal.purgeOldWebhookEvents,
+  {},
+);
+
 // Cierre nocturno de sesiones del día anterior (rediseño records — Fase 1).
 // Hora fija: 02:00 UTC.
 //
