@@ -1,0 +1,31 @@
+# pnpm lee aquí la configuración de instalación; `.npmrc` solo sirve para
+# registros y credenciales.
+packages:
+  - "convex"
+
+# No usar `hoisted`: pnpm no eleva a la raíz una dependencia que se llame igual que
+# la carpeta de un workspace, y aquí coinciden `convex/` y el paquete `convex`.
+nodeLinker: isolated
+
+overrides:
+  # @swc-node/core >= 1.14 exige @swc/core >= 1.13.3, incompatible con el ~1.5.7
+  # que fija Nx.
+  "@swc-node/core": 1.13.3
+
+# Únicos paquetes autorizados a ejecutar scripts de instalación. Uno sin declarar
+# aborta la instalación (ERR_PNPM_IGNORED_BUILDS), también en CI y Railway.
+allowBuilds:
+  "@parcel/watcher": true
+  # Comprueba que @sentry/angular y @sentry/capacitor van emparejados.
+  "@sentry/capacitor": true
+  "@swc/core": true
+  esbuild: true
+  lmdb: true
+  msgpackr-extract: true
+  nx: true
+  # Binario de @capacitor/assets (iconos y splash nativos).
+  sharp: true
+  unrs-resolver: true
+  # Solo comprobaciones o autoconfiguración que Kengo no usa.
+  "@firebase/util": false
+  protobufjs: false

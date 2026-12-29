@@ -5,6 +5,10 @@
 [build]
 builder = "railpack"
 
+# Railpack instala con pnpm (`packageManager` del package.json y pnpm-lock.yaml).
+# Los comandos siguen siendo `npm run` a propósito: solo lanzan el script, mientras
+# que `pnpm run` comprueba antes las dependencias y podría reinstalarlas al arrancar.
+#
 # Los comandos específicos se configuran en cada servicio de Railway:
 #
 # FRONTEND — servicio "kengo" (kengoapp.com):

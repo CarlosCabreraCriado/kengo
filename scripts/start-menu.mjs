@@ -115,25 +115,25 @@ function buildProyectos(ports) {
 function buildComandos(ports) {
   return {
     app: {
-      development: [['npx', ['nx', 'serve', 'app', `--port=${ports.app}`]]],
-      production: [['npx', ['nx', 'serve', 'app', '--configuration=production', `--port=${ports.app}`]]],
+      development: [['pnpm', ['exec', 'nx', 'serve', 'app', `--port=${ports.app}`]]],
+      production: [['pnpm', ['exec', 'nx', 'serve', 'app', '--configuration=production', `--port=${ports.app}`]]],
     },
     landingpage: {
-      development: [['npx', ['nx', 'serve', 'landingpage', `--port=${ports.landingpage}`]]],
-      production: [['npx', ['nx', 'serve', 'landingpage', '--configuration=production', `--port=${ports.landingpage}`]]],
+      development: [['pnpm', ['exec', 'nx', 'serve', 'landingpage', `--port=${ports.landingpage}`]]],
+      production: [['pnpm', ['exec', 'nx', 'serve', 'landingpage', '--configuration=production', `--port=${ports.landingpage}`]]],
     },
     backend: {
-      development: [['npx', ['nx', 'dev', 'backend']]],
-      production: [['npx', ['nx', 'serve', 'backend']]],
+      development: [['pnpm', ['exec', 'nx', 'dev', 'backend']]],
+      production: [['pnpm', ['exec', 'nx', 'serve', 'backend']]],
     },
     fullstack: {
       development: [
-        ['npx', ['nx', 'serve', 'app', `--port=${ports.app}`]],
-        ['npx', ['nx', 'dev', 'backend']],
+        ['pnpm', ['exec', 'nx', 'serve', 'app', `--port=${ports.app}`]],
+        ['pnpm', ['exec', 'nx', 'dev', 'backend']],
       ],
       production: [
-        ['npx', ['nx', 'serve', 'app', '--configuration=production', `--port=${ports.app}`]],
-        ['npx', ['nx', 'serve', 'backend']],
+        ['pnpm', ['exec', 'nx', 'serve', 'app', '--configuration=production', `--port=${ports.app}`]],
+        ['pnpm', ['exec', 'nx', 'serve', 'backend']],
       ],
     },
   };
@@ -232,18 +232,18 @@ async function runNativeBuildCompleto(plat) {
   }
 
   const steps = [
-    { label: 'Build native (Angular bundle)', cmd: 'npm', args: ['run', 'build:native'] },
+    { label: 'Build native (Angular bundle)', cmd: 'pnpm', args: ['run', 'build:native'] },
     ...(hasIconSource
       ? [{
           label: 'Regenerar iconos y splash',
-          cmd: 'npx',
-          args: ['capacitor-assets', 'generate'],
+          cmd: 'pnpm',
+          args: ['exec', 'capacitor-assets', 'generate'],
           cwd: 'apps/app',
           optional: true,
         }]
       : []),
-    { label: `Sincronizar proyecto ${nombre}`, cmd: 'npx', args: ['cap', 'sync', plat], cwd: 'apps/app' },
-    { label: `Abrir proyecto en ${ide}`, cmd: 'npx', args: ['cap', 'open', plat], cwd: 'apps/app' },
+    { label: `Sincronizar proyecto ${nombre}`, cmd: 'pnpm', args: ['exec', 'cap', 'sync', plat], cwd: 'apps/app' },
+    { label: `Abrir proyecto en ${ide}`, cmd: 'pnpm', args: ['exec', 'cap', 'open', plat], cwd: 'apps/app' },
   ];
 
   return runSequential(steps);
@@ -252,15 +252,15 @@ async function runNativeBuildCompleto(plat) {
 async function runNativeSyncOpen(plat) {
   const { nombre, ide } = NATIVE_PLATFORMS[plat];
   return runSequential([
-    { label: `Sincronizar proyecto ${nombre}`, cmd: 'npx', args: ['cap', 'sync', plat], cwd: 'apps/app' },
-    { label: `Abrir proyecto en ${ide}`, cmd: 'npx', args: ['cap', 'open', plat], cwd: 'apps/app' },
+    { label: `Sincronizar proyecto ${nombre}`, cmd: 'pnpm', args: ['exec', 'cap', 'sync', plat], cwd: 'apps/app' },
+    { label: `Abrir proyecto en ${ide}`, cmd: 'pnpm', args: ['exec', 'cap', 'open', plat], cwd: 'apps/app' },
   ]);
 }
 
 async function runNativeRun(plat) {
   const label = plat === 'ios' ? 'Run en simulador iOS' : 'Run en emulador/dispositivo Android';
   return runSequential([
-    { label, cmd: 'npx', args: ['cap', 'run', plat], cwd: 'apps/app' },
+    { label, cmd: 'pnpm', args: ['exec', 'cap', 'run', plat], cwd: 'apps/app' },
   ]);
 }
 
@@ -271,8 +271,8 @@ async function runAndroidRelease() {
   console.log(styleText('dim', '    y Play Console lo rechazará. Ver docs/PUBLICAR_ANDROID_GOOGLE_PLAY.md.'));
 
   const code = await runSequential([
-    { label: 'Build native (Angular bundle)', cmd: 'npm', args: ['run', 'build:native'] },
-    { label: 'Sincronizar proyecto Android', cmd: 'npx', args: ['cap', 'sync', 'android'], cwd: 'apps/app' },
+    { label: 'Build native (Angular bundle)', cmd: 'pnpm', args: ['run', 'build:native'] },
+    { label: 'Sincronizar proyecto Android', cmd: 'pnpm', args: ['exec', 'cap', 'sync', 'android'], cwd: 'apps/app' },
     { label: 'Generar AAB de release (bundleRelease)', cmd: './gradlew', args: ['bundleRelease'], cwd: 'apps/app/android' },
   ]);
 

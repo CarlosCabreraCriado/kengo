@@ -1,11 +1,9 @@
 {
   "name": "kengo",
   "version": "1.2.3",
+  "packageManager": "pnpm@11.29.1",
   "engines": {
     "node": "24.16.0"
-  },
-  "overrides": {
-    "@swc-node/core": "1.13.3"
   },
   "scripts": {
     "ports": "node scripts/dev-ports.mjs",
@@ -13,28 +11,28 @@
     "guia:gestores": "node scripts/generar-guia-gestores.js",
     "ng": "ng",
     "start": "node scripts/start-menu.mjs",
-    "convex:dev": "npx convex dev",
-    "convex:deploy": "npx convex deploy",
+    "convex:dev": "convex dev",
+    "convex:deploy": "convex deploy",
     "test:convex": "vitest run --config vitest.convex.config.ts && tsc -p convex/tsconfig.vitest.json --noEmit",
     "build": "nx build app",
     "build:all": "nx run-many -t build",
     "build:native": "nx build app --configuration native",
     "watch": "nx build app --watch --configuration development",
-    "cap:assets": "cd apps/app && npx @capacitor/assets generate --iconBackgroundColor '#e75c3e' --iconBackgroundColorDark '#e75c3e' --splashBackgroundColor '#ffffff' --splashBackgroundColorDark '#ffffff'",
-    "cap:sync": "npm run build:native && cd apps/app && npx cap sync",
-    "cap:sync:ios": "npm run build:native && cd apps/app && npx cap sync ios",
-    "cap:sync:android": "npm run build:native && cd apps/app && npx cap sync android",
-    "cap:open:ios": "cd apps/app && npx cap open ios",
-    "cap:open:android": "cd apps/app && npx cap open android",
-    "cap:run:ios": "cd apps/app && npx cap run ios",
-    "cap:run:android": "cd apps/app && npx cap run android",
+    "cap:assets": "cd apps/app && capacitor-assets generate --iconBackgroundColor '#e75c3e' --iconBackgroundColorDark '#e75c3e' --splashBackgroundColor '#ffffff' --splashBackgroundColorDark '#ffffff'",
+    "cap:sync": "pnpm run build:native && cd apps/app && cap sync",
+    "cap:sync:ios": "pnpm run build:native && cd apps/app && cap sync ios",
+    "cap:sync:android": "pnpm run build:native && cd apps/app && cap sync android",
+    "cap:open:ios": "cd apps/app && cap open ios",
+    "cap:open:android": "cd apps/app && cap open android",
+    "cap:run:ios": "cd apps/app && cap run ios",
+    "cap:run:android": "cd apps/app && cap run android",
     "test": "nx test app",
     "lint": "nx lint app",
     "check:track-index": "bash apps/app/scripts/check-track-index.sh",
     "check:subscribe": "bash apps/app/scripts/check-subscribe.sh",
     "check:console": "bash apps/app/scripts/check-console.sh",
     "check:backend-imports": "bash apps/app/scripts/check-backend-imports.sh",
-    "check:perf": "npm run check:track-index && npm run check:subscribe && npm run check:console && npm run check:backend-imports",
+    "check:perf": "pnpm run check:track-index && pnpm run check:subscribe && pnpm run check:console && pnpm run check:backend-imports",
     "start:landingpage": "nx serve landingpage",
     "build:landingpage": "nx build landingpage",
     "lint:landingpage": "nx lint landingpage",
@@ -54,9 +52,6 @@
     "r2:cors:show": "node scripts/r2-cors.mjs --show"
   },
   "private": true,
-  "workspaces": [
-    "convex"
-  ],
   "dependencies": {
     "@angular/animations": "~20.3.26",
     "@angular/cdk": "^20.0.1",
@@ -70,6 +65,7 @@
     "@angular/router": "~20.3.26",
     "@angular/service-worker": "~20.3.26",
     "@angular/ssr": "20.3.27",
+    "@aws-sdk/client-s3": "^3.1037.0",
     "@capacitor-firebase/messaging": "^8.2.0",
     "@capacitor/android": "^8.3.1",
     "@capacitor/app": "^8.1.0",
@@ -117,6 +113,7 @@
     "@capacitor/assets": "^3.0.5",
     "@capacitor/cli": "^8.3.1",
     "@edge-runtime/vm": "5.0.0",
+    "@eslint/js": "^9.20.0",
     "@inquirer/prompts": "^7.8.2",
     "@nx/angular": "^21.6.10",
     "@nx/eslint-plugin": "^22.4.1",
@@ -138,6 +135,7 @@
     "angular-eslint": "^20.3.0",
     "convex-test": "0.0.54",
     "docx": "^9.5.1",
+    "dotenv": "^16.4.7",
     "eslint": "^9.20.0",
     "jasmine-core": "~5.1.0",
     "jest": "^29.7.0",
@@ -158,6 +156,7 @@
     "ts-node": "^10.9.2",
     "typescript": "5.8.3",
     "typescript-eslint": "8.33.0",
+    "vite": "^7.3.2",
     "vitest": "3.2.4"
   }
 }

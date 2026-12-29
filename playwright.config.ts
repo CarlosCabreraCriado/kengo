@@ -98,7 +98,7 @@ export default defineConfig({
 
   // Web server: inicia la app Angular automáticamente
   webServer: {
-    command: 'npm start',
+    command: 'pnpm start',
     url: 'http://localhost:4200',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,

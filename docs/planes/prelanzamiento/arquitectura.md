@@ -76,7 +76,7 @@ borran nada.
 - iOS se publica desde la cuenta de organización KENGO S.C. (team `56524JNTAP`, bundle `com.kengoapp.ios`); Android
   sigue en `com.kengoapp.app`. Orden obligatorio: **desplegar y verificar la AASA** (`apps/app/public/.well-known/`,
   con `curl -i` mirando el body) → cambiar el team → Archive. Detalle en `docs/CHECKLIST_ENVIO_STORES.md`.
-- La versión vive en `package.json` (y la raíz de `package-lock.json`), los environments (`APP_VERSION`), el pbxproj
+- La versión vive en `package.json`, los environments (`APP_VERSION`), el pbxproj
   (`MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`) y `android/app/build.gradle`. Salida actual: 1.2.3 (10) (D9).
 - Sentry solo en nativo (D12): DSN únicamente en `environments/environment.native.ts`; `core/telemetry/sentry.ts`
   · `initSentry` no arranca en web y `beforeSend` (`limpiarEvento`) borra `event.user`.

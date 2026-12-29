@@ -34,9 +34,19 @@ kengo/
 - **Directus CMS** (api.kengoapp.com): solo catálogo de ejercicios, leído por el cron `directus-catalog-sync` de Convex. El cliente Angular ya no habla con Directus.
 - **Cloudflare**: DNS de `kengoapp.com`, R2 (`assets.kengoapp.com`) e Image Transformations. **Nunca poner un host de la ruta crítica de la app tras el proxy de Cloudflare** (nube naranja): los operadores españoles bloquean sus IPs durante los partidos de LaLiga. Solo `assets.` está proxied y tiene fallback automático a `media.kengoapp.com` (`apps/media`, proxy de R2 en Railway). Topología completa y checklist en `docs/INFRAESTRUCTURA_RED.md`.
 
+## Gestor de paquetes: pnpm
+
+El monorepo usa **pnpm 11** (versión fijada en `packageManager`; Node en `.nvmrc` y `engines`). No subir a pnpm 12 mientras Nx siga en la 21: su lockfile lleva dos documentos YAML y Nx falla con «expected a single document in the stream». Nunca `npm install`: `package-lock.json` está ignorado y Railway y CI instalan con `pnpm install --frozen-lockfile`, así que todo cambio de dependencias va con su `pnpm-lock.yaml`. La configuración vive en `pnpm-workspace.yaml`:
+
+- `nodeLinker: isolated` — cada paquete solo ve lo que declara su `package.json`; si algo se importa, se declara. No pasar a `hoisted`: pnpm deja sin elevar el paquete `convex` porque se llama igual que la carpeta del workspace `convex/`, y la app no compila. `cap sync` escribe rutas `.pnpm/…@versión` en `Package.swift` y `capacitor.settings.gradle`: es normal que cambien al actualizar un plugin, y se versionan.
+- `allowBuilds` — un paquete nuevo con script de instalación aborta la instalación hasta declararlo ahí (`true`/`false`).
+- `overrides` — el campo `overrides` de `package.json` no lo lee pnpm.
+
+Los servicios de Railway arrancan con `npm run railway:start:*` a propósito: `pnpm run` comprueba las dependencias antes de ejecutar y podría lanzar una instalación al arrancar el contenedor.
+
 ## Convex CLI
 
-Ejecutar `npx convex codegen|deploy|dev` **siempre desde la raíz del proyecto** o vía `npm run convex:*`. El `convex.json` del root anclá la "functions dir" a `convex/`; evitar `cd convex && npx convex ...` para no disparar el bug del CLI que crea un `convex/convex/` anidado.
+Ejecutar `pnpm exec convex codegen|deploy|dev` **siempre desde la raíz del proyecto** o vía `pnpm run convex:*`. El `convex.json` del root anclá la "functions dir" a `convex/`; evitar `cd convex && npx convex ...` para no disparar el bug del CLI que crea un `convex/convex/` anidado.
 
 ## Database
 
@@ -44,11 +54,11 @@ For detailed information about the database structure (tables, columns, relation
 
 ## Code Quality Verification
 
-After making code changes, ALWAYS run `/verify` before committing to catch lint errors, type errors, and test failures early. Never commit code that introduces new lint warnings or type errors — fix them before committing. If you touched `convex/`, also run `npx tsc -p convex/tsconfig.json --noEmit` and `npm run test:convex`.
+After making code changes, ALWAYS run `/verify` before committing to catch lint errors, type errors, and test failures early. Never commit code that introduces new lint warnings or type errors — fix them before committing. If you touched `convex/`, also run `pnpm exec tsc -p convex/tsconfig.json --noEmit` and `pnpm run test:convex`.
 
 ## Seguridad y tests de backend
 
-Toda función pública de Convex que reciba un id valida el acceso con los `assertCanAccess*` de `convex/_helpers/authorization.ts` (o `resolveAndAssertPacienteAndClinic`) antes de leer, y cada regla de autorización tiene su test `convex-test` (`*.vitest.ts`, arnés `crearT`/`comoUsuario` en `convex/test.setup.ts`) que corre en `npm run test:convex` y en CI. Los enlaces mágicos son solo para pacientes puros (nunca staff) y caducan a los 30 días / 10 usos; `convex-set-password` exige sesión y toma el email de la identidad; una fila `pending-*` solo se revincula con permiso en `relinkGrants`. Las apps nativas instaladas no se actualizan: al endurecer una función se conserva su firma y su respuesta.
+Toda función pública de Convex que reciba un id valida el acceso con los `assertCanAccess*` de `convex/_helpers/authorization.ts` (o `resolveAndAssertPacienteAndClinic`) antes de leer, y cada regla de autorización tiene su test `convex-test` (`*.vitest.ts`, arnés `crearT`/`comoUsuario` en `convex/test.setup.ts`) que corre en `pnpm run test:convex` y en CI. Los enlaces mágicos son solo para pacientes puros (nunca staff) y caducan a los 30 días / 10 usos; `convex-set-password` exige sesión y toma el email de la identidad; una fila `pending-*` solo se revincula con permiso en `relinkGrants`. Las apps nativas instaladas no se actualizan: al endurecer una función se conserva su firma y su respuesta.
 Reference: docs/planes/seguridad/arquitectura.md
 
 ## Borrado de cuenta y release nativa

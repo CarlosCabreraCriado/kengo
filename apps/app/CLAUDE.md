@@ -14,8 +14,8 @@ Reglas específicas para la app Angular 20. El CLAUDE.md raíz cubre el monorepo
   - **`width`/`height` fijos** solo cuando la proporción de la fuente es conocida y estable: avatares cuadrados (`ui2-avatar`), pósters 16:9 (`ejercicio-video-player`, 1280×720).
   - **`fill` + `ngSrcset` + `sizes`** para cajas de tamaño fijo con portadas de proporción arbitraria (thumbs de ejercicio, logos, fotos de clínica). `ngSrcset` lleva los peldaños de `WIDTH_LADDER` que cubren la caja a 1x y 2x (caja 64px → `"64w, 128w"`; 88px → `"128w, 192w"`), `sizes` va en px (o con media query si la caja cambia por breakpoint; Angular solo admite `sizes` en px cuando hay `ngSrcset`) y el contenedor necesita `position: relative` + `overflow: hidden` con `img { object-fit: cover }` — el recorte lo hace CSS, no Cloudflare. Ejemplos: `ejercicios-list` (88px), `exercise-card` (120px / 18vw), `plan-builder` (`.ui2-ed-ex__thumb`).
   - Marcar `priority` solo en el LCP candidate de la pantalla; el resto va con `loading="lazy"`. Excepción conocida: el avatar de `ui2-patient-header` lleva `priority` porque el header se renderiza en todas las rutas móviles por encima del `<main>` y es LCP en pantallas con poco contenido. SVGs locales y blobs de preview (cropper, file inputs) mantienen `<img src>`.
-- **Suscripciones manuales** en componentes: cualquier `.subscribe(...)` debe encadenar `.pipe(takeUntilDestroyed(this.destroyRef))`. Para servicios singleton (`providedIn: 'root'`), preferir `firstValueFrom(...)` en operaciones one-shot — `takeUntilDestroyed` no aplica cuando el servicio no se destruye. Guardrail: `npm run check:subscribe` (parte de `npm run check:perf`).
-- **Logging**: usar siempre `LoggerService` (`core/services/logger.service.ts`) — nunca `console.*` directo en código de aplicación. El wrapper guarda los logs tras `isDevMode()` para que sean no-op en producción. Excepción única: `apps/app/src/main.ts` (bootstrap pre-DI). Guardrail: `npm run check:console`.
+- **Suscripciones manuales** en componentes: cualquier `.subscribe(...)` debe encadenar `.pipe(takeUntilDestroyed(this.destroyRef))`. Para servicios singleton (`providedIn: 'root'`), preferir `firstValueFrom(...)` en operaciones one-shot — `takeUntilDestroyed` no aplica cuando el servicio no se destruye. Guardrail: `pnpm run check:subscribe` (parte de `pnpm run check:perf`).
+- **Logging**: usar siempre `LoggerService` (`core/services/logger.service.ts`) — nunca `console.*` directo en código de aplicación. El wrapper guarda los logs tras `isDevMode()` para que sean no-op en producción. Excepción única: `apps/app/src/main.ts` (bootstrap pre-DI). Guardrail: `pnpm run check:console`.
 
 ## UI: catálogo V2 + componentes legacy especializados
 
@@ -133,7 +133,7 @@ pain   → mood_bad          building → apartment        location → public
 **Subset auto-hosteado**: el WOFF2 vive en `apps/app/src/assets/fonts/material-symbols-subset.woff2`. Al añadir un icono nuevo, regenerar el subset:
 
 ```bash
-npm run icons:regenerate
+pnpm run icons:regenerate
 ```
 
 El script (`scripts/regenerate-icon-font.mjs`) escanea `apps/app/src/` en busca de iconos en ligaduras directas (`<span class="material-symbols-outlined">name</span>`), atributos de componentes UI2 (`iconLeft="…"`, `[icon]="'…'"`, `trailingIcon="…"`) y mapas de iconos en TS. Los iconos verdaderamente dinámicos que el escáner no puede inferir se listan en `scripts/icon-allowlist.txt` (snake_case, un nombre por línea). El snapshot de la última generación queda en `scripts/.icon-snapshot.txt` para que el diff sea reproducible.
@@ -169,7 +169,7 @@ Importa desde `@kengo/shared-models` para tipos compartidos del monorepo. Para u
 ## Splash screen nativo
 
 - Assets fuente en `apps/app/assets/`: `splash.png` (**2732×2732**), `icon-only.png` (1024×1024, icono legacy e iOS) y, para el icono adaptativo de Android, `icon-foreground.png` (transparente) + `icon-background.png`. **Sin los dos últimos, `@capacitor/assets` no genera el icono adaptativo** y el launcher de Android 8+ se queda con el placeholder de Capacitor.
-- Regenera todos los recursos nativos con `npm run cap:assets` (usa `@capacitor/assets`). Después `npm run cap:sync` para propagar al proyecto Xcode/Android Studio.
+- Regenera todos los recursos nativos con `pnpm run cap:assets` (usa `@capacitor/assets`). Después `pnpm run cap:sync` para propagar al proyecto Xcode/Android Studio.
 - Tras cambiar splash o icono, **clean build obligatorio** (Xcode: `Product > Clean Build Folder`; Android Studio: `Build > Clean Project`). El simulador/emulador cachean la launch image.
 - iOS: `LaunchScreen.storyboard` tiene root view blanco (coincide con el fondo del PNG fuente) y un imageView con constraints a los 4 bordes y `scaleAspectFit`. No editar el storyboard a mano salvo necesidad real — Xcode puede reformatearlo.
 - Android: `values/styles.xml > AppTheme.NoActionBarLaunch` usa el API moderno `Theme.SplashScreen` (background = `@color/splashBackground` blanco, animated icon = `@drawable/splash_icon`, post = `AppTheme.NoActionBar`). Los colores están en `values/colors.xml`.

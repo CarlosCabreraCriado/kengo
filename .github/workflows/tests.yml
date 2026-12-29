@@ -16,12 +16,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Versión de pnpm: el campo `packageManager` del package.json raíz.
+      - uses: pnpm/action-setup@v6
+
       - uses: actions/setup-node@v4
         with:
-          # Igual que `engines.node` del package.json raíz (npm 11).
-          node-version: 24.16.0
-          cache: npm
+          # Igual que `engines.node` del package.json raíz.
+          node-version-file: .nvmrc
+          cache: pnpm
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
-      - run: npm run test:convex
+      - run: pnpm run test:convex
