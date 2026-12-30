@@ -42,14 +42,22 @@ describe('site-config', () => {
   });
 
   it('el JSON-LD de index.html anuncia el rango real de precios', () => {
-    const html = readFileSync(join(__dirname, '../../index.html'), 'utf8');
+    // Sin saltos de línea: un atributo largo puede ir en su propia línea.
+    const html = readFileSync(
+      join(__dirname, '../../index.html'),
+      'utf8',
+    ).replace(/\s+/g, ' ');
     const precios = PLANES.flatMap((p) => [p.precioBaseEur, p.precioIlimitadoEur]);
     expect(html).toContain(`"lowPrice": "${Math.min(...precios)}"`);
     expect(html).toContain(`"highPrice": "${Math.max(...precios)}"`);
   });
 
   it('el SEO de la home coincide con el que trae index.html', () => {
-    const html = readFileSync(join(__dirname, '../../index.html'), 'utf8');
+    // Sin saltos de línea: un atributo largo puede ir en su propia línea.
+    const html = readFileSync(
+      join(__dirname, '../../index.html'),
+      'utf8',
+    ).replace(/\s+/g, ' ');
     expect(html).toContain(`<title>${HOME_TITLE}</title>`);
     expect(html).toContain(`name="description" content="${HOME_DESCRIPTION}"`);
   });
