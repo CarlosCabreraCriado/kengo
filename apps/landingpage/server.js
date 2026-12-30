@@ -6,6 +6,8 @@ const compression = require('compression');
 const app = express();
 const PORT = process.env.PORT || 4202;
 
+app.disable('x-powered-by');
+
 // Directorio de archivos estáticos
 const staticDir = path.join(__dirname, '../../dist/apps/landingpage/browser');
 

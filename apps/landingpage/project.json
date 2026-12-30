@@ -89,16 +89,6 @@
         "jestConfig": "apps/landingpage/jest.config.ts",
         "tsConfig": "apps/landingpage/tsconfig.spec.json"
       }
-    },
-    "serve-static": {
-      "continuous": true,
-      "executor": "@nx/web:file-server",
-      "options": {
-        "buildTarget": "landingpage:build",
-        "port": 4202,
-        "staticFilePath": "dist/apps/landingpage/browser",
-        "spa": true
-      }
     }
   }
 }

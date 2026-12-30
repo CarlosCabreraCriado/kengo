@@ -403,7 +403,7 @@ bundle ID de iOS pasa a `com.kengoapp.ios` (ver Fase 5).
 | `DEVELOPMENT_TEAM` | `apps/app/ios/App/App.xcodeproj/project.pbxproj` (Debug y Release) |
 | `PRODUCT_BUNDLE_IDENTIFIER = com.kengoapp.ios`, `TARGETED_DEVICE_FAMILY = 1` | mismo pbxproj — **hecho 2026-12-08** |
 | `CFBundleURLName`, `UIRequiredDeviceCapabilities = arm64` | `apps/app/ios/App/App/Info.plist` — **hecho 2026-12-08** |
-| `PrivacyInfo.xcprivacy` (UserDefaults CA92.1, FileTimestamp C617.1) | `apps/app/ios/App/App/` + Resources del target — **hecho 2026-12-08** |
+| `PrivacyInfo.xcprivacy` (UserDefaults CA92.1) | `apps/app/ios/App/App/` + Resources del target — **hecho 2026-12-08** |
 | `GoogleService-Info.plist` de la app iOS nueva de Firebase | `apps/app/ios/App/App/GoogleService-Info.plist` |
 | `appIDs` (applinks) y `apps` (webcredentials) de la AASA: **añadir** `56524JNTAP.com.kengoapp.ios`, mantener el viejo | `apps/app/public/.well-known/apple-app-site-association` — **hecho 2026-12-14** |
 | Clave APNs `.p8` nueva | Generar en el team de Kengo → subir a Firebase Console (Key ID **y** Team ID nuevos), borrar la vieja |

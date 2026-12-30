@@ -1,8 +1,11 @@
 const express = require('express');
 const path = require('path');
+const compression = require('compression');
 
 const app = express();
 const PORT = process.env.PORT || 4200;
+
+app.disable('x-powered-by');
 
 // Directorio de archivos estáticos
 const staticDir = path.join(__dirname, '../../dist/apps/app/browser');
@@ -43,18 +46,37 @@ app.use('/.well-known', (req, res) => {
   res.status(404).type('text/plain').send('Not found');
 });
 
-// Servir archivos estáticos.
-// Los JS/CSS llevan hash en el nombre, así que pueden cachearse un año. El
-// HTML no: con `max-age=1y` un navegador que hubiera visitado `/index.html`
-// se quedaría clavado en la versión antigua y no vería ningún despliegue
-// posterior. Mismo criterio que en `apps/landingpage/server.js`.
+// Compresión gzip/brotli negociada vía Accept-Encoding. Va después de
+// `.well-known` a propósito: esos ficheros se sirven siempre tal cual.
+app.use(compression());
+
+// Política de caché de los estáticos, según si el nombre cambia con el contenido:
+// - Con hash (`main-5AXYYP6X.js`): inmutables, un año.
+// - Los que deciden qué versión de la app se carga: se revalidan siempre. Con
+//   caché larga, un navegador se quedaría clavado en la versión antigua y no
+//   vería ningún despliegue posterior.
+// - El resto (iconos, fuentes, portadas) puede cambiar conservando el nombre,
+//   como `material-symbols-subset.woff2`: un día y después ETag.
+const HASHED_FILE = /-[A-Z0-9]{8}\.(js|css)$/;
+const REVALIDATED_FILES = new Set([
+  'ngsw.json',
+  'ngsw-worker.js',
+  'safety-worker.js',
+  'worker-basic.min.js',
+  'manifest.webmanifest',
+]);
+
+function cacheControl(filePath) {
+  const name = path.basename(filePath);
+  if (HASHED_FILE.test(name)) return 'public, max-age=31536000, immutable';
+  if (name.endsWith('.html') || REVALIDATED_FILES.has(name)) return 'no-cache';
+  return 'public, max-age=86400';
+}
+
 app.use(express.static(staticDir, {
-  maxAge: '1y',
   etag: true,
   setHeaders: (res, filePath) => {
-    if (filePath.endsWith('.html')) {
-      res.setHeader('Cache-Control', 'no-cache');
-    }
+    res.setHeader('Cache-Control', cacheControl(filePath));
   }
 }));
 
@@ -65,6 +87,7 @@ app.get('/health', (req, res) => {
 
 // SPA fallback - redirigir todas las rutas a index.html (Express 5 syntax)
 app.get('/{*splat}', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(staticDir, 'index.html'));
 });
 

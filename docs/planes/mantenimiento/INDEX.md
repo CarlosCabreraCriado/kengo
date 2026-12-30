@@ -82,7 +82,7 @@ nunca se reescribe una resuelta: se supera con otra.
 
 | # | Sesión | Bloque | Depende de | Estado | Notas |
 | --- | --- | --- | --- | --- | --- |
-| S01 | [Parches, entrega web y Capacitor](sesiones/S01-parches-entrega-capacitor.md) | A | — | ⬜ Pendiente | |
+| S01 | [Parches, entrega web y Capacitor](sesiones/S01-parches-entrega-capacitor.md) | A | — | 🔄 En curso · 2026-12-30 | Verificado en local; falta: push de `4056e805`, Railway en verde, push del resto, etiqueta y `curl` en producción. `pnpm audit`: 428 → 387; `--prod`: 95 → 62 (4 críticos: better-auth y `websocket-driver`). Landing: 353 KB por el parche de Angular; avisa sobre los 350 KB del presupuesto. |
 | S02 | [Lint, formato y CI](sesiones/S02-lint-formato-ci.md) | A | S01 | ⬜ Pendiente | |
 | S03 | [better-auth 1.6](sesiones/S03-better-auth.md) | — | S02 | ⬜ Pendiente | |
 | S04 | [Angular 22, TypeScript 6 y Nx 24](sesiones/S04-angular-22.md) | — | S03 | ⬜ Pendiente | |
@@ -108,6 +108,7 @@ Angular, un solo motor de tests y zoneless.
 - [ ] No hacer el Archive ni el AAB de 1.2.3 (10) hasta que se cierre S01; después, hacerlos **desde la etiqueta `nativo-1.2.3-10`** (`cap:sync` compila lo que haya en el árbol de trabajo) siguiendo `docs/CHECKLIST_ENVIO_STORES.md` §2 y §3 (D2)
 - [ ] Exportar los datos de Convex: `pnpm exec convex export --path backups/kengo-prod-pre-better-auth-1.6.zip` desde la raíz (`backups/` está ignorada por git). Volver a desplegar no recupera contraseñas ni sesiones borradas → S03
 - [ ] Recomendable antes de S03: fijar en Railway una imagen reciente de `convex-backend` y `convex-dashboard`, ambas con el mismo tag (la actual es de abril de 2026); condiciona subir el paquete `convex`
+- [ ] QA: con el build 1.2.3 (10) instalado en iOS y Android, probar cámara y galería, notificación push, teclado en formularios, enlace mágico e invitación desde el correo y hoja de compartir (S01)
 
 ## Reglas de actualización de este INDEX
 

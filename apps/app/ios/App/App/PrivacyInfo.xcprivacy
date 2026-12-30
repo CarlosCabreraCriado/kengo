@@ -5,8 +5,6 @@
   Declara las "required reason APIs" que usan Capacitor y sus plugins:
   - UserDefaults (CA92.1): Capacitor core y @capacitor/preferences guardan
     datos accesibles solo para la propia app.
-  - FileTimestamp (C617.1): @capacitor/filesystem lee fechas de ficheros
-    dentro del contenedor de la app.
   Sin tracking ni dominios de tracking. NSPrivacyCollectedDataTypes repite la
   tabla de App Privacy de docs/APP_STORE_CONNECT_COPY.md (§2.1): si cambia una,
   cambia la otra. Crash/diagnóstico corresponden a Sentry,
@@ -186,14 +184,6 @@
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
 				<string>CA92.1</string>
-			</array>
-		</dict>
-		<dict>
-			<key>NSPrivacyAccessedAPIType</key>
-			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
-			<key>NSPrivacyAccessedAPITypeReasons</key>
-			<array>
-				<string>C617.1</string>
 			</array>
 		</dict>
 	</array>

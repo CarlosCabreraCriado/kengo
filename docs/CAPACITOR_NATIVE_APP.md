@@ -187,22 +187,21 @@ En `AppComponent`:
 
 | Plugin | Versión | Propósito |
 |---|---|---|
-| `@capacitor/core` | ^8.3.1 | Runtime |
-| `@capacitor/cli` (dev) | ^8.3.1 | CLI |
-| `@capacitor/ios` | ^8.3.1 | Plataforma iOS (SPM) |
-| `@capacitor/android` | ^8.3.1 | Plataforma Android |
-| `@capacitor/app` | ^8.1.0 | `appUrlOpen`, lifecycle |
-| `@capacitor/preferences` | ^8.0.1 | Backup de sesión Better-Auth |
-| `@capacitor/haptics` | ^8.0.2 | Taptic Engine / vibrator |
-| `@capacitor/clipboard` | ^8.0.1 | Portapapeles |
-| `@capacitor/browser` | ^8.0.3 | Stripe in-app browser, PDFs, links |
-| `@capacitor/status-bar` | ^8.0.2 | Status bar style |
-| `@capacitor/splash-screen` | ^8.0.1 | Splash gestionado manual |
-| `@capacitor/keyboard` | ^8.0.3 | Resize on input focus |
-| `@capacitor/share` | ^8.0.1 | UX de compartir nativo |
-| `@capacitor/network` | ^8.0.1 | Detectar offline (banner futuro) |
-| `@capacitor/camera` | ^8.2.0 | Galería + cámara para image-upload |
-| `@capacitor/filesystem` | ^8.1.2 | Cache offline futuro |
+| `@capacitor/core` | ^8.7.2 | Runtime |
+| `@capacitor/cli` (dev) | ^8.7.2 | CLI |
+| `@capacitor/ios` | ^8.7.2 | Plataforma iOS (SPM) |
+| `@capacitor/android` | ^8.7.2 | Plataforma Android |
+| `@capacitor/app` | ^8.1.3 | `appUrlOpen`, lifecycle |
+| `@capacitor/preferences` | ^8.0.2 | Backup de sesión Better-Auth |
+| `@capacitor/haptics` | ^8.0.3 | Taptic Engine / vibrator |
+| `@capacitor/clipboard` | ^8.0.2 | Portapapeles |
+| `@capacitor/browser` | ^8.0.6 | Stripe in-app browser, PDFs, links |
+| `@capacitor/status-bar` | ^8.0.6 | Status bar style |
+| `@capacitor/splash-screen` | ^8.0.3 | Splash gestionado manual |
+| `@capacitor/keyboard` | ^8.0.7 | Resize on input focus |
+| `@capacitor/share` | ^8.0.4 | UX de compartir nativo |
+| `@capacitor/network` | ^8.0.2 | Detectar offline (banner futuro) |
+| `@capacitor/camera` | ^8.2.10 | Galería + cámara para image-upload |
 
 **Total: 12 plugins** (+ runtime/CLI/plataformas).
 
