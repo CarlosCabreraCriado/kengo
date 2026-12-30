@@ -17,6 +17,9 @@
 - [x] QA: el aviso «Hay una versión nueva» sale al pasar de `master` a la rama y «Actualizar» carga Angular 22 sin perder la sesión — verificado por Claude (Playwright con el service worker real y un despliegue simulado en local) (S04)
 - [x] PR #3 fusionado en `master` por Claude, a petición del usuario, el 2026-12-30 (`38e58362`). App, landing y media desplegadas y CI en verde; en producción, Angular 22.3.4, con login, seis pantallas del fisio y la landing sin errores — verificado por Claude (Playwright, solo lectura). Para volver atrás: revertir ese merge (S04)
 - [x] Builder del servicio `kengo` en Railway, de Nixpacks a Railpack: cambiado por Claude con la CLI, a petición del usuario, el 2026-12-30. El panel ya enseñaba Railpack porque pinta el valor de `railway.toml`; el guardado se ve con `railway environment config --json`. Los tres servicios lo tienen ya guardado y el fichero no impone nada más, así que no hace falta después del 2027-01-01 (S02)
+- [x] QA: sin `zone.js`, once pantallas del fisio en móvil (inicio, pacientes, ficha, ejercicios, detalle, rutinas, mensajes, hilo, clínica, perfil y diálogo legal), aviso de sin conexión y datos de Convex que se pintan solos, con Angular buscando cada segundo enlaces desfasados; también en Chromium 99 — verificado por Claude (Playwright, solo lectura, con toda escritura a Convex bloqueada) (S06)
+- [x] QA: con el puente de Android simulado, teclado, enlace profundo, botón atrás (volver, cerrar diálogo y minimizar), pérdida de red, notificación con la app abierta y vuelta de segundo plano, en Chromium actual y en el 99 — verificado por Claude (Playwright; falta el dispositivo) (S06)
+- [x] QA: las animaciones de la sesión son las de antes (mismos elementos, duraciones, curvas y sentido) y no hay ninguna con `prefers-reduced-motion`; recorte de imagen y giro; asistente de registro — verificado por Claude (Playwright con la sesión montada suelta y un Convex falso, para no escribir en producción) (S06)
 
 ## S01
 
@@ -60,3 +63,14 @@
 - **Previo, no es de la rama**: en móvil, volver a `/ejercicios` desde un ejercicio lleva la lista arriba del todo; pasa igual en `master`.
 - **Datos de prueba**: las dos cuentas se borraron desde la app, con sus clínicas, y sus dos suscripciones de Stripe quedaron canceladas, sin tarjeta. Quedan los dos clientes de Stripe y las filas de `consents`, que no se borran nunca. Los correos fueron a `delivered+…@resend.dev`, la dirección de pruebas de Resend.
 - **Previo, no es de la rama**: en el registro, el primer clic en la casilla de los términos justo después de escribir la contraseña puede perderse: al salir del campo el formulario sube 11 px entre pulsar y soltar. Pasa igual en `master`.
+
+## S06
+
+- **Medida de D10**: con la CPU limitada a la cuarta parte, 40 latidos del WebSocket provocaban 41 repintados en la sesión y 40 en un chat abierto; ahora, 1 y 0. 20 toques sin efecto, 60 pasos de scroll del chat y 8 s de cuenta atrás no cambian. `@angular/animations` eran otros 65,8 KB en un chunk aparte.
+- **Salidas animadas**: `animate.leave` retiene al componente padre hasta que terminan las de dentro, al contrario que el motor antiguo. En la sesión solo se anima lo que se cierra por sí mismo.
+- **`descanso-proximo`**: pierde su fundido propio; ya quedaba tapado por el deslizamiento de la pantalla.
+- **Código sin uso**: `sesion-completada` y `feedback-ejercicio` no los monta ninguna ruta. Se migraron igual y no se han borrado.
+- **Errores sueltos**: sin zona, los de temporizadores y promesas no pasan por `SentryErrorHandler`, pero Sentry los recibe por su integración global (comprobado con su SDK). No se añade `provideBrowserGlobalErrorListeners`: solo sumaría avisos inocuos de `ResizeObserver` en WebViews antiguas.
+- **Lockfile**: `pnpm remove` dejaba resueltos `zone.js` y `@angular/animations` como peers opcionales; se limpió a mano y se validó con `--frozen-lockfile`.
+- **Previo, no es de la sesión**: en el registro, el primer clic en «Siguiente» justo después de escribir el email se pierde, porque el formulario sube 22 px al salir del campo. Mismo origen que el de los términos (S04).
+- **Previo, no es de la sesión**: en Android, el botón atrás no minimiza la app desde el inicio: `rutasRaiz` de `back-button.service.ts` tiene `/inicio`, pero la ruta real es `/inicio/fisio` y navega hacia atrás.

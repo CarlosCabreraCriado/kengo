@@ -13,7 +13,7 @@ actual del repo hasta producción en Google Play.
 |---|---|
 | Proyecto Android (Capacitor 8) | ✅ existe en `apps/app/android` |
 | `applicationId` | ✅ `com.kengoapp.app` (inmutable tras publicar) |
-| `versionCode` / `versionName` | ✅ `10` / `1.2.3` (versión de salida, D9 del plan `prelanzamiento`) |
+| `versionCode` / `versionName` | ✅ `11` / `1.3.0` (versión de salida, D13 del plan `mantenimiento`) |
 | `minSdk` / `targetSdk` | ✅ 24 / 36 → cumple el requisito de Play de agosto 2026 |
 | R8 en release (`minifyEnabled`) | ✅ activado — **hay que validar un build release firmado** |
 | FCM (`google-services.json`) | ✅ presente, proyecto `kengo-7e804` |
@@ -234,7 +234,7 @@ Reglas de versionado para cada subida posterior:
 
 - `versionCode` **entero, siempre creciente** — Play rechaza un valor repetido.
 - `versionName` visible al usuario; mantenerlo alineado con `package.json`
-  (hoy `1.2.3`, versionCode `10`).
+  (hoy `1.3.0`, versionCode `11`).
 - Generar siempre un AAB nuevo con `bundleRelease`: no reutilizar un `.aab`
   antiguo que haya en disco (el de octubre es 1.2.1 / 8).
 

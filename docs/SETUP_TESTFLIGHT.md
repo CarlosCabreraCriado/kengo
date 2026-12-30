@@ -16,8 +16,8 @@ Guía operativa para llevar la app de Capacitor a TestFlight. El proyecto Xcode 
 | Apple Developer Team | `56524JNTAP` (KENGO S.C.) | ✅ fijado en el pbxproj (Debug y Release) |
 | Code Sign Style | `Automatic` | ✅ listo (Xcode gestiona certs y profiles) |
 | iOS Deployment Target | `16.0` | ✅ alineado con `.browserslistrc` |
-| `MARKETING_VERSION` | `1.2.3` | ✅ versión de salida (D9 de `prelanzamiento`) |
-| `CURRENT_PROJECT_VERSION` | `10` | ✅ incrementarlo en cada subida |
+| `MARKETING_VERSION` | `1.3.0` | ✅ versión de salida (D13 de `mantenimiento`) |
+| `CURRENT_PROJECT_VERSION` | `11` | ✅ incrementarlo en cada subida |
 | `aps-environment` (entitlements) | `production` | ✅ aplicado (ver §3.1) |
 | Push Notifications | AppDelegate cablea APNs ↔ Firebase | ✅ código listo. Falta APNs Auth Key + capability "Push Notifications" en Apple Developer |
 | `ITSAppUsesNonExemptEncryption` | `false` en `Info.plist` | ✅ aplicado (ver §3.2); evita el estado "Missing Compliance" |

@@ -48,7 +48,7 @@ include ':capawesome-capacitor-badge'
 project(':capawesome-capacitor-badge').projectDir = new File('../../../node_modules/.pnpm/@capawesome+capacitor-badge@8.0.4_@capacitor+core@8.7.2/node_modules/@capawesome/capacitor-badge/android')
 
 include ':sentry-capacitor'
-project(':sentry-capacitor').projectDir = new File('../../../node_modules/.pnpm/@sentry+capacitor@4.6.0_@capacitor+core@8.7.2_@sentry+angular@10.76.2_@angular+common@2_526f3c6d316f6867ff0a872067119e9e/node_modules/@sentry/capacitor/android')
+project(':sentry-capacitor').projectDir = new File('../../../node_modules/.pnpm/@sentry+capacitor@4.6.0_@capacitor+core@8.7.2_@sentry+angular@10.76.2_@angular+common@2_bbaff49de0d75aa4a573212c2cd48f83/node_modules/@sentry/capacitor/android')
 
 include ':capacitor-native-settings'
 project(':capacitor-native-settings').projectDir = new File('../../../node_modules/.pnpm/capacitor-native-settings@8.2.1_@capacitor+core@8.7.2/node_modules/capacitor-native-settings/android')

@@ -89,7 +89,7 @@ nunca se reescribe una resuelta: se supera con otra.
 | S03 | [better-auth 1.6](sesiones/S03-better-auth.md) | — | S02 | ✅ Completada · 2026-12-30 | La IP sale de `x-real-ip`: sin ella, la 1.6 aplica un solo límite de peticiones a todos los usuarios. Recuperar la contraseña cierra las sesiones previas de una cuenta sin verificar. `convex` 1.52: su deploy regenera `_generated` y hay que commitearlo. Se ignora también `@grpc/grpc-js`; `websocket-driver` ya no. |
 | S04 | [Angular 22, TypeScript 6 y Nx 24](sesiones/S04-angular-22.md) | — | S03 | ✅ Completada · 2026-12-30 | Bundle inicial: app 899 → 926 KB (comprimida, de 233 a 218); landing 353 → 371 KB. Presupuestos sin tocar. Nx 24 no enseña la salida de builds y tests: usar `--output-style=static`. `nx migrate` hace commits propios si lo lanza un agente (`CLAUDE.md`). Al tocar `vitest`, pnpm puede duplicar `better-auth` y meter avisos críticos en `pnpm audit --prod`: debe seguir en 8. |
 | S05 | [Karma a Vitest](sesiones/S05-karma-a-vitest.md) | B | S04 | ✅ Completada · 2026-12-30 | Las specs que miden layout son `*.browser.spec.ts` y corren en Chromium (`pnpm run test:navegador`): S06 prueba las dos configuraciones. `jsdom` se queda en la 27: Vitest 4 falla con la 28 o posterior al crear URLs de `Blob`. |
-| S06 | [Zoneless y fin de @angular/animations](sesiones/S06-zoneless-animaciones.md) | B | S05 | 🔄 En curso · 2026-12-30 | |
+| S06 | [Zoneless y fin de @angular/animations](sesiones/S06-zoneless-animaciones.md) | B | S05 | ✅ Completada · 2026-12-30 | D10: bundle inicial 925,6 → 887,0 KB (gzip 257 → 245); 40 latidos del WebSocket pasan de 41 repintados a 1. Toques, scroll y cuenta atrás, igual. Presupuesto inicial de la app: 900 KB (aviso) y 950 KB (error). Sin zona, el service worker se registra al arrancar y no a los 30 s; sigue arrancando sin red. |
 | S07 | [Cierre del plan](sesiones/S07-cierre.md) | — | S01–S06 | ⬜ Pendiente | |
 
 Estados: `⬜ Pendiente` · `🔄 En curso · YYYY-MM-DD` (se marca AL EMPEZAR) · `✅ Completada · YYYY-MM-DD` ·
@@ -110,6 +110,8 @@ Angular, un solo motor de tests y zoneless.
 - [ ] QA: con el build nativo nuevo (D12) instalado en iOS y Android, probar cámara y galería, notificación push, teclado en formularios, enlace mágico e invitación desde el correo y hoja de compartir (S01)
 - [ ] QA: con la app publicada hoy en las tiendas (cliente 1.5.3), sin actualizarla: login, una sesión que ya estuviera abierta sigue entrando, y un paciente con contraseña y email verificado entra por su QR y después su contraseña sigue valiendo (S03)
 - [ ] QA: con el siguiente build nativo, arranque en una WebView antigua (Huawei sin servicios de Google) (S04)
+- [ ] Archive de iOS y AAB de Android de la 1.3.0 (11) desde su etiqueta (`git switch --detach nativo-1.3.0-11 && pnpm install --frozen-lockfile && pnpm run cap:sync`), siguiendo `docs/CHECKLIST_ENVIO_STORES.md` §2 y §3, e instalar los dos builds en un iPhone y un Android (S06) → S07
+- [ ] QA: con la 1.3.0 instalada en iOS y Android, una sesión de ejercicios completa (transiciones, temporizador en segundo plano, feedback y pantalla final), push con la app abierta, botón atrás de Android y teclado (S06)
 
 ## Reglas de actualización de este INDEX
 

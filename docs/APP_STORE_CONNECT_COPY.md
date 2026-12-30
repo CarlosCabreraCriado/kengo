@@ -260,7 +260,7 @@ Aparece en la ficha. Formato Apple-friendly:
 
 > Aparece en la pestaña "Novedades" de la ficha y en la pantalla de actualización dentro de la app. Aplica a cada versión `MARKETING_VERSION`, no a cada build TestFlight.
 >
-> **La salida prevista es la 1.2.3 (10)** (decisión D9 del plan `prelanzamiento`, se fija en su S11): si se confirma, cambiar el número en el texto de la 1.2.2 y reutilizarlo.
+> **La versión que sale es la 1.3.0 (11)** (decisión D13 del plan `mantenimiento`): cambiar el número en el texto de la 1.2.2 y reutilizarlo.
 
 **Versión 1.2.2 — la que se envía a App Store (primera publicación desde la cuenta de KENGO S.C.) y a Play** **(1004/4000)**:
 

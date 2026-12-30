@@ -15,7 +15,7 @@ se marca cerrado.
 | --- | --- |
 | «⏳ Pendiente del usuario» del INDEX | Presentar los `QA:` sin marcar y registrar el resultado. Lo que falle se arregla aquí si es pequeño o pasa a seguimiento con fecha. |
 | `docs/planes/mantenimiento/arquitectura.md` (nuevo) | Desde la plantilla de `/planes:multiplan`, con símbolos comprobados contra el HEAD de cierre: caché y compresión de `apps/app/server.js`, reparto de Nx, `pnpm run check` y los trabajos del CI, avisos ignorados y por qué, compatibilidad del cliente de better-auth y cifras antes/después (avisos, bundle, lint, tests). |
-| Política de actualizaciones (en `arquitectura.md`) | Parches cada mes con `pnpm audit --prod`; un major de Angular antes de que acabe el LTS (la 22, junio de 2028); Convex: imagen y paquete a la par. Seguimientos con fecha: better-auth 1.7, Capacitor 9, ESLint 10, `convex` si quedó pendiente en S03. |
+| Política de actualizaciones (en `arquitectura.md`) | Parches cada mes con `pnpm audit --prod`; un major de Angular antes de que acabe el LTS (la 22, junio de 2028); Convex: imagen y paquete a la par. Seguimientos con fecha: better-auth 1.7, Capacitor 9, ESLint 10, `convex` si quedó pendiente en S03, y los tres fallos previos de `historial.md` (S04 y S06): clics perdidos en el registro, scroll al volver a `/ejercicios` y botón atrás de Android en el inicio. |
 | `CLAUDE.md` raíz | Párrafo de 2-3 líneas terminado en `Reference: docs/planes/mantenimiento/arquitectura.md`. |
 | `docs/CONVEX_RAILWAY_MEMORIA.md` | Punto mínimo: caída del redeploy semanal entre el 2026-10-25 y su arreglo, y la imagen en uso. |
 | `docs/planes/README.md` | Fila a `✅ Cerrado`, fecha y enlace a `arquitectura.md`. |

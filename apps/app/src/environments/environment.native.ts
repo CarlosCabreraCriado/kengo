@@ -16,7 +16,7 @@ export const environment = {
   // Versión de marketing mostrada en el pie de Perfil. Debe mantenerse
   // sincronizada con `package.json`, `android/app/build.gradle` (versionName)
   // e `Info.plist` (MARKETING_VERSION) en cada release.
-  APP_VERSION: '1.2.3',
+  APP_VERSION: '1.3.0',
   // DSN del proyecto de Sentry (región UE, de.sentry.io). Vacío = telemetría
   // desactivada. Ver core/telemetry/sentry.ts. El DSN no es secreto: es
   // público por diseño, igual que cualquier SDK cliente.

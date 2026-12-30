@@ -27,7 +27,7 @@ let package = Package(
         .package(name: "CapacitorSplashScreen", path: "../../../../../node_modules/.pnpm/@capacitor+splash-screen@8.0.3_@capacitor+core@8.7.2/node_modules/@capacitor/splash-screen"),
         .package(name: "CapacitorStatusBar", path: "../../../../../node_modules/.pnpm/@capacitor+status-bar@8.0.6_@capacitor+core@8.7.2/node_modules/@capacitor/status-bar"),
         .package(name: "CapawesomeCapacitorBadge", path: "../../../../../node_modules/.pnpm/@capawesome+capacitor-badge@8.0.4_@capacitor+core@8.7.2/node_modules/@capawesome/capacitor-badge"),
-        .package(name: "SentryCapacitor", path: "../../../../../node_modules/.pnpm/@sentry+capacitor@4.6.0_@capacitor+core@8.7.2_@sentry+angular@10.76.2_@angular+common@2_526f3c6d316f6867ff0a872067119e9e/node_modules/@sentry/capacitor"),
+        .package(name: "SentryCapacitor", path: "../../../../../node_modules/.pnpm/@sentry+capacitor@4.6.0_@capacitor+core@8.7.2_@sentry+angular@10.76.2_@angular+common@2_bbaff49de0d75aa4a573212c2cd48f83/node_modules/@sentry/capacitor"),
         .package(name: "CapacitorNativeSettings", path: "../../../../../node_modules/.pnpm/capacitor-native-settings@8.2.1_@capacitor+core@8.7.2/node_modules/capacitor-native-settings")
     ],
     targets: [

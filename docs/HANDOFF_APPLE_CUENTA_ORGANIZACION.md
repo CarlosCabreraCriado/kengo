@@ -24,9 +24,9 @@ y `SETUP_PUSH_NOTIFICATIONS.md`.
   `com.kengoapp.app` (Play no cambia nada).
 - **Solo iPhone** (`TARGETED_DEVICE_FAMILY = 1`): sin capturas de iPad ni
   revisión en tablet.
-- Versión que se envía: **1.2.3 (10)** en iOS y Play (decisión D9 del plan
-  `docs/planes/prelanzamiento/`; se fija en su S11), porque el código cambia
-  respecto a la 1.2.2 (9).
+- Versión que se envía: **1.3.0 (11)** en iOS y Play (decisión D13 del plan
+  `docs/planes/mantenimiento/`), desde la etiqueta `nativo-1.3.0-11`. La
+  1.2.3 (10) no se publica.
 - Ya en el repo: bundle ID e iPhone-only en el pbxproj, `PrivacyInfo.xcprivacy`,
   notas 1.2.2 en `APP_STORE_CONNECT_COPY.md` §8.
 - **Team ID de KENGO S.C.: `56524JNTAP`.** La AASA lleva
