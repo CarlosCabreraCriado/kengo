@@ -7,6 +7,7 @@
 - [x] QA: los elementos corregidos por accesibilidad (línea de tiempo, tirador del panel, aviso de salida, subida de imagen, email del PDF) se alcanzan y se activan con el teclado, y recorrido de lectura del panel del fisio — verificado por Claude (Playwright en local; los de la sesión del paciente, montados sueltos para no escribir en producción) (S02)
 - [x] Exportación de Convex hecha por el usuario el 2026-12-30: `backups/kengo-prod-pre-better-auth-1.6.zip`; ZIP íntegro, con las cuentas, contraseñas y sesiones de better-auth. Si S03 se retrasa, repetirla (S02)
 - [x] `RAILWAY_TOKEN` renovado por el usuario el 2026-12-30 y probado a mano: el workflow «Redeploy semanal Convex Backend» termina en verde (run 52753199527) y el backend responde (S02)
+- [x] Convex desplegado por el usuario el 2026-12-30, sin borrar índices; después, login, panel del fisio, pacientes y ejercicios cargan sin errores — verificado por Claude (Playwright en local, solo lectura) (S02)
 
 ## S01
 
@@ -23,6 +24,6 @@
 - **Formato**: Prettier no toca `docs/**` (alinear las tablas las encarece en cada lectura y varias se copian a las tiendas), `diseño/**` ni `.well-known`. Se comparó cada archivo con su versión anterior: el árbol de los 399 TS y JS es idéntico, y en HTML y CSS solo cambian espacios, comillas y ceros finales.
 - **Convex**: el tipado deja el JavaScript igual salvo dos expresiones equivalentes, en `pdf/actions.ts` y `plans/queries.ts`.
 - **`perfil`**: la vista previa del avatar no liberaba su URL temporal; ahora sí, al cambiarla y al salir.
-- **CI**: los comandos del workflow se probaron en un clon limpio con `CI=true`, en verde y con un error de lint a propósito en la app y en Convex.
+- **CI**: los comandos del workflow se probaron en un clon limpio con `CI=true`, en verde y con un error de lint a propósito en la app y en Convex. En GitHub, verde en `master` (`f50cc8dd`) y rojo solo en el trabajo de lint en la PR de prueba #2, ya cerrada y sin rama.
 - **Prettier no siempre converge a la primera**: tras un `--write` masivo, pasar `format:check` y repetir si queda algún archivo.
 - **Primer deploy de Convex con pnpm**: falló al empaquetar, sin llegar al servidor. El CLI recorre también `convex/node_modules` y pnpm había apartado ahí las carpetas de npm (`.ignored_convex`, `esbuild`, `@esbuild`). Los paquetes de pnpm son enlaces y no los sigue. Si vuelve a salir «Could not resolve» con rutas de `convex/node_modules/`, buscar carpetas reales ahí.

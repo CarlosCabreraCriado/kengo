@@ -85,7 +85,7 @@ nunca se reescribe una resuelta: se supera con otra.
 | # | Sesión | Bloque | Depende de | Estado | Notas |
 | --- | --- | --- | --- | --- | --- |
 | S01 | [Parches, entrega web y Capacitor](sesiones/S01-parches-entrega-capacitor.md) | A | — | ✅ Completada · 2026-12-30 | `pnpm audit`: 428 → 387; `--prod`: 95 → 62 (4 críticos: better-auth y `websocket-driver`, para S03). Sin etiqueta nativa (D12). La landing avisa por presupuesto: 353 KB de 350, por el parche de Angular; el límite no se ha subido. |
-| S02 | [Lint, formato y CI](sesiones/S02-lint-formato-ci.md) | A | S01 | 🔄 En curso · 2026-12-30 | Hecha y verificada en local, sin push: falta desplegar Convex; después push, CI y PR en rojo. `docs/**` queda fuera de Prettier. |
+| S02 | [Lint, formato y CI](sesiones/S02-lint-formato-ci.md) | A | S01 | ✅ Completada · 2026-12-30 | El control automático bloquea a Claude `convex:deploy`: lo lanza el usuario (en S03 serán dos). `docs/**` queda fuera de Prettier. |
 | S03 | [better-auth 1.6](sesiones/S03-better-auth.md) | — | S02 | ⬜ Pendiente | |
 | S04 | [Angular 22, TypeScript 6 y Nx 24](sesiones/S04-angular-22.md) | — | S03 | ⬜ Pendiente | |
 | S05 | [Karma a Vitest](sesiones/S05-karma-a-vitest.md) | B | S04 | ⬜ Pendiente | |
@@ -107,7 +107,6 @@ Angular, un solo motor de tests y zoneless.
 
 - [ ] **Antes del 2027-01-01**: en Railway, servicio `kengo` → Settings → Build → Builder, elegir Railpack (ahora pone Nixpacks). Lo impone `railway.toml`, que Railway deja de leer ese día; sin el cambio, el siguiente despliegue de la app usaría Nixpacks (S02)
 - [ ] Usar en local el Node del proyecto (24.16.0, ya instalado; ahora se usa el 26.10.0): `nvm use` en la raíz, y `nvm alias default 24.16.0` para dejarlo fijo
-- [ ] Desplegar Convex: `pnpm run convex:deploy` desde la raíz, con los commits de S02 en local. Hasta entonces no se hace push (S02) → S03
 - [ ] Recomendable antes de S03: fijar en Railway una imagen reciente de `convex-backend` y `convex-dashboard`, ambas con el mismo tag (el backend ya usa la del 2026-12-21, por `:latest` con actualización automática; fijarla evita que cambie sola a mitad de S03); condiciona subir el paquete `convex`
 - [ ] QA: con el build nativo nuevo (D12) instalado en iOS y Android, probar cámara y galería, notificación push, teclado en formularios, enlace mágico e invitación desde el correo y hoja de compartir (S01)
 
