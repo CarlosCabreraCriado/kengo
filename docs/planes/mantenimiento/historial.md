@@ -25,3 +25,4 @@
 - **`perfil`**: la vista previa del avatar no liberaba su URL temporal; ahora sí, al cambiarla y al salir.
 - **CI**: los comandos del workflow se probaron en un clon limpio con `CI=true`, en verde y con un error de lint a propósito en la app y en Convex.
 - **Prettier no siempre converge a la primera**: tras un `--write` masivo, pasar `format:check` y repetir si queda algún archivo.
+- **Primer deploy de Convex con pnpm**: falló al empaquetar, sin llegar al servidor. El CLI recorre también `convex/node_modules` y pnpm había apartado ahí las carpetas de npm (`.ignored_convex`, `esbuild`, `@esbuild`). Los paquetes de pnpm son enlaces y no los sigue. Si vuelve a salir «Could not resolve» con rutas de `convex/node_modules/`, buscar carpetas reales ahí.
