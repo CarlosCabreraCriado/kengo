@@ -78,20 +78,28 @@ class Recorrido {
       return Math.max(0, mayor);
     };
     // Las tarjetas plegables se abren con animación: hasta que no crezca más.
-    let falta = -1;
-    for (let i = 0; i < 12; i++) {
-      const ahora = await this.p.evaluate(medir);
-      if (ahora === falta) break;
-      falta = ahora;
-      await this.p.waitForTimeout(250);
+    const falta = async () => {
+      let antes = -1;
+      for (let i = 0; i < 12; i++) {
+        const ahora = await this.p.evaluate(medir);
+        if (ahora === antes) break;
+        antes = ahora;
+        await this.p.waitForTimeout(250);
+      }
+      return antes;
+    };
+    // Al alargarla entran en pantalla tarjetas diferidas y vuelve a crecer.
+    // Un resto pequeño no es una tarjeta, sino un alto relativo a la ventana.
+    let alto = height;
+    for (let i = 0; i < 4 && alto < ALTO_MAXIMO; i++) {
+      const resto = await falta();
+      if (resto < (i === 0 ? 40 : 200)) break;
+      alto = Math.min(ALTO_MAXIMO, alto + resto);
+      await this.p.setViewportSize({ width, height: alto });
+      await this.lista(300);
+      await this.p.waitForTimeout(350);
     }
-    if (falta < 40) return;
-    await this.p.setViewportSize({
-      width,
-      height: Math.min(ALTO_MAXIMO, height + falta),
-    });
-    await this.lista(300);
-    await this.p.waitForTimeout(350);
+    if (alto === height) return;
     await this.#guardar(`${nombre}-completa`);
     await this.p.setViewportSize({ width, height });
     await this.p.waitForTimeout(150);
