@@ -105,10 +105,9 @@ Angular, un solo motor de tests y zoneless.
 
 ## ⏳ Pendiente del usuario
 
-- [ ] **Urgente, no espera al plan**: el redeploy semanal de Convex falla desde el 2026-10-25 con `Invalid RAILWAY_TOKEN` (10 domingos), y es lo que libera la memoria del backend. Crear un token de proyecto en Railway, guardarlo como secreto `RAILWAY_TOKEN` en GitHub y lanzar a mano el workflow «Redeploy semanal Convex Backend»
+- [ ] **Antes del 2027-01-01**: en Railway, servicio `kengo` → Settings → Build → Builder, elegir Railpack (ahora pone Nixpacks). Lo impone `railway.toml`, que Railway deja de leer ese día; sin el cambio, el siguiente despliegue de la app usaría Nixpacks (S02)
 - [ ] Usar en local el Node del proyecto (24.16.0, ya instalado; ahora se usa el 26.10.0): `nvm use` en la raíz, y `nvm alias default 24.16.0` para dejarlo fijo
 - [ ] Desplegar Convex: `pnpm run convex:deploy` desde la raíz, con los commits de S02 en local. Hasta entonces no se hace push (S02) → S03
-- [ ] Exportar los datos de Convex: `pnpm exec convex export --path backups/kengo-prod-pre-better-auth-1.6.zip` desde la raíz (`backups/` está ignorada por git). Volver a desplegar no recupera contraseñas ni sesiones borradas → S03
 - [ ] Recomendable antes de S03: fijar en Railway una imagen reciente de `convex-backend` y `convex-dashboard`, ambas con el mismo tag (la actual es de abril de 2026); condiciona subir el paquete `convex`
 - [ ] QA: con el build nativo nuevo (D12) instalado en iOS y Android, probar cámara y galería, notificación push, teclado en formularios, enlace mágico e invitación desde el correo y hoja de compartir (S01)
 

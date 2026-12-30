@@ -5,6 +5,8 @@
 - [x] QA: la app y la landing con las dependencias nuevas (login, página legal, fuentes e iconos, service worker en estado normal) — verificado por Claude (Playwright sobre el build de producción en local) (S01)
 - [x] Archive y AAB de 1.2.3 (10): descartados por el usuario el 2026-12-30; la release nativa sale con versión nueva (D12). No se crea la etiqueta `nativo-1.2.3-10` (S01)
 - [x] QA: los elementos corregidos por accesibilidad (línea de tiempo, tirador del panel, aviso de salida, subida de imagen, email del PDF) se alcanzan y se activan con el teclado, y recorrido de lectura del panel del fisio — verificado por Claude (Playwright en local; los de la sesión del paciente, montados sueltos para no escribir en producción) (S02)
+- [x] Exportación de Convex hecha por el usuario el 2026-12-30: `backups/kengo-prod-pre-better-auth-1.6.zip`; ZIP íntegro, con las cuentas, contraseñas y sesiones de better-auth. Si S03 se retrasa, repetirla (S02)
+- [x] `RAILWAY_TOKEN` renovado por el usuario el 2026-12-30 y probado a mano: el workflow «Redeploy semanal Convex Backend» termina en verde (run 52753199527) y el backend responde (S02)
 
 ## S01
 
