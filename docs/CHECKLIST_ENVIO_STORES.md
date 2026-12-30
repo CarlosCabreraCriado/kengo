@@ -4,6 +4,10 @@ Pasos que quedan **al usuario**, en orden, para enviar la versión de salida (pr
 plan `docs/planes/prelanzamiento/`). El detalle de cada consola está en las guías enlazadas; esta lista solo fija el
 orden y lo que no se puede saltar.
 
+> **1.2.3 (10) no se publica** (decisión del 2026-12-30): sale directamente una versión nueva al terminar las
+> optimizaciones del plan `docs/planes/mantenimiento/` (D12). No hacer el Archive ni el AAB hasta que exista su
+> etiqueta `nativo-…`; la sesión S06 de ese plan pone aquí el número nuevo.
+
 ## 0. Antes de compilar (ya hecho)
 
 - [x] AASA con `56524JNTAP.com.kengoapp.ios` y `LTZK7CBKWL.com.kengoapp.app`, y `assetlinks.json` con las huellas de

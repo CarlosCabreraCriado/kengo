@@ -33,7 +33,7 @@ usuario la pruebe y la fusione.
 - Presupuestos sin subir: 950 KB de aviso y 1 MB de error.
 - No se adoptan APIs nuevas (signal forms, `httpResource`…).
 - Push solo de la rama. En `master`, únicamente los commits de docs que actualizan el INDEX (estado y pendientes); en la rama el INDEX no se toca, para que el merge no choque.
-- El Archive de 1.2.3 (10) no puede salir de esta rama: recordárselo al usuario si sigue pendiente.
+- No se prepara ningún build para las tiendas: la versión nativa nueva sale en S06 (D12).
 
 ## Fuera de alcance
 
