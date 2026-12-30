@@ -4,5 +4,20 @@
 /.nx/cache
 /.nx/workspace-data
 .angular
-# Tablas sin alinear a propósito (se cargan en cada sesión)
-docs/planes/**/INDEX.md
+
+# Generado por herramientas
+pnpm-lock.yaml
+**/_generated/**
+apps/app/android/**
+apps/app/ios/**
+
+# Verificación de dominios de Apple y Google: el body se compara tal cual
+**/.well-known/**
+
+# Documentación: Prettier rellena las tablas con espacios y se pagan en cada
+# sesión que las lee
+docs/**
+**/CLAUDE.md
+
+# Material de referencia, tal como se recibió
+dise*o/**

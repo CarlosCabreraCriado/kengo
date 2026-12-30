@@ -96,8 +96,6 @@ function buildProyectos(ports) {
   return [
     { name: `App   ${styleText('dim', `(Angular Frontend :${ports.app} → kengo.localhost)`)}`, value: 'app' },
     { name: `Landing ${styleText('dim', `(Angular Landing :${ports.landingpage} → kengo-landingpage.localhost)`)}`, value: 'landingpage' },
-    { name: `Backend ${styleText('dim', `(Node.js API   :${ports.api} → kengo-api.localhost)`)}`, value: 'backend' },
-    { name: `App + Backend ${styleText('dim', `(Full Stack :${ports.app} + :${ports.api} → kengo.localhost + kengo-api.localhost)`)}`, value: 'fullstack' },
     new Separator(styleText('dim', '  ── iOS ──')),
     { name: `Build de aplicación (iOS) ${styleText('dim', '(build native + iconos + sync + Xcode)')}`, value: 'ios:build' },
     { name: `Sincronizar y abrir Xcode (iOS) ${styleText('dim', '(sync + open, sin rebuild)')}`, value: 'ios:sync-open' },
@@ -121,20 +119,6 @@ function buildComandos(ports) {
     landingpage: {
       development: [['pnpm', ['exec', 'nx', 'serve', 'landingpage', `--port=${ports.landingpage}`]]],
       production: [['pnpm', ['exec', 'nx', 'serve', 'landingpage', '--configuration=production', `--port=${ports.landingpage}`]]],
-    },
-    backend: {
-      development: [['pnpm', ['exec', 'nx', 'dev', 'backend']]],
-      production: [['pnpm', ['exec', 'nx', 'serve', 'backend']]],
-    },
-    fullstack: {
-      development: [
-        ['pnpm', ['exec', 'nx', 'serve', 'app', `--port=${ports.app}`]],
-        ['pnpm', ['exec', 'nx', 'dev', 'backend']],
-      ],
-      production: [
-        ['pnpm', ['exec', 'nx', 'serve', 'app', '--configuration=production', `--port=${ports.app}`]],
-        ['pnpm', ['exec', 'nx', 'serve', 'backend']],
-      ],
     },
   };
 }
@@ -355,8 +339,7 @@ async function main() {
     }
 
     const comandos = buildComandos(ports)[proyecto][modo];
-    const etiqueta = proyecto === 'fullstack' ? 'App + Backend' : proyecto;
-    console.log(`\n${styleText('bold', 'Iniciando')} ${etiqueta} en modo ${modo}\n`);
+    console.log(`\n${styleText('bold', 'Iniciando')} ${proyecto} en modo ${modo}\n`);
 
     const portEnv = {
       KENGO_PORT_APP: String(ports.app),

@@ -2,13 +2,13 @@
 
 ## Project Overview
 
-Kengo is a healthcare/physiotherapy management platform built with Angular 20. It provides exercise catalog management, patient/client management, treatment plan configuration, and clinic administration for physiotherapists. This application should prioritize viewing on mobile devices using tailwindcss for styling. This angular application uses Directus CMS for CRUD and a Node.js for custom requests.
+Kengo is a healthcare/physiotherapy management platform built with Angular 20. It provides exercise catalog management, patient/client management, treatment plan configuration, and clinic administration for physiotherapists. This application should prioritize viewing on mobile devices using tailwindcss for styling. Data and server logic live in Convex (see «Backend Integration»).
 
 ## Architecture
 
 - **apps/app/** — Angular 20 (standalone components, signals, OnPush). Has its own CLAUDE.md with Angular-specific rules.
-- **apps/backend/** — **Node.js** custom API for additional endpoints. Has its own CLAUDE.md with Node-specific rules.
-- **libs/shared/types/** — shared TypeScript interfaces. Import as `@secretar-ia/shared-types`.
+- **convex/** — backend (queries, mutations, actions, HTTP endpoints and crons).
+- **libs/shared/models/** — shared TypeScript interfaces. Import as `@kengo/shared-models`.
 
 ### Monorepo Structure
 
@@ -46,7 +46,7 @@ Los servicios de Railway arrancan con `npm run railway:start:*` a propósito: `p
 
 ## Convex CLI
 
-Ejecutar `pnpm exec convex codegen|deploy|dev` **siempre desde la raíz del proyecto** o vía `pnpm run convex:*`. El `convex.json` del root anclá la "functions dir" a `convex/`; evitar `cd convex && npx convex ...` para no disparar el bug del CLI que crea un `convex/convex/` anidado.
+`convex codegen` y `convex dev` **despliegan a producción** (el backend es self-hosted y no hay otro entorno): no usarlos para regenerar tipos ni para probar; para comprobar tipos, `pnpm run typecheck`. Se despliega con `pnpm run convex:deploy`, **siempre desde la raíz del proyecto**. El `convex.json` del root anclá la "functions dir" a `convex/`; evitar `cd convex && npx convex ...` para no disparar el bug del CLI que crea un `convex/convex/` anidado.
 
 ## Database
 
@@ -54,7 +54,7 @@ For detailed information about the database structure (tables, columns, relation
 
 ## Code Quality Verification
 
-After making code changes, ALWAYS run `/verify` before committing to catch lint errors, type errors, and test failures early. Never commit code that introduces new lint warnings or type errors — fix them before committing. If you touched `convex/`, also run `pnpm exec tsc -p convex/tsconfig.json --noEmit` and `pnpm run test:convex`.
+After making code changes, ALWAYS run `pnpm run check` before committing: lint, formato, tipos, tests (app, landing y Convex), `check:perf` y las dos builds con presupuestos, en paralelo. `node scripts/check.mjs <grupo>` lanza solo una parte (`lint`, `formato`, `perf`, `tipos`, `tests`, `build`). El lint está a cero en todo el repo: ni errores nuevos ni reglas silenciadas. El CI (`.github/workflows/tests.yml`) repite lo mismo en cada push y PR. Para ver un cambio en la app en marcha, skill `/verify`.
 
 ## Seguridad y tests de backend
 

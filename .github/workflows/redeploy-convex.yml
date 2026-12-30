@@ -11,6 +11,10 @@ on:
     - cron: "30 5 * * 0"
   workflow_dispatch: {}
 
+permissions:
+  # Para avisar del fallo (último paso).
+  issues: write
+
 jobs:
   redeploy:
     runs-on: ubuntu-latest
@@ -70,3 +74,24 @@ jobs:
           done
           echo "El backend no respondió 200 tras el redeploy" >&2
           exit 1
+
+      # Entre el 2026-10-25 y el 2026-12-27 falló diez domingos seguidos sin que
+      # nadie lo viera. `cancelled()` cubre también el corte por tiempo.
+      - name: Avisar en una issue
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITULO: El redeploy semanal de Convex está fallando
+          EJECUCION: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          cuerpo="Ha fallado el redeploy del $(date -u +%F): $EJECUCION
+
+          Mientras falle, la memoria del backend no se libera. Qué revisar: \`docs/CONVEX_RAILWAY_MEMORIA.md\`."
+          abierta=$(gh issue list --state open --limit 200 --json number,title \
+            --jq '[.[] | select(.title == env.TITULO)][0].number // empty')
+          if [ -n "$abierta" ]; then
+            gh issue comment "$abierta" --body "$cuerpo"
+          else
+            gh issue create --title "$TITULO" --body "$cuerpo"
+          fi

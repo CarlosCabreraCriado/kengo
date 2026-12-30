@@ -1,7 +1,7 @@
-name: Tests de backend (Convex)
+name: Comprobaciones
 
-# Tests de convex-test en memoria (plan `seguridad`). No toca producción: no
-# necesita secretos ni despliega nada.
+# Lo mismo que `pnpm run check`, repartido en trabajos paralelos. No toca
+# producción: no necesita secretos ni despliega nada.
 
 on:
   push:
@@ -9,17 +9,40 @@ on:
   pull_request:
     branches: [master]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: comprobaciones-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test-convex:
+  comprobar:
+    name: ${{ matrix.nombre }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      # Que un fallo no oculte los demás.
+      fail-fast: false
+      matrix:
+        include:
+          - nombre: Lint, formato y rendimiento
+            comando: pnpm run lint && pnpm run format:check && pnpm run check:perf
+          - nombre: Tipos
+            comando: pnpm run typecheck
+          - nombre: Tests de la app
+            comando: pnpm run test --watch=false --browsers=ChromeHeadless
+          - nombre: Tests de Convex y landing
+            comando: pnpm run test:convex && pnpm run test:landingpage
+          - nombre: Build de app y landing
+            comando: pnpm exec nx run-many -t build --projects=app,landingpage --configuration=production
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Versión de pnpm: el campo `packageManager` del package.json raíz.
       - uses: pnpm/action-setup@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           # Igual que `engines.node` del package.json raíz.
           node-version-file: .nvmrc
@@ -27,4 +50,4 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - run: pnpm run test:convex
+      - run: ${{ matrix.comando }}
