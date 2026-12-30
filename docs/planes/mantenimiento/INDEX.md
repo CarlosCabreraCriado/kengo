@@ -86,7 +86,7 @@ nunca se reescribe una resuelta: se supera con otra.
 | --- | --- | --- | --- | --- | --- |
 | S01 | [Parches, entrega web y Capacitor](sesiones/S01-parches-entrega-capacitor.md) | A | — | ✅ Completada · 2026-12-30 | `pnpm audit`: 428 → 387; `--prod`: 95 → 62 (4 críticos: better-auth y `websocket-driver`, para S03). Sin etiqueta nativa (D12). La landing avisa por presupuesto: 353 KB de 350, por el parche de Angular; el límite no se ha subido. |
 | S02 | [Lint, formato y CI](sesiones/S02-lint-formato-ci.md) | A | S01 | ✅ Completada · 2026-12-30 | El control automático bloquea a Claude `convex:deploy`: lo lanza el usuario (en S03 serán dos). `docs/**` queda fuera de Prettier. |
-| S03 | [better-auth 1.6](sesiones/S03-better-auth.md) | — | S02 | ⬜ Pendiente | |
+| S03 | [better-auth 1.6](sesiones/S03-better-auth.md) | — | S02 | 🔄 En curso · 2026-12-30 | |
 | S04 | [Angular 22, TypeScript 6 y Nx 24](sesiones/S04-angular-22.md) | — | S03 | ⬜ Pendiente | |
 | S05 | [Karma a Vitest](sesiones/S05-karma-a-vitest.md) | B | S04 | ⬜ Pendiente | |
 | S06 | [Zoneless y fin de @angular/animations](sesiones/S06-zoneless-animaciones.md) | B | S05 | ⬜ Pendiente | |

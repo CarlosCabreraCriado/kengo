@@ -168,7 +168,8 @@ export const authComponent = createClient<DataModel, typeof authSchema>(
             });
             await ctx.db.patch(existing._id, {
               externalId: doc._id,
-              emailVerified: doc.emailVerified,
+              // Nunca degrada un email que ya estaba verificado.
+              emailVerified: existing.emailVerified || doc.emailVerified,
             });
           } else {
             await ctx.db.insert("users", {

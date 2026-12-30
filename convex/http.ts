@@ -713,6 +713,17 @@ http.route({
       );
     }
 
+    // Paso 3: el código demuestra el buzón. La contraseña ya está cambiada, así
+    // que un fallo aquí no se le devuelve al usuario.
+    try {
+      await ctx.runMutation(
+        internal.auth.mutations.markEmailVerifiedByRecovery,
+        { email },
+      );
+    } catch (err) {
+      console.error("[HTTP reset-password] No se marcó el email:", err);
+    }
+
     return new Response(
       JSON.stringify({
         success: true,

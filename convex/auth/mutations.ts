@@ -5,6 +5,12 @@ import {
   excedeCapacidadFisios,
   excedeCapacidadPacientes,
 } from "../_helpers/capacity";
+import {
+  cuentaDeUsuario,
+  cuentaPorEmail,
+  marcarCuentaVerificada,
+  mismoEmail,
+} from "../_helpers/emailVerificado";
 
 // ─── RECOVERY CODES ───
 
@@ -129,10 +135,41 @@ export const validateAndConsumeVerificationCode = internalMutation({
 
 // ─── USER EMAIL VERIFICATION ───
 
+/** El usuario ha introducido, con su sesión, el código enviado a su email. */
 export const markEmailVerified = internalMutation({
   args: { userId: v.id("users") },
   handler: async (ctx, args) => {
-    await ctx.db.patch(args.userId, { emailVerified: true });
+    const user = await ctx.db.get(args.userId);
+    if (!user) return;
+    await ctx.db.patch(user._id, { emailVerified: true });
+
+    const cuenta = await cuentaDeUsuario(ctx, user);
+    if (cuenta && mismoEmail(user, cuenta)) {
+      // Quien tiene la sesión es quien tiene el buzón: no se cierra ninguna.
+      await marcarCuentaVerificada(ctx, cuenta, { revocarSesiones: false });
+    }
+  },
+});
+
+/**
+ * Contraseña recién cambiada con un código enviado al email: demuestra el
+ * buzón. Se cierran las sesiones previas de una cuenta sin verificar, que pudo
+ * crear otra persona con ese email.
+ */
+export const markEmailVerifiedByRecovery = internalMutation({
+  args: { email: v.string() },
+  handler: async (ctx, args) => {
+    const cuenta = await cuentaPorEmail(ctx, args.email);
+    if (!cuenta) return;
+    await marcarCuentaVerificada(ctx, cuenta, { revocarSesiones: true });
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_externalId", (q) => q.eq("externalId", cuenta._id))
+      .unique();
+    if (user && mismoEmail(user, cuenta) && !user.emailVerified) {
+      await ctx.db.patch(user._id, { emailVerified: true });
+    }
   },
 });
 

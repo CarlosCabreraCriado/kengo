@@ -13,6 +13,7 @@ import type * as _helpers_authorization from "../_helpers/authorization.js";
 import type * as _helpers_batchGet from "../_helpers/batchGet.js";
 import type * as _helpers_capacity from "../_helpers/capacity.js";
 import type * as _helpers_datetime from "../_helpers/datetime.js";
+import type * as _helpers_emailVerificado from "../_helpers/emailVerificado.js";
 import type * as _helpers_exercises from "../_helpers/exercises.js";
 import type * as _helpers_expectedExercises from "../_helpers/expectedExercises.js";
 import type * as _helpers_fisioScope from "../_helpers/fisioScope.js";
@@ -103,6 +104,7 @@ import type * as migrations_deleteUserByEmail from "../migrations/deleteUserByEm
 import type * as migrations_dropStaleClinicBilling from "../migrations/dropStaleClinicBilling.js";
 import type * as migrations_inspectDeletionOrphans from "../migrations/inspectDeletionOrphans.js";
 import type * as migrations_inspectHuerfanosClinica from "../migrations/inspectHuerfanosClinica.js";
+import type * as migrations_marcarEmailsVerificados from "../migrations/marcarEmailsVerificados.js";
 import type * as migrations_repairSessionsIntegrity from "../migrations/repairSessionsIntegrity.js";
 import type * as migrations_repairTimezoneFechas from "../migrations/repairTimezoneFechas.js";
 import type * as notificationPreferences_mutations from "../notificationPreferences/mutations.js";
@@ -157,6 +159,7 @@ declare const fullApi: ApiFromModules<{
   "_helpers/batchGet": typeof _helpers_batchGet;
   "_helpers/capacity": typeof _helpers_capacity;
   "_helpers/datetime": typeof _helpers_datetime;
+  "_helpers/emailVerificado": typeof _helpers_emailVerificado;
   "_helpers/exercises": typeof _helpers_exercises;
   "_helpers/expectedExercises": typeof _helpers_expectedExercises;
   "_helpers/fisioScope": typeof _helpers_fisioScope;
@@ -247,6 +250,7 @@ declare const fullApi: ApiFromModules<{
   "migrations/dropStaleClinicBilling": typeof migrations_dropStaleClinicBilling;
   "migrations/inspectDeletionOrphans": typeof migrations_inspectDeletionOrphans;
   "migrations/inspectHuerfanosClinica": typeof migrations_inspectHuerfanosClinica;
+  "migrations/marcarEmailsVerificados": typeof migrations_marcarEmailsVerificados;
   "migrations/repairSessionsIntegrity": typeof migrations_repairSessionsIntegrity;
   "migrations/repairTimezoneFechas": typeof migrations_repairTimezoneFechas;
   "notificationPreferences/mutations": typeof notificationPreferences_mutations;
