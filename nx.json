@@ -30,7 +30,7 @@
     "@angular/build:application": {
       "cache": true,
       "dependsOn": ["^build"],
-      "inputs": ["production", "^production"]
+      "inputs": ["production", "^production", { "env": "NODE_ENV" }]
     }
   },
   "generators": {
