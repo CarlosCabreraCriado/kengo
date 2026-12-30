@@ -213,10 +213,7 @@ export class BetterAuthService {
     }
 
     const controller = new AbortController();
-    const timer = setTimeout(
-      () => controller.abort(),
-      CONVEX_TOKEN_TIMEOUT_MS,
-    );
+    const timer = setTimeout(() => controller.abort(), CONVEX_TOKEN_TIMEOUT_MS);
 
     let res: Response;
     try {
@@ -324,8 +321,9 @@ export class BetterAuthService {
     // Exponer en dev para inspección rápida (`window.__kengoTokenMetrics`).
     // En producción no se monta para no añadir ruido al objeto window.
     if (!environment.production && typeof window !== 'undefined') {
-      (window as unknown as { __kengoTokenMetrics?: ConvexTokenAttempt[] }).__kengoTokenMetrics =
-        next;
+      (
+        window as unknown as { __kengoTokenMetrics?: ConvexTokenAttempt[] }
+      ).__kengoTokenMetrics = next;
     }
 
     const isSlowOk =
@@ -346,10 +344,9 @@ export class BetterAuthService {
    */
   async verifyMagicLink(token: string): Promise<boolean> {
     try {
-      const res = await this.authClient.$fetch(
-        '/magic-link/verify',
-        { query: { token } },
-      );
+      const res = await this.authClient.$fetch('/magic-link/verify', {
+        query: { token },
+      });
       if (res?.error) {
         this.logger.warn('Better-Auth magicLink verify error:', res.error);
         return false;
@@ -381,7 +378,8 @@ export class BetterAuthService {
    * No-op en web.
    */
   async restoreFromNative(): Promise<void> {
-    if (!this.platform.isNative() || typeof localStorage === 'undefined') return;
+    if (!this.platform.isNative() || typeof localStorage === 'undefined')
+      return;
     try {
       if (!localStorage.getItem(LS_COOKIE_KEY)) {
         const { value } = await Preferences.get({ key: PREFS_COOKIE_KEY });
@@ -401,12 +399,15 @@ export class BetterAuthService {
    * No-op en web.
    */
   private async backupToNative(): Promise<void> {
-    if (!this.platform.isNative() || typeof localStorage === 'undefined') return;
+    if (!this.platform.isNative() || typeof localStorage === 'undefined')
+      return;
     try {
       const cookie = localStorage.getItem(LS_COOKIE_KEY);
-      if (cookie) await Preferences.set({ key: PREFS_COOKIE_KEY, value: cookie });
+      if (cookie)
+        await Preferences.set({ key: PREFS_COOKIE_KEY, value: cookie });
       const session = localStorage.getItem(LS_SESSION_KEY);
-      if (session) await Preferences.set({ key: PREFS_SESSION_KEY, value: session });
+      if (session)
+        await Preferences.set({ key: PREFS_SESSION_KEY, value: session });
     } catch (err) {
       this.logger.warn('[BetterAuth] backupToNative failed:', err);
     }

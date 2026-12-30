@@ -64,7 +64,9 @@
   }
 }
 
-.ae-pain { padding: 16px 14px 8px; }
+.ae-pain {
+  padding: 16px 14px 8px;
+}
 
 .ae-pain__head {
   display: flex;

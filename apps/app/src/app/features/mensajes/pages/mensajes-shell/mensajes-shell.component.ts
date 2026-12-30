@@ -1,6 +1,19 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  untracked,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import {
+  ActivatedRoute,
+  NavigationEnd,
+  Router,
+  RouterOutlet,
+} from '@angular/router';
 import { filter, map, startWith } from 'rxjs/operators';
 import { Ui2EmptyStateComponent } from '../../../../shared/ui-v2';
 import { useResponsive } from '../../../../shared/composables/use-responsive';
@@ -37,7 +50,9 @@ export class MensajesShellComponent {
       startWith(null),
       map(() => this.route.snapshot.firstChild?.paramMap.get('id') ?? null),
     ),
-    { initialValue: this.route.snapshot.firstChild?.paramMap.get('id') ?? null },
+    {
+      initialValue: this.route.snapshot.firstChild?.paramMap.get('id') ?? null,
+    },
   );
 
   protected readonly mostrarDetalle = computed(

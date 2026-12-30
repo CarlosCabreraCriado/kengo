@@ -4,7 +4,9 @@
   <!-- ========================================================== -->
   @if (estadoSituacion() !== 'cargando') {
     <section class="if-hero if-mobile-only">
-      <p class="if-hero__overline">Hola{{ firstName() ? ', ' + firstName() : '' }}</p>
+      <p class="if-hero__overline">
+        Hola{{ firstName() ? ', ' + firstName() : '' }}
+      </p>
       <h1 class="if-hero__title">{{ heroTitle() }}</h1>
       <p class="if-hero__sub" [innerHTML]="heroSub()"></p>
     </section>
@@ -15,24 +17,46 @@
   <!-- ========================================================== -->
   <section class="if-hero-web if-desktop-only">
     <div class="if-hero-web__main">
-      <span class="if-hero-web__eyebrow">{{ clinicaActual()?.nombre || '' }}</span>
+      <span class="if-hero-web__eyebrow">{{
+        clinicaActual()?.nombre || ''
+      }}</span>
       <h1 class="if-hero-web__title">{{ heroTitle() || 'CARGANDO…' }}</h1>
       <p class="if-hero-web__sub" [innerHTML]="heroSubDesktop()"></p>
 
       <div class="if-hero-web__ctas">
-        @if (estadoSituacion() === 'urgente' || estadoSituacion() === 'pendiente') {
-          <button type="button" class="if-hero-web__cta-primary" (click)="irAPacientes()">
+        @if (
+          estadoSituacion() === 'urgente' || estadoSituacion() === 'pendiente'
+        ) {
+          <button
+            type="button"
+            class="if-hero-web__cta-primary"
+            (click)="irAPacientes()"
+          >
             <span>Ver pacientes</span>
           </button>
-          <button type="button" class="if-hero-web__cta-secondary" (click)="irACrearPlan()">
+          <button
+            type="button"
+            class="if-hero-web__cta-secondary"
+            (click)="irACrearPlan()"
+          >
             Crear plan
           </button>
         } @else {
-          <button type="button" class="if-hero-web__cta-primary" (click)="irACrearPlan()">
-            <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
+          <button
+            type="button"
+            class="if-hero-web__cta-primary"
+            (click)="irACrearPlan()"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true"
+              >add_circle</span
+            >
             <span>Crear nuevo plan</span>
           </button>
-          <button type="button" class="if-hero-web__cta-secondary" (click)="irAPacientes()">
+          <button
+            type="button"
+            class="if-hero-web__cta-secondary"
+            (click)="irAPacientes()"
+          >
             Ver pacientes
           </button>
         }
@@ -97,7 +121,12 @@
           variant="primary"
           icon="group"
           title="MIS PACIENTES"
-          [subtitle]="alertasCount() + ' sin leer · ' + planesCount() + ' planes por vencer'"
+          [subtitle]="
+            alertasCount() +
+            ' sin leer · ' +
+            planesCount() +
+            ' planes por vencer'
+          "
           (clicked)="irAPacientes()"
         ></ui2-cta-bar>
       } @else if (estadoSituacion() === 'pendiente') {
@@ -138,7 +167,10 @@
                 icon="notifications"
                 iconColor="var(--kengo-primary)"
                 [title]="n.emisorNombre + ' · ' + n.titulo"
-                [subtitle]="(n.texto ? n.texto + ' · ' : '') + formatearTiempoRelativo(n.fecha)"
+                [subtitle]="
+                  (n.texto ? n.texto + ' · ' : '') +
+                  formatearTiempoRelativo(n.fecha)
+                "
                 [isFirst]="i === 0"
                 [rowClickable]="true"
                 (rowClick)="irANotificacion(n)"
@@ -175,9 +207,12 @@
                 (rowClick)="irAPaciente(plan.pacienteId)"
               >
                 <ui2-pill
-                  [variant]="diasParaVencer(plan.fechaFin) <= 2 ? 'danger' : 'warning'"
+                  [variant]="
+                    diasParaVencer(plan.fechaFin) <= 2 ? 'danger' : 'warning'
+                  "
                   size="sm"
-                >{{ diasParaVencer(plan.fechaFin) }}d</ui2-pill>
+                  >{{ diasParaVencer(plan.fechaFin) }}d</ui2-pill
+                >
               </ui2-list-row>
             }
           </div>
@@ -185,7 +220,10 @@
       }
 
       <!-- Empty state: distingue "sin pacientes" vs "sin pacientes activos" -->
-      @if (!dashboardService.cargando() && dashboardService.pacientesActivos() === 0) {
+      @if (
+        !dashboardService.cargando() &&
+        dashboardService.pacientesActivos() === 0
+      ) {
         <ui2-section [padding]="'0 20px 14px'">
           <ui2-card [padding]="8">
             @if (dashboardService.pacientesTotal() === 0) {

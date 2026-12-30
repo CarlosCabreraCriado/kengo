@@ -32,10 +32,14 @@
           class="el-fav-toggle"
           [class.el-fav-toggle--on]="soloFavoritos()"
           [attr.aria-pressed]="soloFavoritos()"
-          [attr.aria-label]="soloFavoritos() ? 'Mostrar todos' : 'Solo favoritos'"
+          [attr.aria-label]="
+            soloFavoritos() ? 'Mostrar todos' : 'Solo favoritos'
+          "
           (click)="toggleSoloFavoritos()"
         >
-          <span class="material-symbols-outlined" aria-hidden="true">{{ soloFavoritos() ? 'star' : 'star_outline' }}</span>
+          <span class="material-symbols-outlined" aria-hidden="true">{{
+            soloFavoritos() ? 'star' : 'star_outline'
+          }}</span>
         </button>
         <ui2-segmented
           [options]="vistaOptions"
@@ -70,7 +74,9 @@
           <span class="material-symbols-outlined" aria-hidden="true">tune</span>
           <span class="el-cat-trigger__label">Categorías</span>
           @if (categoriasSeleccionadas().length > 0) {
-            <ui2-pill variant="primary" size="sm">{{ categoriasSeleccionadas().length }}</ui2-pill>
+            <ui2-pill variant="primary" size="sm">{{
+              categoriasSeleccionadas().length
+            }}</ui2-pill>
           }
         </button>
 
@@ -82,7 +88,9 @@
                   <input
                     type="checkbox"
                     [checked]="categoriasSeleccionadas().includes(cat.id)"
-                    (change)="onCategoriaChange(cat.id, $any($event.target).checked)"
+                    (change)="
+                      onCategoriaChange(cat.id, $any($event.target).checked)
+                    "
                   />
                   <span class="el-cat-option__label">{{ cat.nombre }}</span>
                 </label>
@@ -92,8 +100,15 @@
               }
             </div>
             <div class="el-cat-menu__footer">
-              <ui2-button variant="ghost" size="sm" (clicked)="limpiarCategorias()">Limpiar</ui2-button>
-              <ui2-button variant="primary" size="sm" (clicked)="closeMenu()">Aplicar</ui2-button>
+              <ui2-button
+                variant="ghost"
+                size="sm"
+                (clicked)="limpiarCategorias()"
+                >Limpiar</ui2-button
+              >
+              <ui2-button variant="primary" size="sm" (clicked)="closeMenu()"
+                >Aplicar</ui2-button
+              >
             </div>
           </div>
         }
@@ -106,7 +121,11 @@
   <!-- ========================================================== -->
   @if (loading) {
     <div class="el-state">
-      <ui2-spinner size="md" color="primary" label="Cargando ejercicios…"></ui2-spinner>
+      <ui2-spinner
+        size="md"
+        color="primary"
+        label="Cargando ejercicios…"
+      ></ui2-spinner>
     </div>
   } @else if (error) {
     <ui2-empty-state
@@ -164,7 +183,11 @@
                     (load)="onImageLoad(e.id)"
                   />
                 } @else {
-                  <span class="material-symbols-outlined el-card-vineta__placeholder" aria-hidden="true">fitness_center</span>
+                  <span
+                    class="material-symbols-outlined el-card-vineta__placeholder"
+                    aria-hidden="true"
+                    >fitness_center</span
+                  >
                 }
                 <div class="el-card-vineta__overlay" aria-hidden="true"></div>
                 <div class="el-actions el-actions--overlay">
@@ -175,10 +198,20 @@
                       [class.el-cart--on]="enCarrito(e.id)"
                       [class.el-cart--pop]="recienAnadido() === e.id"
                       [attr.aria-disabled]="enCarrito(e.id)"
-                      [attr.aria-label]="enCarrito(e.id) ? 'Ya está en el carrito' : 'Añadir al carrito'"
+                      [attr.aria-label]="
+                        enCarrito(e.id)
+                          ? 'Ya está en el carrito'
+                          : 'Añadir al carrito'
+                      "
                       (click)="anadirAlCarrito($event, e)"
                     >
-                      <span class="material-symbols-outlined" aria-hidden="true">{{ enCarrito(e.id) ? 'check_circle' : 'add_circle' }}</span>
+                      <span
+                        class="material-symbols-outlined"
+                        aria-hidden="true"
+                        >{{
+                          enCarrito(e.id) ? 'check_circle' : 'add_circle'
+                        }}</span
+                      >
                     </button>
                   }
                   <button
@@ -187,16 +220,26 @@
                     [class.el-fav--on]="esFavorito(e.id)"
                     [disabled]="favoritoEnProceso(e.id)"
                     [attr.aria-pressed]="esFavorito(e.id)"
-                    [attr.aria-label]="esFavorito(e.id) ? 'Quitar de favoritos' : 'Añadir a favoritos'"
+                    [attr.aria-label]="
+                      esFavorito(e.id)
+                        ? 'Quitar de favoritos'
+                        : 'Añadir a favoritos'
+                    "
                     (click)="toggleFavorito($event, e.id)"
                   >
-                    <span class="material-symbols-outlined" aria-hidden="true">{{ esFavorito(e.id) ? 'star' : 'star_outline' }}</span>
+                    <span
+                      class="material-symbols-outlined"
+                      aria-hidden="true"
+                      >{{ esFavorito(e.id) ? 'star' : 'star_outline' }}</span
+                    >
                   </button>
                 </div>
                 <div class="el-card-vineta__title">
                   <h3 class="el-card-vineta__name">{{ e.nombre }}</h3>
                   @if (e.categoria.length > 0) {
-                    <span class="el-card-vineta__cat">{{ e.categoria[0] }}</span>
+                    <span class="el-card-vineta__cat">{{
+                      e.categoria[0]
+                    }}</span>
                   }
                 </div>
               </div>
@@ -227,13 +270,20 @@
                     (load)="onImageLoad(e.id)"
                   />
                 } @else {
-                  <span class="material-symbols-outlined el-card-lista__placeholder" aria-hidden="true">fitness_center</span>
+                  <span
+                    class="material-symbols-outlined el-card-lista__placeholder"
+                    aria-hidden="true"
+                    >fitness_center</span
+                  >
                 }
               </div>
               <div class="el-card-lista__body">
                 <h3 class="el-card-lista__name">{{ e.nombre }}</h3>
                 @if (e.descripcion) {
-                  <p class="el-card-lista__desc" [innerHTML]="e.descripcion | safeHtml"></p>
+                  <p
+                    class="el-card-lista__desc"
+                    [innerHTML]="e.descripcion | safeHtml"
+                  ></p>
                 }
                 @if (e.categoria.length > 0) {
                   <span class="el-card-lista__cat">{{ e.categoria[0] }}</span>
@@ -247,10 +297,20 @@
                     [class.el-cart--on]="enCarrito(e.id)"
                     [class.el-cart--pop]="recienAnadido() === e.id"
                     [attr.aria-disabled]="enCarrito(e.id)"
-                    [attr.aria-label]="enCarrito(e.id) ? 'Ya está en el carrito' : 'Añadir al carrito'"
+                    [attr.aria-label]="
+                      enCarrito(e.id)
+                        ? 'Ya está en el carrito'
+                        : 'Añadir al carrito'
+                    "
                     (click)="anadirAlCarrito($event, e)"
                   >
-                    <span class="material-symbols-outlined" aria-hidden="true">{{ enCarrito(e.id) ? 'check_circle' : 'add_circle' }}</span>
+                    <span
+                      class="material-symbols-outlined"
+                      aria-hidden="true"
+                      >{{
+                        enCarrito(e.id) ? 'check_circle' : 'add_circle'
+                      }}</span
+                    >
                   </button>
                 }
                 <button
@@ -259,10 +319,16 @@
                   [class.el-fav--on]="esFavorito(e.id)"
                   [disabled]="favoritoEnProceso(e.id)"
                   [attr.aria-pressed]="esFavorito(e.id)"
-                  [attr.aria-label]="esFavorito(e.id) ? 'Quitar de favoritos' : 'Añadir a favoritos'"
+                  [attr.aria-label]="
+                    esFavorito(e.id)
+                      ? 'Quitar de favoritos'
+                      : 'Añadir a favoritos'
+                  "
                   (click)="toggleFavorito($event, e.id)"
                 >
-                  <span class="material-symbols-outlined" aria-hidden="true">{{ esFavorito(e.id) ? 'star' : 'star_outline' }}</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">{{
+                    esFavorito(e.id) ? 'star' : 'star_outline'
+                  }}</span>
                 </button>
               </div>
             </a>
@@ -283,15 +349,19 @@
             iconLeft="chevron_left"
             [disabled]="page() === 1"
             (clicked)="paginaAnterior()"
-          >Anterior</ui2-button>
-          <span class="el-pagination__info">{{ page() }} de {{ totalPages() }}</span>
+            >Anterior</ui2-button
+          >
+          <span class="el-pagination__info"
+            >{{ page() }} de {{ totalPages() }}</span
+          >
           <ui2-button
             variant="ghost"
             size="sm"
             iconRight="chevron_right"
             [disabled]="page() >= totalPages()"
             (clicked)="siguientePagina()"
-          >Siguiente</ui2-button>
+            >Siguiente</ui2-button
+          >
         </div>
       </ui2-section>
     }

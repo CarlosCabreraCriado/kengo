@@ -36,9 +36,17 @@ import {
             @for (m of equipo; track m.nombre) {
               <article class="person">
                 @if (m.foto) {
-                  <img [src]="m.foto" [alt]="m.nombre" width="72" height="72" loading="lazy" />
+                  <img
+                    [src]="m.foto"
+                    [alt]="m.nombre"
+                    width="72"
+                    height="72"
+                    loading="lazy"
+                  />
                 } @else {
-                  <span class="initial" aria-hidden="true">{{ m.nombre.charAt(0) }}</span>
+                  <span class="initial" aria-hidden="true">{{
+                    m.nombre.charAt(0)
+                  }}</span>
                 }
                 <div>
                   <b>{{ m.nombre }}</b>

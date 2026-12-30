@@ -104,9 +104,7 @@ export const list = query({
     // Filtro de búsqueda por nombre (client-side sobre el resultado)
     if (args.search && args.search.trim().length > 0) {
       const term = args.search.trim().toLowerCase();
-      routines = routines.filter((r) =>
-        r.nombre.toLowerCase().includes(term),
-      );
+      routines = routines.filter((r) => r.nombre.toLowerCase().includes(term));
     }
 
     return routines;
@@ -131,9 +129,7 @@ export const getById = query({
 
     const exercises = await ctx.db
       .query("routineExercises")
-      .withIndex("by_routineId_sort", (q) =>
-        q.eq("routineId", args.routineId),
-      )
+      .withIndex("by_routineId_sort", (q) => q.eq("routineId", args.routineId))
       .collect();
 
     const enrichedExercises = await enrichRoutineExercises(ctx, exercises);

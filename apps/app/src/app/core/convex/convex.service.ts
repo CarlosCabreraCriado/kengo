@@ -207,10 +207,7 @@ export class ConvexService {
       }
       const result = await tokenFn();
       if (result.ok) return result;
-      if (
-        result.reason === 'unauthorized' ||
-        result.reason === 'no-session'
-      ) {
+      if (result.reason === 'unauthorized' || result.reason === 'no-session') {
         return result;
       }
       lastResult = result;
@@ -429,7 +426,9 @@ export class ConvexService {
    * curso o un refresh en flight. Implementado con `effect` reactivo + timer
    * para limpiarse correctamente en cualquier resolución.
    */
-  async waitForAuth(timeoutMs: number = WAIT_FOR_AUTH_DEFAULT_MS): Promise<boolean> {
+  async waitForAuth(
+    timeoutMs: number = WAIT_FOR_AUTH_DEFAULT_MS,
+  ): Promise<boolean> {
     if (this._isAuthenticated()) return true;
 
     return new Promise<boolean>((resolve) => {

@@ -28,10 +28,12 @@ export class OnboardingGuard implements CanActivate {
   async canActivate(route: ActivatedRouteSnapshot): Promise<boolean | UrlTree> {
     await this.auth.iniciarApp();
 
-    const url = '/' + route.pathFromRoot
-      .map((r) => r.url.map((s) => s.path).join('/'))
-      .filter(Boolean)
-      .join('/');
+    const url =
+      '/' +
+      route.pathFromRoot
+        .map((r) => r.url.map((s) => s.path).join('/'))
+        .filter(Boolean)
+        .join('/');
 
     const sinClinica = this.sessionService.sinClinica();
     const enOnboarding = url.startsWith('/onboarding');

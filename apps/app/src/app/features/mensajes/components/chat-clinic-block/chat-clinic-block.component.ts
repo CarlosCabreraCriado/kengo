@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  output,
+} from '@angular/core';
 import { Ui2EmptyStateComponent } from '../../../../shared/ui-v2';
 
 /**
@@ -23,19 +29,21 @@ import { Ui2EmptyStateComponent } from '../../../../shared/ui-v2';
       ></ui2-empty-state>
     </div>
   `,
-  styles: [`
-    :host {
-      display: flex;
-      flex: 1;
-      min-height: 0;
-      align-items: center;
-      justify-content: center;
-    }
-    .block {
-      width: 100%;
-      max-width: 420px;
-    }
-  `],
+  styles: [
+    `
+      :host {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+        align-items: center;
+        justify-content: center;
+      }
+      .block {
+        width: 100%;
+        max-width: 420px;
+      }
+    `,
+  ],
 })
 export class ChatClinicBlockComponent {
   readonly clinicName = input<string | null>(null);

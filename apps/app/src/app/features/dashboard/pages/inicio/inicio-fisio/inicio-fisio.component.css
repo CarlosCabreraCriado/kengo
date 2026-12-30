@@ -18,8 +18,12 @@
 /*  Visibilidad responsive                                     */
 /* ========================================================== */
 
-.if-desktop-only { display: none; }
-.if-mobile-only { display: block; }
+.if-desktop-only {
+  display: none;
+}
+.if-mobile-only {
+  display: block;
+}
 
 /* ========================================================== */
 /*  HERO mobile                                                */
@@ -65,7 +69,9 @@
 /*  HERO desktop (gradient block + main + stats)               */
 /* ========================================================== */
 
-.if-hero-web { display: none; }
+.if-hero-web {
+  display: none;
+}
 
 /* ========================================================== */
 /*  KPI grid mobile (3 columnas)                               */
@@ -79,8 +85,12 @@
 
 /* Cuando los KPI viven en una columna estrecha (mobile), reducimos el
    tamaño tipográfico del valor para que no se vea desproporcionado. */
-.if-kpi-grid ::ng-deep .ui2-kpi__value { font-size: 26px; }
-.if-kpi-grid ::ng-deep .ui2-kpi__unit { font-size: 14px; }
+.if-kpi-grid ::ng-deep .ui2-kpi__value {
+  font-size: 26px;
+}
+.if-kpi-grid ::ng-deep .ui2-kpi__unit {
+  font-size: 14px;
+}
 
 /* Mobile: las KPI cards apilan icono+label en columna y centran el contenido
    para ahorrar espacio horizontal cuando los tres KPIs comparten fila. */
@@ -133,9 +143,15 @@
   }
 
   /* Visibilidad responsive */
-  .if-mobile-only { display: none !important; }
-  .if-desktop-only { display: block; }
-  .if-hero { display: none; }
+  .if-mobile-only {
+    display: none !important;
+  }
+  .if-desktop-only {
+    display: block;
+  }
+  .if-hero {
+    display: none;
+  }
 
   /* Hero desktop */
   .if-hero-web {
@@ -205,14 +221,22 @@
     font-size: 13px;
     font-weight: 700;
     color: white;
-    background: linear-gradient(135deg, var(--kengo-primary), var(--kengo-primary-dark));
+    background: linear-gradient(
+      135deg,
+      var(--kengo-primary),
+      var(--kengo-primary-dark)
+    );
     box-shadow: 0 8px 18px -5px rgba(var(--kengo-primary-rgb), 0.5);
     cursor: pointer;
     line-height: 1;
   }
 
-  .if-hero-web__cta-primary .material-symbols-outlined { font-size: 18px; }
-  .if-hero-web__cta-primary:hover { filter: brightness(1.04); }
+  .if-hero-web__cta-primary .material-symbols-outlined {
+    font-size: 18px;
+  }
+  .if-hero-web__cta-primary:hover {
+    filter: brightness(1.04);
+  }
 
   .if-hero-web__cta-secondary {
     display: inline-flex;
@@ -228,7 +252,9 @@
     line-height: 1;
   }
 
-  .if-hero-web__cta-secondary:hover { background: var(--cream-50); }
+  .if-hero-web__cta-secondary:hover {
+    background: var(--cream-50);
+  }
 
   .if-hero-web__stats {
     display: flex;
@@ -277,14 +303,18 @@
     gap: 24px;
   }
 
-  .if-hero-web { gap: 32px; }
+  .if-hero-web {
+    gap: 32px;
+  }
 
   .if-hero-web__title {
     font-size: 56px;
     letter-spacing: -1.5px;
   }
 
-  .if-hero-web__stats { padding-left: 24px; }
+  .if-hero-web__stats {
+    padding-left: 24px;
+  }
 
   .if-grid {
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);

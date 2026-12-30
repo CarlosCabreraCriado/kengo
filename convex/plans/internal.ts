@@ -184,7 +184,9 @@ export const repairBrokenPlanChains = internalMutation({
         pacienteId: pred.pacienteId,
         clinicId: pred.clinicId,
         today,
-        recomputeDesde: pred.fechaFin ? addDaysToYMD(pred.fechaFin, 1) : undefined,
+        recomputeDesde: pred.fechaFin
+          ? addDaysToYMD(pred.fechaFin, 1)
+          : undefined,
       });
       reparados.push(`${pred._id}:${motivo}:${out.accion}`);
     }

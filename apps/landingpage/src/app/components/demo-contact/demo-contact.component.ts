@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+} from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ScrollAnimateDirective } from '../../directives/scroll-animate.directive';
 import { LeadFormComponent } from '../lead-form/lead-form.component';
@@ -40,21 +45,39 @@ import { DEMO_CALENDAR_URL, PLAZO_RESPUESTA } from '../../shared/site-config';
               ></iframe>
             } @else {
               <h3>Agenda una demo de 15 min</h3>
-              <p class="sub">Te atienden Guille o Pablo, del equipo de Kengo.</p>
+              <p class="sub">
+                Te atienden Guille o Pablo, del equipo de Kengo.
+              </p>
               <ul class="ticks">
                 <li>Cómo montar un plan con vídeo en menos de 2 minutos</li>
-                <li>Qué ve tu paciente en casa y cómo te avisa si se descuelga</li>
+                <li>
+                  Qué ve tu paciente en casa y cómo te avisa si se descuelga
+                </li>
                 <li>Tu marca en la app y la gestión de todo el equipo</li>
                 <li>Precio para tu clínica y la oferta fundadora</li>
               </ul>
               @if (calendarUrl) {
-                <button type="button" class="btn btn-primary" (click)="calendarioCargado.set(true)">
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  (click)="calendarioCargado.set(true)"
+                >
                   Elegir día y hora
-                  <svg fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                  <svg
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
                     <path d="M5 12h14M13 6l6 6-6 6" />
                   </svg>
                 </button>
-                <p class="note">Se abrirá el calendario de reservas de Google.</p>
+                <p class="note">
+                  Se abrirá el calendario de reservas de Google.
+                </p>
               } @else {
                 <p class="note">Déjanos tus datos y te proponemos un hueco.</p>
               }
@@ -63,7 +86,9 @@ import { DEMO_CALENDAR_URL, PLAZO_RESPUESTA } from '../../shared/site-config';
 
           <div class="card card-form" id="contacto">
             <h3>Te llamamos</h3>
-            <p class="sub">Déjanos tus datos y te contactamos en {{ plazo }}.</p>
+            <p class="sub">
+              Déjanos tus datos y te contactamos en {{ plazo }}.
+            </p>
             <web-lead-form />
           </div>
         </div>

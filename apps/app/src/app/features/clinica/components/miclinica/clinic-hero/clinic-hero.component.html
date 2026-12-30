@@ -32,13 +32,17 @@
     <div class="mch__bottom">
       @if (address()) {
         <span class="mch__meta mch__meta--address">
-          <span class="material-symbols-outlined mch__icon" aria-hidden="true">location_on</span>
+          <span class="material-symbols-outlined mch__icon" aria-hidden="true"
+            >location_on</span
+          >
           <span class="mch__meta-text">{{ address() }}</span>
         </span>
       }
       @if (phone()) {
         <span class="mch__meta">
-          <span class="material-symbols-outlined mch__icon" aria-hidden="true">phone</span>
+          <span class="material-symbols-outlined mch__icon" aria-hidden="true"
+            >phone</span
+          >
           <span class="mch__meta-text">{{ phone() }}</span>
         </span>
       }

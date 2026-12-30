@@ -21,7 +21,6 @@ import {
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 
-
 function buildUrl(token: string): string {
   const appUrl = (process.env["APP_URL"] as string) || "https://kengoapp.com";
   return `${appUrl}/magic?t=${token}`;
@@ -68,7 +67,10 @@ export const create = mutation({
     // D9: el cliente instalado solo envía `clinicId`; los topes se aplican
     // siempre en servidor y nunca se admiten valores mayores.
     const token = randomToken();
-    const dias = Math.min(args.diasExpiracion ?? DIAS_VIGENCIA_MAX, DIAS_VIGENCIA_MAX);
+    const dias = Math.min(
+      args.diasExpiracion ?? DIAS_VIGENCIA_MAX,
+      DIAS_VIGENCIA_MAX,
+    );
     const usosMaximos = Math.min(args.usosMaximos ?? USOS_MAX, USOS_MAX);
     const fechaExpiracion = new Date(Date.now() + dias * DIA_MS).toISOString();
 

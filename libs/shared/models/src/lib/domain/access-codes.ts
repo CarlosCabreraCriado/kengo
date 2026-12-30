@@ -28,7 +28,12 @@ export interface CodigoAcceso {
  */
 export interface ValidacionCodigo {
   valido: boolean;
-  error?: 'CODIGO_NO_ENCONTRADO' | 'CODIGO_INACTIVO' | 'CODIGO_EXPIRADO' | 'CODIGO_AGOTADO' | 'EMAIL_NO_COINCIDE';
+  error?:
+    | 'CODIGO_NO_ENCONTRADO'
+    | 'CODIGO_INACTIVO'
+    | 'CODIGO_EXPIRADO'
+    | 'CODIGO_AGOTADO'
+    | 'EMAIL_NO_COINCIDE';
   tipo?: TipoCodigoAcceso;
   nombreClinica?: string;
 }

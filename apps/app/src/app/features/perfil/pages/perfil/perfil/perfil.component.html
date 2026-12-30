@@ -15,7 +15,11 @@
       <ui2-section [padding]="'24px 20px'">
         <ui2-card [padding]="32">
           <div class="perfil-loading">
-            <ui2-spinner size="lg" color="primary" label="Cargando perfil…"></ui2-spinner>
+            <ui2-spinner
+              size="lg"
+              color="primary"
+              label="Cargando perfil…"
+            ></ui2-spinner>
           </div>
         </ui2-card>
       </ui2-section>
@@ -59,10 +63,14 @@
             </button>
 
             <div class="perfil-hero__info">
-              <h2 class="perfil-hero__name">{{ usuario()?.first_name }} {{ usuario()?.last_name }}</h2>
+              <h2 class="perfil-hero__name">
+                {{ usuario()?.first_name }} {{ usuario()?.last_name }}
+              </h2>
               <p class="perfil-hero__email">{{ usuario()?.email }}</p>
               @if (tieneCapacidadFisio()) {
-                <ui2-pill variant="soft" icon="verified">Fisioterapeuta</ui2-pill>
+                <ui2-pill variant="soft" icon="verified"
+                  >Fisioterapeuta</ui2-pill
+                >
               }
             </div>
           </div>
@@ -75,7 +83,8 @@
                 iconLeft="save"
                 [disabled]="formularioUsuario.invalid"
                 (clicked)="guardarCambios()"
-              >Guardar cambios</ui2-button>
+                >Guardar cambios</ui2-button
+              >
             </div>
           }
         </ui2-card>
@@ -99,13 +108,16 @@
               ></ui2-icon-badge>
               <div class="perfil-row-btn__text">
                 <h3 class="perfil-row-btn__title">Email no verificado</h3>
-                <p class="perfil-row-btn__sub">Verifica tu email para mayor seguridad</p>
+                <p class="perfil-row-btn__sub">
+                  Verifica tu email para mayor seguridad
+                </p>
               </div>
               <span
                 class="material-symbols-outlined perfil-row-btn__chevron"
                 [class.perfil-row-btn__chevron--open]="showVerificationPanel()"
                 aria-hidden="true"
-              >expand_more</span>
+                >expand_more</span
+              >
             </button>
 
             @if (showVerificationPanel()) {
@@ -125,7 +137,8 @@
 
                 @if (!codeSent()) {
                   <p class="perfil-verify__text">
-                    Te enviaremos un código de 6 dígitos a <strong>{{ usuario()?.email }}</strong>
+                    Te enviaremos un código de 6 dígitos a
+                    <strong>{{ usuario()?.email }}</strong>
                   </p>
                   <ui2-button
                     variant="primary"
@@ -133,7 +146,8 @@
                     [fullWidth]="true"
                     [loading]="sendingCode()"
                     (clicked)="enviarCodigoVerificacion()"
-                  >Enviar código</ui2-button>
+                    >Enviar código</ui2-button
+                  >
                 } @else {
                   <p class="perfil-verify__text">
                     Introduce el código que hemos enviado a tu email
@@ -154,7 +168,8 @@
                       [fullWidth]="true"
                       [loading]="sendingCode()"
                       (clicked)="enviarCodigoVerificacion()"
-                    >Reenviar</ui2-button>
+                      >Reenviar</ui2-button
+                    >
                     <ui2-button
                       variant="primary"
                       iconLeft="verified"
@@ -162,7 +177,8 @@
                       [loading]="verifyingCode()"
                       [disabled]="verificationCode().length !== 6"
                       (clicked)="verificarEmail()"
-                    >Verificar</ui2-button>
+                      >Verificar</ui2-button
+                    >
                   </div>
                 }
               </div>
@@ -195,7 +211,8 @@
                 class="material-symbols-outlined perfil-row-btn__chevron"
                 [class.perfil-row-btn__chevron--open]="personalExpanded()"
                 aria-hidden="true"
-              >expand_more</span>
+                >expand_more</span
+              >
             </button>
 
             @if (personalExpanded()) {
@@ -271,7 +288,8 @@
                       iconLeft="save"
                       [disabled]="formularioUsuario.invalid"
                       (clicked)="guardarCambios()"
-                    >Guardar cambios</ui2-button>
+                      >Guardar cambios</ui2-button
+                    >
                   </div>
                 }
               </div>
@@ -304,13 +322,16 @@
                 class="material-symbols-outlined perfil-row-btn__chevron"
                 [class.perfil-row-btn__chevron--open]="securityExpanded()"
                 aria-hidden="true"
-              >expand_more</span>
+                >expand_more</span
+              >
             </button>
 
             @if (securityExpanded()) {
               <div class="perfil-section-body" [formGroup]="formularioPassword">
                 <p class="perfil-hint">
-                  <span class="material-symbols-outlined" aria-hidden="true">info</span>
+                  <span class="material-symbols-outlined" aria-hidden="true"
+                    >info</span
+                  >
                   Cambia tu contraseña para mantener tu cuenta segura
                 </p>
 
@@ -346,7 +367,8 @@
                     [loading]="cambiandoPassword()"
                     [disabled]="formularioPassword.invalid"
                     (clicked)="cambiarPassword()"
-                  >Cambiar contraseña</ui2-button>
+                    >Cambiar contraseña</ui2-button
+                  >
                 </div>
               </div>
             }
@@ -371,20 +393,27 @@
             ></ui2-icon-badge>
             <div class="perfil-row-btn__text">
               <h3 class="perfil-row-btn__title">Notificaciones</h3>
-              <p class="perfil-row-btn__sub">Qué quieres recibir en este dispositivo</p>
+              <p class="perfil-row-btn__sub">
+                Qué quieres recibir en este dispositivo
+              </p>
             </div>
             <span
               class="material-symbols-outlined perfil-row-btn__chevron"
               [class.perfil-row-btn__chevron--open]="notificacionesExpanded()"
               aria-hidden="true"
-            >expand_more</span>
+              >expand_more</span
+            >
           </button>
 
           @if (notificacionesExpanded()) {
             <div class="perfil-section-body perfil-section-body--list">
               @if (notifPrefsLoading()) {
                 <div class="perfil-loading">
-                  <ui2-spinner size="md" color="primary" label="Cargando preferencias…"></ui2-spinner>
+                  <ui2-spinner
+                    size="md"
+                    color="primary"
+                    label="Cargando preferencias…"
+                  ></ui2-spinner>
                 </div>
               } @else {
                 @if (notifPermisoDenegado()) {
@@ -457,10 +486,14 @@
               [radius]="12"
             ></ui2-icon-badge>
             <div class="perfil-row-btn__text">
-              <h3 class="perfil-row-btn__title">Tarjetas aportadas a clínicas</h3>
+              <h3 class="perfil-row-btn__title">
+                Tarjetas aportadas a clínicas
+              </h3>
               <p class="perfil-row-btn__sub">
                 @if (tarjetas().length > 0) {
-                  {{ tarjetas().length }} {{ tarjetas().length === 1 ? 'tarjeta' : 'tarjetas' }} a tu nombre
+                  {{ tarjetas().length }}
+                  {{ tarjetas().length === 1 ? 'tarjeta' : 'tarjetas' }} a tu
+                  nombre
                 } @else {
                   Métodos de pago que has puesto tú
                 }
@@ -470,7 +503,8 @@
               class="material-symbols-outlined perfil-row-btn__chevron"
               [class.perfil-row-btn__chevron--open]="tarjetasExpanded()"
               aria-hidden="true"
-            >expand_more</span>
+              >expand_more</span
+            >
           </button>
 
           @if (tarjetasExpanded()) {
@@ -481,9 +515,13 @@
                 no seas su propietario.
               </p>
               @if (tarjetasLoading() && tarjetas().length === 0) {
-                <div class="flex justify-center py-4"><ui2-spinner></ui2-spinner></div>
+                <div class="flex justify-center py-4">
+                  <ui2-spinner></ui2-spinner>
+                </div>
               } @else if (tarjetas().length === 0) {
-                <p class="perfil-tarjetas-vacio">No has aportado tarjetas a ninguna clínica.</p>
+                <p class="perfil-tarjetas-vacio">
+                  No has aportado tarjetas a ninguna clínica.
+                </p>
               } @else {
                 @for (t of tarjetas(); track t.id; let first = $first) {
                   <ui2-list-row
@@ -504,7 +542,8 @@
                         [loading]="tarjetaRetirando() === t.id"
                         [disabled]="tarjetaRetirando() !== null"
                         (clicked)="retirarTarjeta(t)"
-                      >Retirar</ui2-button>
+                        >Retirar</ui2-button
+                      >
                     </div>
                   </ui2-list-row>
                 }
@@ -537,7 +576,8 @@
               class="material-symbols-outlined perfil-row-btn__chevron"
               [class.perfil-row-btn__chevron--open]="legalExpanded()"
               aria-hidden="true"
-            >expand_more</span>
+              >expand_more</span
+            >
           </button>
 
           @if (legalExpanded()) {
@@ -558,7 +598,11 @@
                     <h4 class="perfil-list-item__title">{{ doc.title }}</h4>
                     <p class="perfil-list-item__sub">{{ doc.sub }}</p>
                   </div>
-                  <span class="material-symbols-outlined perfil-list-item__arrow" aria-hidden="true">chevron_right</span>
+                  <span
+                    class="material-symbols-outlined perfil-list-item__arrow"
+                    aria-hidden="true"
+                    >chevron_right</span
+                  >
                 </button>
               }
             </div>
@@ -589,7 +633,8 @@
               class="material-symbols-outlined perfil-row-btn__chevron"
               [class.perfil-row-btn__chevron--open]="cuentaExpanded()"
               aria-hidden="true"
-            >expand_more</span>
+              >expand_more</span
+            >
           </button>
 
           @if (cuentaExpanded()) {
@@ -629,6 +674,4 @@
       </footer>
     }
   </main>
-
-
 </section>

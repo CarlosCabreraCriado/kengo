@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 
 import { Ui2ButtonComponent } from '../button/button.component';
@@ -28,7 +33,10 @@ import type { ConfirmDialogData } from '../../services/dialog';
   ],
   template: `
     <ui2-dialog-host variant="compact">
-      <ui2-dialog-header [title]="data.title" [showClose]="false"></ui2-dialog-header>
+      <ui2-dialog-header
+        [title]="data.title"
+        [showClose]="false"
+      ></ui2-dialog-header>
 
       <ui2-dialog-content>
         <p class="ui2-confirm-message">{{ data.message }}</p>
@@ -46,21 +54,23 @@ import type { ConfirmDialogData } from '../../services/dialog';
       </ui2-dialog-actions>
     </ui2-dialog-host>
   `,
-  styles: [`
-    .ui2-confirm-message {
-      font-size: 14px;
-      line-height: 1.5;
-      color: var(--ink-700);
-      margin: 0;
-    }
-  `],
+  styles: [
+    `
+      .ui2-confirm-message {
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--ink-700);
+        margin: 0;
+      }
+    `,
+  ],
 })
 export class Ui2ConfirmDialogComponent {
   readonly data = inject<ConfirmDialogData>(DIALOG_DATA);
   private readonly dialogRef = inject(DialogRef<boolean>);
 
-  readonly confirmVariant = computed<'primary' | 'danger'>(
-    () => this.data.confirmVariant === 'danger' ? 'danger' : 'primary',
+  readonly confirmVariant = computed<'primary' | 'danger'>(() =>
+    this.data.confirmVariant === 'danger' ? 'danger' : 'primary',
   );
 
   onCancel(): void {

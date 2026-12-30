@@ -51,8 +51,14 @@ import {
 } from '../../../../shared/ui-v2';
 
 // Subcomponentes V2
-import { PdHeroComponent, PdHeroMeta } from './componentes/pd-hero/pd-hero.component';
-import { PdKpiStripComponent, PdKpiVm } from './componentes/pd-kpi-strip/pd-kpi-strip.component';
+import {
+  PdHeroComponent,
+  PdHeroMeta,
+} from './componentes/pd-hero/pd-hero.component';
+import {
+  PdKpiStripComponent,
+  PdKpiVm,
+} from './componentes/pd-kpi-strip/pd-kpi-strip.component';
 import { PdInactivityBannerComponent } from './componentes/pd-inactivity-banner/pd-inactivity-banner.component';
 import { PdWeeklyBarsCardComponent } from './componentes/pd-weekly-bars-card/pd-weekly-bars-card.component';
 import { PdActivityTimelineComponent } from './componentes/pd-activity-timeline/pd-activity-timeline.component';
@@ -183,7 +189,9 @@ interface DialogClosedResult {
                     (verSesion)="verSesion($event)"
                     (verUltimaSesion)="verUltimaSesion()"
                     (toggleComentarios)="toggleComentarios($event)"
-                    (marcarComentarioRevisado)="marcarComentarioRevisado($event)"
+                    (marcarComentarioRevisado)="
+                      marcarComentarioRevisado($event)
+                    "
                   />
                 } @placeholder {
                   <div class="pd2-defer pd2-defer--timeline"></div>
@@ -296,7 +304,10 @@ interface DialogClosedResult {
               [defaultOpen]="false"
               (openChange)="onCollapsibleOpen('comentarios', $event)"
             >
-              @defer (when collapsibleOpen().comentarios; prefetch on viewport) {
+              @defer (
+                when collapsibleOpen().comentarios;
+                prefetch on viewport
+              ) {
                 <app-pd-comments
                   [comentarios]="comentarios()"
                   [comentariosPendientes]="comentariosPendientes()"
@@ -509,7 +520,12 @@ export class PacienteDetailComponent implements OnInit, OnDestroy {
   readonly avatarUrl = computed<string | null>(() => {
     const p = this.paciente();
     if (!p?.avatar) return null;
-    return assetUrl(p.avatar, { fit: 'cover', width: 128, height: 128, quality: 80 });
+    return assetUrl(p.avatar, {
+      fit: 'cover',
+      width: 128,
+      height: 128,
+      quality: 80,
+    });
   });
 
   readonly fullName = computed<string>(() => {
@@ -565,7 +581,9 @@ export class PacienteDetailComponent implements OnInit, OnDestroy {
     ),
   );
 
-  readonly sesionesVisibles = computed(() => this.sesionesEnriquecidas().slice(0, 15));
+  readonly sesionesVisibles = computed(() =>
+    this.sesionesEnriquecidas().slice(0, 15),
+  );
 
   readonly notificacionesPorRegistro = computed(() => {
     const map: Record<string, NotificacionFisio> = {};
@@ -582,8 +600,7 @@ export class PacienteDetailComponent implements OnInit, OnDestroy {
     // El valor del KPI Dolor proviene del snapshot 15d cuando está disponible
     // (misma fuente que el listado). Como fallback usamos el cálculo en
     // cliente — debería coincidir, ver buildEstadisticas en CumplimientoService.
-    const dolorValor =
-      this.dolorSnapshot() ?? stats.promedioDolorGeneral;
+    const dolorValor = this.dolorSnapshot() ?? stats.promedioDolorGeneral;
     return [
       {
         label: 'Adherencia',
@@ -666,7 +683,8 @@ export class PacienteDetailComponent implements OnInit, OnDestroy {
         {
           pacienteId: pacienteId as never,
           ventana: '15d',
-          clinicId: (this.clinicaActiva.selectedClinicaId() ?? undefined) as never,
+          clinicId: (this.clinicaActiva.selectedClinicaId() ??
+            undefined) as never,
         },
       )) as { dolorPromedio?: number } | null;
       this.dolorSnapshot.set(snap?.dolorPromedio ?? null);
@@ -958,9 +976,8 @@ export class PacienteDetailComponent implements OnInit, OnDestroy {
   async gestionarAcceso(): Promise<void> {
     const p = this.paciente();
     if (!p) return;
-    const { GestionAccesoDialogComponent } = await import(
-      '../../components/gestion-acceso-dialog/gestion-acceso-dialog.component'
-    );
+    const { GestionAccesoDialogComponent } =
+      await import('../../components/gestion-acceso-dialog/gestion-acceso-dialog.component');
     this.dialogService.open(GestionAccesoDialogComponent, {
       data: { paciente: p },
       maxWidth: '400px',
@@ -996,7 +1013,9 @@ export class PacienteDetailComponent implements OnInit, OnDestroy {
       if (conversationId) {
         this.router.navigate(['/mensajes', conversationId]);
       } else {
-        this.toast.error('No se pudo iniciar la conversación con este paciente.');
+        this.toast.error(
+          'No se pudo iniciar la conversación con este paciente.',
+        );
       }
     } finally {
       this.enviandoMensaje.set(false);
@@ -1010,14 +1029,24 @@ export class PacienteDetailComponent implements OnInit, OnDestroy {
   verSesion(sesion: SesionAgrupada): void {
     if (sesion.tipo === 'descanso') return;
     const pacienteId = this.route.snapshot.params['id'];
-    this.router.navigate(['/mis-pacientes', pacienteId, 'sesion', sesion.fecha]);
+    this.router.navigate([
+      '/mis-pacientes',
+      pacienteId,
+      'sesion',
+      sesion.fecha,
+    ]);
   }
 
   verUltimaSesion(): void {
     const ultima = this.ultimaActividad();
     if (!ultima) return;
     const pacienteId = this.route.snapshot.params['id'];
-    this.router.navigate(['/mis-pacientes', pacienteId, 'sesion', ultima.fecha]);
+    this.router.navigate([
+      '/mis-pacientes',
+      pacienteId,
+      'sesion',
+      ultima.fecha,
+    ]);
   }
 
   irASesionComentario(comentario: NotificacionFisio): void {
@@ -1053,13 +1082,10 @@ export class PacienteDetailComponent implements OnInit, OnDestroy {
     if (!ok) return;
 
     try {
-      await this.convex.mutation(
-        api.clinicMemberships.mutations.expelPatient,
-        {
-          clinicId: clinicId as never,
-          userId: paciente.convexId as never,
-        },
-      );
+      await this.convex.mutation(api.clinicMemberships.mutations.expelPatient, {
+        clinicId: clinicId as never,
+        userId: paciente.convexId as never,
+      });
       this.toast.success('Paciente eliminado de la clínica');
       this.router.navigate(['/mis-pacientes']);
     } catch (err) {
@@ -1067,7 +1093,9 @@ export class PacienteDetailComponent implements OnInit, OnDestroy {
       // El gate de suscripción ya abre su diálogo desde el interceptor de
       // `ConvexService` y re-lanza: un toast encima serían dos avisos.
       if (!esErrorYaGestionado(err)) {
-        this.toast.error('No se pudo eliminar al paciente. Inténtalo de nuevo.');
+        this.toast.error(
+          'No se pudo eliminar al paciente. Inténtalo de nuevo.',
+        );
       }
     }
   }

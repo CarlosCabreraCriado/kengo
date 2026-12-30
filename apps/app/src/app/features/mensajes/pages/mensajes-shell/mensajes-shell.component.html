@@ -1,7 +1,9 @@
 @if (esDesktop()) {
   <section class="shell shell--desktop">
     <aside class="shell__inbox">
-      <app-mensajes-inbox (conversationSelect)="onSelect($event)"></app-mensajes-inbox>
+      <app-mensajes-inbox
+        (conversationSelect)="onSelect($event)"
+      ></app-mensajes-inbox>
     </aside>
     <div class="shell__detail">
       @if (mostrarDetalle()) {
@@ -22,7 +24,10 @@
     @if (mostrarDetalle()) {
       <router-outlet></router-outlet>
     } @else {
-      <app-mensajes-inbox [mobile]="true" (conversationSelect)="onSelect($event)"></app-mensajes-inbox>
+      <app-mensajes-inbox
+        [mobile]="true"
+        (conversationSelect)="onSelect($event)"
+      ></app-mensajes-inbox>
     }
   </section>
 }

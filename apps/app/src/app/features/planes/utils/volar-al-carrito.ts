@@ -18,7 +18,10 @@ const DURACION_REBOTE_MS = 380;
 const ALTURA_ARCO_PX = 48;
 const TAMANO_MAX_PX = 88;
 
-export function volarAlCarrito(origen: HTMLElement, destino: HTMLElement): void {
+export function volarAlCarrito(
+  origen: HTMLElement,
+  destino: HTMLElement,
+): void {
   const doc = origen.ownerDocument;
   const win = doc.defaultView;
   if (!win || typeof origen.animate !== 'function') return;

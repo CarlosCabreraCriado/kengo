@@ -29,12 +29,30 @@ export interface Ui2DatepickerDay {
 }
 
 export const MESES_ES: readonly string[] = [
-  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
 ] as const;
 
 /** Iniciales de día de la semana, empezando en lunes (coincide con DIAS_LMD). */
-export const WEEKDAYS_LMD: readonly string[] = ['L', 'M', 'X', 'J', 'V', 'S', 'D'] as const;
+export const WEEKDAYS_LMD: readonly string[] = [
+  'L',
+  'M',
+  'X',
+  'J',
+  'V',
+  'S',
+  'D',
+] as const;
 
 const pad2 = (n: number): string => (n < 10 ? `0${n}` : `${n}`);
 
@@ -55,7 +73,11 @@ function mondayIndexOfFirst(y: number, m: number): number {
 }
 
 /** Suma `delta` meses a `{ y, m }` (`m`: 1-12), normalizando el año. */
-export function addMonths(y: number, m: number, delta: number): { y: number; m: number } {
+export function addMonths(
+  y: number,
+  m: number,
+  delta: number,
+): { y: number; m: number } {
   const total = y * 12 + (m - 1) + delta;
   return { y: Math.floor(total / 12), m: (total % 12) + 1 };
 }
@@ -78,7 +100,12 @@ export function monthLabel(y: number, m: number): string {
 export function buildMonthGrid(
   y: number,
   m: number,
-  ctx: { value: string | null; min: string | null; max: string | null; today: string },
+  ctx: {
+    value: string | null;
+    min: string | null;
+    max: string | null;
+    today: string;
+  },
 ): Ui2DatepickerDay[][] {
   const offset = mondayIndexOfFirst(y, m);
   const total = daysInMonth(y, m);

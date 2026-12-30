@@ -19,7 +19,10 @@ export interface TokenVigenciaInput {
   fechaExpiracion?: string;
 }
 
-export type MotivoNoVigente = "TOKEN_REVOCADO" | "TOKEN_EXPIRADO" | "TOKEN_AGOTADO";
+export type MotivoNoVigente =
+  | "TOKEN_REVOCADO"
+  | "TOKEN_EXPIRADO"
+  | "TOKEN_AGOTADO";
 
 /** Instante (ms) en que el token deja de ser válido. */
 export function finVigenciaMs(token: TokenVigenciaInput): number {
@@ -30,7 +33,9 @@ export function finVigenciaMs(token: TokenVigenciaInput): number {
 }
 
 /** Usos máximos efectivos: el declarado, nunca por encima de `USOS_MAX`. */
-export function usosLimite(token: Pick<TokenVigenciaInput, "usosMaximos">): number {
+export function usosLimite(
+  token: Pick<TokenVigenciaInput, "usosMaximos">,
+): number {
   const declarado = token.usosMaximos;
   return declarado && declarado > 0 ? Math.min(declarado, USOS_MAX) : USOS_MAX;
 }
@@ -45,7 +50,10 @@ export function motivoNoVigente(
   return null;
 }
 
-export function estaVigente(token: TokenVigenciaInput, ahoraMs: number): boolean {
+export function estaVigente(
+  token: TokenVigenciaInput,
+  ahoraMs: number,
+): boolean {
   return motivoNoVigente(token, ahoraMs) === null;
 }
 

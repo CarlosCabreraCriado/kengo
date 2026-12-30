@@ -18,7 +18,9 @@ describe('assetUrl + asset-host.store', () => {
   afterEach(() => setAssetsBase(ASSETS_PRIMARY_BASE));
 
   it('construye contra el CDN primario por defecto', () => {
-    expect(assetUrl('planes/abc')).toBe(`${ASSETS_PRIMARY_BASE}/planes/abc.webp`);
+    expect(assetUrl('planes/abc')).toBe(
+      `${ASSETS_PRIMARY_BASE}/planes/abc.webp`,
+    );
     expect(videoUrl('videos/v1')).toBe(`${ASSETS_PRIMARY_BASE}/videos/v1.mp4`);
   });
 
@@ -34,16 +36,24 @@ describe('assetUrl + asset-host.store', () => {
   it('nunca transforma vídeos ni URLs sin opciones', () => {
     expect(rawAssetUrl('abc')).not.toContain('/cdn-cgi/');
     expect(videoUrl('v1')).not.toContain('/cdn-cgi/');
-    expect(assetUrl('v1', { extension: 'mp4', width: 400 })).toBe(`${ASSETS_PRIMARY_BASE}/v1.mp4`);
-    expect(assetUrl('abc', { key: 'avatar' })).toBe(`${ASSETS_PRIMARY_BASE}/abc.webp`);
+    expect(assetUrl('v1', { extension: 'mp4', width: 400 })).toBe(
+      `${ASSETS_PRIMARY_BASE}/v1.mp4`,
+    );
+    expect(assetUrl('abc', { key: 'avatar' })).toBe(
+      `${ASSETS_PRIMARY_BASE}/abc.webp`,
+    );
   });
 
   it('omite fit=cover si falta una dimensión', () => {
-    expect(assetUrl('abc', { fit: 'cover' })).toBe(`${ASSETS_PRIMARY_BASE}/abc.webp`);
-    expect(buildAssetUrl('https://x', 'a.webp', { width: 100, fit: 'cover' })).toBe(
-      'https://x/cdn-cgi/image/width=100,onerror=redirect/a.webp',
+    expect(assetUrl('abc', { fit: 'cover' })).toBe(
+      `${ASSETS_PRIMARY_BASE}/abc.webp`,
     );
-    expect(buildAssetUrl('https://x', 'a.webp', { width: 100, fit: 'contain' })).toBe(
+    expect(
+      buildAssetUrl('https://x', 'a.webp', { width: 100, fit: 'cover' }),
+    ).toBe('https://x/cdn-cgi/image/width=100,onerror=redirect/a.webp');
+    expect(
+      buildAssetUrl('https://x', 'a.webp', { width: 100, fit: 'contain' }),
+    ).toBe(
       'https://x/cdn-cgi/image/width=100,fit=contain,onerror=redirect/a.webp',
     );
   });
@@ -54,7 +64,9 @@ describe('assetUrl + asset-host.store', () => {
       `${ASSETS_FALLBACK_BASE}/cdn-cgi/image/width=400,height=300,fit=cover,format=webp,onerror=redirect/planes/abc.webp`,
     );
     setAssetsBase(ASSETS_PRIMARY_BASE);
-    expect(assetUrl('planes/abc')).toBe(`${ASSETS_PRIMARY_BASE}/planes/abc.webp`);
+    expect(assetUrl('planes/abc')).toBe(
+      `${ASSETS_PRIMARY_BASE}/planes/abc.webp`,
+    );
   });
 
   it('isAssetsUrl reconoce ambas bases', () => {
@@ -77,7 +89,9 @@ describe('parseAssetUrl', () => {
   });
 
   it('entiende el formato legacy por query params y alias cortos', () => {
-    const p = parseAssetUrl('https://media.kengoapp.com/abc.webp?w=100&h=50&fit=cover&q=70&key=x');
+    const p = parseAssetUrl(
+      'https://media.kengoapp.com/abc.webp?w=100&h=50&fit=cover&q=70&key=x',
+    );
     expect(p).toEqual({
       base: 'https://media.kengoapp.com',
       key: 'abc.webp',
@@ -119,7 +133,12 @@ describe('kengoImageLoader', () => {
 
   it('descarta width/height del src y aplica loaderParams', () => {
     const out = kengoImageLoader({
-      src: assetUrl('planes/abc', { width: 200, height: 200, fit: 'cover', format: 'webp' }),
+      src: assetUrl('planes/abc', {
+        width: 200,
+        height: 200,
+        fit: 'cover',
+        format: 'webp',
+      }),
       width: 256,
       loaderParams: { fit: 'cover', height: 160, quality: 70 },
     });
@@ -148,6 +167,8 @@ describe('kengoImageLoader', () => {
   });
 
   it('deja intactas URLs ajenas', () => {
-    expect(kengoImageLoader({ src: '/assets/logo.svg' })).toBe('/assets/logo.svg');
+    expect(kengoImageLoader({ src: '/assets/logo.svg' })).toBe(
+      '/assets/logo.svg',
+    );
   });
 });

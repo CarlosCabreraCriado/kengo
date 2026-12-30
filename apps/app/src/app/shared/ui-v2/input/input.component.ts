@@ -1,9 +1,40 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, computed, ElementRef, forwardRef, input, signal, viewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  forwardRef,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
-type InputType = 'text' | 'email' | 'password' | 'number' | 'tel' | 'url' | 'search';
-type InputMode = 'text' | 'decimal' | 'numeric' | 'tel' | 'search' | 'email' | 'url';
-type EnterKeyHint = 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | 'send';
+type InputType =
+  | 'text'
+  | 'email'
+  | 'password'
+  | 'number'
+  | 'tel'
+  | 'url'
+  | 'search';
+type InputMode =
+  | 'text'
+  | 'decimal'
+  | 'numeric'
+  | 'tel'
+  | 'search'
+  | 'email'
+  | 'url';
+type EnterKeyHint =
+  | 'enter'
+  | 'done'
+  | 'go'
+  | 'next'
+  | 'previous'
+  | 'search'
+  | 'send';
 type AutoCapitalize = 'off' | 'none' | 'sentences' | 'words' | 'characters';
 
 let nextId = 0;
@@ -26,11 +57,24 @@ let nextId = 0;
   template: `
     <div class="ui2-input">
       @if (label()) {
-        <label class="ui2-input__label" [attr.for]="inputId">{{ label() }}@if (required()) {<span class="ui2-input__required" aria-hidden="true"> *</span>}</label>
+        <label class="ui2-input__label" [attr.for]="inputId"
+          >{{ label() }}
+          @if (required()) {
+            <span class="ui2-input__required" aria-hidden="true"> *</span>
+          }
+        </label>
       }
-      <div class="ui2-input__shell" [class.ui2-input__shell--error]="!!error()" [class.ui2-input__shell--disabled]="disabled()">
+      <div
+        class="ui2-input__shell"
+        [class.ui2-input__shell--error]="!!error()"
+        [class.ui2-input__shell--disabled]="disabled()"
+      >
         @if (iconLeft()) {
-          <span class="material-symbols-outlined ui2-input__icon" aria-hidden="true">{{ iconLeft() }}</span>
+          <span
+            class="material-symbols-outlined ui2-input__icon"
+            aria-hidden="true"
+            >{{ iconLeft() }}</span
+          >
         }
         <input
           #field
@@ -54,13 +98,21 @@ let nextId = 0;
           <button
             type="button"
             class="ui2-input__pwd-toggle"
-            [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            [attr.aria-label]="
+              showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'
+            "
             (click)="showPassword.set(!showPassword())"
           >
-            <span class="material-symbols-outlined" aria-hidden="true">{{ showPassword() ? 'visibility_off' : 'visibility' }}</span>
+            <span class="material-symbols-outlined" aria-hidden="true">{{
+              showPassword() ? 'visibility_off' : 'visibility'
+            }}</span>
           </button>
         } @else if (iconRight()) {
-          <span class="material-symbols-outlined ui2-input__icon" aria-hidden="true">{{ iconRight() }}</span>
+          <span
+            class="material-symbols-outlined ui2-input__icon"
+            aria-hidden="true"
+            >{{ iconRight() }}</span
+          >
         }
       </div>
       <div class="ui2-input__msg-zone">
@@ -72,84 +124,105 @@ let nextId = 0;
       </div>
     </div>
   `,
-  styles: [`
-    :host { display: block; }
-    .ui2-input { display: flex; flex-direction: column; }
-    .ui2-input__label {
-      margin-bottom: 6px;
-      font-family: Galvji, sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--ink-700);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .ui2-input__required { color: var(--danger); }
-    .ui2-input__shell {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 0 14px;
-      background: var(--cream-50);
-      border: 1px solid rgba(var(--kengo-primary-rgb), 0.6);
-      border-radius: 14px;
-      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
-    }
-    .ui2-input__shell:focus-within {
-      border-color: var(--kengo-primary);
-      box-shadow: 0 0 0 3px rgba(var(--kengo-primary-rgb), 0.15);
-      background: white;
-    }
-    .ui2-input__shell--error {
-      border-color: var(--danger);
-    }
-    .ui2-input__shell--error:focus-within {
-      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
-    }
-    .ui2-input__shell--disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-    .ui2-input__shell input {
-      flex: 1;
-      min-width: 0;
-      padding: 12px 0;
-      border: 0;
-      background: transparent;
-      font-family: Galvji, sans-serif;
-      font-size: 14px;
-      color: var(--ink-900);
-      outline: none;
-    }
-    .ui2-input__shell input::placeholder { color: var(--ink-400); }
-    .ui2-input__icon {
-      font-size: 20px;
-      color: var(--ink-500);
-      flex-shrink: 0;
-    }
-    .ui2-input__pwd-toggle {
-      background: transparent;
-      border: 0;
-      padding: 4px;
-      color: var(--ink-500);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-    }
-    .ui2-input__pwd-toggle:hover { color: var(--ink-700); }
-    .ui2-input__msg {
-      font-size: 11px;
-      line-height: 16px; /* fijo para que coincida con la reserva de la msg-zone */
-      color: var(--ink-500);
-      margin: 6px 0 0;
-      padding: 0 4px;
-    }
-    .ui2-input__msg--error { color: var(--danger); font-weight: 600; }
-    /* Con foco se reserva una línea de mensaje para que el error pueda
+  styles: [
+    `
+      :host {
+        display: block;
+      }
+      .ui2-input {
+        display: flex;
+        flex-direction: column;
+      }
+      .ui2-input__label {
+        margin-bottom: 6px;
+        font-family: Galvji, sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--ink-700);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .ui2-input__required {
+        color: var(--danger);
+      }
+      .ui2-input__shell {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 14px;
+        background: var(--cream-50);
+        border: 1px solid rgba(var(--kengo-primary-rgb), 0.6);
+        border-radius: 14px;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s,
+          background 0.15s;
+      }
+      .ui2-input__shell:focus-within {
+        border-color: var(--kengo-primary);
+        box-shadow: 0 0 0 3px rgba(var(--kengo-primary-rgb), 0.15);
+        background: white;
+      }
+      .ui2-input__shell--error {
+        border-color: var(--danger);
+      }
+      .ui2-input__shell--error:focus-within {
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+      }
+      .ui2-input__shell--disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .ui2-input__shell input {
+        flex: 1;
+        min-width: 0;
+        padding: 12px 0;
+        border: 0;
+        background: transparent;
+        font-family: Galvji, sans-serif;
+        font-size: 14px;
+        color: var(--ink-900);
+        outline: none;
+      }
+      .ui2-input__shell input::placeholder {
+        color: var(--ink-400);
+      }
+      .ui2-input__icon {
+        font-size: 20px;
+        color: var(--ink-500);
+        flex-shrink: 0;
+      }
+      .ui2-input__pwd-toggle {
+        background: transparent;
+        border: 0;
+        padding: 4px;
+        color: var(--ink-500);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+      }
+      .ui2-input__pwd-toggle:hover {
+        color: var(--ink-700);
+      }
+      .ui2-input__msg {
+        font-size: 11px;
+        line-height: 16px; /* fijo para que coincida con la reserva de la msg-zone */
+        color: var(--ink-500);
+        margin: 6px 0 0;
+        padding: 0 4px;
+      }
+      .ui2-input__msg--error {
+        color: var(--danger);
+        font-weight: 600;
+      }
+      /* Con foco se reserva una línea de mensaje para que el error pueda
        aparecer/desaparecer al teclear sin cambiar la altura del formulario
        (en iOS el relayout por tecla hace parpadear la barra del teclado). */
-    .ui2-input:focus-within .ui2-input__msg-zone { min-height: 22px; }
-  `],
+      .ui2-input:focus-within .ui2-input__msg-zone {
+        min-height: 22px;
+      }
+    `,
+  ],
 })
 export class Ui2InputComponent implements ControlValueAccessor, AfterViewInit {
   readonly label = input<string | null>(null);
@@ -192,25 +265,32 @@ export class Ui2InputComponent implements ControlValueAccessor, AfterViewInit {
   readonly effectiveInputmode = computed<InputMode | null>(() => {
     if (this.inputmode()) return this.inputmode();
     switch (this.type()) {
-      case 'email': return 'email';
-      case 'tel': return 'tel';
-      case 'url': return 'url';
-      case 'search': return 'search';
-      default: return null;
+      case 'email':
+        return 'email';
+      case 'tel':
+        return 'tel';
+      case 'url':
+        return 'url';
+      case 'search':
+        return 'search';
+      default:
+        return null;
     }
   });
 
   readonly effectiveAutocapitalize = computed<AutoCapitalize | null>(() => {
     if (this.autocapitalize()) return this.autocapitalize();
     const t = this.type();
-    if (t === 'email' || t === 'password' || t === 'url' || t === 'tel') return 'off';
+    if (t === 'email' || t === 'password' || t === 'url' || t === 'tel')
+      return 'off';
     return null;
   });
 
   readonly effectiveAutocorrect = computed<'on' | 'off' | null>(() => {
     if (this.autocorrect()) return this.autocorrect();
     const t = this.type();
-    if (t === 'email' || t === 'password' || t === 'url' || t === 'tel') return 'off';
+    if (t === 'email' || t === 'password' || t === 'url' || t === 'tel')
+      return 'off';
     return null;
   });
 
@@ -220,7 +300,8 @@ export class Ui2InputComponent implements ControlValueAccessor, AfterViewInit {
   readonly effectiveSpellcheck = computed<boolean | null>(() => {
     if (this.spellcheck() !== null) return this.spellcheck();
     const t = this.type();
-    if (t === 'email' || t === 'password' || t === 'url' || t === 'tel') return false;
+    if (t === 'email' || t === 'password' || t === 'url' || t === 'tel')
+      return false;
     return null;
   });
 

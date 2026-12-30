@@ -36,7 +36,11 @@ async function insertarToken(
   userId: Id<"users">,
   creadoPor: Id<"users">,
   token: string,
-  extra: { usosActuales?: number; usosMaximos?: number; fechaExpiracion?: string } = {},
+  extra: {
+    usosActuales?: number;
+    usosMaximos?: number;
+    fechaExpiracion?: string;
+  } = {},
 ) {
   return await t.run(async (ctx) =>
     ctx.db.insert("accessTokens", {
@@ -63,7 +67,9 @@ describe("accessTokens.mutations.create", () => {
         userId: staff._id,
         clinicId: clinica._id,
       }),
-    ).rejects.toThrow(/ENLACE_SOLO_PACIENTES|solo están disponibles para pacientes/);
+    ).rejects.toThrow(
+      /ENLACE_SOLO_PACIENTES|solo están disponibles para pacientes/,
+    );
   });
 
   it("paciente → topes de 30 días y 10 usos aunque se pidan más", async () => {
@@ -77,9 +83,12 @@ describe("accessTokens.mutations.create", () => {
         diasExpiracion: 365,
       },
     );
-    const tok = await t.run(async (ctx) => ctx.db.get(id as Id<"accessTokens">));
+    const tok = await t.run(async (ctx) =>
+      ctx.db.get(id as Id<"accessTokens">),
+    );
     expect(tok?.usosMaximos).toBe(10);
-    const dias = (new Date(tok!.fechaExpiracion!).getTime() - Date.now()) / DIA_MS;
+    const dias =
+      (new Date(tok!.fechaExpiracion!).getTime() - Date.now()) / DIA_MS;
     expect(dias).toBeLessThanOrEqual(30);
     expect(dias).toBeGreaterThan(29);
   });
@@ -89,9 +98,12 @@ describe("accessTokens.mutations.validateAndConsume", () => {
   it("enlace antiguo de un usuario staff → rechazado sin consumir", async () => {
     const { t, fisio, staff } = await escenario();
     const id = await insertarToken(t, staff._id, fisio._id, "tok-staff");
-    const r = await t.mutation(internal.accessTokens.mutations.validateAndConsume, {
-      token: "tok-staff",
-    });
+    const r = await t.mutation(
+      internal.accessTokens.mutations.validateAndConsume,
+      {
+        token: "tok-staff",
+      },
+    );
     expect(r.valid).toBe(false);
     const tok = await t.run(async (ctx) => ctx.db.get(id));
     expect(tok?.usosActuales).toBe(0);
@@ -102,9 +114,12 @@ describe("accessTokens.mutations.validateAndConsume", () => {
     const { t, fisio, paciente } = await escenario();
     await insertarToken(t, paciente._id, fisio._id, "tok-viejo");
     vi.setSystemTime(Date.now() + 31 * DIA_MS);
-    const r = await t.mutation(internal.accessTokens.mutations.validateAndConsume, {
-      token: "tok-viejo",
-    });
+    const r = await t.mutation(
+      internal.accessTokens.mutations.validateAndConsume,
+      {
+        token: "tok-viejo",
+      },
+    );
     expect(r).toEqual({ valid: false, error: "TOKEN_EXPIRADO" });
   });
 
@@ -113,18 +128,24 @@ describe("accessTokens.mutations.validateAndConsume", () => {
     await insertarToken(t, paciente._id, fisio._id, "tok-gastado", {
       usosActuales: 10,
     });
-    const r = await t.mutation(internal.accessTokens.mutations.validateAndConsume, {
-      token: "tok-gastado",
-    });
+    const r = await t.mutation(
+      internal.accessTokens.mutations.validateAndConsume,
+      {
+        token: "tok-gastado",
+      },
+    );
     expect(r).toEqual({ valid: false, error: "TOKEN_AGOTADO" });
   });
 
   it("token vigente de paciente → válido y consume un uso", async () => {
     const { t, fisio, paciente } = await escenario();
     const id = await insertarToken(t, paciente._id, fisio._id, "tok-ok");
-    const r = await t.mutation(internal.accessTokens.mutations.validateAndConsume, {
-      token: "tok-ok",
-    });
+    const r = await t.mutation(
+      internal.accessTokens.mutations.validateAndConsume,
+      {
+        token: "tok-ok",
+      },
+    );
     expect(r.valid).toBe(true);
     const tok = await t.run(async (ctx) => ctx.db.get(id));
     expect(tok?.usosActuales).toBe(1);
@@ -134,10 +155,13 @@ describe("accessTokens.mutations.validateAndConsume", () => {
 describe("accessTokens.mutations.getOrCreateForUser", () => {
   it("staff → null", async () => {
     const { t, fisio, staff } = await escenario();
-    const r = await t.mutation(internal.accessTokens.mutations.getOrCreateForUser, {
-      pacienteId: staff._id,
-      creadoPor: fisio._id,
-    });
+    const r = await t.mutation(
+      internal.accessTokens.mutations.getOrCreateForUser,
+      {
+        pacienteId: staff._id,
+        creadoPor: fisio._id,
+      },
+    );
     expect(r).toBeNull();
   });
 
@@ -146,10 +170,13 @@ describe("accessTokens.mutations.getOrCreateForUser", () => {
     await insertarToken(t, paciente._id, fisio._id, "tok-agotado", {
       usosActuales: 10,
     });
-    const r = await t.mutation(internal.accessTokens.mutations.getOrCreateForUser, {
-      pacienteId: paciente._id,
-      creadoPor: fisio._id,
-    });
+    const r = await t.mutation(
+      internal.accessTokens.mutations.getOrCreateForUser,
+      {
+        pacienteId: paciente._id,
+        creadoPor: fisio._id,
+      },
+    );
     expect(r?.token).toBeDefined();
     expect(r?.token).not.toBe("tok-agotado");
     const nuevo = await t.run(async (ctx) =>
@@ -165,10 +192,13 @@ describe("accessTokens.mutations.getOrCreateForUser", () => {
   it("existente vigente con margen → lo reutiliza", async () => {
     const { t, fisio, paciente } = await escenario();
     await insertarToken(t, paciente._id, fisio._id, "tok-vigente");
-    const r = await t.mutation(internal.accessTokens.mutations.getOrCreateForUser, {
-      pacienteId: paciente._id,
-      creadoPor: fisio._id,
-    });
+    const r = await t.mutation(
+      internal.accessTokens.mutations.getOrCreateForUser,
+      {
+        pacienteId: paciente._id,
+        creadoPor: fisio._id,
+      },
+    );
     expect(r?.token).toBe("tok-vigente");
   });
 });
@@ -181,6 +211,8 @@ describe("accessTokens.actions.sendByEmail", () => {
         userId: staff._id,
         clinicId: clinica._id,
       }),
-    ).rejects.toThrow(/ENLACE_SOLO_PACIENTES|solo están disponibles para pacientes/);
+    ).rejects.toThrow(
+      /ENLACE_SOLO_PACIENTES|solo están disponibles para pacientes/,
+    );
   });
 });

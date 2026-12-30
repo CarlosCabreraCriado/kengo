@@ -7,7 +7,12 @@ import { Ui2TextareaComponent } from './textarea.component';
 @Component({
   standalone: true,
   imports: [Ui2TextareaComponent, ReactiveFormsModule],
-  template: `<ui2-textarea label="Notas" [formControl]="control" [maxLength]="100" [showCount]="true" />`,
+  template: `<ui2-textarea
+    label="Notas"
+    [formControl]="control"
+    [maxLength]="100"
+    [showCount]="true"
+  />`,
 })
 class HostComponent {
   control = new FormControl<string | null>('hola');
@@ -16,7 +21,8 @@ class HostComponent {
 function contarEscrituras(el: HTMLTextAreaElement): () => number {
   const proto = Object.getPrototypeOf(el) as object;
   const desc = Object.getOwnPropertyDescriptor(proto, 'value');
-  if (!desc?.get || !desc.set) throw new Error('Descriptor de value no disponible');
+  if (!desc?.get || !desc.set)
+    throw new Error('Descriptor de value no disponible');
   let escrituras = 0;
   Object.defineProperty(el, 'value', {
     configurable: true,
@@ -35,7 +41,9 @@ describe('Ui2TextareaComponent (CVA)', () => {
   let textareaEl: HTMLTextAreaElement;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [HostComponent] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [HostComponent],
+    }).compileComponents();
     fixture = TestBed.createComponent(HostComponent);
     host = fixture.componentInstance;
     fixture.detectChanges();

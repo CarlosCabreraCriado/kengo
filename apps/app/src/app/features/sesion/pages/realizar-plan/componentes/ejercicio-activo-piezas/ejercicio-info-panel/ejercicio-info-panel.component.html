@@ -4,7 +4,9 @@
     type="button"
     class="panel-handle"
     [attr.aria-expanded]="!videoExpandido()"
-    [attr.aria-label]="videoExpandido() ? 'Mostrar los datos del ejercicio' : 'Ampliar el vídeo'"
+    [attr.aria-label]="
+      videoExpandido() ? 'Mostrar los datos del ejercicio' : 'Ampliar el vídeo'
+    "
     (click)="togglePanel.emit()"
   >
     <span class="handle-bar"></span>
@@ -34,7 +36,11 @@
                 [class.pending]="serie > serieActual()"
               >
                 @if (serie < serieActual()) {
-                  <span class="material-symbols-outlined dot-check" aria-hidden="true">check</span>
+                  <span
+                    class="material-symbols-outlined dot-check"
+                    aria-hidden="true"
+                    >check</span
+                  >
                 } @else if (serie === serieActual()) {
                   <span class="dot-number">{{ serie }}</span>
                 }

@@ -178,7 +178,10 @@ export function buildCustomerRegimenPatch(
   const footerActual = customer.invoice_settings?.footer ?? "";
   const footerEsNuestro = FOOTERS_PROPIOS.includes(footerActual);
   if (target.footer) {
-    if (footerActual !== target.footer && (footerActual === "" || footerEsNuestro)) {
+    if (
+      footerActual !== target.footer &&
+      (footerActual === "" || footerEsNuestro)
+    ) {
       patch.invoice_settings = { footer: target.footer };
     }
   } else if (footerEsNuestro) {

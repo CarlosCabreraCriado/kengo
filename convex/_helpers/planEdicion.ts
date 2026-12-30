@@ -26,7 +26,11 @@
  */
 
 import { addDaysToYMD } from "./datetime";
-import { DiaSemana, normalizarMetricaEjercicio, TipoEjercicio } from "./exercises";
+import {
+  DiaSemana,
+  normalizarMetricaEjercicio,
+  TipoEjercicio,
+} from "./exercises";
 import { PlanVigencia } from "./planStatus";
 
 // ─── LÍMITE Y DÍAS CONTADOS ───

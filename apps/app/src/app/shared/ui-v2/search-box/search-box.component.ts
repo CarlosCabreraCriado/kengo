@@ -1,4 +1,14 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, forwardRef, input, output, signal, viewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  forwardRef,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 let nextId = 0;
@@ -19,7 +29,11 @@ let nextId = 0;
   ],
   template: `
     <div class="ui2-search" [class.ui2-search--disabled]="disabled()">
-      <span class="material-symbols-outlined ui2-search__icon" aria-hidden="true">search</span>
+      <span
+        class="material-symbols-outlined ui2-search__icon"
+        aria-hidden="true"
+        >search</span
+      >
       <input
         #field
         [id]="searchId"
@@ -48,57 +62,79 @@ let nextId = 0;
       </button>
     </div>
   `,
-  styles: [`
-    :host { display: block; }
-    .ui2-search {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 0 14px;
-      background: var(--cream-50);
-      border: 1px solid rgba(var(--kengo-primary-rgb), 0.6);
-      border-radius: 14px;
-      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
-    }
-    .ui2-search:focus-within {
-      border-color: var(--kengo-primary);
-      box-shadow: 0 0 0 3px rgba(var(--kengo-primary-rgb), 0.15);
-      background: white;
-    }
-    .ui2-search--disabled { opacity: 0.6; }
-    .ui2-search__icon {
-      font-size: 20px;
-      color: var(--ink-500);
-      flex-shrink: 0;
-    }
-    .ui2-search input {
-      flex: 1;
-      min-width: 0;
-      padding: 10px 0;
-      border: 0;
-      background: transparent;
-      font-family: Galvji, sans-serif;
-      font-size: 14px;
-      color: var(--ink-900);
-      outline: none;
-    }
-    .ui2-search input::placeholder { color: var(--ink-400); }
-    .ui2-search input::-webkit-search-cancel-button { display: none; }
-    .ui2-search__clear {
-      background: transparent;
-      border: 0;
-      padding: 4px;
-      color: var(--ink-500);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-    }
-    .ui2-search__clear:hover { color: var(--ink-900); }
-    .ui2-search__clear--hidden { visibility: hidden; pointer-events: none; }
-    .ui2-search__clear .material-symbols-outlined { font-size: 18px; }
-  `],
+  styles: [
+    `
+      :host {
+        display: block;
+      }
+      .ui2-search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 14px;
+        background: var(--cream-50);
+        border: 1px solid rgba(var(--kengo-primary-rgb), 0.6);
+        border-radius: 14px;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s,
+          background 0.15s;
+      }
+      .ui2-search:focus-within {
+        border-color: var(--kengo-primary);
+        box-shadow: 0 0 0 3px rgba(var(--kengo-primary-rgb), 0.15);
+        background: white;
+      }
+      .ui2-search--disabled {
+        opacity: 0.6;
+      }
+      .ui2-search__icon {
+        font-size: 20px;
+        color: var(--ink-500);
+        flex-shrink: 0;
+      }
+      .ui2-search input {
+        flex: 1;
+        min-width: 0;
+        padding: 10px 0;
+        border: 0;
+        background: transparent;
+        font-family: Galvji, sans-serif;
+        font-size: 14px;
+        color: var(--ink-900);
+        outline: none;
+      }
+      .ui2-search input::placeholder {
+        color: var(--ink-400);
+      }
+      .ui2-search input::-webkit-search-cancel-button {
+        display: none;
+      }
+      .ui2-search__clear {
+        background: transparent;
+        border: 0;
+        padding: 4px;
+        color: var(--ink-500);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+      }
+      .ui2-search__clear:hover {
+        color: var(--ink-900);
+      }
+      .ui2-search__clear--hidden {
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .ui2-search__clear .material-symbols-outlined {
+        font-size: 18px;
+      }
+    `,
+  ],
 })
-export class Ui2SearchBoxComponent implements ControlValueAccessor, AfterViewInit {
+export class Ui2SearchBoxComponent
+  implements ControlValueAccessor, AfterViewInit
+{
   readonly placeholder = input<string>('Buscar...');
   readonly ariaLabel = input<string | null>(null);
 
@@ -131,7 +167,9 @@ export class Ui2SearchBoxComponent implements ControlValueAccessor, AfterViewIni
     this.onChange(v);
     this.valueChange.emit(v);
   }
-  onBlur(): void { this.onTouched(); }
+  onBlur(): void {
+    this.onTouched();
+  }
   clear(): void {
     this.value.set('');
     /* Escritura imperativa: hay consumidores sin formControl donde
@@ -155,7 +193,13 @@ export class Ui2SearchBoxComponent implements ControlValueAccessor, AfterViewIni
     }
     if (el.value !== v) el.value = v;
   }
-  registerOnChange(fn: (value: string) => void): void { this.onChange = fn; }
-  registerOnTouched(fn: () => void): void { this.onTouched = fn; }
-  setDisabledState(isDisabled: boolean): void { this.disabled.set(isDisabled); }
+  registerOnChange(fn: (value: string) => void): void {
+    this.onChange = fn;
+  }
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+  setDisabledState(isDisabled: boolean): void {
+    this.disabled.set(isDisabled);
+  }
 }

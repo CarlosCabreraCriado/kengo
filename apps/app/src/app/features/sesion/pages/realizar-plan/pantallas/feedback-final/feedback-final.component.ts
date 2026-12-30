@@ -70,7 +70,8 @@ export class FeedbackFinalComponent {
   readonly ejerciciosCompletados = computed<EjercicioFeedback[]>(() => {
     const lista = this.registroService.ejerciciosList();
     return lista.map((ej) => {
-      const planItemIdMulti = (ej as unknown as { planItemId?: string }).planItemId;
+      const planItemIdMulti = (ej as unknown as { planItemId?: string })
+        .planItemId;
       const planItemId = this.registroService.modoMultiPlan()
         ? (planItemIdMulti ?? ej.id ?? '')
         : (ej.id ?? '');
@@ -81,7 +82,9 @@ export class FeedbackFinalComponent {
     });
   });
 
-  readonly totalEjercicios = computed(() => this.ejerciciosCompletados().length);
+  readonly totalEjercicios = computed(
+    () => this.ejerciciosCompletados().length,
+  );
 
   readonly ejerciciosConDolor = computed(() => this._dolorPorEjercicio().size);
 
@@ -91,7 +94,9 @@ export class FeedbackFinalComponent {
     return total > 0 && completados === total;
   });
 
-  readonly puedeFinalizarSimplificado = computed(() => this._dolorGlobal() !== null);
+  readonly puedeFinalizarSimplificado = computed(
+    () => this._dolorGlobal() !== null,
+  );
 
   readonly todosCompletados = computed(() =>
     this._modoDetallado()
@@ -114,7 +119,13 @@ export class FeedbackFinalComponent {
     this._observacionesGenerales.set(valor);
   }
 
-  onDolorEjercicioChange({ planItemId, valor }: { planItemId: string; valor: number }): void {
+  onDolorEjercicioChange({
+    planItemId,
+    valor,
+  }: {
+    planItemId: string;
+    valor: number;
+  }): void {
     this._dolorPorEjercicio.update((map) => {
       const newMap = new Map(map);
       newMap.set(planItemId, valor);
@@ -122,7 +133,13 @@ export class FeedbackFinalComponent {
     });
   }
 
-  onNotaEjercicioChange({ planItemId, valor }: { planItemId: string; valor: string }): void {
+  onNotaEjercicioChange({
+    planItemId,
+    valor,
+  }: {
+    planItemId: string;
+    valor: string;
+  }): void {
     this._notasPorEjercicio.update((map) => {
       const newMap = new Map(map);
       const trimmed = valor.trim();
@@ -189,7 +206,8 @@ export class FeedbackFinalComponent {
 
     this.enviarFeedback.emit({
       feedbacks,
-      observacionesGenerales: this._observacionesGenerales().trim() || undefined,
+      observacionesGenerales:
+        this._observacionesGenerales().trim() || undefined,
     });
   }
 }

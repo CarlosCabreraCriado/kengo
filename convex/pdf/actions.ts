@@ -30,13 +30,11 @@ async function generatePlanPdfInternal(
   });
 
   // `null` si el paciente es staff (D6): el PDF se genera sin enlace.
-  const tokenResult: { token: string; url: string } | null = await ctx.runMutation(
-    internal.accessTokens.mutations.getOrCreateForUser,
-    {
+  const tokenResult: { token: string; url: string } | null =
+    await ctx.runMutation(internal.accessTokens.mutations.getOrCreateForUser, {
       pacienteId: data.paciente.id as Id<"users">,
       creadoPor: data.requester._id as Id<"users">,
-    },
-  );
+    });
 
   const fullData: PlanPdfData = {
     plan: data.plan,

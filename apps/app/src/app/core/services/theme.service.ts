@@ -84,7 +84,9 @@ export class ThemeService {
         new Image().src = this.cache.logoUrl;
       }
     } else {
-      this.inyectarCSSVariables(this.calcularPaleta(this.DEFAULT_PRIMARY, this.DEFAULT_TERTIARY));
+      this.inyectarCSSVariables(
+        this.calcularPaleta(this.DEFAULT_PRIMARY, this.DEFAULT_TERTIARY),
+      );
     }
 
     // Effect que escucha cambios en la clínica seleccionada
@@ -92,10 +94,12 @@ export class ThemeService {
       const clinica = this.clinicasService.selectedClinica();
       if (!clinica) return; // Caché o defaults ya están aplicados
 
-      const cacheCoincide = this.cache
-        && this.cache.idClinica === clinica.id
-        && this.cache.colorPrimario === (clinica.colorPrimario || this.DEFAULT_PRIMARY)
-        && this.cache.logoFileId === (clinica.logo || null);
+      const cacheCoincide =
+        this.cache &&
+        this.cache.idClinica === clinica.id &&
+        this.cache.colorPrimario ===
+          (clinica.colorPrimario || this.DEFAULT_PRIMARY) &&
+        this.cache.logoFileId === (clinica.logo || null);
 
       if (cacheCoincide) return; // Sin cambios, skip
 
@@ -177,7 +181,11 @@ export class ThemeService {
       // conservando la paleta para no perder el arranque sin flash de colores.
       if (data.logoFileId && !data.logoUrl.includes(TRANSFORM_PREFIX)) {
         const logoUrl = this.logoUrlFor(data.logoFileId);
-        const migrated: ThemeCacheV2 = { ...data, logoUrl, logoIconUrl: logoUrl };
+        const migrated: ThemeCacheV2 = {
+          ...data,
+          logoUrl,
+          logoIconUrl: logoUrl,
+        };
         localStorage.setItem(this.CACHE_KEY, JSON.stringify(migrated));
         return migrated;
       }
@@ -190,10 +198,14 @@ export class ThemeService {
 
   private guardarCache(clinica: Clinica): void {
     const now = new Date();
-    const expiresAt = new Date(now.getTime() + this.CACHE_TTL_DAYS * 24 * 60 * 60 * 1000);
+    const expiresAt = new Date(
+      now.getTime() + this.CACHE_TTL_DAYS * 24 * 60 * 60 * 1000,
+    );
     const primary = clinica.colorPrimario || this.DEFAULT_PRIMARY;
     const logoFileId = clinica.logo || null;
-    const logoUrl = logoFileId ? this.logoUrlFor(logoFileId) : this.DEFAULT_LOGO;
+    const logoUrl = logoFileId
+      ? this.logoUrlFor(logoFileId)
+      : this.DEFAULT_LOGO;
     const logoIconUrl = logoFileId ? logoUrl : this.DEFAULT_LOGO_ICON;
 
     const cache: ThemeCacheV2 = {
@@ -219,7 +231,10 @@ export class ThemeService {
   /**
    * Calcula la paleta completa de colores a partir del color primario
    */
-  private calcularPaleta(primaryHex: string, tertiaryHex: string): ColorPalette {
+  private calcularPaleta(
+    primaryHex: string,
+    tertiaryHex: string,
+  ): ColorPalette {
     const primaryHSL = this.hexToHSL(primaryHex);
     const primaryRGB = this.hexToRgb(primaryHex);
 
@@ -231,8 +246,16 @@ export class ThemeService {
 
     return {
       primary: primaryHex,
-      primaryDark: this.hslToHex(primaryHSL.h, primaryHSL.s, Math.max(0, primaryHSL.l - 15)),
-      primaryLight: this.hslToHex(primaryHSL.h, primaryHSL.s, Math.min(100, primaryHSL.l + 15)),
+      primaryDark: this.hslToHex(
+        primaryHSL.h,
+        primaryHSL.s,
+        Math.max(0, primaryHSL.l - 15),
+      ),
+      primaryLight: this.hslToHex(
+        primaryHSL.h,
+        primaryHSL.s,
+        Math.min(100, primaryHSL.l + 15),
+      ),
       primaryAlpha10: rgba(0.1),
       primaryAlpha20: rgba(0.2),
       primaryAlpha30: rgba(0.3),
@@ -241,8 +264,16 @@ export class ThemeService {
       shadowPillCoral: `0 4px 10px -2px ${rgba(0.4)}`,
       shadowToggleCoral: `0 4px 10px -2px ${rgba(0.35)}`,
       tertiary: tertiaryHex,
-      tertiaryDark: this.hslToHex(tertiaryHSL.h, tertiaryHSL.s, Math.max(0, tertiaryHSL.l - 15)),
-      tertiaryLight: this.hslToHex(tertiaryHSL.h, tertiaryHSL.s, Math.min(100, tertiaryHSL.l + 15)),
+      tertiaryDark: this.hslToHex(
+        tertiaryHSL.h,
+        tertiaryHSL.s,
+        Math.max(0, tertiaryHSL.l - 15),
+      ),
+      tertiaryLight: this.hslToHex(
+        tertiaryHSL.h,
+        tertiaryHSL.s,
+        Math.min(100, tertiaryHSL.l + 15),
+      ),
       tertiaryRgb: `${tertiaryRGB.r}, ${tertiaryRGB.g}, ${tertiaryRGB.b}`,
       autofillBg: this.mixColors(primaryRGB, { r: 255, g: 255, b: 255 }, 0.05),
     };
@@ -272,7 +303,10 @@ export class ThemeService {
     root.style.setProperty('--kengo-primary-alpha-20', palette.primaryAlpha20);
     root.style.setProperty('--kengo-primary-alpha-30', palette.primaryAlpha30);
     root.style.setProperty('--kengo-primary-rgb', palette.primaryRgb);
-    root.style.setProperty('--kengo-shadow-primary', `0 4px 16px ${palette.primaryAlpha30}`);
+    root.style.setProperty(
+      '--kengo-shadow-primary',
+      `0 4px 16px ${palette.primaryAlpha30}`,
+    );
 
     // V2 shadow tokens derivadas del primario (consumidas por button, pill, toggle, ...)
     root.style.setProperty('--shadow-cta-coral', palette.shadowCtaCoral);
@@ -288,7 +322,9 @@ export class ThemeService {
     root.style.setProperty('--kengo-autofill-bg', palette.autofillBg);
 
     // Actualizar theme-color del notch/status bar en móvil
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', palette.primary);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', palette.primary);
   }
 
   /**
@@ -341,20 +377,34 @@ export class ThemeService {
     const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
     const m = lNorm - c / 2;
 
-    let r = 0, g = 0, b = 0;
+    let r = 0,
+      g = 0,
+      b = 0;
 
     if (h >= 0 && h < 60) {
-      r = c; g = x; b = 0;
+      r = c;
+      g = x;
+      b = 0;
     } else if (h >= 60 && h < 120) {
-      r = x; g = c; b = 0;
+      r = x;
+      g = c;
+      b = 0;
     } else if (h >= 120 && h < 180) {
-      r = 0; g = c; b = x;
+      r = 0;
+      g = c;
+      b = x;
     } else if (h >= 180 && h < 240) {
-      r = 0; g = x; b = c;
+      r = 0;
+      g = x;
+      b = c;
     } else if (h >= 240 && h < 300) {
-      r = x; g = 0; b = c;
+      r = x;
+      g = 0;
+      b = c;
     } else if (h >= 300 && h < 360) {
-      r = c; g = 0; b = x;
+      r = c;
+      g = 0;
+      b = x;
     }
 
     const toHex = (n: number) => {

@@ -57,13 +57,18 @@ async function directusGet<T>(path: string): Promise<T[]> {
   });
   if (!r.ok) {
     const body = await r.text().catch(() => "");
-    throw new Error(`[sync] Directus ${r.status} ${r.statusText}: ${body.slice(0, 200)}`);
+    throw new Error(
+      `[sync] Directus ${r.status} ${r.statusText}: ${body.slice(0, 200)}`,
+    );
   }
   const json = (await r.json()) as { data: T[] };
   return json.data;
 }
 
-function buildQuery(fields: string[], extra: Record<string, string> = {}): string {
+function buildQuery(
+  fields: string[],
+  extra: Record<string, string> = {},
+): string {
   const params = new URLSearchParams({
     fields: fields.join(","),
     limit: "-1",

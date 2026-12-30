@@ -68,7 +68,10 @@
   background: var(--cream-50);
   color: var(--ink-900);
   text-decoration: none;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
 }
 
 .tf-action:hover {

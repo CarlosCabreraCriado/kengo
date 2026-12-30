@@ -9,6 +9,6 @@ Glosario de términos del dominio. Solo vocabulario: sin detalles de implementac
 - **Cap de pacientes**: número máximo de pacientes vinculados que admite la variante base de cada plan. "Sin cap" aplica a la variante ilimitada y a las clínicas enterprise.
 - **Fisio facturable**: miembro de la clínica con puesto `fisio` o `admin`. Determina el plan y la cantidad facturada.
 - **Paciente vinculado**: miembro de la clínica con puesto `paciente`. Es lo que cuenta contra el cap de pacientes.
-- **Pre-checkout**: situación de una clínica sin suscripción viva (`none`, `canceled`, `incomplete`), en la que activar la suscripción crea una suscripción nueva. Es el único momento en que la variante se elige *antes* de pagar; con suscripción viva, la variante se cambia sobre la suscripción existente.
+- **Pre-checkout**: situación de una clínica sin suscripción viva (`none`, `canceled`, `incomplete`), en la que activar la suscripción crea una suscripción nueva. Es el único momento en que la variante se elige _antes_ de pagar; con suscripción viva, la variante se cambia sobre la suscripción existente.
 - **Enterprise**: clínica que supera el límite de autoservicio (más de 9 fisios). No tiene plan de catálogo: requiere contacto con ventas.
 - **Owner**: propietario único de la clínica; la única persona que puede gestionar la suscripción.

@@ -39,14 +39,28 @@ export interface ParsedAssetUrl {
 }
 
 const KNOWN_EXTENSIONS = new Set([
-  'webp', 'jpg', 'jpeg', 'png', 'avif', 'gif', 'mp4', 'webm', 'mov', 'pdf',
+  'webp',
+  'jpg',
+  'jpeg',
+  'png',
+  'avif',
+  'gif',
+  'mp4',
+  'webm',
+  'mov',
+  'pdf',
 ]);
 
 /** Solo estas extensiones pasan por Image Transformations. */
 const IMAGE_EXTENSIONS = new Set(['webp', 'jpg', 'jpeg', 'png', 'avif', 'gif']);
 
 /** Modos de `fit` que exigen `width` y `height` a la vez (Cloudflare avisa y los ignora si falta uno). */
-const FITS_REQUIRING_BOTH_DIMENSIONS = new Set(['cover', 'crop', 'pad', 'squeeze']);
+const FITS_REQUIRING_BOTH_DIMENSIONS = new Set([
+  'cover',
+  'crop',
+  'pad',
+  'squeeze',
+]);
 
 const TRANSFORM_PREFIX = '/cdn-cgi/image/';
 
@@ -62,7 +76,8 @@ function ensureExtension(rawKey: string, ext?: string): string {
 }
 
 function toPositiveInt(value: unknown): number | undefined {
-  const n = typeof value === 'number' ? value : Number.parseInt(String(value), 10);
+  const n =
+    typeof value === 'number' ? value : Number.parseInt(String(value), 10);
   return Number.isFinite(n) && n > 0 ? Math.round(n) : undefined;
 }
 
@@ -71,14 +86,19 @@ function toPositiveInt(value: unknown): number | undefined {
  * aplica la regla de coherencia de Cloudflare (`fit=cover` sin ambas
  * dimensiones se omite).
  */
-export function normalizeTransformOptions(opts: TransformOptions | undefined): TransformOptions {
+export function normalizeTransformOptions(
+  opts: TransformOptions | undefined,
+): TransformOptions {
   const out: TransformOptions = {};
   if (!opts) return out;
   const width = toPositiveInt(opts.width);
   const height = toPositiveInt(opts.height);
   if (width) out.width = width;
   if (height) out.height = height;
-  if (opts.fit && !(FITS_REQUIRING_BOTH_DIMENSIONS.has(opts.fit) && !(width && height))) {
+  if (
+    opts.fit &&
+    !(FITS_REQUIRING_BOTH_DIMENSIONS.has(opts.fit) && !(width && height))
+  ) {
     out.fit = opts.fit;
   }
   if (opts.format) out.format = opts.format;
@@ -107,7 +127,11 @@ function serializeTransformOptions(opts: TransformOptions): string {
  *   original si la transformación falla o se agota la cuota del plan, en vez
  *   de una imagen rota.
  */
-export function buildAssetUrl(base: string, key: string, opts?: TransformOptions): string {
+export function buildAssetUrl(
+  base: string,
+  key: string,
+  opts?: TransformOptions,
+): string {
   const normalized = normalizeTransformOptions(opts);
   const serialized = serializeTransformOptions(normalized);
   if (!serialized || !IMAGE_EXTENSIONS.has(extensionOf(key))) {
@@ -117,11 +141,15 @@ export function buildAssetUrl(base: string, key: string, opts?: TransformOptions
 }
 
 const OPTION_ALIASES: Record<string, keyof TransformOptions> = {
-  width: 'width', w: 'width',
-  height: 'height', h: 'height',
+  width: 'width',
+  w: 'width',
+  height: 'height',
+  h: 'height',
   fit: 'fit',
-  format: 'format', f: 'format',
-  quality: 'quality', q: 'quality',
+  format: 'format',
+  f: 'format',
+  quality: 'quality',
+  q: 'quality',
 };
 
 function parseOptionPairs(pairs: Iterable<[string, string]>): TransformOptions {
@@ -163,12 +191,10 @@ export function parseAssetUrl(url: string): ParsedAssetUrl | null {
       const optionSegment = rest.slice(0, slash);
       path = rest.slice(slash + 1).replace(/^\/+/, '');
       opts = parseOptionPairs(
-        optionSegment
-          .split(',')
-          .map((pair): [string, string] => {
-            const eq = pair.indexOf('=');
-            return eq > -1 ? [pair.slice(0, eq), pair.slice(eq + 1)] : [pair, ''];
-          }),
+        optionSegment.split(',').map((pair): [string, string] => {
+          const eq = pair.indexOf('=');
+          return eq > -1 ? [pair.slice(0, eq), pair.slice(eq + 1)] : [pair, ''];
+        }),
       );
     }
   } else if (parsed.search) {

@@ -1,7 +1,18 @@
-import { ChangeDetectionStrategy, Component, inject, signal, computed } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+  computed,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import {
+  FormsModule,
+  ReactiveFormsModule,
+  FormBuilder,
+  Validators,
+} from '@angular/forms';
 
 import {
   Ui2DialogHostComponent,
@@ -61,7 +72,9 @@ interface Resultado {
 })
 export class AddPacienteDialogComponent {
   private fb = inject(FormBuilder);
-  protected dialogRef = inject(DialogRef<{ created?: unknown; updated?: boolean }>);
+  protected dialogRef = inject(
+    DialogRef<{ created?: unknown; updated?: boolean }>,
+  );
   private data = inject<DialogData>(DIALOG_DATA);
   private convex = inject(ConvexService);
   private clinicaActiva = inject(ClinicaActivaService);
@@ -86,8 +99,7 @@ export class AddPacienteDialogComponent {
   // sidenav, no desde este popup.
   readonly clinicaActivaInfo = computed(() => {
     const id = this.clinicaActiva.selectedClinicaId();
-    const clinica = this.clinicasService
-      .misClinicasRes
+    const clinica = this.clinicasService.misClinicasRes
       .value()
       ?.find((c) => String(c.id) === String(id));
     return {
@@ -142,7 +154,8 @@ export class AddPacienteDialogComponent {
       await this.crearPaciente(v, clinicId as Id<'clinics'>);
     } catch (e: unknown) {
       this.logger.error(e);
-      const msg = e instanceof Error ? e.message : 'No se pudieron guardar los cambios.';
+      const msg =
+        e instanceof Error ? e.message : 'No se pudieron guardar los cambios.';
       this.error.set(msg);
     } finally {
       this.loading.set(false);
@@ -169,14 +182,14 @@ export class AddPacienteDialogComponent {
       throw new Error('Este paciente ya está registrado en tu clínica.');
     }
     if (precheck.status === 'staff_in_clinic') {
-      throw new Error(
-        'Este email pertenece a un profesional de esta clínica.',
-      );
+      throw new Error('Este email pertenece a un profesional de esta clínica.');
     }
 
     let confirmReuseExisting = false;
     if (precheck.status === 'existing_active') {
-      const nombre = `${precheck.firstName ?? ''} ${precheck.lastName ?? ''}`.trim() || 'un usuario existente';
+      const nombre =
+        `${precheck.firstName ?? ''} ${precheck.lastName ?? ''}`.trim() ||
+        'un usuario existente';
       // No es un error: es un paciente multiclínica. El título anterior
       // ("Email ya registrado") se leía como un fallo del alta.
       const ok = await this.dialogs.confirm({

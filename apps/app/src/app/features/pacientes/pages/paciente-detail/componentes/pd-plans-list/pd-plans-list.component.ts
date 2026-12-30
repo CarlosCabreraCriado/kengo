@@ -74,7 +74,9 @@ import { ymdToDateForDisplay } from '../../../../../../shared/utils/date-tz.util
                 </ui2-pill>
               </div>
               <div class="pln-card__dates">
-                <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >calendar_month</span
+                >
                 <span>{{ formatRange(plan) }}</span>
               </div>
             </li>
@@ -85,8 +87,12 @@ import { ymdToDateForDisplay } from '../../../../../../shared/utils/date-tz.util
   `,
   styles: [
     `
-      :host { display: block; }
-      .pln-head { margin-bottom: 14px; }
+      :host {
+        display: block;
+      }
+      .pln-head {
+        margin-bottom: 14px;
+      }
       .pln-overline {
         font-size: 11px;
         font-weight: 700;
@@ -101,7 +107,11 @@ import { ymdToDateForDisplay } from '../../../../../../shared/utils/date-tz.util
         margin: 4px 0 0;
         line-height: 1;
       }
-      .pln-loading { display: grid; place-items: center; padding: 16px; }
+      .pln-loading {
+        display: grid;
+        place-items: center;
+        padding: 16px;
+      }
       .pln-list {
         list-style: none;
         margin: 0;
@@ -116,11 +126,20 @@ import { ymdToDateForDisplay } from '../../../../../../shared/utils/date-tz.util
         background: rgba(0, 0, 0, 0.025);
         border: 1px solid rgba(0, 0, 0, 0.04);
         cursor: pointer;
-        transition: background 160ms, transform 160ms;
+        transition:
+          background 160ms,
+          transform 160ms;
       }
-      .pln-card:hover { background: rgba(0, 0, 0, 0.04); transform: translateY(-1px); }
+      .pln-card:hover {
+        background: rgba(0, 0, 0, 0.04);
+        transform: translateY(-1px);
+      }
       .pln-card--activo {
-        background: linear-gradient(135deg, rgba(var(--kengo-primary-rgb), 0.08), rgba(var(--kengo-primary-rgb), 0.02));
+        background: linear-gradient(
+          135deg,
+          rgba(var(--kengo-primary-rgb), 0.08),
+          rgba(var(--kengo-primary-rgb), 0.02)
+        );
         border-color: rgba(var(--kengo-primary-rgb), 0.18);
       }
       .pln-card__top {
@@ -145,7 +164,9 @@ import { ymdToDateForDisplay } from '../../../../../../shared/utils/date-tz.util
         font-size: 11px;
         color: var(--ink-500);
       }
-      .pln-card__dates .material-symbols-outlined { font-size: 14px; }
+      .pln-card__dates .material-symbols-outlined {
+        font-size: 14px;
+      }
     `,
   ],
 })

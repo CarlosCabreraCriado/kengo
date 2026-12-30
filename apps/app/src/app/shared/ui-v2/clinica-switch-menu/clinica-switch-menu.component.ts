@@ -34,9 +34,14 @@ interface OpcionSwitchMenu {
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [
     `
-      :host { display: block; }
+      :host {
+        display: block;
+      }
       .label {
-        font: 600 11px/1 'Galvji', system-ui, sans-serif;
+        font:
+          600 11px/1 'Galvji',
+          system-ui,
+          sans-serif;
         text-transform: uppercase;
         letter-spacing: 0.4px;
         color: var(--ink-500, #6b6b6b);
@@ -62,11 +67,15 @@ interface OpcionSwitchMenu {
         color: var(--ink-700, #333);
         transition: background 0.12s;
       }
-      .option:hover { background: var(--cream-100, #f5efe6); }
+      .option:hover {
+        background: var(--cream-100, #f5efe6);
+      }
       .option.active {
         background: var(--kengo-primary-alpha-10, rgba(231, 92, 62, 0.1));
       }
-      .option.active .name { color: var(--kengo-primary, #e75c3e); }
+      .option.active .name {
+        color: var(--kengo-primary, #e75c3e);
+      }
       .check {
         font-family: 'Material Symbols Outlined';
         font-size: 18px;
@@ -74,17 +83,29 @@ interface OpcionSwitchMenu {
         color: var(--kengo-primary, #e75c3e);
         flex-shrink: 0;
       }
-      .check.placeholder { visibility: hidden; }
-      .text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+      .check.placeholder {
+        visibility: hidden;
+      }
+      .text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        flex: 1;
+        min-width: 0;
+      }
       .name {
-        font: 600 14px/1.2 'KengoDisplay', sans-serif;
+        font:
+          600 14px/1.2 'KengoDisplay',
+          sans-serif;
         color: var(--ink-900, #111);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
       .meta {
-        font: 500 12px/1.2 'Galvji', sans-serif;
+        font:
+          500 12px/1.2 'Galvji',
+          sans-serif;
         color: var(--ink-500, #6b6b6b);
       }
     `,
@@ -92,7 +113,11 @@ interface OpcionSwitchMenu {
   template: `
     @if (visible()) {
       <div class="label">Mi clínica activa</div>
-      <div class="list" role="radiogroup" aria-label="Selecciona la clínica activa">
+      <div
+        class="list"
+        role="radiogroup"
+        aria-label="Selecciona la clínica activa"
+      >
         @for (op of opciones(); track op.clinicId) {
           <button
             type="button"
@@ -102,7 +127,11 @@ interface OpcionSwitchMenu {
             [attr.aria-checked]="op.activa"
             (click)="elegir(op.clinicId)"
           >
-            <span class="check" [class.placeholder]="!op.activa" aria-hidden="true">
+            <span
+              class="check"
+              [class.placeholder]="!op.activa"
+              aria-hidden="true"
+            >
               check
             </span>
             <span class="text">

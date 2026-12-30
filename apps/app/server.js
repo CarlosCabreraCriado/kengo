@@ -36,7 +36,7 @@ app.use(
         res.setHeader('Content-Type', 'application/json');
       }
     },
-  })
+  }),
 );
 
 // Corta el fallthrough: un `.well-known/*` inexistente devuelve un 404 real
@@ -73,12 +73,14 @@ function cacheControl(filePath) {
   return 'public, max-age=86400';
 }
 
-app.use(express.static(staticDir, {
-  etag: true,
-  setHeaders: (res, filePath) => {
-    res.setHeader('Cache-Control', cacheControl(filePath));
-  }
-}));
+app.use(
+  express.static(staticDir, {
+    etag: true,
+    setHeaders: (res, filePath) => {
+      res.setHeader('Cache-Control', cacheControl(filePath));
+    },
+  }),
+);
 
 // Health check para Railway
 app.get('/health', (req, res) => {

@@ -39,7 +39,10 @@ describe('WebviewCompatService', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: ToastService, useValue: toast },
-        { provide: LoggerService, useValue: jasmine.createSpyObj('LoggerService', ['warn']) },
+        {
+          provide: LoggerService,
+          useValue: jasmine.createSpyObj('LoggerService', ['warn']),
+        },
         {
           provide: PlatformService,
           useValue: {

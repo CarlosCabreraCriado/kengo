@@ -28,19 +28,19 @@
  * entera en la respuesta para poder reponerla a mano si hiciera falta.
  */
 
-import { v } from 'convex/values';
-import { internalMutation } from '../_generated/server';
+import { v } from "convex/values";
+import { internalMutation } from "../_generated/server";
 
 export const drop = internalMutation({
   args: {
-    clinicIds: v.array(v.id('clinics')),
+    clinicIds: v.array(v.id("clinics")),
     expectedCustomerIds: v.array(v.string()),
     apply: v.boolean(),
   },
   handler: async (ctx, args) => {
     if (args.clinicIds.length !== args.expectedCustomerIds.length) {
       throw new Error(
-        'clinicIds y expectedCustomerIds deben tener la misma longitud',
+        "clinicIds y expectedCustomerIds deben tener la misma longitud",
       );
     }
 
@@ -50,12 +50,12 @@ export const drop = internalMutation({
       const esperado = args.expectedCustomerIds[i]!;
       const clinic = await ctx.db.get(clinicId);
       const billing = await ctx.db
-        .query('clinicBilling')
-        .withIndex('by_clinicId', (q) => q.eq('clinicId', clinicId))
+        .query("clinicBilling")
+        .withIndex("by_clinicId", (q) => q.eq("clinicId", clinicId))
         .unique();
 
       if (!billing) {
-        resultados.push({ clinicId, estado: 'SIN_FILA' as const });
+        resultados.push({ clinicId, estado: "SIN_FILA" as const });
         continue;
       }
       if (billing.stripeCustomerId !== esperado) {
@@ -67,8 +67,8 @@ export const drop = internalMutation({
 
       resultados.push({
         clinicId,
-        clinica: clinic?.nombre ?? '?',
-        estado: args.apply ? ('BORRADA' as const) : ('A_BORRAR' as const),
+        clinica: clinic?.nombre ?? "?",
+        estado: args.apply ? ("BORRADA" as const) : ("A_BORRAR" as const),
         // Copia literal para poder reponerla a mano si hiciera falta.
         filaAnterior: billing,
       });

@@ -57,7 +57,9 @@
   color: var(--ink-700);
   border: 1px solid var(--ink-100);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .cal-nav:hover {
@@ -65,7 +67,9 @@
   color: var(--kengo-primary);
 }
 
-.cal-nav:active { transform: scale(0.96); }
+.cal-nav:active {
+  transform: scale(0.96);
+}
 
 .cal-nav .material-symbols-outlined {
   font-size: 20px;
@@ -106,7 +110,9 @@
   background: transparent;
   border: 0;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .cal-day:hover {

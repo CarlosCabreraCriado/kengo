@@ -9,11 +9,20 @@ import { comoUsuario, crearT, crearUsuario, type T } from "../test.setup";
 
 async function catalogo(t: T) {
   return await t.run(async (ctx) => {
-    const hombro = await ctx.db.insert("categories", { nombreCategoria: "Hombro" });
-    const rodilla = await ctx.db.insert("categories", { nombreCategoria: "Rodilla" });
-    const borrada = await ctx.db.insert("categories", { nombreCategoria: "Borrada" });
+    const hombro = await ctx.db.insert("categories", {
+      nombreCategoria: "Hombro",
+    });
+    const rodilla = await ctx.db.insert("categories", {
+      nombreCategoria: "Rodilla",
+    });
+    const borrada = await ctx.db.insert("categories", {
+      nombreCategoria: "Borrada",
+    });
 
-    const activo = await ctx.db.insert("exercises", { tipo: "repeticiones", nombreEjercicio: "Activo" });
+    const activo = await ctx.db.insert("exercises", {
+      tipo: "repeticiones",
+      nombreEjercicio: "Activo",
+    });
     const archivado = await ctx.db.insert("exercises", {
       tipo: "repeticiones",
       nombreEjercicio: "Archivado",
@@ -41,8 +50,12 @@ describe("catálogo de ejercicios", () => {
     const t = crearT();
     const { activo } = await catalogo(t);
 
-    await expect(t.query(api.exercises.queries.listExercises, {})).rejects.toThrow();
-    await expect(t.query(api.exercises.queries.listCategories, {})).rejects.toThrow();
+    await expect(
+      t.query(api.exercises.queries.listExercises, {}),
+    ).rejects.toThrow();
+    await expect(
+      t.query(api.exercises.queries.listCategories, {}),
+    ).rejects.toThrow();
     await expect(
       t.query(api.exercises.queries.getExerciseById, { exerciseId: activo }),
     ).rejects.toThrow();
@@ -53,10 +66,14 @@ describe("catálogo de ejercicios", () => {
     const { activo, archivado, sinCategoria } = await catalogo(t);
     const yo = comoUsuario(t, await crearUsuario(t));
 
-    const a = await yo.query(api.exercises.queries.getExerciseById, { exerciseId: activo });
+    const a = await yo.query(api.exercises.queries.getExerciseById, {
+      exerciseId: activo,
+    });
     expect(a?.categorias).toEqual(["Hombro", "Rodilla"]);
 
-    const b = await yo.query(api.exercises.queries.getExerciseById, { exerciseId: archivado });
+    const b = await yo.query(api.exercises.queries.getExerciseById, {
+      exerciseId: archivado,
+    });
     expect(b?.nombreEjercicio).toBe("Archivado");
     expect(b?.categorias).toEqual(["Rodilla"]);
 
@@ -72,12 +89,17 @@ describe("catálogo de ejercicios", () => {
     const yo = comoUsuario(t, await crearUsuario(t));
 
     const lista = await yo.query(api.exercises.queries.listExercises, {});
-    expect(lista.map((e) => e.nombreEjercicio).sort()).toEqual(["Activo", "Sin categoría"]);
+    expect(lista.map((e) => e.nombreEjercicio).sort()).toEqual([
+      "Activo",
+      "Sin categoría",
+    ]);
 
     const detalle = await yo.query(api.exercises.queries.getExerciseById, {
       exerciseId: activo,
     });
-    expect(lista.find((e) => e._id === activo)?.categorias).toEqual(detalle?.categorias);
+    expect(lista.find((e) => e._id === activo)?.categorias).toEqual(
+      detalle?.categorias,
+    );
   });
 
   it("routines.getById trae las categorías de sus ejercicios", async () => {
@@ -90,14 +112,27 @@ describe("catálogo de ejercicios", () => {
         autorId: autor._id,
         visibilidad: "privado",
       });
-      await ctx.db.insert("routineExercises", { tipo: "repeticiones", routineId: id, exerciseId: activo, sort: 0 });
-      await ctx.db.insert("routineExercises", { tipo: "repeticiones", routineId: id, exerciseId: archivado, sort: 1 });
+      await ctx.db.insert("routineExercises", {
+        tipo: "repeticiones",
+        routineId: id,
+        exerciseId: activo,
+        sort: 0,
+      });
+      await ctx.db.insert("routineExercises", {
+        tipo: "repeticiones",
+        routineId: id,
+        exerciseId: archivado,
+        sort: 1,
+      });
       return id;
     });
 
-    const rutina = await comoUsuario(t, autor).query(api.routines.queries.getById, {
-      routineId,
-    });
+    const rutina = await comoUsuario(t, autor).query(
+      api.routines.queries.getById,
+      {
+        routineId,
+      },
+    );
     expect(rutina.ejercicios.map((e) => e.ejercicio?.categorias)).toEqual([
       ["Hombro", "Rodilla"],
       ["Rodilla"],

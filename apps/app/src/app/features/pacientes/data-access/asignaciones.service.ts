@@ -5,7 +5,11 @@ import { ConvexService } from '../../../core/convex/convex.service';
 import { LoggerService } from '../../../core/services/logger.service';
 import { api } from '../../../../../../../convex/_generated/api';
 import type { Id } from '../../../../../../../convex/_generated/dataModel';
-import type { AsignacionResponsable, BulkAsignacionPayload, BulkAsignacionResponse } from '../../../../types/global';
+import type {
+  AsignacionResponsable,
+  BulkAsignacionPayload,
+  BulkAsignacionResponse,
+} from '../../../../types/global';
 
 @Injectable({ providedIn: 'root' })
 export class AsignacionesService {
@@ -14,24 +18,30 @@ export class AsignacionesService {
 
   listarAsignaciones(clinicaId: string): Observable<AsignacionResponsable[]> {
     return from(
-      this.convex.query(api.assignments.queries.listByClinic, { clinicId: clinicaId as Id<'clinics'> }),
+      this.convex.query(api.assignments.queries.listByClinic, {
+        clinicId: clinicaId as Id<'clinics'>,
+      }),
     ).pipe(
       map((assignments) =>
-        (assignments ?? []).map((a): AsignacionResponsable => ({
-          id: a._id,
-          idPaciente: a.paciente?._id ?? a.pacienteId,
-          idFisio: a.fisio?._id ?? a.fisioId,
-          idClinica: clinicaId,
-          nombreFisio: a.fisio?.firstName,
-          apellidoFisio: a.fisio?.lastName,
-          avatarFisio: undefined,
-          fechaCreacion: new Date(a._creationTime).toISOString(),
-        })),
+        (assignments ?? []).map(
+          (a): AsignacionResponsable => ({
+            id: a._id,
+            idPaciente: a.paciente?._id ?? a.pacienteId,
+            idFisio: a.fisio?._id ?? a.fisioId,
+            idClinica: clinicaId,
+            nombreFisio: a.fisio?.firstName,
+            apellidoFisio: a.fisio?.lastName,
+            avatarFisio: undefined,
+            fechaCreacion: new Date(a._creationTime).toISOString(),
+          }),
+        ),
       ),
     );
   }
 
-  bulkAsignar(payload: BulkAsignacionPayload): Observable<BulkAsignacionResponse> {
+  bulkAsignar(
+    payload: BulkAsignacionPayload,
+  ): Observable<BulkAsignacionResponse> {
     return from(this.bulkAssignImpl(payload.clinicId, payload.asignaciones));
   }
 
@@ -63,7 +73,10 @@ export class AsignacionesService {
     return { success: true, asignadas, eliminadas };
   }
 
-  getFisioResponsable(pacienteId: string, clinicaId: string): Observable<AsignacionResponsable | null> {
+  getFisioResponsable(
+    pacienteId: string,
+    clinicaId: string,
+  ): Observable<AsignacionResponsable | null> {
     return from(
       this.convex.query(api.assignments.queries.getFisioResponsable, {
         pacienteId: pacienteId as Id<'users'>,
@@ -93,7 +106,11 @@ export class AsignacionesService {
    * `firstValueFrom` (en lugar de `.subscribe`) para que la suscripción
    * se cierre sola al primer valor. Los callers actuales son fire-and-forget.
    */
-  async autoAsignar(pacienteId: string, fisioId: string, clinicaId: string): Promise<void> {
+  async autoAsignar(
+    pacienteId: string,
+    fisioId: string,
+    clinicaId: string,
+  ): Promise<void> {
     const asignacion = await firstValueFrom(
       this.getFisioResponsable(pacienteId, clinicaId),
     );

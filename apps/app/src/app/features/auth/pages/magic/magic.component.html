@@ -27,9 +27,17 @@
 
       <ui2-card [padding]="22">
         <div class="magic-state">
-          <span class="material-symbols-outlined magic-state__icon" aria-hidden="true">error</span>
+          <span
+            class="material-symbols-outlined magic-state__icon"
+            aria-hidden="true"
+            >error</span
+          >
           <p class="magic-state__message">{{ errorMessage() }}</p>
-          <ui2-button variant="primary" iconLeft="arrow_back" (clicked)="volverAlLogin()">
+          <ui2-button
+            variant="primary"
+            iconLeft="arrow_back"
+            (clicked)="volverAlLogin()"
+          >
             Volver al inicio
           </ui2-button>
         </div>

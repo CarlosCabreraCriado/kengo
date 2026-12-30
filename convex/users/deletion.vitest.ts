@@ -297,7 +297,9 @@ describe("borrado de cuenta · reglas (S01)", () => {
       ] as const) {
         expect(await ctx.db.query(tabla).collect(), tabla).toHaveLength(0);
       }
-      expect(await ctx.db.query("clinicOwnershipAudit").collect()).toHaveLength(1);
+      expect(await ctx.db.query("clinicOwnershipAudit").collect()).toHaveLength(
+        1,
+      );
       expect(await ctx.db.query("consents").collect()).toHaveLength(1);
       const borrado = await ctx.db.get(deletionId);
       expect(borrado?.terminadoEn).toBeDefined();
@@ -352,7 +354,11 @@ describe("borrado de cuenta · impersonación (D5)", () => {
     const sessionId = await crearSesion(t, "ba-tecnico");
     await expect(
       t
-        .withIdentity({ subject: user.externalId, email: user.email, sessionId })
+        .withIdentity({
+          subject: user.externalId,
+          email: user.email,
+          sessionId,
+        })
         .action(api.users.deletionActions.deleteMyAccount, {
           confirmacionEmail: user.email,
         }),
@@ -418,7 +424,9 @@ describe("borrado de cuenta por lotes (S02)", () => {
       ejecuciones: (
         await ctx.db
           .query("exerciseExecutions")
-          .withIndex("by_pacienteId_fecha", (q) => q.eq("pacienteId", pacienteId))
+          .withIndex("by_pacienteId_fecha", (q) =>
+            q.eq("pacienteId", pacienteId),
+          )
           .collect()
       ).length,
       conversaciones: (
@@ -454,7 +462,9 @@ describe("borrado de cuenta por lotes (S02)", () => {
       const fases = (
         await ctx.db.system.query("_scheduled_functions").collect()
       ).filter((f) => f.name.includes("runPhase"));
-      expect(fases.length).toBeGreaterThanOrEqual(Math.ceil((450 + 260) / LOTE));
+      expect(fases.length).toBeGreaterThanOrEqual(
+        Math.ceil((450 + 260) / LOTE),
+      );
       // Lo ajeno sigue intacto.
       expect(await ctx.db.get(ajeno.planId)).not.toBeNull();
       expect(await ctx.db.get(ajeno.sessionId)).not.toBeNull();
@@ -643,7 +653,12 @@ describe("purga de clínica por lotes (S03)", () => {
     await conTriggers(t, async (ctx) => {
       const exerciseId = (await ctx.db.get(planExerciseId))!.exerciseId;
       for (let i = 0; i < 250; i++) {
-        await ctx.db.insert("planExercises", { tipo: "repeticiones", planId, exerciseId, sort: i + 1 });
+        await ctx.db.insert("planExercises", {
+          tipo: "repeticiones",
+          planId,
+          exerciseId,
+          sort: i + 1,
+        });
       }
       for (let i = 0; i < 450; i++) {
         await ctx.db.insert("exerciseExecutions", {
@@ -678,7 +693,12 @@ describe("purga de clínica por lotes (S03)", () => {
         clinicId: clinica._id,
       });
       for (let i = 0; i < 210; i++) {
-        await ctx.db.insert("routineExercises", { tipo: "repeticiones", routineId, exerciseId, sort: i });
+        await ctx.db.insert("routineExercises", {
+          tipo: "repeticiones",
+          routineId,
+          exerciseId,
+          sort: i,
+        });
       }
       await ctx.db.insert("clinicMetricsSnapshot", {
         clinicId: clinica._id,
@@ -758,7 +778,8 @@ describe("purga de clínica por lotes (S03)", () => {
     return await t.run(async (ctx) => ({
       planExercises: (await ctx.db.query("planExercises").collect()).length,
       mensajes: (await ctx.db.query("messages").collect()).length,
-      routineExercises: (await ctx.db.query("routineExercises").collect()).length,
+      routineExercises: (await ctx.db.query("routineExercises").collect())
+        .length,
     }));
   }
 
@@ -882,7 +903,11 @@ describe("purga de clínica por lotes (S03)", () => {
     const run = internal.migrations.deleteClinicCascade.run;
 
     await expect(
-      t.mutation(run, { clinicId: clinica._id, confirmName: "Otra", apply: true }),
+      t.mutation(run, {
+        clinicId: clinica._id,
+        confirmName: "Otra",
+        apply: true,
+      }),
     ).rejects.toThrow(/NAME_MISMATCH|no coincide/);
 
     const simulado = await t.mutation(run, {
@@ -932,7 +957,9 @@ describe("purga de clínica por lotes (S03)", () => {
       { cursor: null },
     );
     expect(res.revisados).toBe(2);
-    expect(res.clinicMetricsSnapshot.map((s) => s.clinicId)).toEqual([muerta._id]);
+    expect(res.clinicMetricsSnapshot.map((s) => s.clinicId)).toEqual([
+      muerta._id,
+    ]);
     expect(res.plansByClinicActive).toEqual([]);
     expect(res.isDone).toBe(true);
   });

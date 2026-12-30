@@ -25,7 +25,10 @@
   padding: 32px 24px 28px;
   background: #ffffff;
   border-radius: 22px;
-  box-shadow: var(--shadow-card-strong, 0 18px 36px -16px rgba(35, 25, 20, 0.18));
+  box-shadow: var(
+    --shadow-card-strong,
+    0 18px 36px -16px rgba(35, 25, 20, 0.18)
+  );
   text-align: center;
 }
 

@@ -1,5 +1,11 @@
 import { Injectable, Signal, computed, inject, signal } from '@angular/core';
-import { GuardsCheckEnd, NavigationCancel, NavigationEnd, NavigationError, Router } from '@angular/router';
+import {
+  GuardsCheckEnd,
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
+  Router,
+} from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs/operators';
 

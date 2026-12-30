@@ -20,19 +20,29 @@ describe('mensajeErrorGuardado', () => {
 
   it('traduce las fechas invertidas', () => {
     expect(
-      mensajeErrorGuardado(deConvex('La fecha de inicio no puede ser posterior a la fecha de fin.')),
+      mensajeErrorGuardado(
+        deConvex(
+          'La fecha de inicio no puede ser posterior a la fecha de fin.',
+        ),
+      ),
     ).toBe('La fecha de inicio no puede ser posterior a la fecha de fin.');
   });
 
   it('mantiene el aviso de versión histórica', () => {
     expect(
       mensajeErrorGuardado(
-        deConvex('Este plan es una versión histórica y no se puede modificar. Gestiona su versión más reciente.'),
+        deConvex(
+          'Este plan es una versión histórica y no se puede modificar. Gestiona su versión más reciente.',
+        ),
       ),
-    ).toBe('Este plan ya tiene una versión más reciente. Edita esa versión en su lugar.');
+    ).toBe(
+      'Este plan ya tiene una versión más reciente. Edita esa versión en su lugar.',
+    );
   });
 
   it('cae al mensaje genérico', () => {
-    expect(mensajeErrorGuardado('Network error')).toBe('No se pudo guardar el plan');
+    expect(mensajeErrorGuardado('Network error')).toBe(
+      'No se pudo guardar el plan',
+    );
   });
 });

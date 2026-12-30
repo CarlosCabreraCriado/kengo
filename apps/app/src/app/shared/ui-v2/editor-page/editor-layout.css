@@ -190,7 +190,9 @@
   color: var(--ink-400);
   cursor: grab;
   border-radius: 8px;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 .ui2-ed-drag-handle:hover {
   background: rgba(0, 0, 0, 0.04);
@@ -282,7 +284,7 @@
   align-self: center;
   transition: transform 0.18s ease;
 }
-.ui2-ed-ex-item[data-collapsed="false"] .ui2-ed-ex__toggle {
+.ui2-ed-ex-item[data-collapsed='false'] .ui2-ed-ex__toggle {
   transform: rotate(180deg);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -300,11 +302,11 @@
 
 /* Colapsado oculta los detalles; expandido oculta el resumen (que sería
    redundante con los campos editables). Aplica en todos los breakpoints. */
-.ui2-ed-ex-item[data-collapsed="true"] .ui2-ed-ex__details {
+.ui2-ed-ex-item[data-collapsed='true'] .ui2-ed-ex__details {
   display: none;
 }
-.ui2-ed-ex-item[data-collapsed="false"] .ui2-ed-ex__summary,
-.ui2-ed-ex-item[data-collapsed="false"] .ui2-ed-ex__weekdots {
+.ui2-ed-ex-item[data-collapsed='false'] .ui2-ed-ex__summary,
+.ui2-ed-ex-item[data-collapsed='false'] .ui2-ed-ex__weekdots {
   display: none;
 }
 
@@ -337,7 +339,9 @@
   color: var(--ink-900);
   letter-spacing: -0.2px;
   text-align: center;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 .ui2-ed-dosage-input:focus {
   outline: none;
@@ -383,7 +387,10 @@
   color: var(--ink-900);
   resize: vertical;
   line-height: 1.5;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
 }
 .ui2-ed-textarea__input:focus {
   outline: none;
@@ -411,7 +418,7 @@
   display: none;
 }
 .ui2-ed-ex__desc-fold summary::before {
-  content: "▸";
+  content: '▸';
   margin-right: 6px;
   display: inline-block;
   transition: transform 0.2s ease;
@@ -453,7 +460,9 @@
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
 }
 .ui2-ed-add-cta:hover {
   background: rgba(var(--kengo-primary-rgb), 0.05);
@@ -480,7 +489,7 @@
   }
 
   /* --- Fila compacta (70px): nombre + resumen + días en una sola línea. --- */
-  .ui2-ed-ex-item[data-collapsed="true"] .ui2-ed-ex__head {
+  .ui2-ed-ex-item[data-collapsed='true'] .ui2-ed-ex__head {
     padding: 10px 14px;
   }
   /* `flex-wrap` en vez de un breakpoint extra: cuando la columna se estrecha
@@ -506,10 +515,10 @@
   }
 
   /* --- Fila expandida --- */
-  .ui2-ed-ex-item[data-collapsed="false"] .ui2-ed-ex__head {
+  .ui2-ed-ex-item[data-collapsed='false'] .ui2-ed-ex__head {
     padding: 12px 14px 4px;
   }
-  .ui2-ed-ex-item[data-collapsed="false"] .ui2-ed-ex__details {
+  .ui2-ed-ex-item[data-collapsed='false'] .ui2-ed-ex__details {
     padding: 4px 14px 14px;
   }
 }
@@ -521,7 +530,7 @@
    inputs de dosis quedarían a ~60px cada uno.
    ===================================================================== */
 @media (min-width: 1280px) {
-  .ui2-ed-ex-item[data-collapsed="false"] .ui2-ed-ex__details {
+  .ui2-ed-ex-item[data-collapsed='false'] .ui2-ed-ex__details {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 12px 16px;

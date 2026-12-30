@@ -33,26 +33,56 @@ const IGIC = "txr_igic_test";
 console.log("resolveRegimenFiscal");
 
 test("Canarias por CP: Las Palmas (35) y Tenerife (38)", () => {
-  assert.equal(resolveRegimenFiscal({ country: "ES", postal_code: "35001" }), "igic");
-  assert.equal(resolveRegimenFiscal({ country: "ES", postal_code: "38001" }), "igic");
-  assert.equal(resolveRegimenFiscal({ country: "es", postal_code: "35660" }), "igic");
+  assert.equal(
+    resolveRegimenFiscal({ country: "ES", postal_code: "35001" }),
+    "igic",
+  );
+  assert.equal(
+    resolveRegimenFiscal({ country: "ES", postal_code: "38001" }),
+    "igic",
+  );
+  assert.equal(
+    resolveRegimenFiscal({ country: "es", postal_code: "35660" }),
+    "igic",
+  );
 });
 
 test("Península y Baleares → inversión", () => {
-  assert.equal(resolveRegimenFiscal({ country: "ES", postal_code: "28001" }), "inversion");
-  assert.equal(resolveRegimenFiscal({ country: "ES", postal_code: "08001" }), "inversion");
-  assert.equal(resolveRegimenFiscal({ country: "ES", postal_code: "07001" }), "inversion");
+  assert.equal(
+    resolveRegimenFiscal({ country: "ES", postal_code: "28001" }),
+    "inversion",
+  );
+  assert.equal(
+    resolveRegimenFiscal({ country: "ES", postal_code: "08001" }),
+    "inversion",
+  );
+  assert.equal(
+    resolveRegimenFiscal({ country: "ES", postal_code: "07001" }),
+    "inversion",
+  );
 });
 
 test("Ceuta (51) y Melilla (52) → inversión (decisión de producto)", () => {
-  assert.equal(resolveRegimenFiscal({ country: "ES", postal_code: "51001" }), "inversion");
-  assert.equal(resolveRegimenFiscal({ country: "ES", postal_code: "52001" }), "inversion");
+  assert.equal(
+    resolveRegimenFiscal({ country: "ES", postal_code: "51001" }),
+    "inversion",
+  );
+  assert.equal(
+    resolveRegimenFiscal({ country: "ES", postal_code: "52001" }),
+    "inversion",
+  );
 });
 
 test("Otro país (UE y no-UE) → inversión", () => {
-  assert.equal(resolveRegimenFiscal({ country: "FR", postal_code: "75001" }), "inversion");
+  assert.equal(
+    resolveRegimenFiscal({ country: "FR", postal_code: "75001" }),
+    "inversion",
+  );
   assert.equal(resolveRegimenFiscal({ country: "DE" }), "inversion");
-  assert.equal(resolveRegimenFiscal({ country: "US", postal_code: "10001" }), "inversion");
+  assert.equal(
+    resolveRegimenFiscal({ country: "US", postal_code: "10001" }),
+    "inversion",
+  );
 });
 
 test("'IC' (código reservado de Canarias) → igic", () => {
@@ -63,40 +93,82 @@ test("Sin país → desconocido, aunque haya CP", () => {
   assert.equal(resolveRegimenFiscal(null), "desconocido");
   assert.equal(resolveRegimenFiscal(undefined), "desconocido");
   assert.equal(resolveRegimenFiscal({}), "desconocido");
-  assert.equal(resolveRegimenFiscal({ country: "", postal_code: "35001" }), "desconocido");
+  assert.equal(
+    resolveRegimenFiscal({ country: "", postal_code: "35001" }),
+    "desconocido",
+  );
 });
 
 test("España sin CP ni state → desconocido", () => {
   assert.equal(resolveRegimenFiscal({ country: "ES" }), "desconocido");
-  assert.equal(resolveRegimenFiscal({ country: "ES", postal_code: "", state: "  " }), "desconocido");
+  assert.equal(
+    resolveRegimenFiscal({ country: "ES", postal_code: "", state: "  " }),
+    "desconocido",
+  );
 });
 
 test("España sin CP: el state decide (canario → igic, otro → inversión)", () => {
-  assert.equal(resolveRegimenFiscal({ country: "ES", state: "Las Palmas" }), "igic");
-  assert.equal(resolveRegimenFiscal({ country: "ES", state: "Santa Cruz de Tenerife" }), "igic");
+  assert.equal(
+    resolveRegimenFiscal({ country: "ES", state: "Las Palmas" }),
+    "igic",
+  );
+  assert.equal(
+    resolveRegimenFiscal({ country: "ES", state: "Santa Cruz de Tenerife" }),
+    "igic",
+  );
   assert.equal(resolveRegimenFiscal({ country: "ES", state: "CN" }), "igic");
-  assert.equal(resolveRegimenFiscal({ country: "ES", state: "canarias" }), "igic");
-  assert.equal(resolveRegimenFiscal({ country: "ES", state: "Madrid" }), "inversion");
-  assert.equal(resolveRegimenFiscal({ country: "ES", state: "Cataluña" }), "inversion");
+  assert.equal(
+    resolveRegimenFiscal({ country: "ES", state: "canarias" }),
+    "igic",
+  );
+  assert.equal(
+    resolveRegimenFiscal({ country: "ES", state: "Madrid" }),
+    "inversion",
+  );
+  assert.equal(
+    resolveRegimenFiscal({ country: "ES", state: "Cataluña" }),
+    "inversion",
+  );
 });
 
 test("El CP manda sobre el state", () => {
   assert.equal(
-    resolveRegimenFiscal({ country: "ES", postal_code: "28001", state: "Las Palmas" }),
+    resolveRegimenFiscal({
+      country: "ES",
+      postal_code: "28001",
+      state: "Las Palmas",
+    }),
     "inversion",
   );
   assert.equal(
-    resolveRegimenFiscal({ country: "ES", postal_code: "35001", state: "Madrid" }),
+    resolveRegimenFiscal({
+      country: "ES",
+      postal_code: "35001",
+      state: "Madrid",
+    }),
     "igic",
   );
 });
 
 test("CP con espacios o prefijo ES- se normaliza; CP inválido cae al state", () => {
-  assert.equal(resolveRegimenFiscal({ country: "ES", postal_code: " 35 001 " }), "igic");
-  assert.equal(resolveRegimenFiscal({ country: "ES", postal_code: "ES-38001" }), "igic");
-  assert.equal(resolveRegimenFiscal({ country: "ES", postal_code: "3500" }), "desconocido");
   assert.equal(
-    resolveRegimenFiscal({ country: "ES", postal_code: "abc", state: "Tenerife" }),
+    resolveRegimenFiscal({ country: "ES", postal_code: " 35 001 " }),
+    "igic",
+  );
+  assert.equal(
+    resolveRegimenFiscal({ country: "ES", postal_code: "ES-38001" }),
+    "igic",
+  );
+  assert.equal(
+    resolveRegimenFiscal({ country: "ES", postal_code: "3500" }),
+    "desconocido",
+  );
+  assert.equal(
+    resolveRegimenFiscal({
+      country: "ES",
+      postal_code: "abc",
+      state: "Tenerife",
+    }),
     "igic",
   );
 });
@@ -108,8 +180,14 @@ test("inversión → reverse + footer; igic y desconocido → none sin footer", 
     tax_exempt: "reverse",
     footer: FOOTER_INVERSION_SUJETO_PASIVO,
   });
-  assert.deepEqual(customerTargetFor("igic"), { tax_exempt: "none", footer: null });
-  assert.deepEqual(customerTargetFor("desconocido"), { tax_exempt: "none", footer: null });
+  assert.deepEqual(customerTargetFor("igic"), {
+    tax_exempt: "none",
+    footer: null,
+  });
+  assert.deepEqual(customerTargetFor("desconocido"), {
+    tax_exempt: "none",
+    footer: null,
+  });
 });
 
 test("solo igic lleva tax rate", () => {
@@ -177,13 +255,19 @@ test("un footer ajeno no se pisa ni se borra", () => {
 });
 
 test("exempt (puesto a mano) se corrige a none/reverse según régimen", () => {
-  assert.deepEqual(buildCustomerRegimenPatch({ tax_exempt: "exempt" }, "igic"), {
-    tax_exempt: "none",
-  });
-  assert.deepEqual(buildCustomerRegimenPatch({ tax_exempt: "exempt" }, "inversion"), {
-    tax_exempt: "reverse",
-    invoice_settings: { footer: FOOTER_INVERSION_SUJETO_PASIVO },
-  });
+  assert.deepEqual(
+    buildCustomerRegimenPatch({ tax_exempt: "exempt" }, "igic"),
+    {
+      tax_exempt: "none",
+    },
+  );
+  assert.deepEqual(
+    buildCustomerRegimenPatch({ tax_exempt: "exempt" }, "inversion"),
+    {
+      tax_exempt: "reverse",
+      invoice_settings: { footer: FOOTER_INVERSION_SUJETO_PASIVO },
+    },
+  );
 });
 
 console.log("buildSubscriptionRegimenPatch");
@@ -207,7 +291,11 @@ test("sub con IGIC → igic no escribe", () => {
 
 test("sub con IGIC → inversión vacía la lista con ''", () => {
   assert.deepEqual(
-    buildSubscriptionRegimenPatch({ default_tax_rates: [{ id: IGIC }] }, "inversion", IGIC),
+    buildSubscriptionRegimenPatch(
+      { default_tax_rates: [{ id: IGIC }] },
+      "inversion",
+      IGIC,
+    ),
     { default_tax_rates: "" },
   );
 });
@@ -215,7 +303,11 @@ test("sub con IGIC → inversión vacía la lista con ''", () => {
 test("sub sin tax rates → inversión/desconocido no escribe", () => {
   assert.equal(buildSubscriptionRegimenPatch({}, "inversion", IGIC), null);
   assert.equal(
-    buildSubscriptionRegimenPatch({ default_tax_rates: [] }, "desconocido", IGIC),
+    buildSubscriptionRegimenPatch(
+      { default_tax_rates: [] },
+      "desconocido",
+      IGIC,
+    ),
     null,
   );
 });
@@ -230,14 +322,22 @@ test("automatic_tax activo (etapa Stripe Tax) se apaga aunque los rates coincida
     { automatic_tax: { enabled: false } },
   );
   assert.deepEqual(
-    buildSubscriptionRegimenPatch({ automatic_tax: { enabled: true } }, "igic", IGIC),
+    buildSubscriptionRegimenPatch(
+      { automatic_tax: { enabled: true } },
+      "igic",
+      IGIC,
+    ),
     { default_tax_rates: [IGIC], automatic_tax: { enabled: false } },
   );
 });
 
 test("un rate distinto al nuestro se sustituye", () => {
   assert.deepEqual(
-    buildSubscriptionRegimenPatch({ default_tax_rates: [{ id: "txr_otro" }] }, "igic", IGIC),
+    buildSubscriptionRegimenPatch(
+      { default_tax_rates: [{ id: "txr_otro" }] },
+      "igic",
+      IGIC,
+    ),
     { default_tax_rates: [IGIC] },
   );
 });

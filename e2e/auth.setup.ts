@@ -9,7 +9,7 @@ setup('authenticate', async ({ page }, testInfo) => {
 
   if (!email || !password) {
     throw new Error(
-      'E2E_USER_EMAIL y E2E_USER_PASSWORD deben estar definidos en .env.e2e'
+      'E2E_USER_EMAIL y E2E_USER_PASSWORD deben estar definidos en .env.e2e',
     );
   }
 

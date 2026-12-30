@@ -31,7 +31,12 @@ export const listByClinic = query({
     const resumen = (id: Id<"users">) => {
       const u = usersMap.get(id);
       return u
-        ? { _id: u._id, firstName: u.firstName, lastName: u.lastName, avatar: u.avatar }
+        ? {
+            _id: u._id,
+            firstName: u.firstName,
+            lastName: u.lastName,
+            avatar: u.avatar,
+          }
         : null;
     };
     return assignments.map((a) => ({

@@ -1,7 +1,10 @@
 import { QueryCtx, MutationCtx } from "../_generated/server";
 import { Doc, Id } from "../_generated/dataModel";
 import { tieneGestion } from "./permissions";
-import { assertCanAccessClinic, assertCanAccessPaciente } from "./authorization";
+import {
+  assertCanAccessClinic,
+  assertCanAccessPaciente,
+} from "./authorization";
 
 type AnyCtx = QueryCtx | MutationCtx;
 
@@ -167,7 +170,9 @@ export async function getManagedClinicIds(
     .query("clinicMemberships")
     .withIndex("by_userId", (q) => q.eq("userId", userId))
     .collect();
-  return memberships.filter((m) => tieneGestion(m.puesto)).map((m) => m.clinicId);
+  return memberships
+    .filter((m) => tieneGestion(m.puesto))
+    .map((m) => m.clinicId);
 }
 
 /**

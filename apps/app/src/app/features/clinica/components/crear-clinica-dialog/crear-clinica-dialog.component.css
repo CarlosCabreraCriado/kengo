@@ -69,7 +69,7 @@
 
 .cc-welcome__icon .material-symbols-outlined {
   font-size: 30px;
-  font-variation-settings: "FILL" 1;
+  font-variation-settings: 'FILL' 1;
 }
 
 .cc-welcome__title {
@@ -108,7 +108,7 @@
 
 .cc-trial__icon .material-symbols-outlined {
   font-size: 24px;
-  font-variation-settings: "FILL" 1;
+  font-variation-settings: 'FILL' 1;
 }
 
 .cc-trial__body {
@@ -154,7 +154,7 @@
 .cc-welcome__list .material-symbols-outlined {
   color: var(--success);
   font-size: 20px;
-  font-variation-settings: "FILL" 1;
+  font-variation-settings: 'FILL' 1;
   flex-shrink: 0;
   margin-top: 1px;
 }
@@ -213,7 +213,10 @@
   display: inline-grid;
   place-items: center;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
 }
 
 .cc-logo-btn:hover {
@@ -243,7 +246,10 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
 }
 
 .cc-logo-upload:hover {
@@ -283,7 +289,9 @@
   cursor: pointer;
   display: inline-grid;
   place-items: center;
-  transition: transform 0.15s, box-shadow 0.15s;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
@@ -353,7 +361,7 @@
 }
 
 .cc-preview-icon .material-symbols-outlined {
-  font-variation-settings: "FILL" 1;
+  font-variation-settings: 'FILL' 1;
 }
 
 /* === Paso 5: galería === */
@@ -442,7 +450,10 @@
   background: var(--cream-50);
   color: var(--ink-500);
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
 }
 
 .cc-gallery-add:hover {
@@ -513,7 +524,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
   font-size: 12px;
 }
 
@@ -543,7 +554,7 @@
 .cc-final-note .material-symbols-outlined {
   font-size: 18px;
   color: var(--kengo-primary);
-  font-variation-settings: "FILL" 1;
+  font-variation-settings: 'FILL' 1;
   flex-shrink: 0;
 }
 

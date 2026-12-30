@@ -28,69 +28,71 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       <ng-content></ng-content>
     </div>
   `,
-  styles: [`
-    :host {
-      position: fixed;
-      bottom: calc(70px + max(16px, var(--safe-bottom)) + 8px);
-      left: 16px;
-      right: 16px;
-      max-width: 720px;
-      margin: 0 auto;
-      z-index: var(--z-sticky);
-      animation: ui2-ec-enter 220ms cubic-bezier(0.2, 0.8, 0.3, 1);
-      transition:
-        opacity var(--kb-transition-duration) var(--kb-transition-easing),
-        transform var(--kb-transition-duration) var(--kb-transition-easing);
-    }
-
-    .ui2-ec__inner {
-      width: 100%;
-    }
-
-    :host-context(body.kb-visible) {
-      opacity: 0;
-      transform: translateY(12px);
-      pointer-events: none;
-    }
-
-    @media (min-width: 768px) {
+  styles: [
+    `
       :host {
-        position: sticky;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        max-width: none;
-        margin: 0;
-        padding: 16px 0 calc(24px + var(--safe-bottom));
-        background: rgba(255, 255, 255, 0.85);
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
-        box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.06);
-        border-top: 1px solid rgba(0, 0, 0, 0.04);
-      }
-      .ui2-ec__inner {
-        max-width: 1280px;
+        position: fixed;
+        bottom: calc(70px + max(16px, var(--safe-bottom)) + 8px);
+        left: 16px;
+        right: 16px;
+        max-width: 720px;
         margin: 0 auto;
-        padding: 0 32px;
+        z-index: var(--z-sticky);
+        animation: ui2-ec-enter 220ms cubic-bezier(0.2, 0.8, 0.3, 1);
+        transition:
+          opacity var(--kb-transition-duration) var(--kb-transition-easing),
+          transform var(--kb-transition-duration) var(--kb-transition-easing);
       }
-    }
 
-    @keyframes ui2-ec-enter {
-      from {
+      .ui2-ec__inner {
+        width: 100%;
+      }
+
+      :host-context(body.kb-visible) {
         opacity: 0;
-        transform: translateY(24px);
+        transform: translateY(12px);
+        pointer-events: none;
       }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
 
-    @media (prefers-reduced-motion: reduce) {
-      :host {
-        animation: none;
+      @media (min-width: 768px) {
+        :host {
+          position: sticky;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          max-width: none;
+          margin: 0;
+          padding: 16px 0 calc(24px + var(--safe-bottom));
+          background: rgba(255, 255, 255, 0.85);
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
+          box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.06);
+          border-top: 1px solid rgba(0, 0, 0, 0.04);
+        }
+        .ui2-ec__inner {
+          max-width: 1280px;
+          margin: 0 auto;
+          padding: 0 32px;
+        }
       }
-    }
-  `],
+
+      @keyframes ui2-ec-enter {
+        from {
+          opacity: 0;
+          transform: translateY(24px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        :host {
+          animation: none;
+        }
+      }
+    `,
+  ],
 })
 export class Ui2EditorCtaComponent {}

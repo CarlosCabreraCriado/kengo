@@ -157,7 +157,9 @@ export class MensajesService implements SessionResettable {
     { initialNumItems: MESSAGES_PAGE_SIZE },
   );
 
-  private readonly meId = computed(() => this.session.usuario()?.convexId ?? '');
+  private readonly meId = computed(
+    () => this.session.usuario()?.convexId ?? '',
+  );
 
   readonly isLoading = computed(() => this.conversationsQuery.isLoading());
   readonly error = computed(() => this.conversationsQuery.error());
@@ -344,7 +346,9 @@ export class MensajesService implements SessionResettable {
     if (isSameDay(date, yesterday)) return 'Ayer';
     const diffDays = Math.floor((now.getTime() - date.getTime()) / 86_400_000);
     if (diffDays < 7) {
-      return new Intl.DateTimeFormat('es-ES', { weekday: 'short' }).format(date);
+      return new Intl.DateTimeFormat('es-ES', { weekday: 'short' }).format(
+        date,
+      );
     }
     return new Intl.DateTimeFormat('es-ES', {
       day: 'numeric',
@@ -396,5 +400,4 @@ export class MensajesService implements SessionResettable {
       readAt: raw.readAt ? new Date(raw.readAt).toISOString() : undefined,
     };
   }
-
 }

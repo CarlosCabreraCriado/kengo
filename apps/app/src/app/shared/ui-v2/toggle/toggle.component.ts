@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, effect, forwardRef, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  forwardRef,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { HapticsService } from '../../../core/services/haptics.service';
 
@@ -28,39 +38,51 @@ import { HapticsService } from '../../../core/services/haptics.service';
       [class.ui2-toggle--on]="state()"
       (click)="toggle()"
     >
-      <span class="ui2-toggle__thumb" [class.ui2-toggle__thumb--on]="state()"></span>
+      <span
+        class="ui2-toggle__thumb"
+        [class.ui2-toggle__thumb--on]="state()"
+      ></span>
     </button>
   `,
-  styles: [`
-    :host { display: inline-flex; }
-    .ui2-toggle {
-      width: 42px;
-      height: 26px;
-      border-radius: 9999px;
-      background: rgba(0, 0, 0, 0.12);
-      padding: 3px;
-      border: 0;
-      cursor: pointer;
-      transition: background 0.15s;
-      display: inline-flex;
-      align-items: center;
-    }
-    .ui2-toggle:disabled { opacity: 0.5; cursor: not-allowed; }
-    .ui2-toggle--on {
-      background: var(--kengo-primary);
-      box-shadow: var(--shadow-toggle-coral);
-    }
-    .ui2-toggle__thumb {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: white;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-      transform: translateX(0);
-      transition: transform 0.15s;
-    }
-    .ui2-toggle__thumb--on { transform: translateX(16px); }
-  `],
+  styles: [
+    `
+      :host {
+        display: inline-flex;
+      }
+      .ui2-toggle {
+        width: 42px;
+        height: 26px;
+        border-radius: 9999px;
+        background: rgba(0, 0, 0, 0.12);
+        padding: 3px;
+        border: 0;
+        cursor: pointer;
+        transition: background 0.15s;
+        display: inline-flex;
+        align-items: center;
+      }
+      .ui2-toggle:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .ui2-toggle--on {
+        background: var(--kengo-primary);
+        box-shadow: var(--shadow-toggle-coral);
+      }
+      .ui2-toggle__thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: white;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        transform: translateX(0);
+        transition: transform 0.15s;
+      }
+      .ui2-toggle__thumb--on {
+        transform: translateX(16px);
+      }
+    `,
+  ],
 })
 export class Ui2ToggleComponent implements ControlValueAccessor {
   private readonly haptics = inject(HapticsService);

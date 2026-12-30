@@ -59,8 +59,22 @@ const paso = (grupo, nombre, ...cmd) => ({ grupo, nombre, cmd });
 // falta de CPU si compiten con las builds.
 const TANDAS = [
   [
-    paso('tests', 'convex', 'vitest', 'run', '--config', 'vitest.convex.config.ts'),
-    paso('tests', 'landing', 'vitest', 'run', '--config', 'vitest.landingpage.config.ts'),
+    paso(
+      'tests',
+      'convex',
+      'vitest',
+      'run',
+      '--config',
+      'vitest.convex.config.ts',
+    ),
+    paso(
+      'tests',
+      'landing',
+      'vitest',
+      'run',
+      '--config',
+      'vitest.landingpage.config.ts',
+    ),
     paso('lint', 'app, landing y librerías', 'nx', 'run-many', '-t', 'lint'),
     paso('lint', 'convex', 'eslint', 'convex/**/*.ts'),
     paso('formato', 'prettier', 'prettier', '--check', '.'),
@@ -69,8 +83,17 @@ const TANDAS = [
   [
     paso('build', 'app', 'nx', 'build', 'app', '--configuration=production'),
     ...pasosKarma(),
-    paso('build', 'landing', 'nx', 'build', 'landingpage', '--configuration=production'),
-    ...TSCONFIGS.map((ruta) => paso('tipos', ruta, 'tsc', '-p', ruta, '--noEmit')),
+    paso(
+      'build',
+      'landing',
+      'nx',
+      'build',
+      'landingpage',
+      '--configuration=production',
+    ),
+    ...TSCONFIGS.map((ruta) =>
+      paso('tipos', ruta, 'tsc', '-p', ruta, '--noEmit'),
+    ),
   ],
 ];
 
@@ -104,7 +127,9 @@ function ejecutar({ grupo, nombre, cmd }) {
       clearTimeout(limite);
       const segundos = ((performance.now() - inicio) / 1000).toFixed(1);
       const marca = ok ? styleText('green', '✓') : styleText('red', '✗');
-      console.log(`${marca} ${grupo} · ${nombre} ${styleText('dim', `${segundos} s`)}`);
+      console.log(
+        `${marca} ${grupo} · ${nombre} ${styleText('dim', `${segundos} s`)}`,
+      );
       resolver({ ok, titulo: `${grupo} · ${nombre}`, salida });
     };
     hijo.on('error', (error) => {
@@ -127,7 +152,8 @@ async function ejecutarTanda(pasos) {
   const cola = [...pasos];
   const resultados = [];
   const obrero = async () => {
-    for (let p = cola.shift(); p; p = cola.shift()) resultados.push(await ejecutar(p));
+    for (let p = cola.shift(); p; p = cola.shift())
+      resultados.push(await ejecutar(p));
   };
   await Promise.all(Array.from({ length: MAX_PROCESOS }, obrero));
   return resultados;
@@ -137,7 +163,9 @@ const grupos = new Set(TANDAS.flat().map((p) => p.grupo));
 const pedidos = process.argv.slice(2);
 const desconocidos = pedidos.filter((g) => !grupos.has(g));
 if (desconocidos.length > 0) {
-  console.error(`Grupo desconocido: ${desconocidos.join(', ')}. Hay: ${[...grupos].join(', ')}.`);
+  console.error(
+    `Grupo desconocido: ${desconocidos.join(', ')}. Hay: ${[...grupos].join(', ')}.`,
+  );
   process.exit(2);
 }
 for (const señal of ['SIGINT', 'SIGTERM']) {
@@ -161,11 +189,16 @@ for (const tanda of tandas) resultados.push(...(await ejecutarTanda(tanda)));
 
 const fallos = resultados.filter((r) => !r.ok);
 for (const { titulo, salida } of fallos) {
-  console.log(`\n${styleText(['red', 'bold'], `── ${titulo} `.padEnd(72, '─'))}\n${salida.trim()}`);
+  console.log(
+    `\n${styleText(['red', 'bold'], `── ${titulo} `.padEnd(72, '─'))}\n${salida.trim()}`,
+  );
 }
 console.log(
   fallos.length === 0
     ? styleText('green', `\nTodo en verde (${resultados.length} pasos).`)
-    : styleText('red', `\n${fallos.length} de ${resultados.length} pasos con fallos.`),
+    : styleText(
+        'red',
+        `\n${fallos.length} de ${resultados.length} pasos con fallos.`,
+      ),
 );
 process.exit(fallos.length === 0 ? 0 : 1);

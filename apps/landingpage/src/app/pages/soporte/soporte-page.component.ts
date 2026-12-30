@@ -72,8 +72,8 @@ const CANONICAL = 'https://www.kengoapp.com/soporte';
                 Puedes hacerlo desde la aplicación: entra en Perfil, despliega
                 la sección Cuenta y pulsa Eliminar mi cuenta. También puedes
                 solicitarlo desde
-                <a routerLink="/eliminar-cuenta">esta página</a> si ya no
-                tienes acceso a la app.
+                <a routerLink="/eliminar-cuenta">esta página</a> si ya no tienes
+                acceso a la app.
               </p>
             </details>
 

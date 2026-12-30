@@ -8,11 +8,7 @@
   "start_url": "/",
   "theme_color": "#e75c3e",
   "background_color": "#ffffff",
-  "categories": [
-    "health",
-    "medical",
-    "fitness"
-  ],
+  "categories": ["health", "medical", "fitness"],
   "icons": [
     {
       "src": "../icons/icon-48.webp",

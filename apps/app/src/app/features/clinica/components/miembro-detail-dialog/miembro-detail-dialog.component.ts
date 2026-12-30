@@ -24,7 +24,10 @@ import { esErrorYaGestionado } from '../../../../core/billing/subscription-gate.
 import { DialogService } from '../../../../shared/services/dialog/dialog.service';
 import { ToastService } from '../../../../shared/services/toast/toast.service';
 
-import { ClinicasService, MiembroEquipo } from '../../data-access/clinicas.service';
+import {
+  ClinicasService,
+  MiembroEquipo,
+} from '../../data-access/clinicas.service';
 import { assetUrl } from '../../../../core/utils/asset-url';
 
 import { api } from '../../../../../../../../convex/_generated/api';
@@ -81,10 +84,14 @@ export class MiembroDetailDialogComponent {
     return `${m.first_name ?? ''} ${m.last_name ?? ''}`.trim();
   });
 
-  readonly esAdminTarget = computed<boolean>(() => this.miembro()?.puesto === 'admin');
+  readonly esAdminTarget = computed<boolean>(
+    () => this.miembro()?.puesto === 'admin',
+  );
 
   /** `true` si el miembro mostrado es el propietario de la clínica. */
-  readonly esOwnerTarget = computed<boolean>(() => this.miembro()?.isOwner === true);
+  readonly esOwnerTarget = computed<boolean>(
+    () => this.miembro()?.isOwner === true,
+  );
 
   readonly rolLabel = computed<string>(() =>
     this.esAdminTarget() ? 'Admin' : 'Fisioterapeuta',
@@ -162,7 +169,9 @@ export class MiembroDetailDialogComponent {
       'green',
       'amber',
     ];
-    const code = (this.fisioId || '').split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+    const code = (this.fisioId || '')
+      .split('')
+      .reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
     return gradients[code % gradients.length]!;
   });
 
@@ -209,10 +218,13 @@ export class MiembroDetailDialogComponent {
 
     this.promocionando.set(true);
     try {
-      await this.convex.mutation(api.clinicMemberships.mutations.promoteToAdmin, {
-        clinicId: this.clinicaId as Id<'clinics'>,
-        userId: this.fisioId as Id<'users'>,
-      });
+      await this.convex.mutation(
+        api.clinicMemberships.mutations.promoteToAdmin,
+        {
+          clinicId: this.clinicaId as Id<'clinics'>,
+          userId: this.fisioId as Id<'users'>,
+        },
+      );
       this.toastService.success('Fisioterapeuta promocionado a administrador');
       await this.clinicasService.recargarFisiosClinica(this.clinicaId);
     } catch (err: unknown) {
@@ -245,9 +257,8 @@ export class MiembroDetailDialogComponent {
     }
 
     if (tarjetas.length > 0) {
-      const { TransferirPropiedadDialogComponent } = await import(
-        '../transferir-propiedad-dialog/transferir-propiedad-dialog.component'
-      );
+      const { TransferirPropiedadDialogComponent } =
+        await import('../transferir-propiedad-dialog/transferir-propiedad-dialog.component');
       const ref = this.dialogService.openForm<
         InstanceType<typeof TransferirPropiedadDialogComponent>,
         TransferirPropiedadDialogData,

@@ -134,7 +134,11 @@ describe("aislamiento por clínica sin clinicId", () => {
     await expect(
       comoUsuario(t, fisioA).query(
         api.executions.queries.listByPacienteInRange,
-        { pacienteId: paciente._id, clinicId: clinicaB._id, desde: "2026-12-01" },
+        {
+          pacienteId: paciente._id,
+          clinicId: clinicaB._id,
+          desde: "2026-12-01",
+        },
       ),
     ).rejects.toThrow();
   });
@@ -157,7 +161,9 @@ describe("aislamiento por clínica sin clinicId", () => {
   it("el propio paciente sin clinicId ve todo lo suyo", async () => {
     const { t, paciente } = await escenario();
     const yo = comoUsuario(t, paciente);
-    expect(await yo.query(api.plans.queries.listByPaciente, {})).toHaveLength(2);
+    expect(await yo.query(api.plans.queries.listByPaciente, {})).toHaveLength(
+      2,
+    );
     expect(
       await yo.query(api.sessions.queries.listByPaciente, {
         pacienteId: paciente._id,

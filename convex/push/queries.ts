@@ -82,8 +82,7 @@ export const getReminderCandidates = internalQuery({
       if (!tieneToken) continue;
 
       const today =
-        args.today ??
-        getCurrentDateInTz(await tzCache.get(pacienteId));
+        args.today ?? getCurrentDateInTz(await tzCache.get(pacienteId));
       const diaSemana = getDiaSemana(today);
 
       const rollups = await ctx.db

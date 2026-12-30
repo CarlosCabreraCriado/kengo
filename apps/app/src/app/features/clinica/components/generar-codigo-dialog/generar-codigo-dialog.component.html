@@ -20,10 +20,16 @@
         <!-- Email del invitado -->
         <div class="gc-email-card">
           <div class="gc-email-header">
-            <span class="material-symbols-outlined gc-email-icon" aria-hidden="true">mail</span>
+            <span
+              class="material-symbols-outlined gc-email-icon"
+              aria-hidden="true"
+              >mail</span
+            >
             <div class="gc-email-text">
               <span class="gc-email-title">Email del invitado</span>
-              <span class="gc-email-desc">Solo este email podrá canjear el código</span>
+              <span class="gc-email-desc"
+                >Solo este email podrá canjear el código</span
+              >
             </div>
           </div>
 
@@ -34,11 +40,13 @@
               placeholder="ejemplo@email.com"
               iconLeft="alternate_email"
               [error]="
-                form.controls.email.touched && form.controls.email.errors?.['required']
+                form.controls.email.touched &&
+                form.controls.email.errors?.['required']
                   ? 'Email requerido'
-                  : form.controls.email.touched && form.controls.email.errors?.['email']
-                  ? 'Introduce un email válido'
-                  : null
+                  : form.controls.email.touched &&
+                      form.controls.email.errors?.['email']
+                    ? 'Introduce un email válido'
+                    : null
               "
             ></ui2-input>
           </div>
@@ -46,7 +54,9 @@
 
         @if (error()) {
           <div class="gc-error" role="alert">
-            <span class="material-symbols-outlined" aria-hidden="true">error</span>
+            <span class="material-symbols-outlined" aria-hidden="true"
+              >error</span
+            >
             {{ error() }}
           </div>
         }
@@ -59,7 +69,9 @@
         variant="primary"
         iconLeft="key"
         [disabled]="!formValido() || bloqueoEscritura()"
-        [attr.title]="bloqueoEscritura() ? 'Tu suscripción no está activa' : null"
+        [attr.title]="
+          bloqueoEscritura() ? 'Tu suscripción no está activa' : null
+        "
         [loading]="loading()"
         (clicked)="onSubmit()"
       >
@@ -71,7 +83,9 @@
     <ui2-dialog-content>
       <div class="gc-success">
         <div class="gc-success-icon">
-          <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >check_circle</span
+          >
         </div>
 
         <p class="gc-success-text">Código generado exitosamente</p>
@@ -82,8 +96,11 @@
           </ui2-pill>
         } @else {
           <p class="gc-email-warning" role="status">
-            <span class="material-symbols-outlined" aria-hidden="true">info</span>
-            No se pudo enviar el email de invitación. Copia el código y compártelo manualmente.
+            <span class="material-symbols-outlined" aria-hidden="true"
+              >info</span
+            >
+            No se pudo enviar el email de invitación. Copia el código y
+            compártelo manualmente.
           </p>
         }
 
@@ -100,7 +117,8 @@
         </div>
 
         <p class="gc-code-hint">
-          Este código está vinculado a <strong>{{ form.value.email }}</strong> y solo podrá ser usado con ese email.
+          Este código está vinculado a <strong>{{ form.value.email }}</strong> y
+          solo podrá ser usado con ese email.
         </p>
       </div>
     </ui2-dialog-content>

@@ -19,7 +19,11 @@
   <!-- ============================================== -->
   @if (loading()) {
     <div class="ed-state">
-      <ui2-spinner size="lg" color="primary" label="Cargando ejercicio…"></ui2-spinner>
+      <ui2-spinner
+        size="lg"
+        color="primary"
+        label="Cargando ejercicio…"
+      ></ui2-spinner>
     </div>
   } @else if (error()) {
     <!-- ============================================== -->
@@ -56,7 +60,9 @@
         @if (categoriasNombres().length > 0) {
           <div class="ed-tags" aria-label="Categorías">
             @for (tag of categoriasNombres(); track tag) {
-              <ui2-pill variant="soft" size="md" icon="local_offer">{{ tag }}</ui2-pill>
+              <ui2-pill variant="soft" size="md" icon="local_offer">{{
+                tag
+              }}</ui2-pill>
             }
           </div>
         }
@@ -96,8 +102,12 @@
                   <button
                     type="button"
                     class="ed-chip"
-                    [class.ed-chip--active]="seriesSeleccionadas() === serie && !mostrarOtroSeries()"
-                    [attr.aria-pressed]="seriesSeleccionadas() === serie && !mostrarOtroSeries()"
+                    [class.ed-chip--active]="
+                      seriesSeleccionadas() === serie && !mostrarOtroSeries()
+                    "
+                    [attr.aria-pressed]="
+                      seriesSeleccionadas() === serie && !mostrarOtroSeries()
+                    "
                     (click)="seleccionarSeries(serie)"
                   >
                     {{ serie }}
@@ -119,7 +129,7 @@
                     class="ed-chip-input"
                     aria-label="Series personalizadas"
                     [value]="seriesSeleccionadas()"
-                    (change)="onSeriesOtroChange(($any($event.target)).value)"
+                    (change)="onSeriesOtroChange($any($event.target).value)"
                   />
                 }
               </div>
@@ -134,8 +144,12 @@
                     <button
                       type="button"
                       class="ed-chip"
-                      [class.ed-chip--active]="duracionSeleccionada() === dur && !mostrarOtroDuracion()"
-                      [attr.aria-pressed]="duracionSeleccionada() === dur && !mostrarOtroDuracion()"
+                      [class.ed-chip--active]="
+                        duracionSeleccionada() === dur && !mostrarOtroDuracion()
+                      "
+                      [attr.aria-pressed]="
+                        duracionSeleccionada() === dur && !mostrarOtroDuracion()
+                      "
                       (click)="seleccionarDuracion(dur)"
                     >
                       {{ dur }}
@@ -157,7 +171,7 @@
                       class="ed-chip-input"
                       aria-label="Duración personalizada en segundos"
                       [value]="duracionSeleccionada()"
-                      (change)="onDuracionOtroChange(($any($event.target)).value)"
+                      (change)="onDuracionOtroChange($any($event.target).value)"
                     />
                   }
                 </div>
@@ -171,8 +185,14 @@
                     <button
                       type="button"
                       class="ed-chip"
-                      [class.ed-chip--active]="repeticionesSeleccionadas() === rep && !mostrarOtroRepeticiones()"
-                      [attr.aria-pressed]="repeticionesSeleccionadas() === rep && !mostrarOtroRepeticiones()"
+                      [class.ed-chip--active]="
+                        repeticionesSeleccionadas() === rep &&
+                        !mostrarOtroRepeticiones()
+                      "
+                      [attr.aria-pressed]="
+                        repeticionesSeleccionadas() === rep &&
+                        !mostrarOtroRepeticiones()
+                      "
                       (click)="seleccionarRepeticiones(rep)"
                     >
                       {{ rep }}
@@ -194,7 +214,9 @@
                       class="ed-chip-input"
                       aria-label="Repeticiones personalizadas"
                       [value]="repeticionesSeleccionadas()"
-                      (change)="onRepeticionesOtroChange(($any($event.target)).value)"
+                      (change)="
+                        onRepeticionesOtroChange($any($event.target).value)
+                      "
                     />
                   }
                 </div>

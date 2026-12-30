@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, signal, OnInit, computed } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+  OnInit,
+  computed,
+} from '@angular/core';
 import { AuthService } from '../../../../core/auth/services/auth.service';
 import { SessionService } from '../../../../core/auth/services/session.service';
 import { Router, ActivatedRoute } from '@angular/router';

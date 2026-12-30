@@ -1,6 +1,9 @@
 @if (mobile()) {
   <div class="inbox inbox--mobile">
-    <ui2-big-title [overline]="heroOverline" [title]="heroTitle()"></ui2-big-title>
+    <ui2-big-title
+      [overline]="heroOverline"
+      [title]="heroTitle()"
+    ></ui2-big-title>
     <div class="inbox__search inbox__search--mobile">
       <ui2-search-box
         placeholder="Buscar…"

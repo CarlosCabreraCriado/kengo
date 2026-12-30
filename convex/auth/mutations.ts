@@ -153,7 +153,10 @@ export const createMembershipFromCode = internalMutation({
       .unique();
 
     if (!user) {
-      console.error("[Auth] Usuario no encontrado para crear membresía:", normalizedEmail);
+      console.error(
+        "[Auth] Usuario no encontrado para crear membresía:",
+        normalizedEmail,
+      );
       return null;
     }
 
@@ -171,7 +174,10 @@ export const createMembershipFromCode = internalMutation({
 
     // B-11: aplicar las MISMAS validaciones que `accessCodes.consume`, que la
     // vía de registro se saltaba (expiración, usos máximos, vínculo por email).
-    if (codeDoc.fechaExpiracion && new Date() > new Date(codeDoc.fechaExpiracion)) {
+    if (
+      codeDoc.fechaExpiracion &&
+      new Date() > new Date(codeDoc.fechaExpiracion)
+    ) {
       console.error("[Auth] Código de acceso expirado:", codigoNorm);
       return null;
     }
@@ -182,10 +188,7 @@ export const createMembershipFromCode = internalMutation({
       console.error("[Auth] Código de acceso agotado:", codigoNorm);
       return null;
     }
-    if (
-      codeDoc.email &&
-      codeDoc.email.toLowerCase() !== normalizedEmail
-    ) {
+    if (codeDoc.email && codeDoc.email.toLowerCase() !== normalizedEmail) {
       console.error("[Auth] Código vinculado a otro email:", codigoNorm);
       return null;
     }

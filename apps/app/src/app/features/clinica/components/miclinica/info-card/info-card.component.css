@@ -45,6 +45,6 @@
 }
 
 .mic__row-value--mono {
-  font-family: ui-monospace, "SF Mono", monospace;
+  font-family: ui-monospace, 'SF Mono', monospace;
   letter-spacing: 0.3px;
 }

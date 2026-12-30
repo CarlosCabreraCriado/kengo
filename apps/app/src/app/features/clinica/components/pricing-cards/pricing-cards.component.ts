@@ -36,7 +36,11 @@ const VIEW_OVERRIDES: Record<
   Lonely: {
     overline: 'Individual',
     destacado: false,
-    features: ['1 fisioterapeuta', 'Catálogo de ejercicios', 'Soporte por email'],
+    features: [
+      '1 fisioterapeuta',
+      'Catálogo de ejercicios',
+      'Soporte por email',
+    ],
   },
   Smart: {
     overline: 'Equipo pequeño',
@@ -108,7 +112,9 @@ export class PricingCardsComponent {
       return {
         nombre: p.nombre,
         overline: override.overline,
-        precioDestacadoEur: esIlimitada ? p.precioIlimitadoEur : p.precioBaseEur,
+        precioDestacadoEur: esIlimitada
+          ? p.precioIlimitadoEur
+          : p.precioBaseEur,
         chipEtiqueta: esIlimitada ? 'Base' : 'Ilimitado',
         chipPrecioEur: esIlimitada ? p.precioBaseEur : p.precioIlimitadoEur,
         chipDetalle: esIlimitada ? `hasta ${p.limitePacientes} pacientes` : '',

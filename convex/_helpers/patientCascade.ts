@@ -87,9 +87,7 @@ export async function cascadeRemovePatient(
 
   const conversacionesPaciente = await ctx.db
     .query("conversations")
-    .withIndex("by_pacienteId_lastMessageAt", (q) =>
-      q.eq("pacienteId", userId),
-    )
+    .withIndex("by_pacienteId_lastMessageAt", (q) => q.eq("pacienteId", userId))
     .collect();
   for (const c of conversacionesPaciente) {
     if (c.clinicId !== clinicId) continue;

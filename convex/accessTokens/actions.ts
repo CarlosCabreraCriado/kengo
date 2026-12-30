@@ -24,7 +24,10 @@ export const sendByEmail = action({
      */
     clinicId: v.optional(v.id("clinics")),
   },
-  handler: async (ctx, args): Promise<{ ok: boolean; emailEnviado: boolean }> => {
+  handler: async (
+    ctx,
+    args,
+  ): Promise<{ ok: boolean; emailEnviado: boolean }> => {
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new Error("No autenticado");
 
@@ -32,10 +35,9 @@ export const sendByEmail = action({
     // frontend pasa la clínica activa, validamos esa específicamente; en su
     // defecto, exigimos que el fisio tenga al menos una clínica operativa.
     if (args.clinicId) {
-      await ctx.runQuery(
-        internal.billing.internal.assertActiveSubscription,
-        { clinicId: args.clinicId },
-      );
+      await ctx.runQuery(internal.billing.internal.assertActiveSubscription, {
+        clinicId: args.clinicId,
+      });
     } else {
       await ctx.runQuery(
         internal.billing.internal.assertAnyActiveSubscriptionByExternalId,
@@ -43,9 +45,12 @@ export const sendByEmail = action({
       );
     }
 
-    const requester = await ctx.runQuery(internal.users.internal.getRequesterByExternalId, {
-      externalId: identity.subject,
-    });
+    const requester = await ctx.runQuery(
+      internal.users.internal.getRequesterByExternalId,
+      {
+        externalId: identity.subject,
+      },
+    );
     if (!requester) throw new Error("Usuario no encontrado");
 
     const target = await ctx.runQuery(internal.users.internal.resolveUser, {

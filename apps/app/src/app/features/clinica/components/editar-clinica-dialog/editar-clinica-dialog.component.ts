@@ -98,9 +98,10 @@ export class EditarClinicaDialogComponent implements OnInit, OnDestroy {
     nombreComercial: ['', [Validators.maxLength(15)]],
     telefono: [''],
     email: ['', emailOptional],
-    web: ['', [
-      Validators.pattern(/^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}(\/[^\s]*)?$/i),
-    ]],
+    web: [
+      '',
+      [Validators.pattern(/^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}(\/[^\s]*)?$/i)],
+    ],
     direccion: [''],
     postal: [''],
     nif: [''],
@@ -287,7 +288,6 @@ export class EditarClinicaDialogComponent implements OnInit, OnDestroy {
     );
   }
 
-
   /** Foto sin transformar: el loader de NgOptimizedImage aplica el tamaño (modo `fill`). */
   getExistingImageUrl(fileId: string): string {
     return rawAssetUrl(fileId);
@@ -303,7 +303,16 @@ export class EditarClinicaDialogComponent implements OnInit, OnDestroy {
 
   /** Devuelve la primera tab que contenga errores de validación, o null si todo es válido. */
   private firstInvalidTab(): EditarClinicaTab | null {
-    const infoControls = ['nombre', 'nombreComercial', 'nif', 'telefono', 'email', 'web', 'direccion', 'postal'];
+    const infoControls = [
+      'nombre',
+      'nombreComercial',
+      'nif',
+      'telefono',
+      'email',
+      'web',
+      'direccion',
+      'postal',
+    ];
     if (infoControls.some((name) => this.form.get(name)?.invalid)) {
       return 'info';
     }

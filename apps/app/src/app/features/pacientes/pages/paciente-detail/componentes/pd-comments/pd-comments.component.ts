@@ -38,7 +38,9 @@ import {
             <h3 class="cmt-title">{{ subtitle() }}</h3>
           </div>
           @if (comentariosPendientes() > 0) {
-            <ui2-pill variant="danger" size="sm">{{ comentariosPendientes() }}</ui2-pill>
+            <ui2-pill variant="danger" size="sm">{{
+              comentariosPendientes()
+            }}</ui2-pill>
           }
         </header>
         <ng-container [ngTemplateOutlet]="content"></ng-container>
@@ -69,28 +71,42 @@ import {
                 @if (!c.revisada) {
                   <span class="cmt-card__dot" aria-hidden="true"></span>
                 }
-                <span class="cmt-card__date">{{ formatDate(c.fechaRegistro) }}</span>
+                <span class="cmt-card__date">{{
+                  formatDate(c.fechaRegistro)
+                }}</span>
                 <span class="cmt-card__spacer"></span>
                 @if (c.dolorEscala !== null && c.dolorEscala !== undefined) {
-                  <ui2-pill variant="custom" [color]="painColor(c.dolorEscala)" size="sm">
+                  <ui2-pill
+                    variant="custom"
+                    [color]="painColor(c.dolorEscala)"
+                    size="sm"
+                  >
                     {{ c.dolorEscala }}/10
                   </ui2-pill>
                 }
               </div>
               @if (c.texto) {
                 <p class="cmt-card__text">
-                  <span class="material-symbols-outlined cmt-card__quote" aria-hidden="true">format_quote</span>
+                  <span
+                    class="material-symbols-outlined cmt-card__quote"
+                    aria-hidden="true"
+                    >format_quote</span
+                  >
                   {{ c.texto }}
                 </p>
               }
               <div class="cmt-card__footer">
                 @if (c.registroId === null) {
                   <span class="cmt-card__context cmt-card__context--session">
-                    <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
+                    <span class="material-symbols-outlined" aria-hidden="true"
+                      >event_available</span
+                    >
                     Comentario de fin de sesión
                   </span>
                 } @else if (c.tituloPlan || c.nombre) {
-                  <span class="cmt-card__context">{{ c.tituloPlan || c.nombre }}</span>
+                  <span class="cmt-card__context">{{
+                    c.tituloPlan || c.nombre
+                  }}</span>
                 }
                 @if (!c.revisada) {
                   <button
@@ -98,7 +114,9 @@ import {
                     class="cmt-card__read"
                     (click)="$event.stopPropagation(); marcarRevisado.emit(c)"
                   >
-                    <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                    <span class="material-symbols-outlined" aria-hidden="true"
+                      >check</span
+                    >
                     Marcar como leído
                   </button>
                 }
@@ -108,7 +126,12 @@ import {
         </ul>
         @if (comentariosPendientes() > 0) {
           <div class="cmt-actions">
-            <ui2-button variant="ghost" size="sm" iconLeft="done_all" (clicked)="marcarTodosRevisados.emit()">
+            <ui2-button
+              variant="ghost"
+              size="sm"
+              iconLeft="done_all"
+              (clicked)="marcarTodosRevisados.emit()"
+            >
               Marcar todos como leídos
             </ui2-button>
           </div>
@@ -118,14 +141,19 @@ import {
   `,
   styles: [
     `
-      :host { display: block; }
+      :host {
+        display: block;
+      }
       .cmt-head {
         display: flex;
         align-items: center;
         gap: 10px;
         margin-bottom: 14px;
       }
-      .cmt-head__text { flex: 1; min-width: 0; }
+      .cmt-head__text {
+        flex: 1;
+        min-width: 0;
+      }
       .cmt-overline {
         font-size: 11px;
         font-weight: 700;
@@ -140,7 +168,11 @@ import {
         margin: 4px 0 0;
         line-height: 1.1;
       }
-      .cmt-loading { display: grid; place-items: center; padding: 16px; }
+      .cmt-loading {
+        display: grid;
+        place-items: center;
+        padding: 16px;
+      }
       .cmt-list {
         list-style: none;
         margin: 0;
@@ -157,7 +189,9 @@ import {
         cursor: pointer;
         transition: background 160ms;
       }
-      .cmt-card:hover { background: rgba(0, 0, 0, 0.04); }
+      .cmt-card:hover {
+        background: rgba(0, 0, 0, 0.04);
+      }
       .cmt-card--unread {
         background: rgba(var(--kengo-primary-rgb), 0.04);
         border-color: rgba(var(--kengo-primary-rgb), 0.15);
@@ -180,7 +214,9 @@ import {
         font-weight: 700;
         color: var(--ink-700);
       }
-      .cmt-card__spacer { flex: 1; }
+      .cmt-card__spacer {
+        flex: 1;
+      }
       .cmt-card__text {
         margin: 6px 0 8px;
         font-size: 12.5px;
@@ -227,7 +263,9 @@ import {
         font-weight: 700;
         cursor: pointer;
       }
-      .cmt-card__read .material-symbols-outlined { font-size: 14px; }
+      .cmt-card__read .material-symbols-outlined {
+        font-size: 14px;
+      }
       .cmt-actions {
         display: flex;
         justify-content: flex-end;

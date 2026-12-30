@@ -17,23 +17,25 @@ app.use(compression());
 // Servir archivos estáticos.
 // Los JS/CSS llevan hash (outputHashing: all) → cache inmutable de 1 año.
 // Ojo: los archivos de public/assets NO llevan hash; si se reemplaza uno hay que renombrarlo.
-app.use(express.static(staticDir, {
-  maxAge: '1y',
-  immutable: true,
-  index: false,
-  etag: true,
-  // Sin esto, una ruta que coincide con un directorio del build
-  // (`/legal/privacidad` ↔ `browser/legal/privacidad/`) devuelve un 301 hacia
-  // la misma URL con barra final. Funciona, pero mete un salto extra en URLs
-  // que se publican en App Store Connect y Play Console; mejor servirlas
-  // directas desde el handler de abajo.
-  redirect: false,
-  setHeaders: (res, filePath) => {
-    if (filePath.endsWith('.html')) {
-      res.setHeader('Cache-Control', 'no-cache');
-    }
-  }
-}));
+app.use(
+  express.static(staticDir, {
+    maxAge: '1y',
+    immutable: true,
+    index: false,
+    etag: true,
+    // Sin esto, una ruta que coincide con un directorio del build
+    // (`/legal/privacidad` ↔ `browser/legal/privacidad/`) devuelve un 301 hacia
+    // la misma URL con barra final. Funciona, pero mete un salto extra en URLs
+    // que se publican en App Store Connect y Play Console; mejor servirlas
+    // directas desde el handler de abajo.
+    redirect: false,
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+    },
+  }),
+);
 
 // Health check para Railway
 app.get('/health', (req, res) => {
@@ -57,7 +59,8 @@ app.get('/{*splat}', (req, res) => {
   // de staticDir para que una ruta manipulada no pueda leer fuera del build.
   const prerendered = path.join(staticDir, req.path, 'index.html');
   if (
-    (prerendered === staticDir || prerendered.startsWith(staticDir + path.sep)) &&
+    (prerendered === staticDir ||
+      prerendered.startsWith(staticDir + path.sep)) &&
     fs.existsSync(prerendered)
   ) {
     return res.sendFile(prerendered);

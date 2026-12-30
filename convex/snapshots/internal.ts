@@ -1,9 +1,5 @@
 import { v } from "convex/values";
-import {
-  internalMutation,
-  MutationCtx,
-  QueryCtx,
-} from "../_generated/server";
+import { internalMutation, MutationCtx, QueryCtx } from "../_generated/server";
 import { Doc, Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
 import {
@@ -14,7 +10,10 @@ import {
   previousAnioMes,
 } from "../_helpers/datetime";
 import { getPatientToday, getPatientTz } from "../_helpers/patientTz";
-import { computeRiskScore, computeRachaActual } from "../_helpers/rollupComputation";
+import {
+  computeRiskScore,
+  computeRachaActual,
+} from "../_helpers/rollupComputation";
 import { pacienteTienePlanEnCurso } from "../_helpers/planStatus";
 import { getReferenciaInactividad } from "../_helpers/inactividad";
 import { syncPatientAggregateValue } from "../_helpers/syncPatientAggregateValue";
@@ -62,7 +61,12 @@ export const recomputePatient = internalMutation({
     );
     for (const clinicId of clinicIds) {
       for (const ventana of ventanas) {
-        await recomputePatientForWindow(ctx, args.pacienteId, clinicId, ventana);
+        await recomputePatientForWindow(
+          ctx,
+          args.pacienteId,
+          clinicId,
+          ventana,
+        );
       }
     }
   },
@@ -170,7 +174,9 @@ async function recomputePatientForWindow(
     bounds: aggBounds,
   });
   const dolorPromedio =
-    dolorCount > 0 ? Math.round((dolorSum / dolorCount) * 100) / 100 : undefined;
+    dolorCount > 0
+      ? Math.round((dolorSum / dolorCount) * 100) / 100
+      : undefined;
 
   // `inactividadDias` mide inactividad honesta:
   //  - con actividad en la ventana: días desde la última actividad real.
@@ -191,7 +197,10 @@ async function recomputePatientForWindow(
       hasta,
       tz,
     );
-    inactividadDias = Math.min(dias, Math.max(0, diffDaysYMD(refInicio, hasta)));
+    inactividadDias = Math.min(
+      dias,
+      Math.max(0, diffDaysYMD(refInicio, hasta)),
+    );
   }
 
   // Racha actual: serie de los últimos N días en orden cronológico (TZ paciente).
@@ -315,7 +324,6 @@ async function recomputePatientForWindow(
     true,
   );
 }
-
 
 /**
  * Recompute idempotente de `clinicMetricsSnapshot` para una clínica y todas
@@ -500,7 +508,10 @@ export const recomputeAllPatients = internalMutation({
     const page = await ctx.db
       .query("plans")
       .withIndex("by_estado", (q) => q.eq("estado", "activo"))
-      .paginate({ cursor: args.cursor ?? null, numItems: SNAPSHOT_PATIENT_BATCH });
+      .paginate({
+        cursor: args.cursor ?? null,
+        numItems: SNAPSHOT_PATIENT_BATCH,
+      });
 
     const pares = new Set<string>();
     for (const p of page.page) {
@@ -637,7 +648,9 @@ export function mesesUsoEjercicios(hoy: string): string[] {
     : [actual];
 }
 
-function parseCursorUso(cursor: string | undefined): CursorUsoEjercicios | null {
+function parseCursorUso(
+  cursor: string | undefined,
+): CursorUsoEjercicios | null {
   if (!cursor) return null;
   try {
     const c = JSON.parse(cursor) as CursorUsoEjercicios;
@@ -1143,5 +1156,3 @@ export const deletePatientSnapshotsForClinic = internalMutation({
   handler: (ctx, { pacienteId, clinicId }) =>
     _deletePatientSnapshotsForClinic(ctx, pacienteId, clinicId),
 });
-
-

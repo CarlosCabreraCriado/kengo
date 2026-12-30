@@ -1,7 +1,20 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  output,
+} from '@angular/core';
 
-export type Ui2PillVariant = 'primary' | 'soft' | 'neutral' | 'success' | 'warning' | 'danger' | 'custom';
+export type Ui2PillVariant =
+  | 'primary'
+  | 'soft'
+  | 'neutral'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'custom';
 export type Ui2PillSize = 'sm' | 'md';
 
 interface VariantSpec {
@@ -60,7 +73,8 @@ const VARIANTS: Record<Exclude<Ui2PillVariant, 'custom'>, VariantSpec> = {
         <span
           class="material-symbols-outlined ui2-pill__icon"
           aria-hidden="true"
-        >{{ icon() }}</span>
+          >{{ icon() }}</span
+        >
       }
       <ng-content></ng-content>
     </ng-template>
@@ -89,45 +103,58 @@ const VARIANTS: Record<Exclude<Ui2PillVariant, 'custom'>, VariantSpec> = {
       </span>
     }
   `,
-  styles: [`
-    :host { display: inline-flex; max-width: 100%; min-width: 0; }
-    .ui2-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 10px;
-      border-radius: 9999px;
-      font-size: 11px;
-      font-weight: 700;
-      line-height: 1;
-      letter-spacing: 0.1px;
-      max-width: 100%;
-      min-width: 0;
-    }
-    .ui2-pill--md {
-      gap: 6px;
-      padding: 8px 14px;
-      font-size: 12px;
-    }
-    .ui2-pill--clickable {
-      cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.12s ease;
-    }
-    .ui2-pill--clickable:active {
-      transform: scale(0.95);
-      opacity: 0.85;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .ui2-pill--clickable,
-      .ui2-pill--clickable:active { transition: none; transform: none; }
-    }
-    .ui2-pill__icon {
-      flex: 0 0 auto;
-      font-size: 12px;
-      line-height: 1;
-    }
-    .ui2-pill--md .ui2-pill__icon { font-size: 14px; }
-  `],
+  styles: [
+    `
+      :host {
+        display: inline-flex;
+        max-width: 100%;
+        min-width: 0;
+      }
+      .ui2-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 10px;
+        border-radius: 9999px;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: 0.1px;
+        max-width: 100%;
+        min-width: 0;
+      }
+      .ui2-pill--md {
+        gap: 6px;
+        padding: 8px 14px;
+        font-size: 12px;
+      }
+      .ui2-pill--clickable {
+        cursor: pointer;
+        transition:
+          transform 0.12s ease,
+          opacity 0.12s ease;
+      }
+      .ui2-pill--clickable:active {
+        transform: scale(0.95);
+        opacity: 0.85;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ui2-pill--clickable,
+        .ui2-pill--clickable:active {
+          transition: none;
+          transform: none;
+        }
+      }
+      .ui2-pill__icon {
+        flex: 0 0 auto;
+        font-size: 12px;
+        line-height: 1;
+      }
+      .ui2-pill--md .ui2-pill__icon {
+        font-size: 14px;
+      }
+    `,
+  ],
 })
 export class Ui2PillComponent {
   readonly variant = input<Ui2PillVariant>('soft');
@@ -142,7 +169,9 @@ export class Ui2PillComponent {
     if (v === 'custom') {
       const c = this.color() ?? 'var(--ink-700)';
       return {
-        bg: c.startsWith('var(') ? `color-mix(in srgb, ${c} 12%, transparent)` : `${c}1f`,
+        bg: c.startsWith('var(')
+          ? `color-mix(in srgb, ${c} 12%, transparent)`
+          : `${c}1f`,
         fg: c,
         shadow: 'none',
       };

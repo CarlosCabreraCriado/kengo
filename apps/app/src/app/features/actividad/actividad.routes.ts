@@ -13,21 +13,21 @@ export const ACTIVIDAD_ROUTES: Routes = [
         path: 'hoy',
         loadComponent: () =>
           import('./pages/actividad-hoy/actividad-hoy.component').then(
-            (m) => m.ActividadHoyComponent
+            (m) => m.ActividadHoyComponent,
           ),
       },
       {
         path: 'calendario',
         loadComponent: () =>
           import('./pages/actividad-calendario/actividad-calendario.component').then(
-            (m) => m.ActividadCalendarioComponent
+            (m) => m.ActividadCalendarioComponent,
           ),
       },
       {
         path: 'estadisticas',
         loadComponent: () =>
           import('./pages/actividad-estadisticas/actividad-estadisticas.component').then(
-            (m) => m.ActividadEstadisticasComponent
+            (m) => m.ActividadEstadisticasComponent,
           ),
       },
     ],

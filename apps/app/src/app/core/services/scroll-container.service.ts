@@ -1,4 +1,10 @@
-import { Directive, ElementRef, inject, Injectable, OnDestroy } from '@angular/core';
+import {
+  Directive,
+  ElementRef,
+  inject,
+  Injectable,
+  OnDestroy,
+} from '@angular/core';
 
 /**
  * Punto de verdad del contenedor de scroll activo del shell.

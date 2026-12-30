@@ -67,7 +67,8 @@ export class RutinasService {
   private clinicaActiva = inject(ClinicaActivaService);
   private logger = inject(LoggerService);
 
-  readonly filtroVisibilidad: WritableSignal<FiltroVisibilidad> = signal('todas');
+  readonly filtroVisibilidad: WritableSignal<FiltroVisibilidad> =
+    signal('todas');
 
   private readonly routinesQuery = this.convex.watchQuery(
     api.routines.queries.list,
@@ -83,9 +84,11 @@ export class RutinasService {
       }
       const vis = this.filtroVisibilidad();
       const visibilidad =
-        vis === 'privadas' ? ('privado' as const) :
-        vis === 'clinica' ? ('clinica' as const) :
-        undefined;
+        vis === 'privadas'
+          ? ('privado' as const)
+          : vis === 'clinica'
+            ? ('clinica' as const)
+            : undefined;
       return {
         visibilidad,
         clinicId: (clinicId ?? undefined) as never,
@@ -153,10 +156,9 @@ export class RutinasService {
 
   async getRutinaById(id: string): Promise<GetRutinaResult> {
     try {
-      const raw = await this.convex.query(
-        api.routines.queries.getById,
-        { routineId: id as Id<'routines'> },
-      );
+      const raw = await this.convex.query(api.routines.queries.getById, {
+        routineId: id as Id<'routines'>,
+      });
       if (!raw) return { status: 'error' };
       return { status: 'ok', rutina: this.mapConvexToRutinaCompleta(raw) };
     } catch (error) {
@@ -229,7 +231,7 @@ export class RutinasService {
       nombre: string;
       descripcion: string;
       visibilidad: VisibilidadRutina;
-    }>
+    }>,
   ): Promise<GuardarRutinaResult> {
     try {
       await this.convex.mutation(api.routines.mutations.update, {
@@ -323,10 +325,13 @@ export class RutinasService {
     nuevoNombre: string,
   ): Promise<GuardarRutinaResult> {
     try {
-      const newId = await this.convex.mutation(api.routines.mutations.duplicate, {
-        routineId: id as Id<'routines'>,
-        nuevoNombre,
-      });
+      const newId = await this.convex.mutation(
+        api.routines.mutations.duplicate,
+        {
+          routineId: id as Id<'routines'>,
+          nuevoNombre,
+        },
+      );
       return { status: 'ok', id: newId as string };
     } catch (error) {
       this.logger.error('Error al duplicar rutina:', error);

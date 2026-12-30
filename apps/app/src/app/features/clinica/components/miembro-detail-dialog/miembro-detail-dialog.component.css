@@ -187,7 +187,9 @@
   cursor: pointer;
   font: inherit;
   font-weight: 700;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .md-danger-btn:hover {

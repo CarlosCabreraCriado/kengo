@@ -6,7 +6,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
-import { crearClinica, crearMembresia, crearT, crearUsuario, type T } from "../test.setup";
+import {
+  crearClinica,
+  crearMembresia,
+  crearT,
+  crearUsuario,
+  type T,
+} from "../test.setup";
 import { mesesUsoEjercicios } from "./internal";
 
 const AHORA = new Date("2026-12-15T10:00:00.000Z");
@@ -20,7 +26,13 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-type Ejec = { paciente: number; ejercicio: number; completado: boolean; dolor?: number; fecha?: string };
+type Ejec = {
+  paciente: number;
+  ejercicio: number;
+  completado: boolean;
+  dolor?: number;
+  fecha?: string;
+};
 
 /** Clínica con N pacientes, 2 ejercicios y las ejecuciones indicadas. */
 async function clinicaConEjecuciones(
@@ -37,7 +49,12 @@ async function clinicaConEjecuciones(
   const ejercicios = await t.run(async (ctx) => {
     const ids: Id<"exercises">[] = [];
     for (let i = 0; i < 2; i++) {
-      ids.push(await ctx.db.insert("exercises", { tipo: "repeticiones", nombreEjercicio: `E${i}` }));
+      ids.push(
+        await ctx.db.insert("exercises", {
+          tipo: "repeticiones",
+          nombreEjercicio: `E${i}`,
+        }),
+      );
     }
     return ids;
   });
@@ -112,10 +129,13 @@ async function recorrer(t: T, tamLote?: number, cursorInicial?: string) {
   let cursor = cursorInicial;
   let lotes = 0;
   do {
-    const res = await t.mutation(internal.snapshots.internal.recomputeExerciseUsage, {
-      ...(cursor ? { cursor } : {}),
-      ...(tamLote ? { tamLote } : {}),
-    });
+    const res = await t.mutation(
+      internal.snapshots.internal.recomputeExerciseUsage,
+      {
+        ...(cursor ? { cursor } : {}),
+        ...(tamLote ? { tamLote } : {}),
+      },
+    );
     cursor = res.cursor;
     lotes += 1;
     expect(lotes).toBeLessThan(50);
@@ -124,30 +144,43 @@ async function recorrer(t: T, tamLote?: number, cursorInicial?: string) {
 }
 
 /** Copia de `fila` sin las claves indicadas. */
-function omitir<F extends object, K extends keyof F>(fila: F, ...claves: K[]): Omit<F, K> {
+function omitir<F extends object, K extends keyof F>(
+  fila: F,
+  ...claves: K[]
+): Omit<F, K> {
   const copia = { ...fila };
   for (const clave of claves) delete copia[clave];
   return copia;
 }
 
 async function rollups(t: T) {
-  const filas = await t.run(async (ctx) => ctx.db.query("exerciseUsageRollup").collect());
+  const filas = await t.run(async (ctx) =>
+    ctx.db.query("exerciseUsageRollup").collect(),
+  );
   return filas
     .map((fila) => omitir(fila, "_id", "_creationTime", "actualizadoEn"))
-    .sort((a, b) => `${a.clinicId}${a.exerciseId}`.localeCompare(`${b.clinicId}${b.exerciseId}`));
+    .sort((a, b) =>
+      `${a.clinicId}${a.exerciseId}`.localeCompare(
+        `${b.clinicId}${b.exerciseId}`,
+      ),
+    );
 }
 
 describe("recomputeExerciseUsage", () => {
   it("calcula el uso del mes de cada clínica", async () => {
     const t = crearT();
     const { clinic, ejercicios } = await clinicaConEjecuciones(t, GRANDE);
-    await clinicaConEjecuciones(t, [{ paciente: 0, ejercicio: 1, completado: true, dolor: 6 }]);
+    await clinicaConEjecuciones(t, [
+      { paciente: 0, ejercicio: 1, completado: true, dolor: 6 },
+    ]);
 
     await recorrer(t);
 
     const filas = await rollups(t);
     expect(filas).toHaveLength(3);
-    const e0 = filas.find((f) => f.clinicId === clinic._id && f.exerciseId === ejercicios[0]);
+    const e0 = filas.find(
+      (f) => f.clinicId === clinic._id && f.exerciseId === ejercicios[0],
+    );
     expect(e0).toMatchObject({
       anioMes: MES,
       vecesCompletado: 4,
@@ -157,7 +190,9 @@ describe("recomputeExerciseUsage", () => {
       pacientesUnicos: 3,
       vecesPrescrito: 0,
     });
-    const e1 = filas.find((f) => f.clinicId === clinic._id && f.exerciseId === ejercicios[1]);
+    const e1 = filas.find(
+      (f) => f.clinicId === clinic._id && f.exerciseId === ejercicios[1],
+    );
     expect(e1).toMatchObject({
       vecesCompletado: 1,
       vecesParcial: 1,
@@ -170,16 +205,24 @@ describe("recomputeExerciseUsage", () => {
   it("con lotes más pequeños que una clínica da los mismos números y es idempotente", async () => {
     const tUnaPasada = crearT();
     await clinicaConEjecuciones(tUnaPasada, GRANDE);
-    await clinicaConEjecuciones(tUnaPasada, [{ paciente: 0, ejercicio: 1, completado: true, dolor: 6 }]);
+    await clinicaConEjecuciones(tUnaPasada, [
+      { paciente: 0, ejercicio: 1, completado: true, dolor: 6 },
+    ]);
     await recorrer(tUnaPasada);
-    const esperado = (await rollups(tUnaPasada)).map((fila) => omitir(fila, "clinicId", "exerciseId"));
+    const esperado = (await rollups(tUnaPasada)).map((fila) =>
+      omitir(fila, "clinicId", "exerciseId"),
+    );
 
     const t = crearT();
     await clinicaConEjecuciones(t, GRANDE);
-    await clinicaConEjecuciones(t, [{ paciente: 0, ejercicio: 1, completado: true, dolor: 6 }]);
+    await clinicaConEjecuciones(t, [
+      { paciente: 0, ejercicio: 1, completado: true, dolor: 6 },
+    ]);
     const lotes = await recorrer(t, 2);
     expect(lotes).toBeGreaterThan(2);
-    const obtenido = (await rollups(t)).map((fila) => omitir(fila, "clinicId", "exerciseId"));
+    const obtenido = (await rollups(t)).map((fila) =>
+      omitir(fila, "clinicId", "exerciseId"),
+    );
     expect(obtenido).toEqual(esperado);
 
     await recorrer(t, 2);
@@ -226,7 +269,11 @@ describe("recomputeExerciseUsage", () => {
   it("un cursor sin mes (anterior a rendimiento S05) sigue con el mes en curso", async () => {
     const t = crearT();
     const { clinic } = await clinicaConEjecuciones(t, GRANDE);
-    const cursor = JSON.stringify({ clinicId: clinic._id, execCursor: null, acumulado: {} });
+    const cursor = JSON.stringify({
+      clinicId: clinic._id,
+      execCursor: null,
+      acumulado: {},
+    });
     await recorrer(t, undefined, cursor);
     const filas = await rollups(t);
     expect(filas).toHaveLength(2);

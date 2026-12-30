@@ -20,7 +20,12 @@ import {
 } from "./pdfLayout";
 
 const doc = new PDFDocument({ size: "A4" });
-const estilo: EstiloTexto = { font: "Helvetica", size: 9, width: 495, lineGap: 2 };
+const estilo: EstiloTexto = {
+  font: "Helvetica",
+  size: 9,
+  width: 495,
+  lineGap: 2,
+};
 
 let pasados = 0;
 function test(nombre: string, fn: () => void): void {
@@ -65,9 +70,7 @@ test("partirTexto: el trozo cabe y no se pierde texto", () => {
   assert.ok(medirTexto(doc, cabe, estilo) <= alturaMax);
   // Es el prefijo máximo: con una palabra más ya no cabría.
   const siguientePalabra = resto.split(/\s+/)[0];
-  assert.ok(
-    medirTexto(doc, `${cabe} ${siguientePalabra}`, estilo) > alturaMax,
-  );
+  assert.ok(medirTexto(doc, `${cabe} ${siguientePalabra}`, estilo) > alturaMax);
   const normaliza = (s: string) => s.replace(/\s+/g, " ");
   assert.equal(normaliza(`${cabe} ${resto}`), normaliza(largo));
 });

@@ -35,10 +35,13 @@ const eurDecimal = new Intl.NumberFormat('es-ES', {
       <div class="wrap">
         <div class="head scroll-reveal" webScrollAnimate>
           <span class="eyebrow">Precios</span>
-          <h2 class="font-display">Un precio por clínica,<br />sin sorpresas</h2>
+          <h2 class="font-display">
+            Un precio por clínica,<br />sin sorpresas
+          </h2>
           <p>
-            Pagas según el número de fisios, no por paciente. {{ trialDias }} días
-            gratis sin tarjeta y sin permanencia: si no te convence, lo dejas.
+            Pagas según el número de fisios, no por paciente.
+            {{ trialDias }} días gratis sin tarjeta y sin permanencia: si no te
+            convence, lo dejas.
           </p>
         </div>
 
@@ -46,15 +49,22 @@ const eurDecimal = new Intl.NumberFormat('es-ES', {
           <div class="founder scroll-reveal" webScrollAnimate>
             <span class="founder-tag">Oferta fundadora</span>
             <p>
-              <b>-{{ oferta.descuentoPct }} % durante {{ oferta.meses }} meses</b>
+              <b
+                >-{{ oferta.descuentoPct }} % durante
+                {{ oferta.meses }} meses</b
+              >
               para clínicas fundadoras.
-              <span class="left">Quedan solo {{ oferta.plazasRestantes }} plazas.</span>
+              <span class="left"
+                >Quedan solo {{ oferta.plazasRestantes }} plazas.</span
+              >
             </p>
-            <a routerLink="/" fragment="demo" class="btn btn-light">Reservar mi plaza</a>
+            <a routerLink="/" fragment="demo" class="btn btn-light"
+              >Reservar mi plaza</a
+            >
           </div>
         }
 
-        <div class="grid scroll-reveal" webScrollAnimate>
+        <div class="scroll-reveal grid" webScrollAnimate>
           @for (plan of planes; track plan.nombre) {
             <article class="plan" [class.featured]="plan.destacado">
               @if (plan.destacado) {
@@ -63,11 +73,13 @@ const eurDecimal = new Intl.NumberFormat('es-ES', {
               <h3>{{ plan.nombre }}</h3>
               <p class="who">{{ rangoFisios(plan) }}</p>
               <p class="price">
-                <b>{{ formato(plan.precioEur) }}</b><span>/mes</span>
+                <b>{{ formato(plan.precioEur) }}</b
+                ><span>/mes</span>
               </p>
               @if (ofertaActiva) {
                 <p class="promo">
-                  {{ formato(conDescuento(plan.precioEur)) }}/mes los {{ oferta.meses }} primeros meses
+                  {{ formato(conDescuento(plan.precioEur)) }}/mes los
+                  {{ oferta.meses }} primeros meses
                 </p>
               }
               <ul class="ticks">
@@ -77,7 +89,8 @@ const eurDecimal = new Intl.NumberFormat('es-ES', {
                 <li>Tu logo y tus colores en la app</li>
               </ul>
               <p class="unl">
-                ¿Más pacientes? Ilimitados por {{ formato(plan.precioIlimitadoEur) }}/mes.
+                ¿Más pacientes? Ilimitados por
+                {{ formato(plan.precioIlimitadoEur) }}/mes.
               </p>
               <a
                 [href]="registroUrl"
@@ -103,8 +116,8 @@ const eurDecimal = new Intl.NumberFormat('es-ES', {
         </div>
 
         <p class="fine">
-          Precios mensuales por clínica, impuestos no incluidos. Sin permanencia:
-          cancelas cuando quieras desde la propia app.
+          Precios mensuales por clínica, impuestos no incluidos. Sin
+          permanencia: cancelas cuando quieras desde la propia app.
         </p>
       </div>
     </section>

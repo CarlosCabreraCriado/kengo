@@ -54,8 +54,9 @@ registerStripeRoutes(http, components.stripe, {
         case "customer.subscription.deleted":
         case "customer.subscription.trial_will_end":
         case "checkout.session.completed": {
-          const orgId = (event.data.object as { metadata?: Record<string, string> })
-            .metadata?.["orgId"];
+          const orgId = (
+            event.data.object as { metadata?: Record<string, string> }
+          ).metadata?.["orgId"];
           if (!orgId) return undefined;
           // Un `orgId` que no es id de una clínica existente (metadata puesta
           // a mano en el Dashboard, clínica borrada) haría lanzar a las
@@ -194,21 +195,24 @@ registerStripeRoutes(http, components.stripe, {
             process.env["STRIPE_PRICE_ID_ILIMITADO"],
             process.env["STRIPE_PRICE_ID"],
           ]);
-          await ctx.runMutation(internal.billing.internal.applySubscriptionEvent, {
-            clinicId,
-            status: sub.status,
-            trialEnd: sub.trial_end ? sub.trial_end * 1000 : undefined,
-            currentPeriodEnd: item?.current_period_end
-              ? item.current_period_end * 1000
-              : undefined,
-            cancelAtPeriodEnd: sub.cancel_at_period_end ?? false,
-            quantity: item?.quantity,
-            variante,
-            limiteFisios: esAMedida ? (item?.quantity ?? null) : null,
-            eventCreatedMs,
-            eventRank,
-            stripeSubscriptionId: eventSubscriptionId,
-          });
+          await ctx.runMutation(
+            internal.billing.internal.applySubscriptionEvent,
+            {
+              clinicId,
+              status: sub.status,
+              trialEnd: sub.trial_end ? sub.trial_end * 1000 : undefined,
+              currentPeriodEnd: item?.current_period_end
+                ? item.current_period_end * 1000
+                : undefined,
+              cancelAtPeriodEnd: sub.cancel_at_period_end ?? false,
+              quantity: item?.quantity,
+              variante,
+              limiteFisios: esAMedida ? (item?.quantity ?? null) : null,
+              eventCreatedMs,
+              eventRank,
+              stripeSubscriptionId: eventSubscriptionId,
+            },
+          );
           // Titularidad: el default de la subscription manda sobre el del
           // customer. Se espeja aparte porque no está sujeto al ordering guard
           // de `applySubscriptionEvent` (un default es idempotente).
@@ -225,13 +229,19 @@ registerStripeRoutes(http, components.stripe, {
           // `extendTrialForClinic` o a mano en el Dashboard de Stripe), se
           // anulan las facturas abiertas que hayan quedado detrás. Si ya se
           // anularon antes (extendTrialForClinic), no encuentra ninguna.
-          if (event.type === "customer.subscription.updated" && eventSubscriptionId) {
+          if (
+            event.type === "customer.subscription.updated" &&
+            eventSubscriptionId
+          ) {
             const prev = event.data.previous_attributes as
               | { status?: string; trial_end?: unknown }
               | undefined;
             const cambioDeTrial =
               sub.status === "trialing" && !!prev && "trial_end" in prev;
-            if (vuelveATrialDesdeImpago(prev?.status, sub.status) || cambioDeTrial) {
+            if (
+              vuelveATrialDesdeImpago(prev?.status, sub.status) ||
+              cambioDeTrial
+            ) {
               await ctx.scheduler.runAfter(
                 0,
                 internal.billing.actions.limpiarFacturasTrasVolverATrial,
@@ -350,7 +360,12 @@ registerStripeRoutes(http, components.stripe, {
           if (!clinicId) break;
           const { applied } = await ctx.runMutation(
             internal.billing.internal.markCanceled,
-            { clinicId, eventCreatedMs, eventRank, stripeSubscriptionId: eventSubscriptionId },
+            {
+              clinicId,
+              eventCreatedMs,
+              eventRank,
+              stripeSubscriptionId: eventSubscriptionId,
+            },
           );
           // Email de cancelación al propietario SOLO si la cancelación se
           // aplicó de verdad (no cuando el evento era de una S1 zombi o llegó
@@ -449,7 +464,11 @@ registerStripeRoutes(http, components.stripe, {
         { eventId: event.id },
       );
     } catch (err) {
-      console.error("[stripe webhook] Error procesando evento", event.type, err);
+      console.error(
+        "[stripe webhook] Error procesando evento",
+        event.type,
+        err,
+      );
       // Se libera el reclamo para que el reintento no espere a que caduque.
       await ctx.runMutation(internal.billing.internal.releaseWebhookEvent, {
         eventId: event.id,
@@ -516,7 +535,9 @@ const ALLOWED_ORIGINS = [
 
 function corsHeaders(request: Request): Record<string, string> {
   const origin = request.headers.get("Origin") ?? "";
-  const allowed = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0]!;
+  const allowed = ALLOWED_ORIGINS.includes(origin)
+    ? origin
+    : ALLOWED_ORIGINS[0]!;
   return {
     "Access-Control-Allow-Origin": allowed,
     "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -552,7 +573,11 @@ http.route({
       body = await request.json();
     } catch {
       return new Response(
-        JSON.stringify({ success: false, message: "Invalid JSON", code: "DATOS_INVALIDOS" }),
+        JSON.stringify({
+          success: false,
+          message: "Invalid JSON",
+          code: "DATOS_INVALIDOS",
+        }),
         { status: 400, headers },
       );
     }
@@ -564,13 +589,21 @@ http.route({
     // Validaciones
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return new Response(
-        JSON.stringify({ success: false, message: "Email no válido", code: "CODIGO_INVALIDO" }),
+        JSON.stringify({
+          success: false,
+          message: "Email no válido",
+          code: "CODIGO_INVALIDO",
+        }),
         { status: 400, headers },
       );
     }
     if (!codigo || codigo.length !== 6) {
       return new Response(
-        JSON.stringify({ success: false, message: "Código no válido", code: "CODIGO_INVALIDO" }),
+        JSON.stringify({
+          success: false,
+          message: "Código no válido",
+          code: "CODIGO_INVALIDO",
+        }),
         { status: 400, headers },
       );
     }
@@ -637,22 +670,27 @@ http.route({
           convexUser?.externalId?.startsWith("pending-") ?? false;
 
         if (!convexUser || !isPending) {
-          console.error("[HTTP reset-password] BA user no existe y no es pending", {
-            email,
-            hasConvexUser: !!convexUser,
-            externalId: convexUser?.externalId,
-          });
+          console.error(
+            "[HTTP reset-password] BA user no existe y no es pending",
+            {
+              email,
+              hasConvexUser: !!convexUser,
+              externalId: convexUser?.externalId,
+            },
+          );
           return new Response(
             JSON.stringify({
               success: false,
-              message: "No se pudo actualizar la contraseña. Vuelve a solicitar un código.",
+              message:
+                "No se pudo actualizar la contraseña. Vuelve a solicitar un código.",
               code: "RESET_FAILED",
             }),
             { status: 500, headers },
           );
         }
 
-        const name = `${convexUser.firstName} ${convexUser.lastName}`.trim() || email;
+        const name =
+          `${convexUser.firstName} ${convexUser.lastName}`.trim() || email;
         // D12: permiso para que `auth.ts:onCreate` revincule la fila pendiente.
         await ctx.runMutation(internal.auth.mutations.grantRelink, { email });
         await auth.api.signUpEmail({
@@ -660,11 +698,15 @@ http.route({
         });
       }
     } catch (err) {
-      console.error("[HTTP reset-password] Better-Auth password update failed:", err);
+      console.error(
+        "[HTTP reset-password] Better-Auth password update failed:",
+        err,
+      );
       return new Response(
         JSON.stringify({
           success: false,
-          message: "No se pudo actualizar la contraseña. Vuelve a solicitar un código.",
+          message:
+            "No se pudo actualizar la contraseña. Vuelve a solicitar un código.",
           code: "RESET_FAILED",
         }),
         { status: 500, headers },
@@ -743,9 +785,15 @@ http.route({
         // token que devuelve `consume-access-token` (`signInMagicLink` solo
         // genera el token). Llegar aquí sin BA user indica un bug
         // aguas arriba — no enmascararlo creando uno nuevo.
-        console.error("[HTTP set-password] BA user no existe para email autenticado", { email });
+        console.error(
+          "[HTTP set-password] BA user no existe para email autenticado",
+          { email },
+        );
         return new Response(
-          JSON.stringify({ success: false, message: "Error al establecer la contraseña" }),
+          JSON.stringify({
+            success: false,
+            message: "Error al establecer la contraseña",
+          }),
           { status: 500, headers },
         );
       }
@@ -756,13 +804,19 @@ http.route({
     } catch (err) {
       console.error("[HTTP set-password] Error:", err);
       return new Response(
-        JSON.stringify({ success: false, message: "Error al establecer la contraseña" }),
+        JSON.stringify({
+          success: false,
+          message: "Error al establecer la contraseña",
+        }),
         { status: 500, headers },
       );
     }
 
     return new Response(
-      JSON.stringify({ success: true, message: "Contraseña establecida correctamente" }),
+      JSON.stringify({
+        success: true,
+        message: "Contraseña establecida correctamente",
+      }),
       { status: 200, headers },
     );
   }),
@@ -890,7 +944,7 @@ http.route({
     const nombre = body.nombre?.trim();
     const email = body.email?.trim();
     const mensaje = body.mensaje?.trim();
-    const asunto = (body.asunto?.trim() || "Mensaje de contacto");
+    const asunto = body.asunto?.trim() || "Mensaje de contacto";
 
     if (!nombre || !email || !mensaje) {
       return new Response(
@@ -928,10 +982,12 @@ http.route({
       );
     }
 
-    const sent = await ctx.runAction(
-      internal.email.actions.sendContactForm,
-      { nombre, email, asunto, mensaje },
-    );
+    const sent = await ctx.runAction(internal.email.actions.sendContactForm, {
+      nombre,
+      email,
+      asunto,
+      mensaje,
+    });
 
     if (!sent) {
       return new Response(
@@ -944,7 +1000,10 @@ http.route({
     }
 
     return new Response(
-      JSON.stringify({ success: true, message: "Mensaje enviado correctamente" }),
+      JSON.stringify({
+        success: true,
+        message: "Mensaje enviado correctamente",
+      }),
       { status: 200, headers },
     );
   }),
@@ -1020,15 +1079,19 @@ http.route({
 
     // El aviso va en segundo plano: la respuesta no espera a Resend y un
     // fallo del email no convierte en error un lead ya guardado.
-    await ctx.scheduler.runAfter(0, internal.email.actions.sendLeadNotification, {
-      nombre: lead.nombre,
-      clinica: lead.clinica,
-      numFisios: lead.numFisios,
-      ciudad: lead.ciudad,
-      telefono: lead.telefono,
-      email: lead.email,
-      preferenciaContacto: lead.preferenciaContacto,
-    });
+    await ctx.scheduler.runAfter(
+      0,
+      internal.email.actions.sendLeadNotification,
+      {
+        nombre: lead.nombre,
+        clinica: lead.clinica,
+        numFisios: lead.numFisios,
+        ciudad: lead.ciudad,
+        telefono: lead.telefono,
+        email: lead.email,
+        preferenciaContacto: lead.preferenciaContacto,
+      },
+    );
 
     return new Response(JSON.stringify({ success: true }), {
       status: 200,

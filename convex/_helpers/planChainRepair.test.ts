@@ -20,7 +20,8 @@ type Row = Record<string, unknown> & { _id: string };
 
 function makeCtx(tables: Record<string, Row[]>) {
   const data: Record<string, Row[]> = {};
-  for (const [t, rows] of Object.entries(tables)) data[t] = rows.map((r) => ({ ...r }));
+  for (const [t, rows] of Object.entries(tables))
+    data[t] = rows.map((r) => ({ ...r }));
   const patches: Array<{ id: string; patch: Record<string, unknown> }> = [];
   const inserts: Array<{ table: string; doc: Record<string, unknown> }> = [];
 
@@ -114,12 +115,18 @@ const P2 = "p2" as Id<"plans">;
 // ─── classifyChain ───
 
 test("classifyChain: plan no modificado → null", () => {
-  assert.equal(classifyChain({ estado: "activo", planSucesor: P2 }, null), null);
+  assert.equal(
+    classifyChain({ estado: "activo", planSucesor: P2 }, null),
+    null,
+  );
 });
 
 test("classifyChain: cadena sana → null", () => {
   assert.equal(
-    classifyChain({ estado: "modificado", planSucesor: P2 }, { estado: "activo" }),
+    classifyChain(
+      { estado: "modificado", planSucesor: P2 },
+      { estado: "activo" },
+    ),
     null,
   );
 });
@@ -176,28 +183,52 @@ test("cerrar: sin fechaFin → fechaCierre = hoy", () => {
 test("findHeir: encuentra el nieto que apunta al sucesor borrado", async () => {
   const ctx = makeCtx({
     plans: [
-      plan({ _id: "p1", estado: "modificado", planSucesor: "pX" as Id<"plans"> }),
+      plan({
+        _id: "p1",
+        estado: "modificado",
+        planSucesor: "pX" as Id<"plans">,
+      }),
       plan({ _id: "p3", estado: "activo", planAnterior: "pX" as Id<"plans"> }),
     ],
   });
-  const heir = await findHeir(ctx as never, "u1" as Id<"users">, "pX" as Id<"plans">);
+  const heir = await findHeir(
+    ctx as never,
+    "u1" as Id<"users">,
+    "pX" as Id<"plans">,
+  );
   assert.equal(heir?._id, "p3");
 });
 
 test("findHeir: ignora nietos cancelados", async () => {
   const ctx = makeCtx({
     plans: [
-      plan({ _id: "p1", estado: "modificado", planSucesor: "pX" as Id<"plans"> }),
-      plan({ _id: "p3", estado: "cancelado", planAnterior: "pX" as Id<"plans"> }),
+      plan({
+        _id: "p1",
+        estado: "modificado",
+        planSucesor: "pX" as Id<"plans">,
+      }),
+      plan({
+        _id: "p3",
+        estado: "cancelado",
+        planAnterior: "pX" as Id<"plans">,
+      }),
     ],
   });
-  const heir = await findHeir(ctx as never, "u1" as Id<"users">, "pX" as Id<"plans">);
+  const heir = await findHeir(
+    ctx as never,
+    "u1" as Id<"users">,
+    "pX" as Id<"plans">,
+  );
   assert.equal(heir, null);
 });
 
 test("findHeir: sin candidatos → null", async () => {
   const ctx = makeCtx({ plans: [plan({ _id: "p1", estado: "modificado" })] });
-  const heir = await findHeir(ctx as never, "u1" as Id<"users">, "pX" as Id<"plans">);
+  const heir = await findHeir(
+    ctx as never,
+    "u1" as Id<"users">,
+    "pX" as Id<"plans">,
+  );
   assert.equal(heir, null);
 });
 
@@ -248,7 +279,11 @@ test("repairBrokenChain: apply=true cierra (no restaura fechaFinPreVersion), lim
   assert.equal(row.fechaFin, "2026-09-06", "conserva su ventana real");
   assert.equal(row.fechaCierre, HOY);
   assert.equal("planSucesor" in row, false, "planSucesor eliminado");
-  assert.equal("fechaFinPreVersion" in row, false, "fechaFinPreVersion eliminado");
+  assert.equal(
+    "fechaFinPreVersion" in row,
+    false,
+    "fechaFinPreVersion eliminado",
+  );
   assert.equal(ctx.inserts.length, 1);
   const audit = ctx.inserts[0];
   assert.equal(audit.table, "dataRepairAudit");
@@ -266,9 +301,18 @@ test("repairBrokenChain: segunda pasada hace upsert de la auditoría (no duplica
     planSucesor: "pX" as Id<"plans">,
   });
   const ctx = makeCtx({ plans: [pred], dataRepairAudit: [] });
-  const opts = { today: HOY, motivo: "sucesor_inexistente" as const, apply: true, migracion: "test" };
+  const opts = {
+    today: HOY,
+    motivo: "sucesor_inexistente" as const,
+    apply: true,
+    migracion: "test",
+  };
   await repairBrokenChain(ctx as never, pred, opts);
-  await repairBrokenChain(ctx as never, ctx.row("p1") as unknown as Doc<"plans">, opts);
+  await repairBrokenChain(
+    ctx as never,
+    ctx.row("p1") as unknown as Doc<"plans">,
+    opts,
+  );
   assert.equal(ctx.inserts.length, 1);
 });
 
@@ -279,7 +323,11 @@ test("repairBrokenChain: con heredero relinkea sin cambiar el estado", async () 
     fechaFin: "2026-08-23",
     planSucesor: "pX" as Id<"plans">,
   });
-  const heir = plan({ _id: "p3", estado: "activo", planAnterior: "pX" as Id<"plans"> });
+  const heir = plan({
+    _id: "p3",
+    estado: "activo",
+    planAnterior: "pX" as Id<"plans">,
+  });
   const ctx = makeCtx({ plans: [pred, heir], dataRepairAudit: [] });
   const out = await repairBrokenChain(ctx as never, pred, {
     today: HOY,

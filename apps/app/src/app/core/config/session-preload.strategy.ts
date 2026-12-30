@@ -59,10 +59,15 @@ export class SessionPreloadStrategy implements PreloadingStrategy {
   }
 
   private redLenta(): boolean {
-    const conn = (navigator as Navigator & { connection?: NetworkInformationLike })
-      .connection;
+    const conn = (
+      navigator as Navigator & { connection?: NetworkInformationLike }
+    ).connection;
     if (!conn) return false;
-    return conn.saveData === true || conn.effectiveType === 'slow-2g' || conn.effectiveType === '2g';
+    return (
+      conn.saveData === true ||
+      conn.effectiveType === 'slow-2g' ||
+      conn.effectiveType === '2g'
+    );
   }
 
   /** Emite (y completa) cuando el navegador está en idle, con techo de 3s. */

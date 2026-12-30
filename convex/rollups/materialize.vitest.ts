@@ -8,7 +8,13 @@ import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { triggers } from "../aggregates/triggers";
-import { crearClinica, crearMembresia, crearT, crearUsuario, type T } from "../test.setup";
+import {
+  crearClinica,
+  crearMembresia,
+  crearT,
+  crearUsuario,
+  type T,
+} from "../test.setup";
 
 // 10:00 UTC del 15: «ayer» es el 14 en Madrid.
 const AHORA = new Date("2026-12-15T10:00:00.000Z");
@@ -28,7 +34,10 @@ afterEach(() => {
  */
 async function escenario(t: T) {
   const exerciseId = await t.run(async (ctx) =>
-    ctx.db.insert("exercises", { tipo: "repeticiones", nombreEjercicio: "Sentadilla" }),
+    ctx.db.insert("exercises", {
+      tipo: "repeticiones",
+      nombreEjercicio: "Sentadilla",
+    }),
   );
   const pares: { pacienteId: Id<"users">; clinicId: Id<"clinics"> }[] = [];
   for (let c = 0; c < 2; c++) {
@@ -39,10 +48,7 @@ async function escenario(t: T) {
       pares.push({ pacienteId: u._id, clinicId: clinic._id });
     }
   }
-  const crearPlan = async (
-    par: (typeof pares)[number],
-    fechaInicio: string,
-  ) =>
+  const crearPlan = async (par: (typeof pares)[number], fechaInicio: string) =>
     t.run(async (ctx) => {
       const db = triggers.wrapDB(ctx as MutationCtx).db;
       const clinic = await ctx.db.get(par.clinicId);
@@ -56,7 +62,12 @@ async function escenario(t: T) {
         fechaInicio,
         fechaFin: "2027-02-28",
       });
-      await db.insert("planExercises", { tipo: "repeticiones", planId, exerciseId, sort: 0 });
+      await db.insert("planExercises", {
+        tipo: "repeticiones",
+        planId,
+        exerciseId,
+        sort: 0,
+      });
     });
   for (const par of pares) await crearPlan(par, "2026-12-11");
   await crearPlan(pares[0], "2026-12-09");
@@ -73,8 +84,12 @@ async function materializar(t: T, tamLote?: number) {
 }
 
 async function rollups(t: T) {
-  const filas = await t.run(async (ctx) => ctx.db.query("dailyPatientRollup").collect());
-  return filas.map((f) => `${f.clinicId}|${f.pacienteId}|${f.fecha}|${f.estadoDia}`).sort();
+  const filas = await t.run(async (ctx) =>
+    ctx.db.query("dailyPatientRollup").collect(),
+  );
+  return filas
+    .map((f) => `${f.clinicId}|${f.pacienteId}|${f.fecha}|${f.estadoDia}`)
+    .sort();
 }
 
 describe("materializeMissingDailyRollupsForYesterday", () => {
@@ -87,7 +102,9 @@ describe("materializeMissingDailyRollupsForYesterday", () => {
 
     // Cota por par: días 11-14 para todos y 9-10 además para el par con dos planes.
     expect(unaPasada).toHaveLength(paresUna.length * 4 + 2);
-    const delPrimero = unaPasada.filter((r) => r.includes(paresUna[0].pacienteId));
+    const delPrimero = unaPasada.filter((r) =>
+      r.includes(paresUna[0].pacienteId),
+    );
     expect(delPrimero.map((r) => r.split("|")[2])).toEqual([
       "2026-12-09",
       "2026-12-10",
@@ -106,7 +123,8 @@ describe("materializeMissingDailyRollupsForYesterday", () => {
     expect(primerLote).toMatchObject({ procesados: 1, completado: false });
     await tLotes.finishAllScheduledFunctions(vi.runAllTimers);
 
-    const normalizar = (filas: string[]) => filas.map((r) => r.split("|").slice(2).join("|")).sort();
+    const normalizar = (filas: string[]) =>
+      filas.map((r) => r.split("|").slice(2).join("|")).sort();
     expect(normalizar(await rollups(tLotes))).toEqual(normalizar(unaPasada));
   });
 

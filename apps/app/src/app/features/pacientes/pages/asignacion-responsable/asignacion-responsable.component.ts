@@ -247,7 +247,9 @@ export class AsignacionResponsableComponent {
         asignaciones,
       };
 
-      const result = await firstValueFrom(this.asignacionesService.bulkAsignar(payload));
+      const result = await firstValueFrom(
+        this.asignacionesService.bulkAsignar(payload),
+      );
 
       if (result.success) {
         // Recargar desde servidor en vez de dar por bueno el estado local: el
@@ -255,9 +257,13 @@ export class AsignacionResponsableComponent {
         // asignaciones de los pacientes ausentes del diff.
         await this.cargarDatos(clinicaId);
         const partes: string[] = [];
-        partes.push(`${result.asignadas} asignada${result.asignadas !== 1 ? 's' : ''}`);
+        partes.push(
+          `${result.asignadas} asignada${result.asignadas !== 1 ? 's' : ''}`,
+        );
         if (result.eliminadas > 0) {
-          partes.push(`${result.eliminadas} eliminada${result.eliminadas !== 1 ? 's' : ''}`);
+          partes.push(
+            `${result.eliminadas} eliminada${result.eliminadas !== 1 ? 's' : ''}`,
+          );
         }
         this.toast.success(`Cambios guardados: ${partes.join(', ')}`);
       }

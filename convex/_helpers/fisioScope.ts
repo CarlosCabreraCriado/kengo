@@ -118,7 +118,10 @@ export async function contarSesionesPorFecha(
       ctx.db
         .query("sessions")
         .withIndex("by_pacienteId_fecha", (q) =>
-          q.eq("pacienteId", pacienteId).gte("fecha", desde).lte("fecha", hasta),
+          q
+            .eq("pacienteId", pacienteId)
+            .gte("fecha", desde)
+            .lte("fecha", hasta),
         )
         .collect(),
     ),

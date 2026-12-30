@@ -28,8 +28,9 @@ export const tipoEjercicio = v.union(
  * Solo para args: el schema sigue siendo `v.optional(...)`, por lo que el
  * valor DEBE pasar por `sanearEjercicioPrescrito` antes de cualquier insert.
  */
-const opcionalONulo = <T extends Validator<unknown, "required", string>>(validator: T) =>
-  v.optional(v.union(validator, v.null()));
+const opcionalONulo = <T extends Validator<unknown, "required", string>>(
+  validator: T,
+) => v.optional(v.union(validator, v.null()));
 
 /**
  * Args de un ejercicio prescrito (planes y rutinas). Tolerante a `null` en los
@@ -65,4 +66,3 @@ export const visibilidadRutina = v.union(
   v.literal("privado"),
   v.literal("clinica"),
 );
-

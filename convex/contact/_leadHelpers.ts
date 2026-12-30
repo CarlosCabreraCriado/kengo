@@ -38,7 +38,10 @@ function texto(raw: unknown): string {
   return typeof raw === "string" ? raw.trim().slice(0, MAX_TEXTO) : "";
 }
 
-function enLista<T extends string>(lista: readonly T[], raw: unknown): T | null {
+function enLista<T extends string>(
+  lista: readonly T[],
+  raw: unknown,
+): T | null {
   return typeof raw === "string" && (lista as readonly string[]).includes(raw)
     ? (raw as T)
     : null;

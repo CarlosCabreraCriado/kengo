@@ -24,7 +24,11 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-async function planActivo(t: T, pacienteId: Id<"users">, clinic: Doc<"clinics">) {
+async function planActivo(
+  t: T,
+  pacienteId: Id<"users">,
+  clinic: Doc<"clinics">,
+) {
   await t.run(async (ctx) => {
     await ctx.db.insert("plans", {
       titulo: "Plan",

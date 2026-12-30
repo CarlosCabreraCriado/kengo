@@ -165,7 +165,9 @@
   text-transform: uppercase;
   color: var(--ink-500);
   border-radius: 0 0 22px 22px;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .mtg__expander:hover {

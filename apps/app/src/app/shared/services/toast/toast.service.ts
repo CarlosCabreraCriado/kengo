@@ -49,7 +49,11 @@ export class ToastService implements SessionResettable {
    */
   private timers = new Map<string, ReturnType<typeof setTimeout>>();
 
-  show(message: string, type: ToastType = 'info', options: ToastOptions = {}): string {
+  show(
+    message: string,
+    type: ToastType = 'info',
+    options: ToastOptions = {},
+  ): string {
     const duration = options.duration ?? 4000;
 
     // Si ya hay un aviso idéntico en pantalla, se reinicia su temporizador en

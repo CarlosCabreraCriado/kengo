@@ -133,12 +133,18 @@ export const findAccessCode = internalQuery({
     if (!codeDoc || !codeDoc.activo) return null;
 
     // Verificar expiración
-    if (codeDoc.fechaExpiracion && new Date(codeDoc.fechaExpiracion) < new Date()) {
+    if (
+      codeDoc.fechaExpiracion &&
+      new Date(codeDoc.fechaExpiracion) < new Date()
+    ) {
       return null;
     }
 
     // Verificar usos
-    if (codeDoc.usosMaximos !== undefined && codeDoc.usosActuales >= codeDoc.usosMaximos) {
+    if (
+      codeDoc.usosMaximos !== undefined &&
+      codeDoc.usosActuales >= codeDoc.usosMaximos
+    ) {
       return null;
     }
 

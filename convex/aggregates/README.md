@@ -15,18 +15,18 @@ El namespace aísla árboles B independientes, lo cual:
    clínicas, aun si se omitiera la validación explícita.
 3. **Permite "top N por namespace"** sin escanear el resto del dataset.
 
-| Aggregate | Namespace | sortKey | Filtro (en trigger) |
-|-----------|-----------|---------|---------------------|
-| `executionsByPaciente` | `[pacienteId, clinicId]` | `fecha` (YYYY-MM-DD) | ninguno |
-| `executionsByClinic` | `clinicId` | `fecha` | ninguno |
-| `executionsByExercise` | `[clinicId, exerciseId]` | `fecha` | ninguno (deferido a PR H4) |
-| `executionsByPacienteDolor` | `[pacienteId, clinicId]` | `fecha` | `completado && dolorEscala != null` |
-| `sessionsByClinic` | `clinicId` | `fecha` | ninguno (sumValue descarta sintéticas) |
-| `plansByClinicActive` | `clinicId` | `fechaFin ?? "9999-12-31"` | `estado === "activo"` |
-| `patientsByClinicAdherencia` | `[clinicId, ventana]` | `adherencia` (number) | DirectAggregate, sin trigger |
-| `patientsByClinicRiskScore` | `[clinicId, ventana]` | `riskScore` (number) | DirectAggregate, sin trigger |
-| `patientsByClinicDolor` | `[clinicId, ventana]` | `dolorPromedio` (number) | DirectAggregate, sin trigger |
-| `patientsWithActivePlanByClinic` | `clinicId` | `null` | DirectAggregate, sin trigger (sync manual desde mutations de `plans` + sweep diario) |
+| Aggregate                        | Namespace                | sortKey                    | Filtro (en trigger)                                                                  |
+| -------------------------------- | ------------------------ | -------------------------- | ------------------------------------------------------------------------------------ |
+| `executionsByPaciente`           | `[pacienteId, clinicId]` | `fecha` (YYYY-MM-DD)       | ninguno                                                                              |
+| `executionsByClinic`             | `clinicId`               | `fecha`                    | ninguno                                                                              |
+| `executionsByExercise`           | `[clinicId, exerciseId]` | `fecha`                    | ninguno (deferido a PR H4)                                                           |
+| `executionsByPacienteDolor`      | `[pacienteId, clinicId]` | `fecha`                    | `completado && dolorEscala != null`                                                  |
+| `sessionsByClinic`               | `clinicId`               | `fecha`                    | ninguno (sumValue descarta sintéticas)                                               |
+| `plansByClinicActive`            | `clinicId`               | `fechaFin ?? "9999-12-31"` | `estado === "activo"`                                                                |
+| `patientsByClinicAdherencia`     | `[clinicId, ventana]`    | `adherencia` (number)      | DirectAggregate, sin trigger                                                         |
+| `patientsByClinicRiskScore`      | `[clinicId, ventana]`    | `riskScore` (number)       | DirectAggregate, sin trigger                                                         |
+| `patientsByClinicDolor`          | `[clinicId, ventana]`    | `dolorPromedio` (number)   | DirectAggregate, sin trigger                                                         |
+| `patientsWithActivePlanByClinic` | `clinicId`               | `null`                     | DirectAggregate, sin trigger (sync manual desde mutations de `plans` + sweep diario) |
 
 Nota: `executionsByPaciente` y `executionsByPacienteDolor` usan namespace tupla
 `[pacienteId, clinicId]` (no solo `pacienteId`) para preservar el aislamiento
@@ -123,14 +123,14 @@ Antes de cambiar el query consumer de un aggregate, ejecutar un script
 
 ## Pendiente en futuras fases
 
-| PR | Acción |
-|----|--------|
-| H1 (Fase 1) | Backfill + reescribir `getPatientMetrics` rama adherencia |
-| H3 (Fase 1) | Backfill + reescribir `getActividadDiariaClinica` |
-| ~~H5 (Fase 2)~~ | ✅ Hecho: `recomputePatient` lee adherencia/dolor de aggregates y escribe a `patientsByClinic{Adherencia,RiskScore}`. Re-namespacing de executions a `[pacienteId, clinicId]` y backfills `backfillExecutionsByPaciente` + `backfillPatientDirectAggregates` (aplicados y retirados en el plan `rendimiento`, S09). |
-| H6 (Fase 2) | Reescribir `recomputeClinic` |
-| H4 (Fase 2) | Añadir trigger custom para `executionsByExercise` (join con `planExercises`) |
-| F7-close (Fase 2) | Eliminar `scheduler.runAfter` post-execution |
-| F8-simplify (Fase 2) | Simplificar `recomputeAllPatients` / `recomputeAllClinics` |
-| H9 (Fase 3) | Eliminar `patientMetricsSnapshot` y `clinicMetricsSnapshot` |
-| H7, H8 (Fase 4) | Features nuevas habilitadas por los aggregates |
+| PR                   | Acción                                                                                                                                                                                                                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| H1 (Fase 1)          | Backfill + reescribir `getPatientMetrics` rama adherencia                                                                                                                                                                                                                                                           |
+| H3 (Fase 1)          | Backfill + reescribir `getActividadDiariaClinica`                                                                                                                                                                                                                                                                   |
+| ~~H5 (Fase 2)~~      | ✅ Hecho: `recomputePatient` lee adherencia/dolor de aggregates y escribe a `patientsByClinic{Adherencia,RiskScore}`. Re-namespacing de executions a `[pacienteId, clinicId]` y backfills `backfillExecutionsByPaciente` + `backfillPatientDirectAggregates` (aplicados y retirados en el plan `rendimiento`, S09). |
+| H6 (Fase 2)          | Reescribir `recomputeClinic`                                                                                                                                                                                                                                                                                        |
+| H4 (Fase 2)          | Añadir trigger custom para `executionsByExercise` (join con `planExercises`)                                                                                                                                                                                                                                        |
+| F7-close (Fase 2)    | Eliminar `scheduler.runAfter` post-execution                                                                                                                                                                                                                                                                        |
+| F8-simplify (Fase 2) | Simplificar `recomputeAllPatients` / `recomputeAllClinics`                                                                                                                                                                                                                                                          |
+| H9 (Fase 3)          | Eliminar `patientMetricsSnapshot` y `clinicMetricsSnapshot`                                                                                                                                                                                                                                                         |
+| H7, H8 (Fase 4)      | Features nuevas habilitadas por los aggregates                                                                                                                                                                                                                                                                      |

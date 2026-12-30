@@ -61,7 +61,9 @@ export class WebviewCompatService {
       // Sin sessionStorage avisamos igualmente; como mucho, una vez por arranque.
     }
 
-    this.logger.warn(`[WebView] Chromium ${this.chromium} < ${CHROMIUM_RECOMENDADO}`);
+    this.logger.warn(
+      `[WebView] Chromium ${this.chromium} < ${CHROMIUM_RECOMENDADO}`,
+    );
     this.toast.warning(
       'El navegador del sistema de tu móvil está desactualizado y la app puede verse mal. ' +
         'Actualiza «WebView» desde AppGallery (Huawei) o Google Play.',
@@ -82,7 +84,10 @@ export class WebviewCompatService {
     if (!this.platform.isNative()) return base;
 
     try {
-      const [app, device] = await Promise.all([CapacitorApp.getInfo(), Device.getInfo()]);
+      const [app, device] = await Promise.all([
+        CapacitorApp.getInfo(),
+        Device.getInfo(),
+      ]);
       return {
         ...base,
         appVersion: app.version,
@@ -101,7 +106,9 @@ export class WebviewCompatService {
   formatear(d: DiagnosticoDispositivo): string {
     return [
       `Kengo ${d.appVersion}${d.appBuild ? ` (${d.appBuild})` : ''}`,
-      d.fabricante || d.modelo ? `Dispositivo: ${[d.fabricante, d.modelo].filter(Boolean).join(' ')}` : null,
+      d.fabricante || d.modelo
+        ? `Dispositivo: ${[d.fabricante, d.modelo].filter(Boolean).join(' ')}`
+        : null,
       d.sistema ? `Sistema: ${d.sistema}` : null,
       `Chromium: ${d.chromium ?? 'desconocido'}`,
       `UA: ${d.userAgent}`,

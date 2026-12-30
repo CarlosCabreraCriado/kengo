@@ -70,7 +70,9 @@ import {
             [value]="progress()"
             color="var(--kengo-primary)"
           >
-            <span class="apc-ring__pct">{{ Math.round(progress() * 100) }}%</span>
+            <span class="apc-ring__pct"
+              >{{ Math.round(progress() * 100) }}%</span
+            >
           </ui2-progress-ring>
           <div class="apc-meta">
             <h3 class="apc-name">{{ plan()!.titulo }}</h3>
@@ -78,9 +80,14 @@ import {
             @if (daysLeft() !== null) {
               <p class="apc-days" [class.apc-days--late]="daysLeft()! < 0">
                 @if (daysLeft()! >= 0) {
-                  {{ daysLeft() }} día{{ daysLeft() === 1 ? '' : 's' }} restante{{ daysLeft() === 1 ? '' : 's' }}
+                  {{ daysLeft() }} día{{
+                    daysLeft() === 1 ? '' : 's'
+                  }}
+                  restante{{ daysLeft() === 1 ? '' : 's' }}
                 } @else {
-                  Finalizado hace {{ -daysLeft()! }} día{{ -daysLeft()! === 1 ? '' : 's' }}
+                  Finalizado hace {{ -daysLeft()! }} día{{
+                    -daysLeft()! === 1 ? '' : 's'
+                  }}
                 }
               </p>
             }
@@ -100,7 +107,9 @@ import {
   `,
   styles: [
     `
-      :host { display: block; }
+      :host {
+        display: block;
+      }
       .apc-overline {
         font-size: 11px;
         font-weight: 700;
@@ -123,7 +132,10 @@ import {
         color: var(--ink-900);
         line-height: 1;
       }
-      .apc-meta { flex: 1; min-width: 0; }
+      .apc-meta {
+        flex: 1;
+        min-width: 0;
+      }
       .apc-name {
         font-family: KengoDisplay, kengoFont, sans-serif;
         font-size: 17px;
@@ -146,7 +158,9 @@ import {
         margin: 0;
         line-height: 1.3;
       }
-      .apc-days--late { color: var(--ink-400); }
+      .apc-days--late {
+        color: var(--ink-400);
+      }
     `,
   ],
 })

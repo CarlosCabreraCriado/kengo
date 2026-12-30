@@ -57,13 +57,12 @@ export const getDailyByPaciente = query({
       pacienteId: targetUserId,
       clinicId: targetClinicId,
       clinicIdsPermitidas: permitidas,
-    } =
-      await resolveAndAssertPacienteAndClinic(
-        ctx,
-        args.pacienteId,
-        args.clinicId,
-        user._id,
-      );
+    } = await resolveAndAssertPacienteAndClinic(
+      ctx,
+      args.pacienteId,
+      args.clinicId,
+      user._id,
+    );
 
     const persisted: Doc<"dailyPatientRollup">[] = targetClinicId
       ? await ctx.db
@@ -133,7 +132,11 @@ async function buildVirtualDailiesForGaps(
     persisted.map((d) => `${d.clinicId}|${d.fecha}`),
   );
 
-  let huecos = missingDatesInRange(desde, hastaPasado, clinicId ? presentes : new Set());
+  let huecos = missingDatesInRange(
+    desde,
+    hastaPasado,
+    clinicId ? presentes : new Set(),
+  );
   if (huecos.length > MAX_VIRTUAL_DAYS) {
     huecos = huecos.slice(-MAX_VIRTUAL_DAYS); // los más recientes
   }
@@ -203,13 +206,12 @@ export const getWeeklyByPaciente = query({
       pacienteId: targetUserId,
       clinicId: targetClinicId,
       clinicIdsPermitidas: permitidas,
-    } =
-      await resolveAndAssertPacienteAndClinic(
-        ctx,
-        args.pacienteId,
-        args.clinicId,
-        user._id,
-      );
+    } = await resolveAndAssertPacienteAndClinic(
+      ctx,
+      args.pacienteId,
+      args.clinicId,
+      user._id,
+    );
 
     if (targetClinicId) {
       return await ctx.db
@@ -256,13 +258,12 @@ export const getMonthlyByPaciente = query({
       pacienteId: targetUserId,
       clinicId: targetClinicId,
       clinicIdsPermitidas: permitidas,
-    } =
-      await resolveAndAssertPacienteAndClinic(
-        ctx,
-        args.pacienteId,
-        args.clinicId,
-        user._id,
-      );
+    } = await resolveAndAssertPacienteAndClinic(
+      ctx,
+      args.pacienteId,
+      args.clinicId,
+      user._id,
+    );
 
     if (targetClinicId) {
       return await ctx.db

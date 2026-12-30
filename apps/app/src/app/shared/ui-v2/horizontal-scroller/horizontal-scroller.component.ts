@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+} from '@angular/core';
 import { Ui2SectionLabelComponent } from '../section-label/section-label.component';
 
 /**
@@ -17,7 +22,8 @@ import { Ui2SectionLabelComponent } from '../section-label/section-label.compone
           <ui2-section-label
             [action]="action()"
             (actionClick)="actionClick.emit()"
-          >{{ label() }}</ui2-section-label>
+            >{{ label() }}</ui2-section-label
+          >
         </div>
       }
       <div class="ui2-h-scroll__rail">
@@ -25,19 +31,29 @@ import { Ui2SectionLabelComponent } from '../section-label/section-label.compone
       </div>
     </div>
   `,
-  styles: [`
-    :host { display: block; }
-    .ui2-h-scroll { padding: 4px 0 14px; }
-    .ui2-h-scroll__head { padding: 0 20px; }
-    .ui2-h-scroll__rail {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding: 0 20px 4px;
-      scrollbar-width: none;
-    }
-    .ui2-h-scroll__rail::-webkit-scrollbar { display: none; }
-  `],
+  styles: [
+    `
+      :host {
+        display: block;
+      }
+      .ui2-h-scroll {
+        padding: 4px 0 14px;
+      }
+      .ui2-h-scroll__head {
+        padding: 0 20px;
+      }
+      .ui2-h-scroll__rail {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        padding: 0 20px 4px;
+        scrollbar-width: none;
+      }
+      .ui2-h-scroll__rail::-webkit-scrollbar {
+        display: none;
+      }
+    `,
+  ],
 })
 export class Ui2HorizontalScrollerComponent {
   readonly label = input<string | null>(null);

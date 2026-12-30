@@ -69,9 +69,9 @@ export const routes: Routes = [
     path: 'seleccionar-clinica',
     canActivate: [AuthGuard, OnboardingGuard],
     loadComponent: () =>
-      import(
-        './features/clinica/pages/seleccionar-clinica/seleccionar-clinica.component'
-      ).then((m) => m.SeleccionarClinicaComponent),
+      import('./features/clinica/pages/seleccionar-clinica/seleccionar-clinica.component').then(
+        (m) => m.SeleccionarClinicaComponent,
+      ),
   },
 
   // Pasarela de invitación: decide canje, login o registro según el estado
@@ -98,9 +98,7 @@ export const routes: Routes = [
     path: 'rutinas',
     canActivate: [AuthGuard, OnboardingGuard, ClinicaActivaGuard],
     loadChildren: () =>
-      import('./features/rutinas/rutinas.routes').then(
-        (m) => m.RUTINAS_ROUTES,
-      ),
+      import('./features/rutinas/rutinas.routes').then((m) => m.RUTINAS_ROUTES),
   },
 
   // Redirects legados: la feature galeria/ se eliminó (#4.2 auditoría).
@@ -123,9 +121,7 @@ export const routes: Routes = [
     path: 'mi-clinica',
     canActivate: [AuthGuard, OnboardingGuard, ClinicaActivaGuard],
     loadChildren: () =>
-      import('./features/clinica/clinica.routes').then(
-        (m) => m.CLINICA_ROUTES,
-      ),
+      import('./features/clinica/clinica.routes').then((m) => m.CLINICA_ROUTES),
   },
 
   {

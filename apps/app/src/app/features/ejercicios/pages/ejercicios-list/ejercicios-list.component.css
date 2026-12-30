@@ -23,7 +23,11 @@
   flex-wrap: wrap;
 }
 
-.el-header__title { display: flex; flex-direction: column; gap: 2px; }
+.el-header__title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 
 .el-header__h1 {
   margin: 0;
@@ -59,10 +63,17 @@
   background: var(--cream-50);
   color: var(--ink-500);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
-.el-fav-toggle:hover { background: white; color: var(--ink-700); }
+.el-fav-toggle:hover {
+  background: white;
+  color: var(--ink-700);
+}
 
 .el-fav-toggle--on {
   background: var(--kengo-primary);
@@ -71,9 +82,14 @@
   box-shadow: 0 4px 10px -3px rgba(var(--kengo-primary-rgb), 0.4);
 }
 
-.el-fav-toggle--on:hover { background: var(--kengo-primary-dark); color: white; }
+.el-fav-toggle--on:hover {
+  background: var(--kengo-primary-dark);
+  color: white;
+}
 
-.el-fav-toggle .material-symbols-outlined { font-size: 20px; }
+.el-fav-toggle .material-symbols-outlined {
+  font-size: 20px;
+}
 
 /* ========================================================== */
 /*  Controles (búsqueda + categorías)                          */
@@ -109,10 +125,15 @@
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.12s, color 0.12s, border-color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s,
+    border-color 0.12s;
 }
 
-.el-cat-trigger:hover { background: white; }
+.el-cat-trigger:hover {
+  background: white;
+}
 
 .el-cat-trigger--active {
   border-color: var(--kengo-primary);
@@ -120,12 +141,18 @@
   background: rgba(var(--kengo-primary-rgb), 0.08);
 }
 
-.el-cat-trigger .material-symbols-outlined { font-size: 18px; }
+.el-cat-trigger .material-symbols-outlined {
+  font-size: 18px;
+}
 
-.el-cat-trigger__label { line-height: 1; }
+.el-cat-trigger__label {
+  line-height: 1;
+}
 
 @media (max-width: 767px) {
-  .el-cat-trigger__label { display: none; }
+  .el-cat-trigger__label {
+    display: none;
+  }
 }
 
 .el-cat-menu {
@@ -148,8 +175,14 @@
 }
 
 @keyframes el-menu-in {
-  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .el-cat-menu__list {
@@ -172,7 +205,9 @@
   transition: background 0.12s;
 }
 
-.el-cat-option:hover { background: var(--cream-100); }
+.el-cat-option:hover {
+  background: var(--cream-100);
+}
 
 .el-cat-option input[type='checkbox'] {
   width: 16px;
@@ -235,7 +270,9 @@
   text-decoration: none;
   background: var(--cream-100);
   box-shadow: var(--shadow-card);
-  transition: transform 0.12s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.2s ease;
   /* Catálogo largo: no renderizar cards fuera del viewport. `auto` como
      primer valor recuerda el tamaño real tras el primer render; 240px es
      solo la estimación inicial (ancho ~180px con aspect 3/4). */
@@ -273,7 +310,11 @@
 .el-card-vineta__overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.7) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 50%,
+    rgba(0, 0, 0, 0.7) 100%
+  );
   pointer-events: none;
 }
 
@@ -331,7 +372,9 @@
   box-shadow: var(--shadow-card);
   text-decoration: none;
   color: inherit;
-  transition: transform 0.12s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.2s ease;
   /* Ver nota en .el-card-vineta — media de 88px + padding 10px×2. */
   content-visibility: auto;
   contain-intrinsic-size: auto 110px;
@@ -421,20 +464,35 @@
   border: 0;
   background: transparent;
   cursor: pointer;
-  transition: color 0.15s, transform 0.1s;
+  transition:
+    color 0.15s,
+    transform 0.1s;
   flex-shrink: 0;
 }
 
-.el-fav:active { transform: scale(0.9); }
-.el-fav:disabled { opacity: 0.6; cursor: not-allowed; }
+.el-fav:active {
+  transform: scale(0.9);
+}
+.el-fav:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 
-.el-fav .material-symbols-outlined { font-size: 24px; }
+.el-fav .material-symbols-outlined {
+  font-size: 24px;
+}
 
-.el-fav { color: var(--ink-400); }
-.el-fav:hover { color: var(--ink-700); }
+.el-fav {
+  color: var(--ink-400);
+}
+.el-fav:hover {
+  color: var(--ink-700);
+}
 
 .el-fav--on,
-.el-fav--on:hover { color: #facc15; }
+.el-fav--on:hover {
+  color: #facc15;
+}
 
 /* ========================================================== */
 /*  Acciones de la tarjeta (carrito + favorito)                */
@@ -476,14 +534,22 @@
   background: transparent;
   color: var(--ink-400);
   cursor: pointer;
-  transition: color 0.15s, transform 0.1s;
+  transition:
+    color 0.15s,
+    transform 0.1s;
   flex-shrink: 0;
 }
 
-.el-cart .material-symbols-outlined { font-size: 24px; }
+.el-cart .material-symbols-outlined {
+  font-size: 24px;
+}
 
-.el-cart:hover { color: var(--kengo-primary); }
-.el-cart:active { transform: scale(0.9); }
+.el-cart:hover {
+  color: var(--kengo-primary);
+}
+.el-cart:active {
+  transform: scale(0.9);
+}
 
 /* Ya está en el carrito: marcado y sin acción (solo se quita desde el panel). */
 .el-cart--on,
@@ -491,20 +557,30 @@
   color: var(--kengo-primary);
   cursor: default;
 }
-.el-cart--on:active { transform: none; }
+.el-cart--on:active {
+  transform: none;
+}
 
 .el-cart--pop .material-symbols-outlined {
   animation: el-cart-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @keyframes el-cart-pop {
-  0% { transform: scale(0.6) rotate(-90deg); }
-  60% { transform: scale(1.35) rotate(8deg); }
-  100% { transform: scale(1) rotate(0); }
+  0% {
+    transform: scale(0.6) rotate(-90deg);
+  }
+  60% {
+    transform: scale(1.35) rotate(8deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .el-cart--pop .material-symbols-outlined { animation: none; }
+  .el-cart--pop .material-symbols-outlined {
+    animation: none;
+  }
 }
 
 /* ========================================================== */
@@ -535,7 +611,9 @@
     gap: 8px;
   }
 
-  .el-header__h1 { font-size: 32px; }
+  .el-header__h1 {
+    font-size: 32px;
+  }
 
   .el-grid-vineta {
     grid-template-columns: repeat(3, minmax(0, 1fr));

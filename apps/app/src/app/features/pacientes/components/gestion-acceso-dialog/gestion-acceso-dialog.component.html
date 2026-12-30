@@ -9,7 +9,11 @@
     <!-- Loading State -->
     @if (isLoadingToken()) {
       <div class="loading-container">
-        <ui2-spinner size="lg" color="primary" label="Cargando información de acceso..."></ui2-spinner>
+        <ui2-spinner
+          size="lg"
+          color="primary"
+          label="Cargando información de acceso..."
+        ></ui2-spinner>
       </div>
     }
 
@@ -28,7 +32,8 @@
           size="sm"
           iconLeft="refresh"
           (clicked)="cargarTokenActivo()"
-        >Reintentar</ui2-button>
+          >Reintentar</ui2-button
+        >
       </div>
     }
 
@@ -38,7 +43,12 @@
         <!-- QR Code Card -->
         <ui2-card [padding]="20">
           <div class="qr-container">
-            <canvas #qrCanvas width="200" height="200" class="qr-canvas"></canvas>
+            <canvas
+              #qrCanvas
+              width="200"
+              height="200"
+              class="qr-canvas"
+            ></canvas>
           </div>
         </ui2-card>
 
@@ -53,7 +63,9 @@
             ></ui2-icon-badge>
             <div class="stat-info">
               <span class="stat-label">Último acceso</span>
-              <span class="stat-value">{{ formatearUltimoUso(tokenInfo()!.ultimoUso) }}</span>
+              <span class="stat-value">{{
+                formatearUltimoUso(tokenInfo()!.ultimoUso)
+              }}</span>
             </div>
           </div>
           <div class="stat-item">
@@ -170,7 +182,8 @@
 
         <p class="hint-text">
           <span class="material-symbols-outlined" aria-hidden="true">info</span>
-          El paciente puede escanear el QR o usar el enlace para acceder sin contraseña.
+          El paciente puede escanear el QR o usar el enlace para acceder sin
+          contraseña.
         </p>
       </div>
     }

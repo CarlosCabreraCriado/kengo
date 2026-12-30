@@ -1,4 +1,9 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  TestBed,
+  fakeAsync,
+  tick,
+} from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { EjercicioInfoPanelComponent } from './ejercicio-info-panel.component';
 import { TemporizadorComponent } from '../../temporizador/temporizador.component';
@@ -29,7 +34,11 @@ describe('EjercicioInfoPanelComponent', () => {
         { provide: HapticsService, useValue: haptics },
         {
           provide: AudioCuesService,
-          useValue: jasmine.createSpyObj('AudioCuesService', ['cuenta', 'inicio', 'fin']),
+          useValue: jasmine.createSpyObj('AudioCuesService', [
+            'cuenta',
+            'inicio',
+            'fin',
+          ]),
         },
       ],
     });

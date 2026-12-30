@@ -20,11 +20,7 @@ import { createFilteredList } from '../../../shared/data-access/create-filtered-
 import { api } from '../../../../../../../convex/_generated/api';
 import { Id } from '../../../../../../../convex/_generated/dataModel';
 
-import {
-  Plan,
-  PlanCompleto,
-  EstadoPlan,
-} from '../../../../types/global';
+import { Plan, PlanCompleto, EstadoPlan } from '../../../../types/global';
 
 type PlanConvex = FunctionReturnType<
   typeof api.plans.queries.listByFisio
@@ -187,9 +183,12 @@ export class PlanesService {
    * error para que el caller aplique su propio fallback.
    */
   async checkPlanHasActivity(id: string): Promise<boolean> {
-    const has = await this.convex.query(api.plans.queries.checkPlanHasActivity, {
-      planId: id as Id<'plans'>,
-    });
+    const has = await this.convex.query(
+      api.plans.queries.checkPlanHasActivity,
+      {
+        planId: id as Id<'plans'>,
+      },
+    );
     return !!has;
   }
 
@@ -212,10 +211,13 @@ export class PlanesService {
     pacienteId: string,
   ): Promise<PlanCompleto[]> {
     try {
-      const raw = await this.convex.query(api.plans.queries.getActiveAndFuture, {
-        pacienteId,
-        clinicId: this.activeClinicArg(),
-      });
+      const raw = await this.convex.query(
+        api.plans.queries.getActiveAndFuture,
+        {
+          pacienteId,
+          clinicId: this.activeClinicArg(),
+        },
+      );
       return (raw ?? []).map((p) => mapConvexToPlanCompleto(p));
     } catch (error) {
       this.logger.error('Error al obtener planes activos y futuros:', error);

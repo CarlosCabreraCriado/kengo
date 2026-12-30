@@ -13,10 +13,7 @@
  */
 
 import { strict as assert } from "node:assert";
-import {
-  planAssignmentDiff,
-  type AssignmentRow,
-} from "./_helpers";
+import { planAssignmentDiff, type AssignmentRow } from "./_helpers";
 
 const EXISTENTES: AssignmentRow[] = [
   { _id: "a1", pacienteId: "p1", fisioId: "fA" },
@@ -52,9 +49,7 @@ run("un paciente sin asignación previa se da de alta", () => {
     { pacienteId: "p4", fisioId: "fA" },
   ]);
 
-  assert.deepEqual(ops, [
-    { kind: "insert", pacienteId: "p4", fisioId: "fA" },
-  ]);
+  assert.deepEqual(ops, [{ kind: "insert", pacienteId: "p4", fisioId: "fA" }]);
   assert.equal(asignadas, 1);
   assert.equal(eliminadas, 0);
 });

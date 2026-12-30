@@ -19,15 +19,25 @@ export type Ui2TrendSize = 'sm' | 'md';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (value() !== null) {
-      <span class="ui2-trend" [class.ui2-trend--md]="size() === 'md'" [style.color]="color()">
-        <span class="material-symbols-outlined ui2-trend__icon" aria-hidden="true">{{ icon() }}</span>
+      <span
+        class="ui2-trend"
+        [class.ui2-trend--md]="size() === 'md'"
+        [style.color]="color()"
+      >
+        <span
+          class="material-symbols-outlined ui2-trend__icon"
+          aria-hidden="true"
+          >{{ icon() }}</span
+        >
         <span>{{ formatted() }}</span>
       </span>
     }
   `,
   styles: [
     `
-      :host { display: inline-flex; }
+      :host {
+        display: inline-flex;
+      }
       .ui2-trend {
         display: inline-flex;
         align-items: center;
@@ -81,7 +91,10 @@ export class Ui2TrendComponent {
     const v = this.value();
     if (v == null) return '';
     const abs = Math.abs(v);
-    const fixed = this.decimals() > 0 ? abs.toFixed(this.decimals()) : Math.round(abs).toString();
+    const fixed =
+      this.decimals() > 0
+        ? abs.toFixed(this.decimals())
+        : Math.round(abs).toString();
     const sign = v > 0 ? '+' : v < 0 ? '−' : '';
     return `${sign}${fixed}${this.suffix()}`;
   });

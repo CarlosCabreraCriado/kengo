@@ -1,4 +1,10 @@
-import { Injectable, computed, inject, signal, type Signal } from '@angular/core';
+import {
+  Injectable,
+  computed,
+  inject,
+  signal,
+  type Signal,
+} from '@angular/core';
 import { ConvexService } from '../convex/convex.service';
 import { SessionService } from '../auth/services/session.service';
 import { ClinicaActivaService } from '../auth/services/clinica-activa.service';
@@ -87,8 +93,8 @@ export class SubscriptionService {
     },
   );
 
-  public readonly suscripcion: Signal<ClinicSubscription | undefined> =
-    this.query.value as Signal<ClinicSubscription | undefined>;
+  public readonly suscripcion: Signal<ClinicSubscription | undefined> = this
+    .query.value as Signal<ClinicSubscription | undefined>;
   public readonly loading = this.query.isLoading;
   public readonly error = this.query.error;
 
@@ -186,9 +192,7 @@ export class SubscriptionService {
     () => this.suscripcion()?.variante ?? 'base',
   );
 
-  public readonly esIlimitada = computed(
-    () => this.variante() === 'ilimitada',
-  );
+  public readonly esIlimitada = computed(() => this.variante() === 'ilimitada');
 
   /** Cap de pacientes vinculados; `null` = sin cap (ilimitada o enterprise). */
   public readonly limitePacientes = computed<number | null>(
@@ -240,7 +244,9 @@ export class SubscriptionService {
     } catch (err) {
       const code = (err as { data?: { code?: string } })?.data?.code;
       if (code === 'PACIENTES_EXCEDEN_LIMITE') {
-        const data = (err as { data?: { limite?: number; pacientesActuales?: number } }).data;
+        const data = (
+          err as { data?: { limite?: number; pacientesActuales?: number } }
+        ).data;
         this.toast.error(
           `No puedes contratar el plan base: tienes ${data?.pacientesActuales ?? '?'} pacientes y el límite es ${data?.limite ?? '?'}`,
         );
@@ -339,7 +345,9 @@ export class SubscriptionService {
     } catch (err) {
       const code = (err as { data?: { code?: string } })?.data?.code;
       if (code === 'PACIENTES_EXCEDEN_LIMITE') {
-        const data = (err as { data?: { limite?: number; pacientesActuales?: number } }).data;
+        const data = (
+          err as { data?: { limite?: number; pacientesActuales?: number } }
+        ).data;
         this.toast.error(
           `No puedes volver al plan base: tienes ${data?.pacientesActuales ?? '?'} pacientes y el límite es ${data?.limite ?? '?'}`,
         );

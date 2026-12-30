@@ -31,7 +31,11 @@ export function readRegistry() {
 }
 
 export function writeRegistry(registry) {
-  writeFileSync(REGISTRY_PATH, JSON.stringify(registry, null, 2) + '\n', 'utf-8');
+  writeFileSync(
+    REGISTRY_PATH,
+    JSON.stringify(registry, null, 2) + '\n',
+    'utf-8',
+  );
 }
 
 export function nextFreeBase(registry) {
@@ -52,13 +56,20 @@ function register(name) {
   }
   const registry = readRegistry();
   if (registry.projects[name]) {
-    console.log(`Ya registrado: ${name} → base ${registry.projects[name].base}`);
+    console.log(
+      `Ya registrado: ${name} → base ${registry.projects[name].base}`,
+    );
     return;
   }
   const base = nextFreeBase(registry);
-  registry.projects[name] = { base, registered: new Date().toISOString().slice(0, 10) };
+  registry.projects[name] = {
+    base,
+    registered: new Date().toISOString().slice(0, 10),
+  };
   writeRegistry(registry);
-  console.log(`Registrado: ${name} → base ${base} (rango ${base}-${base + BLOCK_SIZE - 1})`);
+  console.log(
+    `Registrado: ${name} → base ${base} (rango ${base}-${base + BLOCK_SIZE - 1})`,
+  );
 }
 
 function list() {
@@ -72,7 +83,9 @@ function list() {
   console.log('─'.repeat(42));
   for (const [name, { base, registered }] of entries) {
     const rango = `${base}-${base + BLOCK_SIZE - 1}`;
-    console.log(`${name.padEnd(18)}${String(base).padEnd(8)}${rango.padEnd(12)}${registered}`);
+    console.log(
+      `${name.padEnd(18)}${String(base).padEnd(8)}${rango.padEnd(12)}${registered}`,
+    );
   }
 }
 

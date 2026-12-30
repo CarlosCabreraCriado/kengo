@@ -185,10 +185,20 @@ export const markDetached = internalMutation({
   }> => {
     const fila = await filaPorPm(ctx, stripePaymentMethodId);
     if (!fila) {
-      return { encontrada: false, yaEstaba: false, eraActiva: false, clinicId: null };
+      return {
+        encontrada: false,
+        yaEstaba: false,
+        eraActiva: false,
+        clinicId: null,
+      };
     }
     if (fila.detachedAt !== undefined) {
-      return { encontrada: true, yaEstaba: true, eraActiva: false, clinicId: fila.clinicId };
+      return {
+        encontrada: true,
+        yaEstaba: true,
+        eraActiva: false,
+        clinicId: fila.clinicId,
+      };
     }
 
     await ctx.db.patch(fila._id, {
@@ -199,7 +209,12 @@ export const markDetached = internalMutation({
 
     const billing = await billingDe(ctx, fila.clinicId);
     if (!billing) {
-      return { encontrada: true, yaEstaba: false, eraActiva: false, clinicId: fila.clinicId };
+      return {
+        encontrada: true,
+        yaEstaba: false,
+        eraActiva: false,
+        clinicId: fila.clinicId,
+      };
     }
 
     const defaultActual = defaultPaymentMethodDe(billing);
@@ -210,10 +225,14 @@ export const markDetached = internalMutation({
     });
 
     const patch: Partial<Doc<"clinicBilling">> = { actualizadoEn: Date.now() };
-    if (billing.stripeSubscriptionDefaultPaymentMethodId === stripePaymentMethodId) {
+    if (
+      billing.stripeSubscriptionDefaultPaymentMethodId === stripePaymentMethodId
+    ) {
       patch.stripeSubscriptionDefaultPaymentMethodId = undefined;
     }
-    if (billing.stripeCustomerDefaultPaymentMethodId === stripePaymentMethodId) {
+    if (
+      billing.stripeCustomerDefaultPaymentMethodId === stripePaymentMethodId
+    ) {
       patch.stripeCustomerDefaultPaymentMethodId = undefined;
     }
     if (eraActiva) {
@@ -222,7 +241,12 @@ export const markDetached = internalMutation({
     }
     await ctx.db.patch(billing._id, patch);
 
-    return { encontrada: true, yaEstaba: false, eraActiva, clinicId: fila.clinicId };
+    return {
+      encontrada: true,
+      yaEstaba: false,
+      eraActiva,
+      clinicId: fila.clinicId,
+    };
   },
 });
 
@@ -297,7 +321,11 @@ export const getForContributor = internalQuery({
     }
     const clinic = await ctx.db.get(fila.clinicId);
     if (!clinic) throw new Error("Clínica no encontrada");
-    return { userId: user._id, clinicId: fila.clinicId, ownerUserId: clinic.ownerUserId };
+    return {
+      userId: user._id,
+      clinicId: fila.clinicId,
+      ownerUserId: clinic.ownerUserId,
+    };
   },
 });
 
@@ -424,7 +452,11 @@ export const getReconcileContext = internalQuery({
   ): Promise<{
     ownerUserId: Id<"users">;
     ownerEmail: string | null;
-    audits: { fromUserId?: Id<"users">; toUserId: Id<"users">; createdAt: number }[];
+    audits: {
+      fromUserId?: Id<"users">;
+      toUserId: Id<"users">;
+      createdAt: number;
+    }[];
     vivas: { stripePaymentMethodId: string; aportadaPorUserId: Id<"users"> }[];
     stripeSubscriptionId: string | null;
   } | null> => {
@@ -465,7 +497,11 @@ export const getContributorInfo = internalQuery({
   handler: async (
     ctx,
     { stripePaymentMethodId },
-  ): Promise<{ clinicId: Id<"clinics">; userId: Id<"users">; email: string } | null> => {
+  ): Promise<{
+    clinicId: Id<"clinics">;
+    userId: Id<"users">;
+    email: string;
+  } | null> => {
     const fila = await filaPorPm(ctx, stripePaymentMethodId);
     if (!fila) return null;
     const user = await ctx.db.get(fila.aportadaPorUserId);

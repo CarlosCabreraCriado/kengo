@@ -883,8 +883,8 @@ export class Ui2PatientSidebarComponent {
     (this.currentUrl() ?? '').startsWith('/perfil'),
   );
 
-  readonly esLogoClinica = computed(() =>
-    !this.themeService.logoIconUrl().startsWith('assets/'),
+  readonly esLogoClinica = computed(
+    () => !this.themeService.logoIconUrl().startsWith('assets/'),
   );
 
   onLogoError(): void {

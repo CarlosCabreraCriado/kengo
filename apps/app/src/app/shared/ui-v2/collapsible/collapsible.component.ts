@@ -45,7 +45,8 @@ let collapsibleCounter = 0;
           class="material-symbols-outlined ui2-coll__chev"
           [class.ui2-coll__chev--open]="isOpen()"
           aria-hidden="true"
-        >expand_more</span>
+          >expand_more</span
+        >
       </button>
       <div
         class="ui2-coll__body"

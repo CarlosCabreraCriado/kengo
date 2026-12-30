@@ -47,7 +47,10 @@ describe('site-config', () => {
       join(__dirname, '../../index.html'),
       'utf8',
     ).replace(/\s+/g, ' ');
-    const precios = PLANES.flatMap((p) => [p.precioBaseEur, p.precioIlimitadoEur]);
+    const precios = PLANES.flatMap((p) => [
+      p.precioBaseEur,
+      p.precioIlimitadoEur,
+    ]);
     expect(html).toContain(`"lowPrice": "${Math.min(...precios)}"`);
     expect(html).toContain(`"highPrice": "${Math.max(...precios)}"`);
   });

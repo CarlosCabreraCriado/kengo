@@ -27,8 +27,18 @@ const WEEKDAY_LABEL: Record<DiaSemana, string> = {
 };
 
 const MONTH_LABEL = [
-  'ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN',
-  'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC',
+  'ENE',
+  'FEB',
+  'MAR',
+  'ABR',
+  'MAY',
+  'JUN',
+  'JUL',
+  'AGO',
+  'SEP',
+  'OCT',
+  'NOV',
+  'DIC',
 ];
 
 @Injectable({ providedIn: 'root' })

@@ -60,7 +60,9 @@
       } @else {
         <div
           class="thread-page__thread"
-          [class.thread-page__thread--with-subbar]="mostrarStats() && !!conv.patientStats"
+          [class.thread-page__thread--with-subbar]="
+            mostrarStats() && !!conv.patientStats
+          "
           [class.thread-page__thread--with-notice]="noEsMiResponsable()"
         >
           <app-chat-thread [items]="items()" [mobile]="true"></app-chat-thread>

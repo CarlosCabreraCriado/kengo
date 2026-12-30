@@ -41,15 +41,23 @@ import {
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
             </a>
-            <a [href]="registroUrl" class="btn btn-ghost">Prueba {{ trialDias }} días gratis</a>
+            <a [href]="registroUrl" class="btn btn-ghost"
+              >Prueba {{ trialDias }} días gratis</a
+            >
           </div>
           <p class="platforms">
             Disponible en web, Android e iOS · Sin permanencia
             @if (appStoreEnabled && appStoreUrl) {
-              · <a [href]="appStoreUrl" target="_blank" rel="noopener">App Store</a>
+              ·
+              <a [href]="appStoreUrl" target="_blank" rel="noopener"
+                >App Store</a
+              >
             }
             @if (playStoreUrl) {
-              · <a [href]="playStoreUrl" target="_blank" rel="noopener">Google Play</a>
+              ·
+              <a [href]="playStoreUrl" target="_blank" rel="noopener"
+                >Google Play</a
+              >
             }
           </p>
         </div>
@@ -108,7 +116,7 @@ import {
       }
 
       .hero::before {
-        content: "";
+        content: '';
         position: absolute;
         width: 70vw;
         height: 70vw;
@@ -124,7 +132,7 @@ import {
       }
 
       .hero::after {
-        content: "";
+        content: '';
         position: absolute;
         width: 46vw;
         height: 46vw;

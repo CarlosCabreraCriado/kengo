@@ -7,7 +7,7 @@
 
 /* === Error State === */
 .error-container {
-  @apply flex flex-col items-center justify-center py-8 text-center gap-3;
+  @apply flex flex-col items-center justify-center gap-3 py-8 text-center;
 }
 
 .error-text {
@@ -84,8 +84,14 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* === Actions Grid === */
@@ -106,7 +112,10 @@
   border: 1px solid var(--ink-100);
   box-shadow: var(--shadow-card);
   cursor: pointer;
-  transition: transform 0.1s, box-shadow 0.2s, background 0.2s;
+  transition:
+    transform 0.1s,
+    box-shadow 0.2s,
+    background 0.2s;
 }
 
 .action-card:hover:not(:disabled) {

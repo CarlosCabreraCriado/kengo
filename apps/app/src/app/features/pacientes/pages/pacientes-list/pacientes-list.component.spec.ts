@@ -45,7 +45,10 @@ describe('PacientesListComponent — cargas HTTP (S04)', () => {
           provide: ClinicaActivaService,
           useValue: { selectedClinicaId: signal('c1') },
         },
-        { provide: SubscriptionService, useValue: { bloqueada: signal(false) } },
+        {
+          provide: SubscriptionService,
+          useValue: { bloqueada: signal(false) },
+        },
         {
           provide: ConvexService,
           useValue: {
@@ -80,7 +83,10 @@ describe('PacientesListComponent — cargas HTTP (S04)', () => {
           provide: PageLoaderService,
           useValue: { register: () => undefined, unregister: () => undefined },
         },
-        { provide: Router, useValue: { navigate: () => Promise.resolve(true) } },
+        {
+          provide: Router,
+          useValue: { navigate: () => Promise.resolve(true) },
+        },
         { provide: PlanBuilderService, useValue: {} },
         { provide: ClinicasService, useValue: {} },
         { provide: DialogService, useValue: {} },
@@ -106,8 +112,12 @@ describe('PacientesListComponent — cargas HTTP (S04)', () => {
     expect(c.getFisioResponsableNombre('p1')).toBe('Nueva');
     expect(asignaciones[0].observed).toBeFalse();
 
-    metricas[1].next({ p1: { adherencia: 80 } } as unknown as MetricasPacientesBulk);
-    metricas[0].next({ p1: { adherencia: 10 } } as unknown as MetricasPacientesBulk);
+    metricas[1].next({
+      p1: { adherencia: 80 },
+    } as unknown as MetricasPacientesBulk);
+    metricas[0].next({
+      p1: { adherencia: 10 },
+    } as unknown as MetricasPacientesBulk);
     expect(c.metricasMap()['p1']?.adherencia).toBe(80);
     expect(metricas[0].observed).toBeFalse();
   });

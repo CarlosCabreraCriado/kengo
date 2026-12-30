@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from '@angular/core';
 
 /**
  * Single activity-style ring V2.
@@ -43,24 +48,28 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       </div>
     </div>
   `,
-  styles: [`
-    :host { display: inline-block; }
-    .ui2-ring {
-      position: relative;
-      display: grid;
-      place-items: center;
-    }
-    .ui2-ring__svg {
-      position: absolute;
-      inset: 0;
-      transform: rotate(-90deg);
-    }
-    .ui2-ring__content {
-      position: relative;
-      z-index: 1;
-      text-align: center;
-    }
-  `],
+  styles: [
+    `
+      :host {
+        display: inline-block;
+      }
+      .ui2-ring {
+        position: relative;
+        display: grid;
+        place-items: center;
+      }
+      .ui2-ring__svg {
+        position: absolute;
+        inset: 0;
+        transform: rotate(-90deg);
+      }
+      .ui2-ring__content {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+      }
+    `,
+  ],
 })
 export class Ui2ProgressRingComponent {
   readonly size = input<number>(220);

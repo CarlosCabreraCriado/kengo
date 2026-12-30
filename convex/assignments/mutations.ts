@@ -45,7 +45,11 @@ export const bulkAssign = mutation({
     for (const m of memberships) membershipPorUsuario.set(m.userId, m);
 
     for (const entry of args.assignments) {
-      if (!membershipEsPaciente(membershipPorUsuario.get(entry.pacienteId) ?? null)) {
+      if (
+        !membershipEsPaciente(
+          membershipPorUsuario.get(entry.pacienteId) ?? null,
+        )
+      ) {
         throw new Error(
           "Alguno de los pacientes no pertenece a la clínica seleccionada.",
         );

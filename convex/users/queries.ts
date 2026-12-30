@@ -180,7 +180,12 @@ function tokensBusqueda(texto: string): string[] {
  * apellidos o email; el email cuenta también por sus partes).
  */
 function coincideBusqueda(
-  u: { firstName?: string; lastName?: string; email?: unknown; searchableText?: unknown },
+  u: {
+    firstName?: string;
+    lastName?: string;
+    email?: unknown;
+    searchableText?: unknown;
+  },
   tokens: string[],
 ): boolean {
   const base =
@@ -292,4 +297,3 @@ export const listPatientsByClinic = query({
     return { results, total };
   },
 });
-

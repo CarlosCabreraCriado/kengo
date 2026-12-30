@@ -78,9 +78,8 @@ export class AnadirAlCarritoService {
   }
 
   private async seleccionarPaciente(): Promise<Usuario | null> {
-    const { SelectorPacienteComponent } = await import(
-      '../../../shared/ui/selector-paciente/selector-paciente.component'
-    );
+    const { SelectorPacienteComponent } =
+      await import('../../../shared/ui/selector-paciente/selector-paciente.component');
 
     const dialogRef = this.dialog.open<Usuario>(SelectorPacienteComponent, {
       width: '500px',

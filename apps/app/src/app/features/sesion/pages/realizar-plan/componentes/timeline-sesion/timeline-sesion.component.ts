@@ -102,7 +102,9 @@ interface EjercicioTimeline {
       <div class="timeline-inline">
         <div class="inline-header">
           <div class="inline-header-left">
-            <span class="material-symbols-outlined inline-header-icon" aria-hidden="true"
+            <span
+              class="material-symbols-outlined inline-header-icon"
+              aria-hidden="true"
               >timeline</span
             >
             <span class="inline-header-title">Ejercicios</span>
@@ -158,7 +160,11 @@ interface EjercicioTimeline {
           <!-- Nodo circular -->
           <span class="node-circle">
             @if (item.estado === 'completado') {
-              <span class="material-symbols-outlined icon-check" aria-hidden="true">check</span>
+              <span
+                class="material-symbols-outlined icon-check"
+                aria-hidden="true"
+                >check</span
+              >
             } @else {
               <span class="node-number">{{ item.index + 1 }}</span>
             }
@@ -221,7 +227,9 @@ interface EjercicioTimeline {
 
             <!-- Botón play preview -->
             <span class="preview-btn">
-              <span class="material-symbols-outlined" aria-hidden="true">play_circle</span>
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >play_circle</span
+              >
             </span>
           </span>
         </button>
@@ -231,7 +239,9 @@ interface EjercicioTimeline {
     </ng-template>
   `,
   styles: `
-    :host { display: contents; }
+    :host {
+      display: contents;
+    }
 
     /* ===== Drawer (bottom sheet) ===== */
     .drawer-backdrop {
@@ -338,12 +348,20 @@ interface EjercicioTimeline {
     }
 
     @keyframes fadeBackdrop {
-      from { opacity: 0; }
-      to { opacity: 1; }
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
     }
     @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
+      from {
+        transform: translateY(100%);
+      }
+      to {
+        transform: translateY(0);
+      }
     }
 
     /* ===== Modo Inline ===== */

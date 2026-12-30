@@ -20,7 +20,9 @@ import { SubscriptionService } from './subscription.service';
  */
 export function esErrorYaGestionado(err: unknown): boolean {
   if (!err || typeof err !== 'object') return false;
-  return (err as { data?: { code?: string } }).data?.code === 'SUBSCRIPTION_INACTIVE';
+  return (
+    (err as { data?: { code?: string } }).data?.code === 'SUBSCRIPTION_INACTIVE'
+  );
 }
 
 /**

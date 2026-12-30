@@ -65,11 +65,21 @@ export class CustomRouteReuseStrategy implements RouteReuseStrategy {
     // de toda la app, y AppComponent no es OnPush.
     if (typeof document !== 'undefined') {
       inject(NgZone).runOutsideAngular(() => {
-        document.addEventListener('scroll', () => {
-          if (this.currentRoute && this.routesToCache.has(this.currentRoute)) {
-            this.scrollPositions.set(this.currentRoute, this.scrollContainer.scrollTop);
-          }
-        }, { capture: true, passive: true });
+        document.addEventListener(
+          'scroll',
+          () => {
+            if (
+              this.currentRoute &&
+              this.routesToCache.has(this.currentRoute)
+            ) {
+              this.scrollPositions.set(
+                this.currentRoute,
+                this.scrollContainer.scrollTop,
+              );
+            }
+          },
+          { capture: true, passive: true },
+        );
       });
     }
   }
@@ -90,8 +100,8 @@ export class CustomRouteReuseStrategy implements RouteReuseStrategy {
    */
   private getRouteKey(route: ActivatedRouteSnapshot): string {
     return route.pathFromRoot
-      .filter(r => r.routeConfig?.path && r.routeConfig.path.length > 0)
-      .map(r => r.routeConfig!.path!)
+      .filter((r) => r.routeConfig?.path && r.routeConfig.path.length > 0)
+      .map((r) => r.routeConfig!.path!)
       .join('/');
   }
 
@@ -124,7 +134,10 @@ export class CustomRouteReuseStrategy implements RouteReuseStrategy {
   /**
    * Almacena la ruta en el caché junto con la posición del scroll guardada
    */
-  store(route: ActivatedRouteSnapshot, handle: DetachedRouteHandle | null): void {
+  store(
+    route: ActivatedRouteSnapshot,
+    handle: DetachedRouteHandle | null,
+  ): void {
     const key = this.getRouteKey(route);
     if (handle && this.routesToCache.has(key)) {
       // Usar la posición guardada del scroll (más confiable que window.scrollY en este momento)
@@ -176,7 +189,7 @@ export class CustomRouteReuseStrategy implements RouteReuseStrategy {
    */
   shouldReuseRoute(
     future: ActivatedRouteSnapshot,
-    curr: ActivatedRouteSnapshot
+    curr: ActivatedRouteSnapshot,
   ): boolean {
     // Actualizar la ruta actualmente activa
     const futureKey = this.getRouteKey(future);

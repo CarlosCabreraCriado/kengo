@@ -102,7 +102,10 @@ async function alertas(t: T) {
     ctx.db.query("physioAlerts").collect(),
   );
   return todas
-    .map((a) => `${a.pacienteId}|${a.clinicId}|${a.tipo}|${a.severidad}|${a.estado}`)
+    .map(
+      (a) =>
+        `${a.pacienteId}|${a.clinicId}|${a.tipo}|${a.severidad}|${a.estado}`,
+    )
     .sort();
 }
 
@@ -162,10 +165,18 @@ describe("runDailyAlertRules", () => {
     expect(generadas).toBe(4);
     const lista = await alertas(t);
     expect(lista).toHaveLength(5); // 4 nuevas + la pendiente previa
-    expect(lista).toContain(`${e.warn}|${e.clinicaA._id}|inactividad|warn|pendiente`);
-    expect(lista).toContain(`${e.alta}|${e.clinicaA._id}|inactividad|alta|pendiente`);
-    expect(lista).toContain(`${e.multi}|${e.clinicaA._id}|inactividad|warn|pendiente`);
-    expect(lista).toContain(`${e.dosPlanes}|${e.clinicaB._id}|inactividad|warn|pendiente`);
+    expect(lista).toContain(
+      `${e.warn}|${e.clinicaA._id}|inactividad|warn|pendiente`,
+    );
+    expect(lista).toContain(
+      `${e.alta}|${e.clinicaA._id}|inactividad|alta|pendiente`,
+    );
+    expect(lista).toContain(
+      `${e.multi}|${e.clinicaA._id}|inactividad|warn|pendiente`,
+    );
+    expect(lista).toContain(
+      `${e.dosPlanes}|${e.clinicaB._id}|inactividad|warn|pendiente`,
+    );
   });
 
   it("por lotes más pequeños que el universo genera las mismas alertas y no duplica al reejecutar", async () => {

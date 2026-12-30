@@ -17,7 +17,8 @@ export const DEMO_CALENDAR_URL = '';
 
 /** Número de WhatsApp en formato internacional sin `+` (p. ej. `34600123456`). */
 export const WHATSAPP_NUMBER = '';
-export const WHATSAPP_MENSAJE = 'Hola, quiero saber más sobre Kengo para mi clínica.';
+export const WHATSAPP_MENSAJE =
+  'Hola, quiero saber más sobre Kengo para mi clínica.';
 
 export const CONTACT_EMAIL = 'info@kengoapp.com';
 

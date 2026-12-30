@@ -19,9 +19,15 @@ describe("accessTokenVigencia", () => {
   });
 
   it("fechaExpiracion anterior manda; posterior se recorta a 30 días", () => {
-    const corta = { ...base, fechaExpiracion: new Date(T0 + 5 * DIA).toISOString() };
+    const corta = {
+      ...base,
+      fechaExpiracion: new Date(T0 + 5 * DIA).toISOString(),
+    };
     expect(finVigenciaMs(corta)).toBe(T0 + 5 * DIA);
-    const larga = { ...base, fechaExpiracion: new Date(T0 + 365 * DIA).toISOString() };
+    const larga = {
+      ...base,
+      fechaExpiracion: new Date(T0 + 365 * DIA).toISOString(),
+    };
     expect(finVigenciaMs(larga)).toBe(T0 + 30 * DIA);
   });
 
@@ -30,11 +36,15 @@ describe("accessTokenVigencia", () => {
     expect(usosLimite({ usosMaximos: 0 })).toBe(10);
     expect(usosLimite({ usosMaximos: 3 })).toBe(3);
     expect(usosLimite({ usosMaximos: 50 })).toBe(10);
-    expect(motivoNoVigente({ ...base, usosActuales: 10 }, T0)).toBe("TOKEN_AGOTADO");
+    expect(motivoNoVigente({ ...base, usosActuales: 10 }, T0)).toBe(
+      "TOKEN_AGOTADO",
+    );
     expect(motivoNoVigente({ ...base, usosActuales: 9 }, T0)).toBeNull();
   });
 
   it("revocado", () => {
-    expect(motivoNoVigente({ ...base, activo: false }, T0)).toBe("TOKEN_REVOCADO");
+    expect(motivoNoVigente({ ...base, activo: false }, T0)).toBe(
+      "TOKEN_REVOCADO",
+    );
   });
 });

@@ -47,11 +47,7 @@ import { FunctionReference } from "convex/server";
 import { Migrations } from "@convex-dev/migrations";
 import { components, internal } from "../_generated/api";
 import { DataModel, Doc } from "../_generated/dataModel";
-import {
-  internalAction,
-  internalQuery,
-  QueryCtx,
-} from "../_generated/server";
+import { internalAction, internalQuery, QueryCtx } from "../_generated/server";
 import { internalMutation } from "../_helpers/mutationWithTriggers";
 import { getCurrentMadridDate } from "../_helpers/datetime";
 import { computeAggregatesFromExecutions } from "../_helpers/rollupComputation";
@@ -244,11 +240,7 @@ export const backfill = migrations.define({
     // dailies históricos se calcularon con la semántica vieja (cardinalidad,
     // sin dedup ni extras) y deben regenerarse con la nueva. Marca
     // weekly/monthly stale; el paso 3 del runbook los drena.
-    await recomputeDayAndPropagateImpl(
-      ctx,
-      session.pacienteId,
-      session.fecha,
-    );
+    await recomputeDayAndPropagateImpl(ctx, session.pacienteId, session.fecha);
   },
 });
 
@@ -303,10 +295,7 @@ export const dryRun = internalAction({
         skips: typeof skips;
         isDone: boolean;
         continueCursor: string;
-      } = await ctx.runQuery(
-        selfInternal.dryRunPage,
-        { cursor, numItems: 50 },
-      );
+      } = await ctx.runQuery(selfInternal.dryRunPage, { cursor, numItems: 50 });
       for (const p of page.proposals) {
         analizadas += 1;
         if (p.duplicadosDetectados > 0) conDuplicados += 1;
@@ -317,10 +306,16 @@ export const dryRun = internalAction({
         if (!p.cambia) continue;
         conCambios += 1;
         pacientesAfectados.add(String(p.pacienteId));
-        if (p.antes.estado === "completada" && p.despues.estado === "completada_parcial") {
+        if (
+          p.antes.estado === "completada" &&
+          p.despues.estado === "completada_parcial"
+        ) {
           estadoCompletadaAParcial += 1;
         }
-        if (p.antes.estado === "completada_parcial" && p.despues.estado === "completada") {
+        if (
+          p.antes.estado === "completada_parcial" &&
+          p.despues.estado === "completada"
+        ) {
           estadoParcialACompletada += 1;
         }
         if (muestras.length < maxMuestras) muestras.push(p);
@@ -489,10 +484,10 @@ export const validate = internalAction({
         issues: ValidationIssue[];
         isDone: boolean;
         continueCursor: string;
-      } = await ctx.runQuery(
-        selfInternal.validatePage,
-        { cursor, numItems: 50 },
-      );
+      } = await ctx.runQuery(selfInternal.validatePage, {
+        cursor,
+        numItems: 50,
+      });
       validadas += page.validadas;
       issues.push(...page.issues);
       if (page.isDone) break;

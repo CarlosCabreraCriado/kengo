@@ -136,7 +136,10 @@ export const sendTrialEndingEmail = internalAction({
         args.clinicaNombre,
         args.diasRestantes,
         args.portalUrl,
-        { tieneMetodoPago: args.tieneMetodoPago ?? false, trialEnd: args.trialEnd },
+        {
+          tieneMetodoPago: args.tieneMetodoPago ?? false,
+          trialEnd: args.trialEnd,
+        },
       ),
     });
 
@@ -445,10 +448,15 @@ export const sendPatientAddedToClinicEmail = internalAction({
       ),
     });
     if (error) {
-      console.error("[Email] Error enviando aviso de vinculación de paciente:", error);
+      console.error(
+        "[Email] Error enviando aviso de vinculación de paciente:",
+        error,
+      );
       return false;
     }
-    console.log(`[Email] Aviso de vinculación de paciente enviado a ${args.to}`);
+    console.log(
+      `[Email] Aviso de vinculación de paciente enviado a ${args.to}`,
+    );
     return true;
   },
 });
@@ -467,9 +475,7 @@ export const sendContactForm = internalAction({
       return false;
     }
 
-    const contactEmails = (
-      process.env["CONTACT_EMAILS"] || "info@kengoapp.com"
-    )
+    const contactEmails = (process.env["CONTACT_EMAILS"] || "info@kengoapp.com")
       .split(",")
       .map((e) => e.trim())
       .filter(Boolean);
@@ -521,13 +527,13 @@ export const sendLeadNotification = internalAction({
   handler: async (_ctx, args) => {
     const apiKey = process.env["RESEND_API_KEY"];
     if (!apiKey) {
-      console.warn("[Email] RESEND_API_KEY no configurada, omitiendo aviso de lead");
+      console.warn(
+        "[Email] RESEND_API_KEY no configurada, omitiendo aviso de lead",
+      );
       return false;
     }
 
-    const contactEmails = (
-      process.env["CONTACT_EMAILS"] || "info@kengoapp.com"
-    )
+    const contactEmails = (process.env["CONTACT_EMAILS"] || "info@kengoapp.com")
       .split(",")
       .map((e) => e.trim())
       .filter(Boolean);
@@ -566,13 +572,13 @@ export const sendBillingAnomalyAlert = internalAction({
   handler: async (_ctx, args) => {
     const apiKey = process.env["RESEND_API_KEY"];
     if (!apiKey) {
-      console.warn("[Email] RESEND_API_KEY no configurada, omitiendo alerta de billing");
+      console.warn(
+        "[Email] RESEND_API_KEY no configurada, omitiendo alerta de billing",
+      );
       return false;
     }
 
-    const contactEmails = (
-      process.env["CONTACT_EMAILS"] || "info@kengoapp.com"
-    )
+    const contactEmails = (process.env["CONTACT_EMAILS"] || "info@kengoapp.com")
       .split(",")
       .map((e) => e.trim())
       .filter(Boolean);
@@ -669,7 +675,10 @@ export const sendOwnershipTransferredEmails = internalAction({
       }),
     });
     if (nuevo.error) {
-      console.error("[Email] Error enviando ownership-transferred (nuevo):", nuevo.error);
+      console.error(
+        "[Email] Error enviando ownership-transferred (nuevo):",
+        nuevo.error,
+      );
     }
 
     if (args.anterior) {
@@ -687,10 +696,15 @@ export const sendOwnershipTransferredEmails = internalAction({
         }),
       });
       if (anterior.error) {
-        console.error("[Email] Error enviando ownership-transferred (anterior):", anterior.error);
+        console.error(
+          "[Email] Error enviando ownership-transferred (anterior):",
+          anterior.error,
+        );
       }
     }
-    console.log(`[Email] Ownership-transferred enviado (${args.clinicaNombre})`);
+    console.log(
+      `[Email] Ownership-transferred enviado (${args.clinicaNombre})`,
+    );
     return !nuevo.error;
   },
 });

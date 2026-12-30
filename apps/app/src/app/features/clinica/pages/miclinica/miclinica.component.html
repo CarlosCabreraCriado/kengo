@@ -99,7 +99,9 @@
                   [ctaLabel]="suscripcionCtaLabel()"
                   [renovacion]="suscripcionRenovacion()"
                   [enTrial]="subscriptionService.enTrial()"
-                  [diasRestantesTrial]="subscriptionService.diasRestantesTrial()"
+                  [diasRestantesTrial]="
+                    subscriptionService.diasRestantesTrial()
+                  "
                   (irASuscripcion)="irASuscripcion()"
                 ></app-mc-subscription-card>
               </div>
@@ -111,21 +113,38 @@
                   [style.border]="'1px solid rgba(245, 158, 11, 0.25)'"
                 >
                   <div class="mc-limite-fisios">
-                    <span class="material-symbols-outlined mc-limite-icon" aria-hidden="true">info</span>
+                    <span
+                      class="material-symbols-outlined mc-limite-icon"
+                      aria-hidden="true"
+                      >info</span
+                    >
                     <div class="mc-limite-text">
                       @if (esPlanAMedida()) {
-                        <p class="mc-limite-title">Has ocupado las {{ limiteFisios() }} plazas de tu contrato</p>
-                        <p class="mc-limite-desc">Para añadir más fisioterapeutas hay que ampliar tu contrato.</p>
+                        <p class="mc-limite-title">
+                          Has ocupado las {{ limiteFisios() }} plazas de tu
+                          contrato
+                        </p>
+                        <p class="mc-limite-desc">
+                          Para añadir más fisioterapeutas hay que ampliar tu
+                          contrato.
+                        </p>
                       } @else {
-                        <p class="mc-limite-title">Has alcanzado el plan máximo ({{ limiteFisios() }} fisios)</p>
-                        <p class="mc-limite-desc">Para añadir más fisioterapeutas necesitas un plan a medida.</p>
+                        <p class="mc-limite-title">
+                          Has alcanzado el plan máximo ({{ limiteFisios() }}
+                          fisios)
+                        </p>
+                        <p class="mc-limite-desc">
+                          Para añadir más fisioterapeutas necesitas un plan a
+                          medida.
+                        </p>
                       }
                       <ui2-button
                         variant="ghost"
                         size="sm"
                         iconRight="forward_to_inbox"
                         (clicked)="abrirDialogContactarVentas()"
-                      >Contactar con ventas</ui2-button>
+                        >Contactar con ventas</ui2-button
+                      >
                     </div>
                   </div>
                 </ui2-card>
@@ -172,7 +191,9 @@
                   [ctaLabel]="suscripcionCtaLabel()"
                   [renovacion]="suscripcionRenovacion()"
                   [enTrial]="subscriptionService.enTrial()"
-                  [diasRestantesTrial]="subscriptionService.diasRestantesTrial()"
+                  [diasRestantesTrial]="
+                    subscriptionService.diasRestantesTrial()
+                  "
                   (irASuscripcion)="irASuscripcion()"
                 ></app-mc-subscription-card>
               </div>

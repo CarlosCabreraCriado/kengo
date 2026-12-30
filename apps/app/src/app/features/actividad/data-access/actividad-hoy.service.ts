@@ -120,7 +120,7 @@ export class ActividadHoyService {
       const ejerciciosConEstado: EjercicioPlanConEstado[] = ejerciciosHoy.map(
         (ej) => {
           const registrosEjercicio = registros.filter(
-            (r) => r.planItemId === ej.id
+            (r) => r.planItemId === ej.id,
           );
 
           return {
@@ -128,11 +128,11 @@ export class ActividadHoyService {
             completadoHoy: registrosEjercicio.length >= 1,
             registroId: registrosEjercicio[0]?.id,
           };
-        }
+        },
       );
 
       const completados = ejerciciosConEstado.filter(
-        (e) => e.completadoHoy
+        (e) => e.completadoHoy,
       ).length;
       const total = ejerciciosConEstado.length;
 
@@ -147,7 +147,7 @@ export class ActividadHoyService {
   });
 
   readonly hayActividadHoy = computed(() =>
-    this.actividadHoy().some((a) => a.ejerciciosHoy.length > 0)
+    this.actividadHoy().some((a) => a.ejerciciosHoy.length > 0),
   );
 
   readonly ejerciciosUnificadosHoy = computed<EjercicioUnificadoHoy[]>(() => {
@@ -163,18 +163,17 @@ export class ActividadHoyService {
 
   readonly totalPendientes = computed(() =>
     this.actividadHoy().reduce(
-      (acc, a) =>
-        acc + a.ejerciciosHoy.filter((e) => !e.completadoHoy).length,
-      0
-    )
+      (acc, a) => acc + a.ejerciciosHoy.filter((e) => !e.completadoHoy).length,
+      0,
+    ),
   );
 
   readonly todoCompletado = computed(
-    () => this.hayActividadHoy() && this.totalPendientes() === 0
+    () => this.hayActividadHoy() && this.totalPendientes() === 0,
   );
 
   readonly sinPlanesActivos = computed(
-    () => !this.cargando() && this.planesActivos().length === 0
+    () => !this.cargando() && this.planesActivos().length === 0,
   );
 
   // === COMPUTED PARA EL CAROUSEL ===
@@ -185,7 +184,9 @@ export class ActividadHoyService {
     if (!this.hayActividadHoy()) return 'Hoy es día de descanso';
     if (this.todoCompletado()) return '¡Todo completado!';
     const n = this.totalPendientes();
-    return n === 1 ? 'Tienes 1 ejercicio pendiente' : `Tienes ${n} ejercicios pendientes`;
+    return n === 1
+      ? 'Tienes 1 ejercicio pendiente'
+      : `Tienes ${n} ejercicios pendientes`;
   });
 
   readonly badgeType = computed<BadgeType>(() => {
@@ -214,7 +215,7 @@ export class ActividadHoyService {
     return actividad.reduce(
       (acc, a) =>
         acc + a.ejerciciosHoy.reduce((sum, ej) => sum + (ej.series ?? 3), 0),
-      0
+      0,
     );
   });
 

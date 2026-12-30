@@ -32,7 +32,11 @@ const eid = (n: number) => `exec${n}` as Id<"exerciseExecutions">;
 
 function slot(
   n: number,
-  opts: { planId?: Id<"plans">; exerciseId?: Id<"exercises">; canonical?: Id<"plans"> } = {},
+  opts: {
+    planId?: Id<"plans">;
+    exerciseId?: Id<"exercises">;
+    canonical?: Id<"plans">;
+  } = {},
 ): ExpectedSlot {
   return {
     planExerciseId: pe(n),
@@ -87,15 +91,24 @@ test("representante de duplicados prefiere la fila con feedback", () => {
   const conNota = exec(1, { notaPaciente: "me dolió", dolorEscala: 4 });
   const sinNota = exec(1); // fechaHora posterior pero sin feedback
   const c = computeDayCounts(expected, [conNota, sinNota]);
-  assert.equal(c.matchedByExpected.get(pe(1))?.executionId, conNota.executionId);
+  assert.equal(
+    c.matchedByExpected.get(pe(1))?.executionId,
+    conNota.executionId,
+  );
 });
 
 test("caso real 29-06: 8 ejecuciones no programadas + 0/7 programados", () => {
   // 7 esperados del plan A; 8 ejecuciones de planExercises del plan B con
   // exerciseIds que no intersectan.
-  const expected = Array.from({ length: 7 }, (_, i) => slot(i + 1, { planId: plan(1) }));
+  const expected = Array.from({ length: 7 }, (_, i) =>
+    slot(i + 1, { planId: plan(1) }),
+  );
   const executions = Array.from({ length: 8 }, (_, i) =>
-    exec(100 + i, { planId: plan(2), canonicalPlanId: plan(2), exerciseN: 100 + i }),
+    exec(100 + i, {
+      planId: plan(2),
+      canonicalPlanId: plan(2),
+      exerciseN: 100 + i,
+    }),
   );
   const c = computeDayCounts(expected, executions);
   assert.equal(c.totalEsperados, 7);
@@ -110,7 +123,9 @@ test("caso real 29-06: 8 ejecuciones no programadas + 0/7 programados", () => {
 test("fallback pasada 2: misma cadena de versiones por exerciseId", () => {
   // Esperado del plan v2 (canónico plan(9)); ejecución apunta al planExercise
   // de la v1 (otro planExerciseId) pero mismo exerciseId y misma cadena.
-  const expected = [slot(1, { planId: plan(2), exerciseId: ex(50), canonical: plan(9) })];
+  const expected = [
+    slot(1, { planId: plan(2), exerciseId: ex(50), canonical: plan(9) }),
+  ];
   const executions = [
     exec(999, { planId: plan(1), canonicalPlanId: plan(9), exerciseN: 50 }),
   ];
@@ -120,7 +135,9 @@ test("fallback pasada 2: misma cadena de versiones por exerciseId", () => {
 });
 
 test("fallback pasada 3: exerciseId global cruza familias de planes", () => {
-  const expected = [slot(1, { planId: plan(2), exerciseId: ex(50), canonical: plan(2) })];
+  const expected = [
+    slot(1, { planId: plan(2), exerciseId: ex(50), canonical: plan(2) }),
+  ];
   const executions = [
     exec(999, { planId: plan(7), canonicalPlanId: plan(7), exerciseN: 50 }),
   ];
@@ -183,13 +200,23 @@ test("identidad tiene prioridad sobre fallback por exerciseId", () => {
   const cruzada = exec(999, { exerciseN: 50 });
   const c = computeDayCounts(expected, [cruzada, directa]);
   assert.equal(c.totalCompletados, 2);
-  assert.equal(c.matchedByExpected.get(pe(2))?.executionId, directa.executionId);
-  assert.equal(c.matchedByExpected.get(pe(1))?.executionId, cruzada.executionId);
+  assert.equal(
+    c.matchedByExpected.get(pe(2))?.executionId,
+    directa.executionId,
+  );
+  assert.equal(
+    c.matchedByExpected.get(pe(1))?.executionId,
+    cruzada.executionId,
+  );
 });
 
 test("extras se atribuyen al plan canónico en porPlan", () => {
   const expected = [slot(1, { planId: plan(1) })];
-  const extra = exec(500, { planId: plan(3), canonicalPlanId: plan(4), exerciseN: 500 });
+  const extra = exec(500, {
+    planId: plan(3),
+    canonicalPlanId: plan(4),
+    exerciseN: 500,
+  });
   const c = computeDayCounts(expected, [exec(1), extra]);
   assert.equal(c.porPlan.get(plan(4))?.extras, 1);
   assert.equal(c.porPlan.get(plan(4))?.esperados, 0);
@@ -197,7 +224,11 @@ test("extras se atribuyen al plan canónico en porPlan", () => {
 
 test("totalCompletados nunca supera totalEsperados", () => {
   const expected = [slot(1)];
-  const executions = [exec(1), exec(1, { exerciseN: 1 }), exec(2, { exerciseN: 1 })];
+  const executions = [
+    exec(1),
+    exec(1, { exerciseN: 1 }),
+    exec(2, { exerciseN: 1 }),
+  ];
   const c = computeDayCounts(expected, executions);
   assert.equal(c.totalCompletados, 1);
   assert.ok(c.totalCompletados <= c.totalEsperados);

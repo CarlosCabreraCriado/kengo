@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+} from '@angular/core';
 import { DialogRef } from '@angular/cdk/dialog';
 import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
 import { ClinicaGestionService } from '../../data-access/clinica-gestion.service';
@@ -64,7 +69,10 @@ export class VincularClinicaDialogComponent {
 
   formatCodigo(event: Event) {
     const input = event.target as HTMLInputElement;
-    input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+    input.value = input.value
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '')
+      .slice(0, 8);
     this.form.patchValue({ codigo: input.value });
   }
 }

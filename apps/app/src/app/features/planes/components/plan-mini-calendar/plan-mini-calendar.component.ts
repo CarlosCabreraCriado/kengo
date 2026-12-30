@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  linkedSignal,
+} from '@angular/core';
 import { DiaSemana } from '../../../../../types/global';
 import {
   daysBetweenYMD,
@@ -21,8 +27,18 @@ interface CalCell {
 const DOW_LABELS: readonly string[] = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
 const MONTH_NAMES: readonly string[] = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+  'Enero',
+  'Febrero',
+  'Marzo',
+  'Abril',
+  'Mayo',
+  'Junio',
+  'Julio',
+  'Agosto',
+  'Septiembre',
+  'Octubre',
+  'Noviembre',
+  'Diciembre',
 ];
 
 /**
@@ -37,12 +53,26 @@ const MONTH_NAMES: readonly string[] = [
   template: `
     <div class="pmc">
       <div class="pmc__head">
-        <button type="button" class="pmc__nav" aria-label="Mes anterior" (click)="mesAnterior()">
-          <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+        <button
+          type="button"
+          class="pmc__nav"
+          aria-label="Mes anterior"
+          (click)="mesAnterior()"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >chevron_left</span
+          >
         </button>
         <span class="pmc__month">{{ monthLabel() }}</span>
-        <button type="button" class="pmc__nav" aria-label="Mes siguiente" (click)="mesSiguiente()">
-          <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+        <button
+          type="button"
+          class="pmc__nav"
+          aria-label="Mes siguiente"
+          (click)="mesSiguiente()"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >chevron_right</span
+          >
         </button>
       </div>
       <div class="pmc__dow" aria-hidden="true">
@@ -60,132 +90,151 @@ const MONTH_NAMES: readonly string[] = [
             [class.pmc__cell--end]="cell.isEnd"
             [class.pmc__cell--today]="cell.isToday"
             [attr.aria-label]="cell.ymd"
-          >{{ cell.day }}</span>
+            >{{ cell.day }}</span
+          >
         }
       </div>
       <div class="pmc__legend">
-        <span class="pmc__legend-item"><span class="pmc__dot pmc__dot--start"></span>Inicio</span>
-        <span class="pmc__legend-item"><span class="pmc__dot pmc__dot--session"></span>Sesión</span>
-        <span class="pmc__legend-item"><span class="pmc__dot pmc__dot--end"></span>Fin</span>
+        <span class="pmc__legend-item"
+          ><span class="pmc__dot pmc__dot--start"></span>Inicio</span
+        >
+        <span class="pmc__legend-item"
+          ><span class="pmc__dot pmc__dot--session"></span>Sesión</span
+        >
+        <span class="pmc__legend-item"
+          ><span class="pmc__dot pmc__dot--end"></span>Fin</span
+        >
       </div>
     </div>
   `,
-  styles: [`
-    :host { display: block; }
-    .pmc {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .pmc__head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .pmc__month {
-      font-family: KengoDisplay, kengoFont, sans-serif;
-      font-size: 16px;
-      letter-spacing: -0.2px;
-      color: var(--ink-900);
-    }
-    .pmc__nav {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 28px;
-      height: 28px;
-      border: 0;
-      padding: 0;
-      background: transparent;
-      border-radius: 8px;
-      color: var(--ink-500);
-      cursor: pointer;
-      transition: background-color 120ms ease, color 120ms ease;
-    }
-    .pmc__nav:hover {
-      background: rgba(0, 0, 0, 0.05);
-      color: var(--ink-900);
-    }
-    .pmc__nav .material-symbols-outlined {
-      font-size: 20px;
-    }
-    .pmc__dow {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-    }
-    .pmc__dow-cell {
-      text-align: center;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      color: var(--ink-400);
-      text-transform: uppercase;
-    }
-    .pmc__grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-    }
-    .pmc__cell {
-      aspect-ratio: 1 / 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 600;
-      background: rgba(0, 0, 0, 0.03);
-      color: var(--ink-700);
-    }
-    .pmc__cell--out {
-      color: var(--ink-300);
-      background: transparent;
-    }
-    .pmc__cell--session {
-      background: rgba(var(--kengo-primary-rgb), 0.18);
-      color: var(--kengo-primary-dark);
-      font-weight: 700;
-    }
-    .pmc__cell--today {
-      outline: 1px solid rgba(var(--kengo-primary-rgb), 0.4);
-      outline-offset: -1px;
-    }
-    .pmc__cell--start {
-      background: var(--kengo-primary);
-      color: white;
-      box-shadow: 0 4px 10px -3px rgba(var(--kengo-primary-rgb), 0.5);
-    }
-    .pmc__cell--end {
-      background: var(--kengo-tertiary, #efc048);
-      color: var(--ink-900);
-      box-shadow: 0 4px 10px -3px rgba(239, 192, 72, 0.4);
-    }
-    .pmc__legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      color: var(--ink-500);
-      text-transform: uppercase;
-    }
-    .pmc__legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .pmc__dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 3px;
-    }
-    .pmc__dot--start { background: var(--kengo-primary); }
-    .pmc__dot--end { background: var(--kengo-tertiary, #efc048); }
-    .pmc__dot--session { background: rgba(var(--kengo-primary-rgb), 0.35); }
-  `],
+  styles: [
+    `
+      :host {
+        display: block;
+      }
+      .pmc {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .pmc__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .pmc__month {
+        font-family: KengoDisplay, kengoFont, sans-serif;
+        font-size: 16px;
+        letter-spacing: -0.2px;
+        color: var(--ink-900);
+      }
+      .pmc__nav {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border: 0;
+        padding: 0;
+        background: transparent;
+        border-radius: 8px;
+        color: var(--ink-500);
+        cursor: pointer;
+        transition:
+          background-color 120ms ease,
+          color 120ms ease;
+      }
+      .pmc__nav:hover {
+        background: rgba(0, 0, 0, 0.05);
+        color: var(--ink-900);
+      }
+      .pmc__nav .material-symbols-outlined {
+        font-size: 20px;
+      }
+      .pmc__dow {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+      }
+      .pmc__dow-cell {
+        text-align: center;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        color: var(--ink-400);
+        text-transform: uppercase;
+      }
+      .pmc__grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+      }
+      .pmc__cell {
+        aspect-ratio: 1 / 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        background: rgba(0, 0, 0, 0.03);
+        color: var(--ink-700);
+      }
+      .pmc__cell--out {
+        color: var(--ink-300);
+        background: transparent;
+      }
+      .pmc__cell--session {
+        background: rgba(var(--kengo-primary-rgb), 0.18);
+        color: var(--kengo-primary-dark);
+        font-weight: 700;
+      }
+      .pmc__cell--today {
+        outline: 1px solid rgba(var(--kengo-primary-rgb), 0.4);
+        outline-offset: -1px;
+      }
+      .pmc__cell--start {
+        background: var(--kengo-primary);
+        color: white;
+        box-shadow: 0 4px 10px -3px rgba(var(--kengo-primary-rgb), 0.5);
+      }
+      .pmc__cell--end {
+        background: var(--kengo-tertiary, #efc048);
+        color: var(--ink-900);
+        box-shadow: 0 4px 10px -3px rgba(239, 192, 72, 0.4);
+      }
+      .pmc__legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        color: var(--ink-500);
+        text-transform: uppercase;
+      }
+      .pmc__legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .pmc__dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 3px;
+      }
+      .pmc__dot--start {
+        background: var(--kengo-primary);
+      }
+      .pmc__dot--end {
+        background: var(--kengo-tertiary, #efc048);
+      }
+      .pmc__dot--session {
+        background: rgba(var(--kengo-primary-rgb), 0.35);
+      }
+    `,
+  ],
 })
 export class PlanMiniCalendarComponent {
   readonly fechaInicio = input<string | null | undefined>(null);

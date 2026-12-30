@@ -293,7 +293,10 @@ export const upsertExerciseCategories = internalMutation({
  * devuelve 0 o menos de la mitad. En ese caso no se archiva ni se borra nada:
  * un fallo de Directus no puede vaciar el catálogo.
  */
-export function conjuntoVivoSospechoso(vivos: number, actuales: number): boolean {
+export function conjuntoVivoSospechoso(
+  vivos: number,
+  actuales: number,
+): boolean {
   if (actuales === 0) return false;
   return vivos === 0 || vivos < actuales * 0.5;
 }

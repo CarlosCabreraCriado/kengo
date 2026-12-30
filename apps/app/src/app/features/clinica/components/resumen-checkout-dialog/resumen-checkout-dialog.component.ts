@@ -19,7 +19,9 @@ import {
  *  - `create_subscription`: sin sub viva → el primer cargo sale al confirmar.
  *  - `attach_pm_end_trial`: la sub sigue en trial → el cargo sale en `trialEnd`.
  */
-export type ResumenCheckoutAccion = 'create_subscription' | 'attach_pm_end_trial';
+export type ResumenCheckoutAccion =
+  | 'create_subscription'
+  | 'attach_pm_end_trial';
 
 export interface ResumenCheckoutDialogData {
   accion: ResumenCheckoutAccion;
@@ -90,7 +92,8 @@ export class ResumenCheckoutDialogComponent {
       ? `${this.data.planLabel} · 1 fisioterapeuta`
       : `${this.data.planLabel} · hasta ${this.data.fisios} fisioterapeutas`;
 
-  protected readonly cuandoSeCobra: CuandoSeCobraVm = this.calcularCuandoSeCobra();
+  protected readonly cuandoSeCobra: CuandoSeCobraVm =
+    this.calcularCuandoSeCobra();
 
   private calcularCuandoSeCobra(): CuandoSeCobraVm {
     if (this.data.accion === 'create_subscription') {

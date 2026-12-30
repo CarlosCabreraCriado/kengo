@@ -37,7 +37,10 @@ const ICONOS: Record<ToastType, string> = {
           [class]="'ui2-toast--' + toast.type"
           [attr.aria-live]="toast.type === 'error' ? 'assertive' : null"
         >
-          <span class="material-symbols-outlined ui2-toast__icon" aria-hidden="true">
+          <span
+            class="material-symbols-outlined ui2-toast__icon"
+            aria-hidden="true"
+          >
             {{ icono(toast.type) }}
           </span>
 
@@ -59,7 +62,9 @@ const ICONOS: Record<ToastType, string> = {
             [attr.aria-label]="'Cerrar aviso: ' + toast.message"
             (click)="toastService.dismiss(toast.id)"
           >
-            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+            <span class="material-symbols-outlined" aria-hidden="true"
+              >close</span
+            >
           </button>
         </div>
       }
@@ -125,10 +130,18 @@ const ICONOS: Record<ToastType, string> = {
         line-height: 22px;
         flex-shrink: 0;
       }
-      .ui2-toast--success .ui2-toast__icon { color: var(--success); }
-      .ui2-toast--error   .ui2-toast__icon { color: var(--danger); }
-      .ui2-toast--warning .ui2-toast__icon { color: var(--warning); }
-      .ui2-toast--info    .ui2-toast__icon { color: var(--info); }
+      .ui2-toast--success .ui2-toast__icon {
+        color: var(--success);
+      }
+      .ui2-toast--error .ui2-toast__icon {
+        color: var(--danger);
+      }
+      .ui2-toast--warning .ui2-toast__icon {
+        color: var(--warning);
+      }
+      .ui2-toast--info .ui2-toast__icon {
+        color: var(--info);
+      }
 
       .ui2-toast__msg {
         flex: 1;
@@ -156,7 +169,9 @@ const ICONOS: Record<ToastType, string> = {
         border-radius: 9999px;
         color: var(--ink-400);
       }
-      .ui2-toast__close:hover { color: var(--ink-700); }
+      .ui2-toast__close:hover {
+        color: var(--ink-700);
+      }
       .ui2-toast__close .material-symbols-outlined {
         font-size: 18px;
         line-height: 18px;

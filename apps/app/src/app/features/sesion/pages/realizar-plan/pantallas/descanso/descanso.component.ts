@@ -54,7 +54,8 @@ export class DescansoComponent {
   readonly totalEjercicios = this.registroService.totalEjercicios;
   readonly progresoSesion = this.registroService.progresoSesion;
 
-  readonly esDescansoEntreEjercicios = this.registroService.descansoEntreEjercicios;
+  readonly esDescansoEntreEjercicios =
+    this.registroService.descansoEntreEjercicios;
   readonly proximoEjercicio = this.registroService.proximoEjercicio;
   readonly proximoEjercicioPortada = computed(() => {
     const portadaId = this.proximoEjercicio()?.ejercicio?.portada;

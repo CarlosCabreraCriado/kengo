@@ -58,7 +58,8 @@ export class PdInactivityBannerComponent {
     return `Sin actividad hace ${d} día${d === 1 ? '' : 's'}`;
   });
 
-  readonly body = computed(() =>
-    'El paciente no ha completado ejercicios en este período. Considera enviarle un recordatorio.',
+  readonly body = computed(
+    () =>
+      'El paciente no ha completado ejercicios en este período. Considera enviarle un recordatorio.',
   );
 }

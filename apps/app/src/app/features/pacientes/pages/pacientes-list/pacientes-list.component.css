@@ -17,7 +17,9 @@
 
 .pl-self-card {
   cursor: pointer;
-  transition: transform 120ms ease, box-shadow 120ms ease;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
   /* Equipara el espacio bajo la card al que hay sobre ella (entre el toggle
    * "Pacientes/Asignación" y la card): 8px bottom del segmented + 12px top
    * de la card = 20px. Como el header solo aporta 4px top, sumamos 16px
@@ -78,7 +80,11 @@
   flex-wrap: wrap;
 }
 
-.pl-header__title { display: flex; flex-direction: column; gap: 2px; }
+.pl-header__title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 
 .pl-header__h1 {
   margin: 0;
@@ -133,13 +139,17 @@
   }
 }
 
-.pl-controls__view { flex-shrink: 0; }
+.pl-controls__view {
+  flex-shrink: 0;
+}
 
 /* ========================================================== */
 /*  Filtro de actividad                                        */
 /* ========================================================== */
 
-.pl-filterbar__filters { display: block; }
+.pl-filterbar__filters {
+  display: block;
+}
 
 .pl-sort {
   position: relative;
@@ -159,10 +169,15 @@
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.12s, color 0.12s, border-color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s,
+    border-color 0.12s;
 }
 
-.pl-sort__trigger:hover { background: white; }
+.pl-sort__trigger:hover {
+  background: white;
+}
 
 .pl-sort__trigger--active {
   border-color: var(--kengo-primary);
@@ -170,13 +185,17 @@
   background: rgba(var(--kengo-primary-rgb), 0.08);
 }
 
-.pl-sort__trigger .material-symbols-outlined { font-size: 18px; }
+.pl-sort__trigger .material-symbols-outlined {
+  font-size: 18px;
+}
 
 .pl-sort__chevron {
   transition: transform 0.15s ease;
 }
 
-.pl-sort__chevron--open { transform: rotate(180deg); }
+.pl-sort__chevron--open {
+  transform: rotate(180deg);
+}
 
 .pl-sort__menu {
   position: absolute;
@@ -197,8 +216,14 @@
 }
 
 @keyframes pl-menu-in {
-  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .pl-sort__option {
@@ -214,10 +239,14 @@
   color: var(--ink-700);
   text-align: left;
   cursor: pointer;
-  transition: background 0.12s, color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s;
 }
 
-.pl-sort__option:hover { background: var(--cream-100); }
+.pl-sort__option:hover {
+  background: var(--cream-100);
+}
 
 .pl-sort__option--selected {
   color: var(--kengo-primary);
@@ -229,7 +258,9 @@
   color: var(--ink-500);
 }
 
-.pl-sort__option--selected .material-symbols-outlined { color: var(--kengo-primary); }
+.pl-sort__option--selected .material-symbols-outlined {
+  color: var(--kengo-primary);
+}
 
 /* ========================================================== */
 /*  Estado de carga                                            */
@@ -263,7 +294,9 @@
   border-radius: 22px;
   box-shadow: var(--shadow-card);
   cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.2s ease;
   font: inherit;
   color: inherit;
   /* Listas de pacientes largas: no renderizar cards fuera del viewport. */
@@ -276,7 +309,9 @@
   box-shadow: var(--shadow-card-strong);
 }
 
-.pl-card:active { transform: translateY(0); }
+.pl-card:active {
+  transform: translateY(0);
+}
 
 .pl-card__head {
   display: flex;
@@ -351,7 +386,9 @@
   white-space: nowrap;
 }
 
-.pl-card__meta-text--empty { color: var(--ink-400); }
+.pl-card__meta-text--empty {
+  color: var(--ink-400);
+}
 
 .pl-card__metrics {
   display: flex;
@@ -391,19 +428,31 @@
   height: 56px;
   border-radius: 50%;
   border: 0;
-  background: linear-gradient(135deg, var(--kengo-primary), var(--kengo-primary-dark));
+  background: linear-gradient(
+    135deg,
+    var(--kengo-primary),
+    var(--kengo-primary-dark)
+  );
   color: white;
   display: grid;
   place-items: center;
   cursor: pointer;
   box-shadow: 0 10px 24px -6px rgba(var(--kengo-primary-rgb), 0.5);
   z-index: 25;
-  transition: transform 0.12s ease, filter 0.2s ease;
+  transition:
+    transform 0.12s ease,
+    filter 0.2s ease;
 }
 
-.pl-fab:hover { filter: brightness(1.04); }
-.pl-fab:active { transform: translateY(1px) scale(0.96); }
-.pl-fab .material-symbols-outlined { font-size: 28px; }
+.pl-fab:hover {
+  filter: brightness(1.04);
+}
+.pl-fab:active {
+  transform: translateY(1px) scale(0.96);
+}
+.pl-fab .material-symbols-outlined {
+  font-size: 28px;
+}
 
 /* ========================================================== */
 /*  ≥ md: layout desktop                                       */
@@ -415,7 +464,9 @@
     gap: 8px;
   }
 
-  .pl-header__h1 { font-size: 32px; }
+  .pl-header__h1 {
+    font-size: 32px;
+  }
 
   .pl-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -25,7 +25,11 @@
       <div class="ui2-cart__subject-row">
         @if (isRutinaMode()) {
           <span class="ui2-cart__subject-icon">
-            <ui2-icon-badge icon="bookmark_add" [size]="56" [radius]="18"></ui2-icon-badge>
+            <ui2-icon-badge
+              icon="bookmark_add"
+              [size]="56"
+              [radius]="18"
+            ></ui2-icon-badge>
           </span>
         } @else {
           <ui2-avatar
@@ -49,7 +53,9 @@
             (click)="salirModoRutina()"
             aria-label="Salir del modo rutina"
           >
-            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+            <span class="material-symbols-outlined" aria-hidden="true"
+              >close</span
+            >
           </button>
         } @else if (svc.paciente()) {
           <button
@@ -58,7 +64,9 @@
             (click)="eliminarAsignacion()"
             aria-label="Eliminar asignación"
           >
-            <span class="material-symbols-outlined" aria-hidden="true">person_remove</span>
+            <span class="material-symbols-outlined" aria-hidden="true"
+              >person_remove</span
+            >
           </button>
         }
       </div>
@@ -82,7 +90,9 @@
                   alt=""
                 />
               } @else {
-                <span class="material-symbols-outlined" aria-hidden="true">fitness_center</span>
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >fitness_center</span
+                >
               }
             </div>
             <div class="ui2-cart__item-text">
@@ -95,16 +105,14 @@
               (click)="eliminar(it.ejercicio.id)"
               aria-label="Eliminar ejercicio"
             >
-              <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >delete</span
+              >
             </button>
           </div>
         </ui2-card>
       }
-      <button
-        type="button"
-        class="ui2-cart__add-row"
-        (click)="irAEjercicios()"
-      >
+      <button type="button" class="ui2-cart__add-row" (click)="irAEjercicios()">
         <span class="material-symbols-outlined" aria-hidden="true">add</span>
         <span>Añadir ejercicio</span>
       </button>
@@ -127,7 +135,11 @@
         icon="bookmark_add"
         trailingIcon="arrow_forward"
         title="Guardar rutina"
-        [subtitle]="canGuardarRutina() ? 'Crear con los ejercicios actuales' : 'Añade ejercicios primero'"
+        [subtitle]="
+          canGuardarRutina()
+            ? 'Crear con los ejercicios actuales'
+            : 'Añade ejercicios primero'
+        "
         [disabled]="!canGuardarRutina()"
         (clicked)="guardarRutinaDirectamente()"
       ></ui2-cta-bar>
@@ -138,13 +150,15 @@
           [fullWidth]="true"
           [disabled]="!canGuardarRutina()"
           (clicked)="configurarRutina()"
-        >Dosificación</ui2-button>
+          >Dosificación</ui2-button
+        >
         <ui2-button
           variant="secondary"
           iconLeft="folder_open"
           [fullWidth]="true"
           (clicked)="cargarRutina()"
-        >Cargar</ui2-button>
+          >Cargar</ui2-button
+        >
       </div>
     } @else {
       <ui2-cta-bar
@@ -152,7 +166,9 @@
         [icon]="isEditMode() ? 'arrow_back' : 'arrow_forward'"
         [trailingIcon]="isEditMode() ? 'edit' : 'arrow_forward'"
         [title]="isEditMode() ? 'Volver al plan' : 'Configurar plan'"
-        [subtitle]="canConfigurarPlan() ? null : 'Selecciona paciente y ejercicios'"
+        [subtitle]="
+          canConfigurarPlan() ? null : 'Selecciona paciente y ejercicios'
+        "
         [disabled]="!canConfigurarPlan()"
         (clicked)="configurarPlan()"
       ></ui2-cta-bar>
@@ -164,13 +180,15 @@
             [fullWidth]="true"
             [disabled]="!svc.paciente()"
             (clicked)="cargarRutina()"
-          >Rutinas</ui2-button>
+            >Rutinas</ui2-button
+          >
           <ui2-button
             variant="secondary"
             iconLeft="person_search"
             [fullWidth]="true"
             (clicked)="cambiarPaciente()"
-          >Paciente</ui2-button>
+            >Paciente</ui2-button
+          >
         </div>
       }
     }
@@ -184,12 +202,16 @@
     class="ui2-cart__tab"
     [class.ui2-cart__tab--hidden]="drawerAbierto()"
     (click)="toggle()"
-    [attr.aria-label]="isRutinaMode() ? 'Abrir carrito de rutina' : 'Abrir carrito de ejercicios'"
+    [attr.aria-label]="
+      isRutinaMode() ? 'Abrir carrito de rutina' : 'Abrir carrito de ejercicios'
+    "
   >
     <span class="ui2-cart__tab-content">
       @if (isRutinaMode()) {
         <span class="ui2-cart__tab-icon">
-          <span class="material-symbols-outlined" aria-hidden="true">bookmark_add</span>
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >bookmark_add</span
+          >
         </span>
       } @else if (perfilUrl(); as avatarSrc) {
         <img
@@ -202,7 +224,9 @@
         />
       } @else {
         <span class="ui2-cart__tab-icon">
-          <span class="material-symbols-outlined" aria-hidden="true">personal_injury</span>
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >personal_injury</span
+          >
         </span>
       }
       @if (total() > 0) {

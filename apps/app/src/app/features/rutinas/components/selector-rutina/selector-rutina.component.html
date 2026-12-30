@@ -41,13 +41,19 @@
           >
             <ui2-list-row
               [icon]="rutina.visibilidad === 'privado' ? 'lock' : 'domain'"
-              [iconColor]="rutina.visibilidad === 'privado' ? 'var(--ink-500)' : 'var(--kengo-primary)'"
+              [iconColor]="
+                rutina.visibilidad === 'privado'
+                  ? 'var(--ink-500)'
+                  : 'var(--kengo-primary)'
+              "
               [title]="rutina.nombre"
               [subtitle]="rutina.descripcion || null"
               [isFirst]="i === 0"
             >
               @if (selectedId() === rutina.id) {
-                <ui2-pill variant="primary" size="sm" icon="check">Seleccionada</ui2-pill>
+                <ui2-pill variant="primary" size="sm" icon="check"
+                  >Seleccionada</ui2-pill
+                >
               }
             </ui2-list-row>
           </button>
@@ -80,7 +86,9 @@
                       [alt]="ej.ejercicio.nombre"
                     />
                   } @else {
-                    <span class="material-symbols-outlined" aria-hidden="true">fitness_center</span>
+                    <span class="material-symbols-outlined" aria-hidden="true"
+                      >fitness_center</span
+                    >
                   }
                 </div>
                 <span class="sr-preview__name">
@@ -104,6 +112,7 @@
       iconLeft="check"
       [disabled]="!selectedId()"
       (clicked)="confirmar()"
-    >Usar rutina</ui2-button>
+      >Usar rutina</ui2-button
+    >
   </ui2-dialog-actions>
 </ui2-dialog-host>

@@ -38,8 +38,7 @@ export const create = mutation({
     if (args.tipo === "paciente" && !emailNorm) {
       throw new ConvexError({
         code: "EMAIL_OBLIGATORIO_PACIENTE",
-        message:
-          "Los códigos de paciente deben estar vinculados a un email.",
+        message: "Los códigos de paciente deben estar vinculados a un email.",
       });
     }
     // S04 (plan `seguridad`): un código de fisio sin email lo podía canjear
@@ -100,12 +99,18 @@ export const consume = mutation({
       .unique();
 
     if (!codeDoc) {
-      throw new ConvexError({ code: "CODIGO_NO_ENCONTRADO", message: "El código no existe" });
+      throw new ConvexError({
+        code: "CODIGO_NO_ENCONTRADO",
+        message: "El código no existe",
+      });
     }
 
     // Validar activo
     if (!codeDoc.activo) {
-      throw new ConvexError({ code: "CODIGO_INACTIVO", message: "El código ha sido desactivado" });
+      throw new ConvexError({
+        code: "CODIGO_INACTIVO",
+        message: "El código ha sido desactivado",
+      });
     }
 
     // Validar expiracion
@@ -113,19 +118,31 @@ export const consume = mutation({
       const ahora = new Date();
       const expiracion = new Date(codeDoc.fechaExpiracion);
       if (ahora > expiracion) {
-        throw new ConvexError({ code: "CODIGO_EXPIRADO", message: "El código ha expirado" });
+        throw new ConvexError({
+          code: "CODIGO_EXPIRADO",
+          message: "El código ha expirado",
+        });
       }
     }
 
     // Validar usos
-    if (codeDoc.usosMaximos !== undefined && codeDoc.usosActuales >= codeDoc.usosMaximos) {
-      throw new ConvexError({ code: "CODIGO_AGOTADO", message: "El código ha alcanzado el límite de usos" });
+    if (
+      codeDoc.usosMaximos !== undefined &&
+      codeDoc.usosActuales >= codeDoc.usosMaximos
+    ) {
+      throw new ConvexError({
+        code: "CODIGO_AGOTADO",
+        message: "El código ha alcanzado el límite de usos",
+      });
     }
 
     // Validar email si el codigo esta vinculado a uno especifico
     if (codeDoc.email) {
       if (user.email.toLowerCase() !== codeDoc.email.toLowerCase()) {
-        throw new ConvexError({ code: "EMAIL_NO_COINCIDE", message: "Este código está vinculado a otro email" });
+        throw new ConvexError({
+          code: "EMAIL_NO_COINCIDE",
+          message: "Este código está vinculado a otro email",
+        });
       }
     }
 
@@ -270,7 +287,10 @@ export const deactivate = mutation({
     const code = await ctx.db.get(args.codeId);
     if (!code) return;
     // B-10: solo un fisio/admin de la clínica del código puede (des)activarlo.
-    await checkClinicPermission(ctx, user._id, code.clinicId, ["fisio", "admin"]);
+    await checkClinicPermission(ctx, user._id, code.clinicId, [
+      "fisio",
+      "admin",
+    ]);
     await ctx.db.patch(args.codeId, { activo: false });
   },
 });
@@ -281,7 +301,10 @@ export const reactivate = mutation({
     const user = await getAuthenticatedUser(ctx);
     const code = await ctx.db.get(args.codeId);
     if (!code) return;
-    await checkClinicPermission(ctx, user._id, code.clinicId, ["fisio", "admin"]);
+    await checkClinicPermission(ctx, user._id, code.clinicId, [
+      "fisio",
+      "admin",
+    ]);
     await ctx.db.patch(args.codeId, { activo: true });
   },
 });

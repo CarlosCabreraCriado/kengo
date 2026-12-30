@@ -140,7 +140,11 @@ export function mapConvexToPlanCompleto(r: {
 }): PlanCompleto {
   return {
     ...mapConvexBase(r),
-    paciente: mapConvexToUsuarioBasico(r.pacienteId, r.pacienteNombre, r.pacienteEmail),
+    paciente: mapConvexToUsuarioBasico(
+      r.pacienteId,
+      r.pacienteNombre,
+      r.pacienteEmail,
+    ),
     fisio: mapConvexToUsuarioBasico(r.fisioId, r.fisioNombre),
     titulo: r.titulo,
     descripcion: r.descripcion,
@@ -151,7 +155,9 @@ export function mapConvexToPlanCompleto(r: {
     planSucesor: r.planSucesor ?? null,
     sucesorExiste: r.sucesorExiste ?? false,
     version: r.version,
-    items: ((r.ejercicios ?? []) as Parameters<typeof mapConvexToEjercicioPlan>[0][])
+    items: (
+      (r.ejercicios ?? []) as Parameters<typeof mapConvexToEjercicioPlan>[0][]
+    )
       .map((e) => mapConvexToEjercicioPlan(e))
       .sort((a, b) => a.sort - b.sort),
   };
@@ -175,7 +181,9 @@ export interface ConvexExecutionRecord {
 /**
  * Convierte un `exerciseExecutions` plano (sin expandir) en `RegistroEjercicio`.
  */
-export function mapConvexToRegistro(r: ConvexExecutionRecord): RegistroEjercicio {
+export function mapConvexToRegistro(
+  r: ConvexExecutionRecord,
+): RegistroEjercicio {
   return {
     id: r._id,
     executionId: r._id,

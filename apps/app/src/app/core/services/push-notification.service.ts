@@ -175,9 +175,8 @@ export class PushNotificationService implements SessionResettable {
   private async ensureAndroidChannels(): Promise<void> {
     if (!this.platform.isAndroid()) return;
     try {
-      const { FirebaseMessaging, Importance } = await import(
-        '@capacitor-firebase/messaging'
-      );
+      const { FirebaseMessaging, Importance } =
+        await import('@capacitor-firebase/messaging');
       const canales = [
         {
           id: 'mensajes',
@@ -213,7 +212,9 @@ export class PushNotificationService implements SessionResettable {
    * `resume` volverá a intentarlo).
    */
   private scheduleRetry(): void {
-    if (this.retriesScheduled >= PushNotificationService.RETRY_DELAYS_MS.length) {
+    if (
+      this.retriesScheduled >= PushNotificationService.RETRY_DELAYS_MS.length
+    ) {
       this._initialized.set(true);
       this.retriesScheduled = 0;
       return;
@@ -343,9 +344,12 @@ export class PushNotificationService implements SessionResettable {
       }
     });
 
-    void messaging.addListener('notificationActionPerformed', ({ notification }) => {
-      this.navigateForNotification(notification);
-    });
+    void messaging.addListener(
+      'notificationActionPerformed',
+      ({ notification }) => {
+        this.navigateForNotification(notification);
+      },
+    );
 
     // `notificationReceived` se dispara con app en foreground. En iOS el
     // sistema ya muestra el banner (`presentationOptions`), así que solo

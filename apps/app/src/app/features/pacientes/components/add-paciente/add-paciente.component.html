@@ -1,7 +1,19 @@
 <ui2-dialog-host>
   <ui2-dialog-header
-    [title]="resultado() ? 'Paciente añadido' : (isEdit() ? 'Editar paciente' : 'Nuevo paciente')"
-    [subtitle]="resultado() ? null : (isEdit() ? 'Actualiza los datos del paciente.' : 'Rellena los datos del paciente.')"
+    [title]="
+      resultado()
+        ? 'Paciente añadido'
+        : isEdit()
+          ? 'Editar paciente'
+          : 'Nuevo paciente'
+    "
+    [subtitle]="
+      resultado()
+        ? null
+        : isEdit()
+          ? 'Actualiza los datos del paciente.'
+          : 'Rellena los datos del paciente.'
+    "
     (closeClick)="finalizar()"
   ></ui2-dialog-header>
 
@@ -11,20 +23,28 @@
         <p class="add-paciente-result__intro">
           @if (r.cuentaExistente) {
             @if (r.emailEnviado) {
-              Este paciente ya tenía cuenta en Kengo y ahora también es paciente de tu clínica. Le hemos avisado por email: entrará con su cuenta de siempre.
+              Este paciente ya tenía cuenta en Kengo y ahora también es paciente
+              de tu clínica. Le hemos avisado por email: entrará con su cuenta
+              de siempre.
             } @else {
-              Este paciente ya tenía cuenta en Kengo y ahora también es paciente de tu clínica. No hemos podido avisarle por email: compártele tú el enlace de acceso.
+              Este paciente ya tenía cuenta en Kengo y ahora también es paciente
+              de tu clínica. No hemos podido avisarle por email: compártele tú
+              el enlace de acceso.
             }
           } @else if (r.emailEnviado) {
-            Hemos enviado al paciente un email con el enlace de acceso y el código.
+            Hemos enviado al paciente un email con el enlace de acceso y el
+            código.
           } @else {
-            El paciente ha sido creado, pero no hemos podido enviar el email automático. Comparte tú mismo los siguientes datos.
+            El paciente ha sido creado, pero no hemos podido enviar el email
+            automático. Comparte tú mismo los siguientes datos.
           }
         </p>
 
         @if (r.magicLink) {
           <div class="add-paciente-result__field">
-            <span class="add-paciente-result__label">Enlace de acceso directo</span>
+            <span class="add-paciente-result__label"
+              >Enlace de acceso directo</span
+            >
             <ui2-card [padding]="14">
               <div class="add-paciente-result__value">
                 <code class="add-paciente-result__link">{{ r.magicLink }}</code>
@@ -33,7 +53,8 @@
                   size="sm"
                   iconLeft="content_copy"
                   (clicked)="copiarMagicLink()"
-                >Copiar</ui2-button>
+                  >Copiar</ui2-button
+                >
               </div>
             </ui2-card>
           </div>
@@ -50,7 +71,8 @@
                   size="sm"
                   iconLeft="content_copy"
                   (clicked)="copiarCodigo()"
-                >Copiar</ui2-button>
+                  >Copiar</ui2-button
+                >
               </div>
             </ui2-card>
           </div>
@@ -58,7 +80,8 @@
 
         <p class="add-paciente-result__hint">
           @if (r.codigo) {
-            El enlace y el código caducan en 30 días. Solo puede usarlos quien tenga el email del paciente.
+            El enlace y el código caducan en 30 días. Solo puede usarlos quien
+            tenga el email del paciente.
           } @else {
             El enlace caduca en 30 días.
           }
@@ -73,7 +96,8 @@
         @if (!isEdit() && clinicaActivaInfo().nombre) {
           <ui2-card [padding]="14">
             <p class="add-paciente-form__clinica-info">
-              Vinculando con <strong>{{ clinicaActivaInfo().nombre }}</strong>.
+              Vinculando con <strong>{{ clinicaActivaInfo().nombre }}</strong
+              >.
             </p>
           </ui2-card>
         }
@@ -99,7 +123,11 @@
           formControlName="email"
           [required]="true"
           [error]="emailError"
-          [hint]="emailBloqueado ? 'Ya activó su cuenta: su email no se puede cambiar' : ''"
+          [hint]="
+            emailBloqueado
+              ? 'Ya activó su cuenta: su email no se puede cambiar'
+              : ''
+          "
           autocomplete="email"
         ></ui2-input>
 
@@ -112,7 +140,8 @@
 
         @if (!isEdit()) {
           <p class="add-paciente-form__hint">
-            Le enviaremos un email con un enlace directo de acceso y un código alternativo (válidos 30 días).
+            Le enviaremos un email con un enlace directo de acceso y un código
+            alternativo (válidos 30 días).
           </p>
         }
 

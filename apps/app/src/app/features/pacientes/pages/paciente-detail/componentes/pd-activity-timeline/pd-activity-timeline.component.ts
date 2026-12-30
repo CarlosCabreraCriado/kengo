@@ -48,9 +48,15 @@ const TIPO_ICON: Record<string, string> = {
         <header class="atl-head">
           <div class="atl-head__text">
             <span class="atl-overline">Últimos {{ rangoLabel() }}</span>
-            <h3 class="atl-title">{{ totalSesiones() }} {{ totalSesiones() === 1 ? 'sesión' : 'sesiones' }}</h3>
+            <h3 class="atl-title">
+              {{ totalSesiones() }}
+              {{ totalSesiones() === 1 ? 'sesión' : 'sesiones' }}
+            </h3>
             <p class="atl-subtitle">
-              {{ diasProgramados() }} días programados@if (diasSinActividad() > 0) {, {{ diasSinActividad() }} sin actividad}
+              {{ diasProgramados() }} días programados
+              @if (diasSinActividad() > 0) {
+                , {{ diasSinActividad() }} sin actividad
+              }
             </p>
           </div>
         </header>
@@ -98,36 +104,68 @@ const TIPO_ICON: Record<string, string> = {
 
               <div class="atl-row__main">
                 <div class="atl-row__top">
-                  <span class="atl-row__date">{{ sesion.fechaFormateada }}</span>
+                  <span class="atl-row__date">{{
+                    sesion.fechaFormateada
+                  }}</span>
                   <span class="atl-row__badge">
-                    <span class="material-symbols-outlined" aria-hidden="true">{{ tipoIcon(sesion.tipo) }}</span>
+                    <span
+                      class="material-symbols-outlined"
+                      aria-hidden="true"
+                      >{{ tipoIcon(sesion.tipo) }}</span
+                    >
                     @switch (sesion.tipo) {
                       @case ('completado') {
-                        <span>{{ sesion.totalEjercicios }} ejercicio{{ sesion.totalEjercicios !== 1 ? 's' : '' }}</span>
+                        <span
+                          >{{ sesion.totalEjercicios }} ejercicio{{
+                            sesion.totalEjercicios !== 1 ? 's' : ''
+                          }}</span
+                        >
                       }
                       @case ('parcial') {
-                        <span>{{ sesion.totalEjercicios }} de {{ sesion.ejerciciosEsperados }}</span>
+                        <span
+                          >{{ sesion.totalEjercicios }} de
+                          {{ sesion.ejerciciosEsperados }}</span
+                        >
                       }
                       @case ('fallido') {
                         <span>Sin actividad</span>
                       }
                       @case ('descanso') {
                         @if (sesion.ejerciciosExtras > 0) {
-                          <span>Descanso · {{ sesion.ejerciciosExtras }} extra{{ sesion.ejerciciosExtras !== 1 ? 's' : '' }}</span>
+                          <span
+                            >Descanso · {{ sesion.ejerciciosExtras }} extra{{
+                              sesion.ejerciciosExtras !== 1 ? 's' : ''
+                            }}</span
+                          >
                         } @else {
                           <span>Descanso</span>
                         }
                       }
                     }
                   </span>
-                  @if (sesion.ejerciciosExtras > 0 && sesion.tipo !== 'descanso') {
-                    <span class="atl-row__extra" title="Ejercicios extra no programados ese día">
-                      +{{ sesion.ejerciciosExtras }} extra{{ sesion.ejerciciosExtras !== 1 ? 's' : '' }}
+                  @if (
+                    sesion.ejerciciosExtras > 0 && sesion.tipo !== 'descanso'
+                  ) {
+                    <span
+                      class="atl-row__extra"
+                      title="Ejercicios extra no programados ese día"
+                    >
+                      +{{ sesion.ejerciciosExtras }} extra{{
+                        sesion.ejerciciosExtras !== 1 ? 's' : ''
+                      }}
                     </span>
                   }
-                  @if (sesion.tieneObservacionSesion && sesion.tipo !== 'descanso') {
-                    <span class="atl-row__chat" title="Tiene comentarios" aria-label="Tiene comentarios">
-                      <span class="material-symbols-outlined" aria-hidden="true">chat_bubble</span>
+                  @if (
+                    sesion.tieneObservacionSesion && sesion.tipo !== 'descanso'
+                  ) {
+                    <span
+                      class="atl-row__chat"
+                      title="Tiene comentarios"
+                      aria-label="Tiene comentarios"
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true"
+                        >chat_bubble</span
+                      >
                     </span>
                   }
                 </div>
@@ -139,33 +177,62 @@ const TIPO_ICON: Record<string, string> = {
                         <div class="atl-plan__bar">
                           <div
                             class="atl-plan__fill"
-                            [style.width.%]="plan.esperados > 0 ? (plan.completados / plan.esperados) * 100 : 0"
+                            [style.width.%]="
+                              plan.esperados > 0
+                                ? (plan.completados / plan.esperados) * 100
+                                : 0
+                            "
                           ></div>
                         </div>
-                        <span class="atl-plan__count">{{ plan.completados }}/{{ plan.esperados }}</span>
+                        <span class="atl-plan__count"
+                          >{{ plan.completados }}/{{ plan.esperados }}</span
+                        >
                         @if ((plan.extras ?? 0) > 0) {
                           <!-- Los extras no llenan la barra (mide prescripción) -->
-                          <span class="atl-plan__extra">+{{ plan.extras }} extra</span>
+                          <span class="atl-plan__extra"
+                            >+{{ plan.extras }} extra</span
+                          >
                         }
                       </div>
                     }
                   </div>
                 }
 
-                @if (sesion.promedioDolorValue !== null && sesion.tipo !== 'descanso') {
+                @if (
+                  sesion.promedioDolorValue !== null &&
+                  sesion.tipo !== 'descanso'
+                ) {
                   <div class="atl-row__meta">
-                    <span class="atl-row__pain" [style.color]="painColor(sesion.promedioDolorValue!)">
-                      <span class="material-symbols-outlined" aria-hidden="true">monitor_heart</span>
-                      <span>{{ sesion.promedioDolorValue | number: '1.0-1' }}/10</span>
+                    <span
+                      class="atl-row__pain"
+                      [style.color]="painColor(sesion.promedioDolorValue!)"
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true"
+                        >monitor_heart</span
+                      >
+                      <span
+                        >{{
+                          sesion.promedioDolorValue | number: '1.0-1'
+                        }}/10</span
+                      >
                     </span>
                     @if (sesion.totalComentarios > 0) {
                       <button
                         type="button"
                         class="atl-row__cmt"
-                        [class.atl-row__cmt--active]="fechaExpandida() === sesion.fecha"
-                        (click)="$event.stopPropagation(); toggleComentarios.emit(sesion.fecha)"
+                        [class.atl-row__cmt--active]="
+                          fechaExpandida() === sesion.fecha
+                        "
+                        (click)="
+                          $event.stopPropagation();
+                          toggleComentarios.emit(sesion.fecha)
+                        "
                       >
-                        <span class="material-symbols-outlined" aria-hidden="true">chat_bubble</span>
+                        <span
+                          class="material-symbols-outlined"
+                          aria-hidden="true"
+                          >chat_bubble</span
+                        >
                         {{ sesion.totalComentarios }}
                       </button>
                     }
@@ -176,16 +243,27 @@ const TIPO_ICON: Record<string, string> = {
                   <div class="atl-row__comments">
                     @for (com of sesion.comentarios; track com.idRegistro) {
                       <div class="atl-comment">
-                        <span class="material-symbols-outlined atl-comment__quote" aria-hidden="true">format_quote</span>
+                        <span
+                          class="material-symbols-outlined atl-comment__quote"
+                          aria-hidden="true"
+                          >format_quote</span
+                        >
                         <span>{{ com.texto }}</span>
                         @let notif = notifPara(com.idRegistro);
                         @if (notif && !notif.revisada) {
                           <button
                             type="button"
                             class="atl-comment__read"
-                            (click)="$event.stopPropagation(); marcarComentarioRevisado.emit(notif)"
+                            (click)="
+                              $event.stopPropagation();
+                              marcarComentarioRevisado.emit(notif)
+                            "
                           >
-                            <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                            <span
+                              class="material-symbols-outlined"
+                              aria-hidden="true"
+                              >check</span
+                            >
                             Marcar como leído
                           </button>
                         }
@@ -202,8 +280,12 @@ const TIPO_ICON: Record<string, string> = {
   `,
   styles: [
     `
-      :host { display: block; }
-      .atl-head { margin-bottom: 16px; }
+      :host {
+        display: block;
+      }
+      .atl-head {
+        margin-bottom: 16px;
+      }
       .atl-overline {
         font-size: 11px;
         font-weight: 700;
@@ -218,8 +300,16 @@ const TIPO_ICON: Record<string, string> = {
         margin: 4px 0 2px;
         line-height: 1;
       }
-      .atl-subtitle { margin: 0; font-size: 11px; color: var(--ink-500); }
-      .atl-loading { display: grid; place-items: center; padding: 24px; }
+      .atl-subtitle {
+        margin: 0;
+        font-size: 11px;
+        color: var(--ink-500);
+      }
+      .atl-loading {
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
 
       .atl-feed {
         list-style: none;
@@ -240,8 +330,12 @@ const TIPO_ICON: Record<string, string> = {
         border: 1px solid rgba(0, 0, 0, 0.04);
         transition: background 160ms;
       }
-      .atl-row--clickable { cursor: pointer; }
-      .atl-row--clickable:hover { background: rgba(0, 0, 0, 0.04); }
+      .atl-row--clickable {
+        cursor: pointer;
+      }
+      .atl-row--clickable:hover {
+        background: rgba(0, 0, 0, 0.04);
+      }
       .atl-row--open {
         background: rgba(var(--kengo-primary-rgb), 0.03);
         border-color: rgba(var(--kengo-primary-rgb), 0.18);
@@ -255,7 +349,10 @@ const TIPO_ICON: Record<string, string> = {
         border-radius: 4px;
         background: var(--row-color);
       }
-      .atl-row__main { flex: 1; min-width: 0; }
+      .atl-row__main {
+        flex: 1;
+        min-width: 0;
+      }
       .atl-row__top {
         display: flex;
         align-items: center;
@@ -321,7 +418,11 @@ const TIPO_ICON: Record<string, string> = {
       }
       .atl-plan__fill {
         height: 100%;
-        background: linear-gradient(90deg, var(--kengo-primary-light), var(--kengo-primary));
+        background: linear-gradient(
+          90deg,
+          var(--kengo-primary-light),
+          var(--kengo-primary)
+        );
         border-radius: inherit;
         transition: width 280ms ease;
       }
@@ -355,7 +456,9 @@ const TIPO_ICON: Record<string, string> = {
         font-size: 11px;
         font-weight: 700;
       }
-      .atl-row__pain .material-symbols-outlined { font-size: 14px; }
+      .atl-row__pain .material-symbols-outlined {
+        font-size: 14px;
+      }
       .atl-row__cmt {
         margin-left: auto;
         display: inline-flex;
@@ -374,7 +477,9 @@ const TIPO_ICON: Record<string, string> = {
         background: rgba(var(--kengo-primary-rgb), 0.12);
         color: var(--kengo-primary);
       }
-      .atl-row__cmt .material-symbols-outlined { font-size: 13px; }
+      .atl-row__cmt .material-symbols-outlined {
+        font-size: 13px;
+      }
       .atl-row__comments {
         margin-top: 10px;
         padding: 10px 12px;
@@ -393,7 +498,10 @@ const TIPO_ICON: Record<string, string> = {
         color: var(--ink-700);
         line-height: 1.4;
       }
-      .atl-comment__quote { font-size: 14px; color: var(--ink-400); }
+      .atl-comment__quote {
+        font-size: 14px;
+        color: var(--ink-400);
+      }
       .atl-comment__read {
         margin-left: auto;
         display: inline-flex;
@@ -409,13 +517,17 @@ const TIPO_ICON: Record<string, string> = {
         cursor: pointer;
         flex-shrink: 0;
       }
-      .atl-comment__read .material-symbols-outlined { font-size: 12px; }
+      .atl-comment__read .material-symbols-outlined {
+        font-size: 12px;
+      }
     `,
   ],
 })
 export class PdActivityTimelineComponent {
   readonly sesiones = input<SesionAgrupada[]>([]);
-  readonly notificacionesPorRegistro = input<Record<string, NotificacionFisio>>({});
+  readonly notificacionesPorRegistro = input<Record<string, NotificacionFisio>>(
+    {},
+  );
   readonly fechaExpandida = input<string | null>(null);
   readonly totalSesiones = input<number>(0);
   readonly rangoLabel = input<string>('');

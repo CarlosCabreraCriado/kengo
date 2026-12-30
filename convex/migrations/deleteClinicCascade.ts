@@ -69,10 +69,7 @@ import { _deleteAllPatientSnapshotsForClinic } from "../snapshots/internal";
 import { patientsWithActivePlanByClinic } from "../aggregates/patientsWithActivePlanByClinic";
 
 /** Cuenta documentos por tabla relacionada con la clínica. */
-async function recolectarCounts(
-  ctx: QueryCtx,
-  clinicId: Id<"clinics">,
-) {
+async function recolectarCounts(ctx: QueryCtx, clinicId: Id<"clinics">) {
   const [
     memberships,
     files,
@@ -299,12 +296,21 @@ export const run = internalMutation({
         `[deleteClinicCascade DRY-RUN] clinic="${clinic.nombre}" (${clinicId}) counts:`,
         JSON.stringify(counts),
       );
-      return { applied: false as const, clinicId, nombre: clinic.nombre, counts };
+      return {
+        applied: false as const,
+        clinicId,
+        nombre: clinic.nombre,
+        counts,
+      };
     }
 
-    await ctx.scheduler.runAfter(0, internal.migrations.deleteClinicCascade.purgeClinicBatch, {
-      clinicId,
-    });
+    await ctx.scheduler.runAfter(
+      0,
+      internal.migrations.deleteClinicCascade.purgeClinicBatch,
+      {
+        clinicId,
+      },
+    );
     console.log(
       `[deleteClinicCascade APPLIED] clinic="${clinic.nombre}" (${clinicId}): purga por lotes programada`,
     );

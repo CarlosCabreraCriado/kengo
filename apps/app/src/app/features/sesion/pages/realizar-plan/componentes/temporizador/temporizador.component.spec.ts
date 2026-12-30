@@ -1,4 +1,9 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  TestBed,
+  fakeAsync,
+  tick,
+} from '@angular/core/testing';
 import { TemporizadorComponent } from './temporizador.component';
 import { HapticsService } from '../../../../../../core/services/haptics.service';
 import { AudioCuesService } from '../../../../../../core/services/audio-cues.service';
@@ -10,8 +15,16 @@ describe('TemporizadorComponent', () => {
   let haptics: jasmine.SpyObj<HapticsService>;
 
   function crear(opts: { tiempo: number; autoIniciar?: boolean }) {
-    audio = jasmine.createSpyObj('AudioCuesService', ['cuenta', 'inicio', 'fin']);
-    haptics = jasmine.createSpyObj('HapticsService', ['impact', 'timerEnd', 'restEnd']);
+    audio = jasmine.createSpyObj('AudioCuesService', [
+      'cuenta',
+      'inicio',
+      'fin',
+    ]);
+    haptics = jasmine.createSpyObj('HapticsService', [
+      'impact',
+      'timerEnd',
+      'restEnd',
+    ]);
     haptics.impact.and.resolveTo();
 
     TestBed.configureTestingModule({

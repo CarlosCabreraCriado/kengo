@@ -40,7 +40,9 @@ export type Ui2ClinicaSwitchTriggerPlacement = 'top' | 'bottom';
         aria-label="Cambiar de clínica"
         (click)="toggle($event)"
       >
-        <span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span>
+        <span class="material-symbols-outlined" aria-hidden="true"
+          >swap_horiz</span
+        >
         <span>Cambiar</span>
       </button>
 

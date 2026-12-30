@@ -17,8 +17,14 @@
 }
 
 @keyframes ec-tab-fade {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .ec-row {
@@ -100,7 +106,10 @@
   display: inline-grid;
   place-items: center;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
 }
 
 .ec-logo-btn:hover {
@@ -130,7 +139,10 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
 }
 
 .ec-logo-upload:hover {
@@ -284,7 +296,10 @@
   background: var(--cream-50);
   color: var(--ink-500);
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
 }
 
 .ec-gallery-add:hover {
@@ -340,7 +355,9 @@
   cursor: pointer;
   display: inline-grid;
   place-items: center;
-  transition: transform 0.15s, box-shadow 0.15s;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
@@ -409,7 +426,7 @@
 }
 
 .ec-preview-icon .material-symbols-outlined {
-  font-variation-settings: "FILL" 1;
+  font-variation-settings: 'FILL' 1;
 }
 
 .ec-error {

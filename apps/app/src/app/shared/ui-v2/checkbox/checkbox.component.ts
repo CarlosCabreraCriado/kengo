@@ -86,7 +86,9 @@ let nextId = 0;
         cursor: pointer;
         display: grid;
         place-content: center;
-        transition: background 0.15s, border-color 0.15s;
+        transition:
+          background 0.15s,
+          border-color 0.15s;
       }
 
       .ui2-checkbox__input::before {
@@ -96,14 +98,7 @@ let nextId = 0;
         transform: scale(0);
         transition: transform 0.12s ease-in-out;
         box-shadow: inset 1em 1em #fff;
-        clip-path: polygon(
-          14% 44%,
-          0 65%,
-          50% 100%,
-          100% 16%,
-          80% 0%,
-          43% 62%
-        );
+        clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
       }
 
       .ui2-checkbox__input:checked {

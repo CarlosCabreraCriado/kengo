@@ -41,12 +41,7 @@ interface DailyRollup {
   totalEsperados: number;
   totalCompletados: number;
   dolorPromedio?: number;
-  estadoDia:
-    | 'completado'
-    | 'parcial'
-    | 'fallido'
-    | 'descanso'
-    | 'sin_plan';
+  estadoDia: 'completado' | 'parcial' | 'fallido' | 'descanso' | 'sin_plan';
 }
 
 interface WeeklyRollup {
@@ -81,8 +76,18 @@ interface PlanActivo {
 }
 
 const MESES_CORTO = [
-  'ene', 'feb', 'mar', 'abr', 'may', 'jun',
-  'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
 ];
 
 @Injectable({ providedIn: 'root' })
@@ -235,7 +240,8 @@ export class EstadisticasService {
 
     const inicial = this.dolorPlanInicial();
     const actual = this.dolorPlanActual();
-    const mejoraDolor = inicial != null && actual != null && inicial - actual >= 1;
+    const mejoraDolor =
+      inicial != null && actual != null && inicial - actual >= 1;
 
     const planNombre = plan.titulo;
     const sufijoSemanas = semanas
@@ -267,7 +273,9 @@ export class EstadisticasService {
     const racha = this.rachaActual();
     const mejor = this.mejorRachaHistorica();
     if (racha > 0 || mejor > 0) {
-      lineas.push(`• Racha actual: ${racha} días${mejor > 0 ? ` (mejor: ${mejor})` : ''}`);
+      lineas.push(
+        `• Racha actual: ${racha} días${mejor > 0 ? ` (mejor: ${mejor})` : ''}`,
+      );
     }
     const dolorAct = this.dolorActual();
     if (dolorAct != null) lineas.push(`• Dolor medio: ${dolorAct}/10`);
@@ -323,9 +331,7 @@ export class EstadisticasService {
     const convexId = this.resolveUserConvexId();
     if (!convexId) return;
     const clinicId = this.clinicaActiva.selectedClinicaId();
-    const clinicArg = clinicId
-      ? { clinicId: clinicId as Id<'clinics'> }
-      : {};
+    const clinicArg = clinicId ? { clinicId: clinicId as Id<'clinics'> } : {};
 
     this.cargando.set(true);
     this.error.set(null);
@@ -398,7 +404,9 @@ export class EstadisticasService {
 
   private weeklyActual(): WeeklyRollup | null {
     const semanaHoy = formatISOWeek(getTodayYmd(getDeviceTz()));
-    return this.weeklyHistorico().find((w) => w.anioSemana === semanaHoy) ?? null;
+    return (
+      this.weeklyHistorico().find((w) => w.anioSemana === semanaHoy) ?? null
+    );
   }
 
   private weeklyAnterior(): WeeklyRollup | null {
@@ -450,7 +458,9 @@ export class EstadisticasService {
     return ordenadas
       .filter((m) => m.dolorMedio != null)
       .map((m) => ({
-        d: MESES_CORTO[parseInt(m.anioMes.slice(-2), 10) - 1] ?? m.anioMes.slice(-2),
+        d:
+          MESES_CORTO[parseInt(m.anioMes.slice(-2), 10) - 1] ??
+          m.anioMes.slice(-2),
         v: Math.round(m.dolorMedio! * 10) / 10,
       }));
   }
@@ -519,8 +529,7 @@ function formatISOWeek(ymd: string): string {
   const firstThursday = new Date(Date.UTC(target.getUTCFullYear(), 0, 4));
   const week = Math.round(
     1 +
-      (target.getTime() - firstThursday.getTime()) /
-        (7 * 24 * 60 * 60 * 1000),
+      (target.getTime() - firstThursday.getTime()) / (7 * 24 * 60 * 60 * 1000),
   );
   return `${target.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
 }
@@ -551,12 +560,10 @@ function buildSesionVm(s: SesionReciente): SesionHistoricaVm {
   const completados = s.totalCompletados ?? 0;
   const esDescanso = esperados === 0 || s.esSintetica === true;
   const pct = esperados > 0 ? Math.round((completados / esperados) * 100) : 0;
-  const minutos = s.duracionTotalSeg
-    ? Math.round(s.duracionTotalSeg / 60)
-    : 0;
+  const minutos = s.duracionTotalSeg ? Math.round(s.duracionTotalSeg / 60) : 0;
   return {
     day: formatHistoryDay(s.fecha),
-    plan: esDescanso ? 'Descanso' : s.planTitulo ?? 'Sesión',
+    plan: esDescanso ? 'Descanso' : (s.planTitulo ?? 'Sesión'),
     pct,
     time: minutos > 0 ? `${minutos} min` : '—',
     pain:

@@ -36,7 +36,13 @@
   }
 
   @if (mapaUrl(); as url) {
-    <a [href]="url" target="_blank" rel="noopener" class="mqa__tile" aria-label="Abrir en mapa">
+    <a
+      [href]="url"
+      target="_blank"
+      rel="noopener"
+      class="mqa__tile"
+      aria-label="Abrir en mapa"
+    >
       <span class="mqa__icon mqa__icon--soft">
         <span class="material-symbols-outlined" aria-hidden="true">map</span>
       </span>
@@ -44,7 +50,12 @@
     </a>
   }
 
-  <button type="button" class="mqa__tile" (click)="compartir()" aria-label="Compartir">
+  <button
+    type="button"
+    class="mqa__tile"
+    (click)="compartir()"
+    aria-label="Compartir"
+  >
     <span class="mqa__icon mqa__icon--soft">
       <span class="material-symbols-outlined" aria-hidden="true">share</span>
     </span>

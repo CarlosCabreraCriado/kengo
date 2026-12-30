@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, signal, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+  OnInit,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
 import { AuthService } from '../../../../core/auth/services/auth.service';
@@ -71,7 +77,8 @@ export class EstablecerPasswordComponent implements OnInit {
     const ctrl = this.form.controls.repetir;
     if (!ctrl.touched) return undefined;
     if (ctrl.hasError('required')) return 'Debes repetir la contraseña.';
-    if (ctrl.hasError('passwordMismatch')) return 'Las contraseñas no coinciden.';
+    if (ctrl.hasError('passwordMismatch'))
+      return 'Las contraseñas no coinciden.';
     return undefined;
   }
 
@@ -101,7 +108,9 @@ export class EstablecerPasswordComponent implements OnInit {
 
       await this.router.navigateByUrl('/inicio');
     } catch {
-      this.error.set('No se pudo establecer la contraseña. Inténtalo de nuevo.');
+      this.error.set(
+        'No se pudo establecer la contraseña. Inténtalo de nuevo.',
+      );
     } finally {
       this.loading.set(false);
     }

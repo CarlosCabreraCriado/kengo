@@ -16,13 +16,21 @@ export interface PdPacienteMeta {
       @if (paciente()?.email) {
         <div class="pd-pdata__row">
           <dt>Email</dt>
-          <dd><a [href]="'mailto:' + paciente()!.email">{{ paciente()!.email }}</a></dd>
+          <dd>
+            <a [href]="'mailto:' + paciente()!.email">{{
+              paciente()!.email
+            }}</a>
+          </dd>
         </div>
       }
       @if (paciente()?.telefono) {
         <div class="pd-pdata__row">
           <dt>Teléfono</dt>
-          <dd><a [href]="'tel:' + paciente()!.telefono">{{ paciente()!.telefono }}</a></dd>
+          <dd>
+            <a [href]="'tel:' + paciente()!.telefono">{{
+              paciente()!.telefono
+            }}</a>
+          </dd>
         </div>
       }
       @if (meta()?.fisio) {
@@ -47,7 +55,9 @@ export interface PdPacienteMeta {
   `,
   styles: [
     `
-      :host { display: block; }
+      :host {
+        display: block;
+      }
       .pd-pdata {
         margin: 0;
         display: flex;
@@ -62,7 +72,9 @@ export interface PdPacienteMeta {
         padding: 10px 0;
         border-bottom: 1px dashed rgba(0, 0, 0, 0.06);
       }
-      .pd-pdata__row:last-child { border-bottom: 0; }
+      .pd-pdata__row:last-child {
+        border-bottom: 0;
+      }
       dt {
         font-size: 11px;
         font-weight: 700;
@@ -79,8 +91,13 @@ export interface PdPacienteMeta {
         min-width: 0;
         overflow-wrap: anywhere;
       }
-      dd a { color: inherit; text-decoration: none; }
-      dd a:hover { text-decoration: underline; }
+      dd a {
+        color: inherit;
+        text-decoration: none;
+      }
+      dd a:hover {
+        text-decoration: underline;
+      }
     `,
   ],
 })

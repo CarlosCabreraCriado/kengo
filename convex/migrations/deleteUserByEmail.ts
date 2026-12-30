@@ -79,7 +79,11 @@ type ExternalSummary = {
     user: number;
     errors: string[];
   };
-  r2: { status: "skipped" | "deleted" | "error"; key: string | null; error: string | null };
+  r2: {
+    status: "skipped" | "deleted" | "error";
+    key: string | null;
+    error: string | null;
+  };
 };
 
 /**
@@ -111,7 +115,11 @@ export async function purgeUser(
 async function purgeExternal(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ctx: any,
-  { email, externalId, avatarKey }: { email: string; externalId: string; avatarKey: string | null },
+  {
+    email,
+    externalId,
+    avatarKey,
+  }: { email: string; externalId: string; avatarKey: string | null },
 ): Promise<ExternalSummary> {
   const baStats = {
     sessions: 0,
@@ -125,13 +133,41 @@ async function purgeExternal(
   };
 
   // Better-Auth: borrar todas las tablas que referencian al usuario.
-  const baCleanups: Array<{ model: string; where: WhereClause[]; key: keyof typeof baStats }> = [
-    { model: "session", where: [{ field: "userId", value: externalId }], key: "sessions" },
-    { model: "account", where: [{ field: "userId", value: externalId }], key: "accounts" },
-    { model: "twoFactor", where: [{ field: "userId", value: externalId }], key: "twoFactor" },
-    { model: "oauthAccessToken", where: [{ field: "userId", value: externalId }], key: "oauthAccessTokens" },
-    { model: "oauthConsent", where: [{ field: "userId", value: externalId }], key: "oauthConsents" },
-    { model: "verification", where: [{ field: "identifier", value: email }], key: "verifications" },
+  const baCleanups: Array<{
+    model: string;
+    where: WhereClause[];
+    key: keyof typeof baStats;
+  }> = [
+    {
+      model: "session",
+      where: [{ field: "userId", value: externalId }],
+      key: "sessions",
+    },
+    {
+      model: "account",
+      where: [{ field: "userId", value: externalId }],
+      key: "accounts",
+    },
+    {
+      model: "twoFactor",
+      where: [{ field: "userId", value: externalId }],
+      key: "twoFactor",
+    },
+    {
+      model: "oauthAccessToken",
+      where: [{ field: "userId", value: externalId }],
+      key: "oauthAccessTokens",
+    },
+    {
+      model: "oauthConsent",
+      where: [{ field: "userId", value: externalId }],
+      key: "oauthConsents",
+    },
+    {
+      model: "verification",
+      where: [{ field: "identifier", value: email }],
+      key: "verifications",
+    },
   ];
 
   for (const step of baCleanups) {

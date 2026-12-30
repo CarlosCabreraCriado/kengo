@@ -157,10 +157,14 @@ export class PerfilComponent implements OnInit, OnDestroy {
    * ajustes del sistema.
    */
   async copiarDiagnostico(): Promise<void> {
-    const texto = this.webviewCompat.formatear(await this.webviewCompat.diagnostico());
+    const texto = this.webviewCompat.formatear(
+      await this.webviewCompat.diagnostico(),
+    );
     const ok = await this.clipboard.write(texto);
     if (ok) {
-      this.toast.success('Datos del dispositivo copiados. Pégalos en tu mensaje a soporte.');
+      this.toast.success(
+        'Datos del dispositivo copiados. Pégalos en tu mensaje a soporte.',
+      );
     } else {
       this.toast.error('No se han podido copiar los datos del dispositivo.');
     }
@@ -191,12 +195,17 @@ export class PerfilComponent implements OnInit, OnDestroy {
   public readonly notifPrefsLoading = this.notifPrefsQuery.isLoading;
 
   // === EMAIL VERIFICATION ===
-  public emailVerified = computed(() => this.sessionService.usuario()?.email_verified ?? false);
+  public emailVerified = computed(
+    () => this.sessionService.usuario()?.email_verified ?? false,
+  );
   public showVerificationPanel = signal(false);
   public verificationCode = signal('');
   public sendingCode = signal(false);
   public verifyingCode = signal(false);
-  public verificationMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
+  public verificationMessage = signal<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
   public codeSent = signal(false);
 
   @ViewChild('personalSection') personalSection!: ElementRef<HTMLElement>;
@@ -208,9 +217,7 @@ export class PerfilComponent implements OnInit, OnDestroy {
 
   public url_perfil = computed(() => {
     const id_avatar = this.usuario()?.avatar;
-    return id_avatar
-      ? rawAssetUrl(id_avatar)
-      : null;
+    return id_avatar ? rawAssetUrl(id_avatar) : null;
   });
 
   public nombreCompleto = computed(() => {
@@ -406,7 +413,9 @@ export class PerfilComponent implements OnInit, OnDestroy {
       this.toast.success('Contraseña actualizada.');
     } catch (e) {
       this.toast.error(
-        e instanceof Error && e.message ? e.message : 'Error al cambiar la contraseña',
+        e instanceof Error && e.message
+          ? e.message
+          : 'Error al cambiar la contraseña',
       );
     } finally {
       this.cambiandoPassword.set(false);
@@ -421,9 +430,8 @@ export class PerfilComponent implements OnInit, OnDestroy {
    * `/legal/*` y con la landing, de modo que no puede divergir.
    */
   async abrirLegal(doc: LegalDocId) {
-    const { LegalDialogComponent } = await import(
-      '../../../../legal/components/legal-dialog/legal-dialog.component'
-    );
+    const { LegalDialogComponent } =
+      await import('../../../../legal/components/legal-dialog/legal-dialog.component');
     this.dialogService.openInformative(LegalDialogComponent, {
       data: { doc },
     });
@@ -450,9 +458,8 @@ export class PerfilComponent implements OnInit, OnDestroy {
         {},
       );
 
-      const { EliminarCuentaDialogComponent } = await import(
-        './eliminar-cuenta/eliminar-cuenta-dialog.component'
-      );
+      const { EliminarCuentaDialogComponent } =
+        await import('./eliminar-cuenta/eliminar-cuenta-dialog.component');
 
       const dialogRef = this.dialogService.openForm<
         InstanceType<typeof EliminarCuentaDialogComponent>,
@@ -578,9 +585,8 @@ export class PerfilComponent implements OnInit, OnDestroy {
   async abrirAjustesNotificaciones() {
     if (!this.platform.isNative()) return;
     try {
-      const { NativeSettings, IOSSettings, AndroidSettings } = await import(
-        'capacitor-native-settings'
-      );
+      const { NativeSettings, IOSSettings, AndroidSettings } =
+        await import('capacitor-native-settings');
       const { Capacitor } = await import('@capacitor/core');
       if (Capacitor.getPlatform() === 'ios') {
         await NativeSettings.openIOS({ option: IOSSettings.App });
@@ -604,7 +610,10 @@ export class PerfilComponent implements OnInit, OnDestroy {
         { [key]: value },
       );
     } catch (err) {
-      this.logger.error('No se pudo actualizar la preferencia de notificación', err);
+      this.logger.error(
+        'No se pudo actualizar la preferencia de notificación',
+        err,
+      );
     }
   }
 

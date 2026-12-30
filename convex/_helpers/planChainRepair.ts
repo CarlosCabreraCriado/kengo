@@ -257,8 +257,7 @@ export async function afterPlanChainChange(
 
   if (args.recomputeDesde) {
     const suelo = addDaysToYMD(args.today, -MAX_RECOMPUTE_DAYS);
-    const desde =
-      args.recomputeDesde > suelo ? args.recomputeDesde : suelo;
+    const desde = args.recomputeDesde > suelo ? args.recomputeDesde : suelo;
     const hasta = addDaysToYMD(args.today, -1);
     if (desde <= hasta) {
       await ctx.scheduler.runAfter(

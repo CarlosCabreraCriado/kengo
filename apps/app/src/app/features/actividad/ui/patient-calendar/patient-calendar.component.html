@@ -32,10 +32,7 @@
   }
 
   @if (!cargando() && !error() && !sinPlanesActivos()) {
-    <ui2-big-title
-      [overline]="fechaHoy()"
-      title="CALENDARIO"
-    ></ui2-big-title>
+    <ui2-big-title [overline]="fechaHoy()" title="CALENDARIO"></ui2-big-title>
 
     <div class="cal-layout">
       <div class="cal-layout__calendar">
@@ -49,7 +46,9 @@
                   (click)="mesAnterior()"
                   aria-label="Mes anterior"
                 >
-                  <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+                  <span class="material-symbols-outlined" aria-hidden="true"
+                    >chevron_left</span
+                  >
                 </button>
                 <h2 class="cal-card__title">{{ tituloMes() }}</h2>
                 <button
@@ -58,7 +57,9 @@
                   (click)="mesSiguiente()"
                   aria-label="Mes siguiente"
                 >
-                  <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                  <span class="material-symbols-outlined" aria-hidden="true"
+                    >chevron_right</span
+                  >
                 </button>
               </header>
 
@@ -78,7 +79,10 @@
                     [class.cal-day--activity]="dia.tieneActividad"
                     [class.cal-day--selected]="esDiaSeleccionado(dia)"
                     (click)="seleccionarDia(dia)"
-                    [attr.aria-label]="dia.diaNumero + (dia.tieneActividad ? ', tiene actividad' : '')"
+                    [attr.aria-label]="
+                      dia.diaNumero +
+                      (dia.tieneActividad ? ', tiene actividad' : '')
+                    "
                   >
                     <span class="cal-day__num">{{ dia.diaNumero }}</span>
                     @if (dia.tieneActividad) {
@@ -98,24 +102,42 @@
             <ui2-card [padding]="16">
               <header class="cal-detail__head">
                 <div class="cal-detail__title-wrap">
-                  <ui2-icon-badge icon="event" [size]="32" [radius]="10"></ui2-icon-badge>
-                  <span class="cal-detail__title">{{ formatearFechaSeleccionada() }}</span>
+                  <ui2-icon-badge
+                    icon="event"
+                    [size]="32"
+                    [radius]="10"
+                  ></ui2-icon-badge>
+                  <span class="cal-detail__title">{{
+                    formatearFechaSeleccionada()
+                  }}</span>
                 </div>
                 @if (sel.totalEjercicios > 0) {
                   <ui2-pill variant="soft">
-                    {{ sel.totalEjercicios }} ejercicio{{ sel.totalEjercicios !== 1 ? 's' : '' }}
+                    {{ sel.totalEjercicios }} ejercicio{{
+                      sel.totalEjercicios !== 1 ? 's' : ''
+                    }}
                   </ui2-pill>
                 }
               </header>
 
               @if (sel.ejercicios.length === 0) {
                 <div class="cal-detail__empty">
-                  <ui2-icon-badge icon="self_improvement" [size]="48" [radius]="14" color="var(--ink-500)"></ui2-icon-badge>
-                  <p class="cal-detail__empty-text">No hay ejercicios programados para este día</p>
+                  <ui2-icon-badge
+                    icon="self_improvement"
+                    [size]="48"
+                    [radius]="14"
+                    color="var(--ink-500)"
+                  ></ui2-icon-badge>
+                  <p class="cal-detail__empty-text">
+                    No hay ejercicios programados para este día
+                  </p>
                 </div>
               } @else {
                 <ul class="cal-detail__list">
-                  @for (ejercicio of sel.ejercicios; track ejercicio.planItemId) {
+                  @for (
+                    ejercicio of sel.ejercicios;
+                    track ejercicio.planItemId
+                  ) {
                     <li class="cal-detail__item">
                       <div class="cal-detail__thumb">
                         @if (ejercicio.portada) {
@@ -129,11 +151,17 @@
                             [alt]="ejercicio.nombre"
                           />
                         } @else {
-                          <ui2-icon-badge icon="fitness_center" [size]="40" [radius]="10"></ui2-icon-badge>
+                          <ui2-icon-badge
+                            icon="fitness_center"
+                            [size]="40"
+                            [radius]="10"
+                          ></ui2-icon-badge>
                         }
                       </div>
                       <div class="cal-detail__info">
-                        <span class="cal-detail__name">{{ ejercicio.nombre }}</span>
+                        <span class="cal-detail__name">{{
+                          ejercicio.nombre
+                        }}</span>
                         <span class="cal-detail__meta">
                           {{ ejercicio.series }} series ×
                           @if (ejercicio.duracionSeg) {
@@ -144,7 +172,9 @@
                         </span>
                         @if (sel.planes.length > 1) {
                           <span class="cal-detail__plan-tag">
-                            <ui2-pill variant="neutral">{{ ejercicio.planTitulo }}</ui2-pill>
+                            <ui2-pill variant="neutral">{{
+                              ejercicio.planTitulo
+                            }}</ui2-pill>
                           </span>
                         }
                       </div>
@@ -156,7 +186,11 @@
                   icon="play_arrow"
                   trailingIcon="arrow_forward"
                   title="Iniciar sesión"
-                  [subtitle]="sel.planes.length > 1 ? sel.planes.length + ' planes combinados' : null"
+                  [subtitle]="
+                    sel.planes.length > 1
+                      ? sel.planes.length + ' planes combinados'
+                      : null
+                  "
                   variant="primary"
                   (clicked)="iniciarSesionDia(sel)"
                 ></ui2-cta-bar>

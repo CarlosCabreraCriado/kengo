@@ -39,9 +39,16 @@
           ></ui2-avatar>
           <div class="pl-self-card__copy">
             <p class="pl-self-card__title">Verme como paciente</p>
-            <p class="pl-self-card__subtitle">Auto-asígnate planes para recrear la experiencia que verán tus usuarios.</p>
+            <p class="pl-self-card__subtitle">
+              Auto-asígnate planes para recrear la experiencia que verán tus
+              usuarios.
+            </p>
           </div>
-          <span class="material-symbols-outlined pl-self-card__arrow" aria-hidden="true">arrow_forward</span>
+          <span
+            class="material-symbols-outlined pl-self-card__arrow"
+            aria-hidden="true"
+            >arrow_forward</span
+          >
         </div>
       </ui2-card>
     </ui2-section>
@@ -56,7 +63,8 @@
         <h1 class="pl-header__h1">Mis pacientes</h1>
         @if (totalPacientes() > 0) {
           <p class="pl-header__sub">
-            {{ totalPacientes() }} {{ totalPacientes() === 1 ? 'paciente' : 'pacientes' }}
+            {{ totalPacientes() }}
+            {{ totalPacientes() === 1 ? 'paciente' : 'pacientes' }}
           </p>
         }
       </div>
@@ -68,7 +76,8 @@
             iconLeft="assignment_ind"
             size="sm"
             (clicked)="irAsignacion()"
-          >Asignar</ui2-button>
+            >Asignar</ui2-button
+          >
         }
         @if (!isMovil()) {
           <ui2-button
@@ -76,9 +85,12 @@
             iconLeft="person_add"
             size="sm"
             [disabled]="bloqueoEscritura()"
-            [attr.title]="bloqueoEscritura() ? 'Tu suscripción no está activa' : null"
+            [attr.title]="
+              bloqueoEscritura() ? 'Tu suscripción no está activa' : null
+            "
             (clicked)="openAddPaciente()"
-          >Añadir</ui2-button>
+            >Añadir</ui2-button
+          >
         }
       </div>
     </header>
@@ -109,16 +121,22 @@
               type="button"
               class="pl-sort__trigger"
               [class.pl-sort__trigger--active]="ordenActual() !== 'nombre'"
-              (click)="$event.stopPropagation(); sortMenuAbierto.set(!sortMenuAbierto())"
+              (click)="
+                $event.stopPropagation();
+                sortMenuAbierto.set(!sortMenuAbierto())
+              "
               [attr.aria-expanded]="sortMenuAbierto()"
             >
-              <span class="material-symbols-outlined" aria-hidden="true">swap_vert</span>
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >swap_vert</span
+              >
               <span class="pl-sort__label">{{ ordenLabel() }}</span>
               <span
                 class="material-symbols-outlined pl-sort__chevron"
                 [class.pl-sort__chevron--open]="sortMenuAbierto()"
                 aria-hidden="true"
-              >expand_more</span>
+                >expand_more</span
+              >
             </button>
 
             @if (sortMenuAbierto()) {
@@ -127,11 +145,17 @@
                   <button
                     type="button"
                     class="pl-sort__option"
-                    [class.pl-sort__option--selected]="ordenActual() === opt.value"
+                    [class.pl-sort__option--selected]="
+                      ordenActual() === opt.value
+                    "
                     role="menuitem"
                     (click)="setOrden(opt.value)"
                   >
-                    <span class="material-symbols-outlined" aria-hidden="true">{{ opt.icon }}</span>
+                    <span
+                      class="material-symbols-outlined"
+                      aria-hidden="true"
+                      >{{ opt.icon }}</span
+                    >
                     <span>{{ opt.label }}</span>
                   </button>
                 }
@@ -190,130 +214,184 @@
         </div>
       </ui2-section>
     } @else {
-    <!-- ======================================================== -->
-    <!-- Empty filtrado                                            -->
-    <!-- ======================================================== -->
-    @if (pacientes().length === 0) {
-      <ui2-empty-state
-        [icon]="filtroActividad() === 'activos' ? 'heart_broken' : 'person_off'"
-        [title]="'Sin pacientes ' + filtroActividad()"
-        [message]="filtroActividad() === 'activos'
-          ? 'Ningún paciente tiene planes activos en este momento.'
-          : 'Todos tus pacientes tienen al menos un plan activo.'"
-        actionLabel="Ver todos"
-        actionIcon="groups"
-        (action)="setFiltro('todos')"
-      ></ui2-empty-state>
-    }
+      <!-- ======================================================== -->
+      <!-- Empty filtrado                                            -->
+      <!-- ======================================================== -->
+      @if (pacientes().length === 0) {
+        <ui2-empty-state
+          [icon]="
+            filtroActividad() === 'activos' ? 'heart_broken' : 'person_off'
+          "
+          [title]="'Sin pacientes ' + filtroActividad()"
+          [message]="
+            filtroActividad() === 'activos'
+              ? 'Ningún paciente tiene planes activos en este momento.'
+              : 'Todos tus pacientes tienen al menos un plan activo.'
+          "
+          actionLabel="Ver todos"
+          actionIcon="groups"
+          (action)="setFiltro('todos')"
+        ></ui2-empty-state>
+      }
 
-    <!-- ======================================================== -->
-    <!-- Vista cuadrícula                                          -->
-    <!-- ======================================================== -->
-    @if (pacientes().length > 0 && vista() === 'card') {
-      <ui2-section [padding]="'0 20px 24px'">
-        <div class="pl-grid">
-          @for (p of pacientes(); track p.id) {
-            <button type="button" class="pl-card" (click)="verDetalle(p)">
-              <div class="pl-card__head">
-                <ui2-avatar
-                  [src]="avatarUrl(p)"
-                  [name]="fullName(p)"
-                  size="md"
-                  gradient="coral"
-                  [online]="idsPacientesActivos().has(p.id)"
-                ></ui2-avatar>
-                <div class="pl-card__title">
-                  <span class="pl-card__name">{{ fullName(p) }}</span>
-                  @if (getClinicaNombre(p)) {
-                    <span class="pl-card__chip">
-                      <span class="material-symbols-outlined" aria-hidden="true">domain</span>
-                      {{ getClinicaNombre(p) }}
+      <!-- ======================================================== -->
+      <!-- Vista cuadrícula                                          -->
+      <!-- ======================================================== -->
+      @if (pacientes().length > 0 && vista() === 'card') {
+        <ui2-section [padding]="'0 20px 24px'">
+          <div class="pl-grid">
+            @for (p of pacientes(); track p.id) {
+              <button type="button" class="pl-card" (click)="verDetalle(p)">
+                <div class="pl-card__head">
+                  <ui2-avatar
+                    [src]="avatarUrl(p)"
+                    [name]="fullName(p)"
+                    size="md"
+                    gradient="coral"
+                    [online]="idsPacientesActivos().has(p.id)"
+                  ></ui2-avatar>
+                  <div class="pl-card__title">
+                    <span class="pl-card__name">{{ fullName(p) }}</span>
+                    @if (getClinicaNombre(p)) {
+                      <span class="pl-card__chip">
+                        <span
+                          class="material-symbols-outlined"
+                          aria-hidden="true"
+                          >domain</span
+                        >
+                        {{ getClinicaNombre(p) }}
+                      </span>
+                    }
+                  </div>
+                  <span
+                    class="material-symbols-outlined pl-card__arrow"
+                    aria-hidden="true"
+                    >chevron_right</span
+                  >
+                </div>
+
+                <div class="pl-card__meta">
+                  @if (p.email) {
+                    <span class="pl-card__meta-row">
+                      <span class="material-symbols-outlined" aria-hidden="true"
+                        >mail</span
+                      >
+                      <span class="pl-card__meta-text">{{ p.email }}</span>
+                    </span>
+                  }
+                  <span class="pl-card__meta-row">
+                    <span class="material-symbols-outlined" aria-hidden="true"
+                      >phone</span
+                    >
+                    <span
+                      class="pl-card__meta-text"
+                      [class.pl-card__meta-text--empty]="!p.telefono"
+                    >
+                      {{ p.telefono || 'Sin teléfono' }}
+                    </span>
+                  </span>
+                  @if (getFisioResponsableNombre(p.id); as fisioNombre) {
+                    <span class="pl-card__meta-row">
+                      <span class="material-symbols-outlined" aria-hidden="true"
+                        >person</span
+                      >
+                      <span class="pl-card__meta-text">{{ fisioNombre }}</span>
                     </span>
                   }
                 </div>
-                <span class="material-symbols-outlined pl-card__arrow" aria-hidden="true">chevron_right</span>
-              </div>
 
-              <div class="pl-card__meta">
-                @if (p.email) {
-                  <span class="pl-card__meta-row">
-                    <span class="material-symbols-outlined" aria-hidden="true">mail</span>
-                    <span class="pl-card__meta-text">{{ p.email }}</span>
-                  </span>
-                }
-                <span class="pl-card__meta-row">
-                  <span class="material-symbols-outlined" aria-hidden="true">phone</span>
-                  <span class="pl-card__meta-text" [class.pl-card__meta-text--empty]="!p.telefono">
-                    {{ p.telefono || 'Sin teléfono' }}
-                  </span>
-                </span>
-                @if (getFisioResponsableNombre(p.id); as fisioNombre) {
-                  <span class="pl-card__meta-row">
-                    <span class="material-symbols-outlined" aria-hidden="true">person</span>
-                    <span class="pl-card__meta-text">{{ fisioNombre }}</span>
-                  </span>
-                }
-              </div>
-
-              @if (getAdherencia(p.id) !== null) {
-                <div class="pl-card__metrics">
-                  <ui2-pill variant="custom" [color]="adherenciaColor(getAdherencia(p.id)!)" icon="trending_up">
-                    {{ getAdherencia(p.id) }}%
-                  </ui2-pill>
-                  @if (getDolorPromedio(p.id) !== null) {
+                @if (getAdherencia(p.id) !== null) {
+                  <div class="pl-card__metrics">
                     <ui2-pill
                       variant="custom"
-                      [color]="dolorColor(getDolorPromedio(p.id)!)"
-                      [icon]="dolorIcon(getDolorPromedio(p.id)!)"
-                    >{{ getDolorPromedio(p.id) | number:'1.1-1' }}</ui2-pill>
-                  }
-                </div>
-              } @else if (metricasCargando()) {
-                <div class="pl-card__metrics">
-                  <ui2-skeleton variant="pill" width="58px" height="22px"></ui2-skeleton>
-                  <ui2-skeleton variant="pill" width="48px" height="22px"></ui2-skeleton>
-                </div>
-              }
-            </button>
-          }
-        </div>
-      </ui2-section>
-    }
+                      [color]="adherenciaColor(getAdherencia(p.id)!)"
+                      icon="trending_up"
+                    >
+                      {{ getAdherencia(p.id) }}%
+                    </ui2-pill>
+                    @if (getDolorPromedio(p.id) !== null) {
+                      <ui2-pill
+                        variant="custom"
+                        [color]="dolorColor(getDolorPromedio(p.id)!)"
+                        [icon]="dolorIcon(getDolorPromedio(p.id)!)"
+                        >{{
+                          getDolorPromedio(p.id) | number: '1.1-1'
+                        }}</ui2-pill
+                      >
+                    }
+                  </div>
+                } @else if (metricasCargando()) {
+                  <div class="pl-card__metrics">
+                    <ui2-skeleton
+                      variant="pill"
+                      width="58px"
+                      height="22px"
+                    ></ui2-skeleton>
+                    <ui2-skeleton
+                      variant="pill"
+                      width="48px"
+                      height="22px"
+                    ></ui2-skeleton>
+                  </div>
+                }
+              </button>
+            }
+          </div>
+        </ui2-section>
+      }
 
-    <!-- ======================================================== -->
-    <!-- Vista lista                                               -->
-    <!-- ======================================================== -->
-    @if (pacientes().length > 0 && vista() === 'lista') {
-      <ui2-section [padding]="'0 20px 24px'">
-        <div class="pl-list">
-          @for (p of pacientes(); track p.id; let i = $index) {
-            <ui2-list-row
-              [title]="fullName(p)"
-              [subtitle]="p.email || p.telefono || 'Sin contacto'"
-              [isFirst]="i === 0"
-              [rowClickable]="true"
-              (rowClick)="verDetalle(p)"
-            >
-              @if (getAdherencia(p.id) !== null) {
-                <ui2-pill variant="custom" [color]="adherenciaColor(getAdherencia(p.id)!)">
-                  {{ getAdherencia(p.id) }}%
-                </ui2-pill>
-              } @else if (metricasCargando()) {
-                <ui2-skeleton variant="pill" width="48px" height="20px"></ui2-skeleton>
-              }
-              @if (getDolorPromedio(p.id) !== null) {
-                <ui2-pill variant="custom" [color]="dolorColor(getDolorPromedio(p.id)!)">
-                  {{ getDolorPromedio(p.id) | number:'1.1-1' }}
-                </ui2-pill>
-              } @else if (metricasCargando()) {
-                <ui2-skeleton variant="pill" width="40px" height="20px"></ui2-skeleton>
-              }
-              <span class="material-symbols-outlined pl-list__arrow" aria-hidden="true">chevron_right</span>
-            </ui2-list-row>
-          }
-        </div>
-      </ui2-section>
-    }
+      <!-- ======================================================== -->
+      <!-- Vista lista                                               -->
+      <!-- ======================================================== -->
+      @if (pacientes().length > 0 && vista() === 'lista') {
+        <ui2-section [padding]="'0 20px 24px'">
+          <div class="pl-list">
+            @for (p of pacientes(); track p.id; let i = $index) {
+              <ui2-list-row
+                [title]="fullName(p)"
+                [subtitle]="p.email || p.telefono || 'Sin contacto'"
+                [isFirst]="i === 0"
+                [rowClickable]="true"
+                (rowClick)="verDetalle(p)"
+              >
+                @if (getAdherencia(p.id) !== null) {
+                  <ui2-pill
+                    variant="custom"
+                    [color]="adherenciaColor(getAdherencia(p.id)!)"
+                  >
+                    {{ getAdherencia(p.id) }}%
+                  </ui2-pill>
+                } @else if (metricasCargando()) {
+                  <ui2-skeleton
+                    variant="pill"
+                    width="48px"
+                    height="20px"
+                  ></ui2-skeleton>
+                }
+                @if (getDolorPromedio(p.id) !== null) {
+                  <ui2-pill
+                    variant="custom"
+                    [color]="dolorColor(getDolorPromedio(p.id)!)"
+                  >
+                    {{ getDolorPromedio(p.id) | number: '1.1-1' }}
+                  </ui2-pill>
+                } @else if (metricasCargando()) {
+                  <ui2-skeleton
+                    variant="pill"
+                    width="40px"
+                    height="20px"
+                  ></ui2-skeleton>
+                }
+                <span
+                  class="material-symbols-outlined pl-list__arrow"
+                  aria-hidden="true"
+                  >chevron_right</span
+                >
+              </ui2-list-row>
+            }
+          </div>
+        </ui2-section>
+      }
     }
   }
 
@@ -329,7 +407,9 @@
       [attr.title]="bloqueoEscritura() ? 'Tu suscripción no está activa' : null"
       (click)="openAddPaciente()"
     >
-      <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+      <span class="material-symbols-outlined" aria-hidden="true"
+        >person_add</span
+      >
     </button>
   }
 </div>

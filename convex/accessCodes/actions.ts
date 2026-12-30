@@ -33,10 +33,9 @@ export const createAndInvite = action({
     let emailEnviado = false;
     if (args.tipo === "fisioterapeuta" && args.email) {
       try {
-        const clinica = await ctx.runQuery(
-          internal.clinics.internal.getById,
-          { clinicId: args.clinicId as Id<"clinics"> },
-        );
+        const clinica = await ctx.runQuery(internal.clinics.internal.getById, {
+          clinicId: args.clinicId as Id<"clinics">,
+        });
         const nombreClinica = clinica?.nombre ?? "tu clínica";
 
         const identity = await ctx.auth.getUserIdentity();

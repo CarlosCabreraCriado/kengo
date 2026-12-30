@@ -471,7 +471,9 @@ export class PlanBuilderService implements SessionResettable {
     }[];
   }): Promise<string | null> {
     try {
-      const pacienteConvexId = this.resolvePatientConvexId(payload.paciente as string);
+      const pacienteConvexId = this.resolvePatientConvexId(
+        payload.paciente as string,
+      );
       if (!pacienteConvexId) {
         this.logger.error('No se pudo resolver el Convex ID del paciente');
         return null;
@@ -577,9 +579,7 @@ export class PlanBuilderService implements SessionResettable {
       this.fechaInicio.set(
         plan.fechaInicio ? plan.fechaInicio.split('T')[0] : null,
       );
-      this.fechaFin.set(
-        plan.fechaFin ? plan.fechaFin.split('T')[0] : null,
-      );
+      this.fechaFin.set(plan.fechaFin ? plan.fechaFin.split('T')[0] : null);
 
       // Cargar ejercicios
       this.itemsState.setItems(
@@ -612,25 +612,28 @@ export class PlanBuilderService implements SessionResettable {
       throw new Error('Faltan datos para actualizar');
 
     try {
-      const planIdVigente = await this.convex.mutation(api.plans.mutations.update, {
-        planId: id as Id<'plans'>,
-        titulo: this.titulo() || 'Plan sin título',
-        descripcion: this.descripcion() || '',
-        fechaInicio: this.fechaInicio() ?? undefined,
-        fechaFin: this.fechaFin() ?? undefined,
-        ejercicios: this.items().map((item, i) => ({
-          exerciseId: this.resolveExerciseIdFromItem(item),
-          sort: i + 1,
-          tipo: item.tipo,
-          series: item.series,
-          repeticiones: item.repeticiones,
-          duracionSeg: item.duracionSeg,
-          descansoSeg: item.descansoSeg,
-          diasSemana: item.diasSemana,
-          instruccionesPaciente: item.instruccionesPaciente,
-          notasFisio: item.notasFisio,
-        })),
-      });
+      const planIdVigente = await this.convex.mutation(
+        api.plans.mutations.update,
+        {
+          planId: id as Id<'plans'>,
+          titulo: this.titulo() || 'Plan sin título',
+          descripcion: this.descripcion() || '',
+          fechaInicio: this.fechaInicio() ?? undefined,
+          fechaFin: this.fechaFin() ?? undefined,
+          ejercicios: this.items().map((item, i) => ({
+            exerciseId: this.resolveExerciseIdFromItem(item),
+            sort: i + 1,
+            tipo: item.tipo,
+            series: item.series,
+            repeticiones: item.repeticiones,
+            duracionSeg: item.duracionSeg,
+            descansoSeg: item.descansoSeg,
+            diasSemana: item.diasSemana,
+            instruccionesPaciente: item.instruccionesPaciente,
+            notasFisio: item.notasFisio,
+          })),
+        },
+      );
 
       // Limpiar storage
       const f = this.fisioId(),
@@ -690,25 +693,28 @@ export class PlanBuilderService implements SessionResettable {
       const fechaInicioExplicita =
         fechaInicioForm && fechaInicioForm > hoy ? fechaInicioForm : undefined;
 
-      const newPlanId = await this.convex.mutation(api.plans.mutations.version, {
-        oldPlanId: oldPlanId as Id<'plans'>,
-        titulo: this.titulo() || 'Plan sin título',
-        descripcion: this.descripcion() || '',
-        fechaInicio: fechaInicioExplicita,
-        fechaFin: this.fechaFin() ?? undefined,
-        ejercicios: this.items().map((item, index) => ({
-          exerciseId: this.resolveExerciseIdFromItem(item),
-          sort: index + 1,
-          tipo: item.tipo,
-          series: item.series,
-          repeticiones: item.repeticiones,
-          duracionSeg: item.duracionSeg,
-          descansoSeg: item.descansoSeg,
-          diasSemana: item.diasSemana,
-          instruccionesPaciente: item.instruccionesPaciente,
-          notasFisio: item.notasFisio,
-        })),
-      });
+      const newPlanId = await this.convex.mutation(
+        api.plans.mutations.version,
+        {
+          oldPlanId: oldPlanId as Id<'plans'>,
+          titulo: this.titulo() || 'Plan sin título',
+          descripcion: this.descripcion() || '',
+          fechaInicio: fechaInicioExplicita,
+          fechaFin: this.fechaFin() ?? undefined,
+          ejercicios: this.items().map((item, index) => ({
+            exerciseId: this.resolveExerciseIdFromItem(item),
+            sort: index + 1,
+            tipo: item.tipo,
+            series: item.series,
+            repeticiones: item.repeticiones,
+            duracionSeg: item.duracionSeg,
+            descansoSeg: item.descansoSeg,
+            diasSemana: item.diasSemana,
+            instruccionesPaciente: item.instruccionesPaciente,
+            notasFisio: item.notasFisio,
+          })),
+        },
+      );
 
       // Limpiar storage
       const f = this.fisioId(),

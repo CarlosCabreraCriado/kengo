@@ -3,14 +3,18 @@
   class="collapse-detail-btn"
   (click)="onVolverAModoSimplificado()"
 >
-  <span class="material-symbols-outlined arrow-icon" aria-hidden="true">chevron_left</span>
+  <span class="material-symbols-outlined arrow-icon" aria-hidden="true"
+    >chevron_left</span
+  >
   <span class="detail-text">Volver a feedback simplificado</span>
 </button>
 
 @for (ejercicio of ejercicios(); track ejercicio.planItemId; let i = $index) {
   <div
     class="exercise-card-wrapper"
-    [class.completed]="dolorPorEjercicio().get(ejercicio.planItemId) !== undefined"
+    [class.completed]="
+      dolorPorEjercicio().get(ejercicio.planItemId) !== undefined
+    "
     @fade
   >
     <ui2-card [padding]="20" [radius]="22">
@@ -54,15 +58,22 @@
             class="note-toggle"
             (click)="onToggleNota(ejercicio.planItemId)"
           >
-            <span class="material-symbols-outlined note-icon" aria-hidden="true">edit_note</span>
+            <span class="material-symbols-outlined note-icon" aria-hidden="true"
+              >edit_note</span
+            >
             <span class="note-label">
-              {{ notasPorEjercicio().get(ejercicio.planItemId) ? 'Editar nota' : 'Agregar nota' }}
+              {{
+                notasPorEjercicio().get(ejercicio.planItemId)
+                  ? 'Editar nota'
+                  : 'Agregar nota'
+              }}
             </span>
             <span
               class="material-symbols-outlined expand-icon"
               [class.rotated]="notasExpandidas().has(ejercicio.planItemId)"
               aria-hidden="true"
-            >expand_more</span>
+              >expand_more</span
+            >
           </button>
 
           @if (notasExpandidas().has(ejercicio.planItemId)) {

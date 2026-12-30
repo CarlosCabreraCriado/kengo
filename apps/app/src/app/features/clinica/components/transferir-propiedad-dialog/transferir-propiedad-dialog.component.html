@@ -13,11 +13,19 @@
     </p>
 
     <div class="tp__tarjetas">
-      <h4>{{ data.tarjetas.length === 1 ? 'Tu tarjeta en esta clínica' : 'Tus tarjetas en esta clínica' }}</h4>
+      <h4>
+        {{
+          data.tarjetas.length === 1
+            ? 'Tu tarjeta en esta clínica'
+            : 'Tus tarjetas en esta clínica'
+        }}
+      </h4>
       <ul>
         @for (t of data.tarjetas; track t.id) {
           <li>
-            <span class="material-symbols-outlined" aria-hidden="true">credit_card</span>
+            <span class="material-symbols-outlined" aria-hidden="true"
+              >credit_card</span
+            >
             <span>{{ etiqueta(t) }}</span>
             @if (t.esActiva) {
               <span class="tp__activa">Cobra la suscripción</span>
@@ -36,7 +44,11 @@
 
   <ui2-dialog-actions>
     <ui2-button variant="ghost" (clicked)="cancelar()">Cancelar</ui2-button>
-    <ui2-button variant="primary" iconLeft="workspace_premium" (clicked)="confirmar()">
+    <ui2-button
+      variant="primary"
+      iconLeft="workspace_premium"
+      (clicked)="confirmar()"
+    >
       Transferir propiedad
     </ui2-button>
   </ui2-dialog-actions>

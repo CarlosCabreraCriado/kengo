@@ -35,10 +35,26 @@ const TRIAL_DAYS = 14;
 
 /** Paleta de colores predefinidos (alineada con el diálogo de editar clínica). */
 const COLOR_PRESETS = [
-  '#1e1e1e', '#64748b', '#78716c', '#92400e', '#a16207',
-  '#dc2626', '#e75c3e', '#ea580c', '#d97706', '#ca8a04',
-  '#eab308', '#a3a30a', '#16a34a', '#059669', '#0891b2',
-  '#2563eb', '#4f46e5', '#7c3aed', '#c026d3', '#db2777',
+  '#1e1e1e',
+  '#64748b',
+  '#78716c',
+  '#92400e',
+  '#a16207',
+  '#dc2626',
+  '#e75c3e',
+  '#ea580c',
+  '#d97706',
+  '#ca8a04',
+  '#eab308',
+  '#a3a30a',
+  '#16a34a',
+  '#059669',
+  '#0891b2',
+  '#2563eb',
+  '#4f46e5',
+  '#7c3aed',
+  '#c026d3',
+  '#db2777',
   '#be123c',
 ];
 
@@ -77,7 +93,9 @@ export class CrearClinicaDialogComponent implements OnDestroy {
   currentStep = signal(0);
   readonly totalSteps = 5;
   readonly isFirstStep = computed(() => this.currentStep() === 0);
-  readonly isLastStep = computed(() => this.currentStep() === this.totalSteps - 1);
+  readonly isLastStep = computed(
+    () => this.currentStep() === this.totalSteps - 1,
+  );
 
   // Form (todos los campos en un único FormGroup, repartidos visualmente entre pasos)
   form = this.fb.group({
@@ -88,9 +106,10 @@ export class CrearClinicaDialogComponent implements OnDestroy {
     // Paso 3 — contacto
     telefono: [''],
     email: ['', emailOptional],
-    web: ['', [
-      Validators.pattern(/^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}(\/[^\s]*)?$/i),
-    ]],
+    web: [
+      '',
+      [Validators.pattern(/^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}(\/[^\s]*)?$/i)],
+    ],
     direccion: [''],
     postal: [''],
     // Paso 4 — branding
@@ -149,10 +168,7 @@ export class CrearClinicaDialogComponent implements OnDestroy {
     }
     if (index === 2) {
       // Paso "Contacto"
-      return (
-        this.form.get('email')!.valid &&
-        this.form.get('web')!.valid
-      );
+      return this.form.get('email')!.valid && this.form.get('web')!.valid;
     }
     return true;
   }
@@ -186,9 +202,7 @@ export class CrearClinicaDialogComponent implements OnDestroy {
       1: ['nombre', 'nombreComercial', 'nif'],
       2: ['telefono', 'email', 'web', 'direccion', 'postal'],
     };
-    (map[index] ?? []).forEach((name) =>
-      this.form.get(name)?.markAsTouched(),
-    );
+    (map[index] ?? []).forEach((name) => this.form.get(name)?.markAsTouched());
   }
 
   // === Logo ===
@@ -207,13 +221,11 @@ export class CrearClinicaDialogComponent implements OnDestroy {
       panelClass: 'ui-dialog-panel',
     });
 
-    ref.closed
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((result) => {
-        if (result?.file) {
-          this.logoFile.set(result.file);
-        }
-      });
+    ref.closed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result) => {
+      if (result?.file) {
+        this.logoFile.set(result.file);
+      }
+    });
   }
 
   clearLogo() {
@@ -264,7 +276,6 @@ export class CrearClinicaDialogComponent implements OnDestroy {
       return updated;
     });
   }
-
 
   // === Colores ===
 

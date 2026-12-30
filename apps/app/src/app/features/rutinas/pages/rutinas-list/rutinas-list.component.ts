@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnDestroy, OnInit, computed, HostListener, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnDestroy,
+  OnInit,
+  computed,
+  HostListener,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { NgOptimizedImage } from '@angular/common';
@@ -93,12 +103,14 @@ export class RutinasListComponent implements OnInit, OnDestroy {
 
   // Opciones del filtro de visibilidad (dropdown V2)
   readonly opcionesFiltro: OpcionFiltro[] = [
-    { value: 'todas',    label: 'Todas las rutinas', icon: 'view_list' },
-    { value: 'privadas', label: 'Solo privadas',     icon: 'lock' },
-    { value: 'clinica',  label: 'De mi clínica',     icon: 'domain' },
+    { value: 'todas', label: 'Todas las rutinas', icon: 'view_list' },
+    { value: 'privadas', label: 'Solo privadas', icon: 'lock' },
+    { value: 'clinica', label: 'De mi clínica', icon: 'domain' },
   ];
 
-  readonly hayFiltroActivo = computed(() => this.filtroVisibilidad() !== 'todas');
+  readonly hayFiltroActivo = computed(
+    () => this.filtroVisibilidad() !== 'todas',
+  );
 
   constructor() {
     // Cargar rutinas al iniciar
@@ -118,7 +130,9 @@ export class RutinasListComponent implements OnInit, OnDestroy {
     const target = event.target as HTMLElement;
     // No cerrar si el click viene de un trigger o de dentro de un menú abierto
     if (
-      target.closest('.rl-filter-menu, .rl-filter-trigger, .rl-action-menu, .rl-card__menu-btn')
+      target.closest(
+        '.rl-filter-menu, .rl-filter-trigger, .rl-action-menu, .rl-card__menu-btn',
+      )
     ) {
       return;
     }
@@ -175,13 +189,17 @@ export class RutinasListComponent implements OnInit, OnDestroy {
 
   isOwner(rutina: Rutina): boolean {
     const userId = this.usuario()?.id;
-    const autorId = typeof rutina.autor === 'string' ? rutina.autor : rutina.autor?.id;
+    const autorId =
+      typeof rutina.autor === 'string' ? rutina.autor : rutina.autor?.id;
     return userId === autorId;
   }
 
   async duplicarRutina(rutina: Rutina) {
     const nuevoNombre = `${rutina.nombre} (copia)`;
-    const res = await this.rutinasService.duplicarRutina(rutina.id, nuevoNombre);
+    const res = await this.rutinasService.duplicarRutina(
+      rutina.id,
+      nuevoNombre,
+    );
 
     if (res.status === 'ok') {
       this.toastService.success('Rutina duplicada');
@@ -202,7 +220,8 @@ export class RutinasListComponent implements OnInit, OnDestroy {
   }
 
   async cambiarVisibilidadRutina(rutina: Rutina) {
-    const nuevaVisibilidad = rutina.visibilidad === 'privado' ? 'clinica' : 'privado';
+    const nuevaVisibilidad =
+      rutina.visibilidad === 'privado' ? 'clinica' : 'privado';
     const res = await this.rutinasService.updateRutina(rutina.id, {
       visibilidad: nuevaVisibilidad,
     });
@@ -238,7 +257,9 @@ export class RutinasListComponent implements OnInit, OnDestroy {
   }
 
   toggleRutinaMenu(rutinaId: string) {
-    this.openRutinaMenuId.update((current) => (current === rutinaId ? null : rutinaId));
+    this.openRutinaMenuId.update((current) =>
+      current === rutinaId ? null : rutinaId,
+    );
   }
 
   toggleFiltroMenu() {
@@ -304,9 +325,8 @@ export class RutinasListComponent implements OnInit, OnDestroy {
   }
 
   private async seleccionarPaciente(): Promise<Usuario | null> {
-    const { SelectorPacienteComponent } = await import(
-      '../../../../shared/ui/selector-paciente/selector-paciente.component'
-    );
+    const { SelectorPacienteComponent } =
+      await import('../../../../shared/ui/selector-paciente/selector-paciente.component');
 
     const dialogRef = this.dialog.open<Usuario>(SelectorPacienteComponent, {
       width: '500px',

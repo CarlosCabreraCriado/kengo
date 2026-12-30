@@ -1,5 +1,15 @@
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import {
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 // Solo los metadatos: el barrel `@kengo/legal` arrastraría al bundle de la
@@ -38,11 +48,21 @@ const TELEFONO_PATTERN = /^\+?[\d\s\-.()]{9,20}$/;
           <div class="grid">
             <div class="field">
               <label [for]="idPrefix() + '-nombre'">Tu nombre</label>
-              <input [id]="idPrefix() + '-nombre'" type="text" formControlName="nombre" autocomplete="name" />
+              <input
+                [id]="idPrefix() + '-nombre'"
+                type="text"
+                formControlName="nombre"
+                autocomplete="name"
+              />
             </div>
             <div class="field">
               <label [for]="idPrefix() + '-clinica'">Clínica</label>
-              <input [id]="idPrefix() + '-clinica'" type="text" formControlName="clinica" autocomplete="organization" />
+              <input
+                [id]="idPrefix() + '-clinica'"
+                type="text"
+                formControlName="clinica"
+                autocomplete="organization"
+              />
             </div>
             <div class="field">
               <label [for]="idPrefix() + '-fisios'">Nº de fisios</label>
@@ -55,15 +75,31 @@ const TELEFONO_PATTERN = /^\+?[\d\s\-.()]{9,20}$/;
             </div>
             <div class="field">
               <label [for]="idPrefix() + '-ciudad'">Ciudad</label>
-              <input [id]="idPrefix() + '-ciudad'" type="text" formControlName="ciudad" autocomplete="address-level2" />
+              <input
+                [id]="idPrefix() + '-ciudad'"
+                type="text"
+                formControlName="ciudad"
+                autocomplete="address-level2"
+              />
             </div>
             <div class="field">
               <label [for]="idPrefix() + '-telefono'">Teléfono</label>
-              <input [id]="idPrefix() + '-telefono'" type="tel" inputmode="tel" formControlName="telefono" autocomplete="tel" />
+              <input
+                [id]="idPrefix() + '-telefono'"
+                type="tel"
+                inputmode="tel"
+                formControlName="telefono"
+                autocomplete="tel"
+              />
             </div>
             <div class="field">
               <label [for]="idPrefix() + '-email'">Email</label>
-              <input [id]="idPrefix() + '-email'" type="email" formControlName="email" autocomplete="email" />
+              <input
+                [id]="idPrefix() + '-email'"
+                type="email"
+                formControlName="email"
+                autocomplete="email"
+              />
             </div>
           </div>
 
@@ -72,7 +108,11 @@ const TELEFONO_PATTERN = /^\+?[\d\s\-.()]{9,20}$/;
             <div class="pref-opts">
               @for (p of preferencias; track p.value) {
                 <label class="chip">
-                  <input type="radio" formControlName="preferenciaContacto" [value]="p.value" />
+                  <input
+                    type="radio"
+                    formControlName="preferenciaContacto"
+                    [value]="p.value"
+                  />
                   <span>{{ p.label }}</span>
                 </label>
               }
@@ -82,14 +122,22 @@ const TELEFONO_PATTERN = /^\+?[\d\s\-.()]{9,20}$/;
           <!-- Honeypot: invisible para personas; los bots lo rellenan. -->
           <div class="hp" aria-hidden="true">
             <label [for]="idPrefix() + '-website'">Web</label>
-            <input [id]="idPrefix() + '-website'" type="text" formControlName="website" tabindex="-1" autocomplete="off" />
+            <input
+              [id]="idPrefix() + '-website'"
+              type="text"
+              formControlName="website"
+              tabindex="-1"
+              autocomplete="off"
+            />
           </div>
 
           <label class="rgpd">
             <input type="checkbox" formControlName="aceptaPrivacidad" />
             <span>
               He leído y acepto la
-              <a routerLink="/legal/privacidad" target="_blank" rel="noopener">política de privacidad</a>.
+              <a routerLink="/legal/privacidad" target="_blank" rel="noopener"
+                >política de privacidad</a
+              >.
             </span>
           </label>
           <p class="rgpd-info">
@@ -105,7 +153,9 @@ const TELEFONO_PATTERN = /^\+?[\d\s\-.()]{9,20}$/;
             </p>
           }
 
-          <button type="submit" class="btn btn-primary submit">Quiero que me llaméis</button>
+          <button type="submit" class="btn btn-primary submit">
+            Quiero que me llaméis
+          </button>
         </form>
       }
       @case ('sending') {
@@ -117,8 +167,17 @@ const TELEFONO_PATTERN = /^\+?[\d\s\-.()]{9,20}$/;
       @case ('success') {
         <div class="state" role="status">
           <div class="ok-icon" aria-hidden="true">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.4">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            <svg
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              stroke-width="2.4"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M5 13l4 4L19 7"
+              />
             </svg>
           </div>
           <p class="state-title">¡Gracias!</p>
@@ -130,9 +189,14 @@ const TELEFONO_PATTERN = /^\+?[\d\s\-.()]{9,20}$/;
           <p class="state-title">No se ha podido enviar</p>
           <p>
             {{ errorMsg() }} También puedes escribirnos a
-            <a [href]="'mailto:' + contactEmail">{{ contactEmail }}</a>.
+            <a [href]="'mailto:' + contactEmail">{{ contactEmail }}</a
+            >.
           </p>
-          <button type="button" class="btn btn-ghost" (click)="estado.set('form')">
+          <button
+            type="button"
+            class="btn btn-ghost"
+            (click)="estado.set('form')"
+          >
             Volver al formulario
           </button>
         </div>
@@ -173,7 +237,9 @@ const TELEFONO_PATTERN = /^\+?[\d\s\-.()]{9,20}$/;
         font: inherit;
         font-size: 16px; /* 16px evita el zoom automático de iOS al enfocar */
         color: var(--color-ink);
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        transition:
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
       }
 
       input:focus-visible,
@@ -388,10 +454,13 @@ export class LeadFormComponent {
 
     this.estado.set('sending');
     this.http
-      .post<{ success: boolean; message?: string }>(
-        `${environment.convexSiteUrl}/api/leads/send`,
-        { ...this.form.getRawValue(), privacidadVersion: LEGAL_DOCS.privacidad.version },
-      )
+      .post<{
+        success: boolean;
+        message?: string;
+      }>(`${environment.convexSiteUrl}/api/leads/send`, {
+        ...this.form.getRawValue(),
+        privacidadVersion: LEGAL_DOCS.privacidad.version,
+      })
       .subscribe({
         next: (res) => {
           if (res?.success) {
@@ -400,12 +469,15 @@ export class LeadFormComponent {
             this.fallo(res?.message);
           }
         },
-        error: (err: { error?: { message?: string } }) => this.fallo(err?.error?.message),
+        error: (err: { error?: { message?: string } }) =>
+          this.fallo(err?.error?.message),
       });
   }
 
   private fallo(message?: string): void {
-    this.errorMsg.set(message ? `${message}.` : 'Ha habido un problema de conexión.');
+    this.errorMsg.set(
+      message ? `${message}.` : 'Ha habido un problema de conexión.',
+    );
     this.estado.set('error');
   }
 }

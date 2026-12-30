@@ -1,4 +1,11 @@
-import { computed, DestroyRef, effect, inject, Injectable, Injector } from '@angular/core';
+import {
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  Injectable,
+  Injector,
+} from '@angular/core';
 import {
   ASSETS_FALLBACK_BASE,
   ASSETS_PRIMARY_BASE,
@@ -38,7 +45,9 @@ export class AssetHostService {
   /** Base activa (reactiva). */
   readonly base = assetsBase;
   /** true mientras se sirve desde el proxy de Railway. */
-  readonly fallbackActivo = computed(() => assetsBase() === ASSETS_FALLBACK_BASE);
+  readonly fallbackActivo = computed(
+    () => assetsBase() === ASSETS_FALLBACK_BASE,
+  );
 
   private recheckTimer: ReturnType<typeof setInterval> | null = null;
   private probing: Promise<void> | null = null;
@@ -49,7 +58,10 @@ export class AssetHostService {
    */
   init(): void {
     void this.probe();
-    this.recheckTimer = setInterval(() => void this.probe(), AssetHostService.RECHECK_MS);
+    this.recheckTimer = setInterval(
+      () => void this.probe(),
+      AssetHostService.RECHECK_MS,
+    );
     this.destroyRef.onDestroy(() => {
       if (this.recheckTimer) clearInterval(this.recheckTimer);
     });
@@ -91,7 +103,10 @@ export class AssetHostService {
 
     const primaryOk = await this.reachable(ASSETS_PRIMARY_BASE);
     if (primaryOk) {
-      if (this.fallbackActivo()) this.logger.info('[AssetHost] assets primario recuperado; volviendo al CDN');
+      if (this.fallbackActivo())
+        this.logger.info(
+          '[AssetHost] assets primario recuperado; volviendo al CDN',
+        );
       setAssetsBase(ASSETS_PRIMARY_BASE);
       return;
     }
@@ -101,7 +116,9 @@ export class AssetHostService {
     const fallbackOk = await this.reachable(ASSETS_FALLBACK_BASE);
     if (fallbackOk) {
       if (!this.fallbackActivo()) {
-        this.logger.warn('[AssetHost] assets primario inalcanzable; usando proxy de Railway');
+        this.logger.warn(
+          '[AssetHost] assets primario inalcanzable; usando proxy de Railway',
+        );
       }
       setAssetsBase(ASSETS_FALLBACK_BASE);
     }
@@ -111,7 +128,10 @@ export class AssetHostService {
     // `AbortSignal.timeout` no existe en WebViews antiguas (Chrome < 103,
     // Safari < 16): los Huawei afectados lanzaban y nunca conmutaban de host.
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), AssetHostService.PROBE_TIMEOUT_MS);
+    const timer = setTimeout(
+      () => controller.abort(),
+      AssetHostService.PROBE_TIMEOUT_MS,
+    );
     try {
       await fetch(`${base}${AssetHostService.PROBE_PATH}?t=${Date.now()}`, {
         method: 'GET',

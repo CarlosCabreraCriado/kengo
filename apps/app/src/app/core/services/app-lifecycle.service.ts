@@ -82,10 +82,15 @@ export class AppLifecycleService {
     // Si quedó visible el overlay de error de conexión, reintentar
     // automáticamente — lo habitual es que la red haya vuelto mientras la
     // app estaba en background.
-    if (this.sessionService.errorConexion() || this.convexService.tokenError()) {
-      void this.authService.reintentarConexion().catch((err) =>
-        this.logger.warn('[Lifecycle] reintento en resume falló:', err),
-      );
+    if (
+      this.sessionService.errorConexion() ||
+      this.convexService.tokenError()
+    ) {
+      void this.authService
+        .reintentarConexion()
+        .catch((err) =>
+          this.logger.warn('[Lifecycle] reintento en resume falló:', err),
+        );
       return;
     }
 
@@ -96,9 +101,14 @@ export class AppLifecycleService {
       this.lastPause > 0 &&
       Date.now() - this.lastPause > AppLifecycleService.REFRESH_TRAS_PAUSA_MS;
     if (pausaLarga && this.sessionService.isLoggedIn()) {
-      void this.sessionService.cargarMiUsuario().catch((err) =>
-        this.logger.warn('[Lifecycle] refresh de usuario en resume falló:', err),
-      );
+      void this.sessionService
+        .cargarMiUsuario()
+        .catch((err) =>
+          this.logger.warn(
+            '[Lifecycle] refresh de usuario en resume falló:',
+            err,
+          ),
+        );
     }
   }
 }

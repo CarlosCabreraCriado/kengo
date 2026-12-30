@@ -242,7 +242,10 @@ export const runDailyAlertRules = internalMutation({
     // evalúa en cada clínica donde tiene un plan activo, con el snapshot de
     // esa clínica. Los planes legados sin clinicId recaen en su primera
     // membresía.
-    const pares = new Map<string, { pacienteId: Id<"users">; clinicId: Id<"clinics"> }>();
+    const pares = new Map<
+      string,
+      { pacienteId: Id<"users">; clinicId: Id<"clinics"> }
+    >();
     for (const plan of planesActivos) {
       const clinicId =
         plan.clinicId ?? (await getClinicIdForPatient(ctx, plan.pacienteId));

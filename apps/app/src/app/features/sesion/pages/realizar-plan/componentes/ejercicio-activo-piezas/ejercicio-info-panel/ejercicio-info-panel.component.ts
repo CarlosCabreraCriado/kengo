@@ -52,7 +52,10 @@ export class EjercicioInfoPanelComponent {
   readonly completarSerie = output<void>();
   readonly togglePlayPause = output<void>();
   readonly abrirTimeline = output<void>();
-  readonly previewEjercicio = output<{ ejercicio: EjercicioPlan; index: number }>();
+  readonly previewEjercicio = output<{
+    ejercicio: EjercicioPlan;
+    index: number;
+  }>();
 
   /** Pasa a true tras iniciar el cronómetro por primera vez en la serie. */
   readonly temporizadorIniciado = signal(false);

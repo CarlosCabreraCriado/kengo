@@ -71,12 +71,8 @@ describe('BuilderItemsState', () => {
   });
 
   it('respeta los defaults del catálogo', () => {
-    state.add(
-      ejercicio('e1', { seriesDefecto: 4, repeticionesDefecto: 15 }),
-    );
-    state.add(
-      ejercicio('e2', { tipo: 'duracion', duracionDefectoSeg: 45 }),
-    );
+    state.add(ejercicio('e1', { seriesDefecto: 4, repeticionesDefecto: 15 }));
+    state.add(ejercicio('e2', { tipo: 'duracion', duracionDefectoSeg: 45 }));
     const [rep, dur] = state.items();
     expect(rep.series).toBe(4);
     expect(rep.repeticiones).toBe(15);

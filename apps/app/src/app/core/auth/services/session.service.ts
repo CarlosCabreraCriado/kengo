@@ -7,7 +7,10 @@ import {
   inject,
 } from '@angular/core';
 import { RolUsuario, Usuario, Puesto } from '../../../../types/global';
-import { ConvexService, NotAuthenticatedError } from '../../convex/convex.service';
+import {
+  ConvexService,
+  NotAuthenticatedError,
+} from '../../convex/convex.service';
 import { BetterAuthService } from './better-auth.service';
 import { ClinicaActivaService } from './clinica-activa.service';
 import { SESSION_RESETTABLES } from '../session-resettable';
@@ -119,7 +122,7 @@ export class SessionService {
    * persiste en `localStorage:kengo:modo` para sobrevivir reloads.
    */
   private _rolUsuario = signal<RolUsuario>(
-    typeof window !== 'undefined' ? leerModoPersistido() ?? 'fisio' : 'fisio',
+    typeof window !== 'undefined' ? (leerModoPersistido() ?? 'fisio') : 'fisio',
   );
   public rolUsuario = computed<RolUsuario>(() => this._rolUsuario());
 
@@ -131,7 +134,8 @@ export class SessionService {
   public puedeAlternarModo = computed(() => {
     const id = this.clinicaActiva.selectedClinicaId();
     const clinicas = this._usuario()?.clinicas ?? [];
-    if (!id) return clinicas.some((c) => c.puesto === 'fisio' || c.puesto === 'admin');
+    if (!id)
+      return clinicas.some((c) => c.puesto === 'fisio' || c.puesto === 'admin');
     const m = clinicas.find((c) => c.clinicId === id);
     return m?.puesto === 'fisio' || m?.puesto === 'admin';
   });
@@ -478,7 +482,9 @@ export class SessionService {
       if (esTimeout(err)) {
         // Un timeout no es un cierre de sesión: se conservan credenciales,
         // caché y usuario hidratado, y se muestra el overlay de reintento.
-        this.logger.warn('[SessionService] cargarMiUsuario sin respuesta en 8 s');
+        this.logger.warn(
+          '[SessionService] cargarMiUsuario sin respuesta en 8 s',
+        );
         this._errorConexion.set(true);
         return;
       }
@@ -553,9 +559,10 @@ export class SessionService {
     };
   }
 
-  private computeRoleFromClinics(
-    clinicas: { puesto: Puesto | null }[],
-  ): { esFisio: boolean; esPaciente: boolean } {
+  private computeRoleFromClinics(clinicas: { puesto: Puesto | null }[]): {
+    esFisio: boolean;
+    esPaciente: boolean;
+  } {
     if (!clinicas || clinicas.length === 0) {
       return { esFisio: false, esPaciente: true };
     }

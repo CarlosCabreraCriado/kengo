@@ -21,7 +21,8 @@
         <h1 class="rl-header__h1">Rutinas</h1>
         @if (rutinas().length > 0) {
           <p class="rl-header__sub">
-            {{ rutinas().length }} {{ rutinas().length === 1 ? 'rutina' : 'rutinas' }}
+            {{ rutinas().length }}
+            {{ rutinas().length === 1 ? 'rutina' : 'rutinas' }}
           </p>
         }
       </div>
@@ -32,7 +33,8 @@
           iconLeft="add"
           size="sm"
           (clicked)="crearRutina()"
-        >Crear rutina</ui2-button>
+          >Crear rutina</ui2-button
+        >
       </div>
     </header>
   </ui2-section>
@@ -68,7 +70,12 @@
           <div class="rl-filter-menu" role="menu">
             <div class="rl-filter-menu__list">
               @for (opcion of opcionesFiltro; track opcion.value) {
-                <label class="rl-filter-option" [class.rl-filter-option--selected]="filtroVisibilidad() === opcion.value">
+                <label
+                  class="rl-filter-option"
+                  [class.rl-filter-option--selected]="
+                    filtroVisibilidad() === opcion.value
+                  "
+                >
                   <input
                     type="radio"
                     name="rl-visibilidad"
@@ -76,14 +83,25 @@
                     [checked]="filtroVisibilidad() === opcion.value"
                     (change)="onFiltroVisibilidadChange(opcion.value)"
                   />
-                  <span class="material-symbols-outlined" aria-hidden="true">{{ opcion.icon }}</span>
-                  <span class="rl-filter-option__label">{{ opcion.label }}</span>
+                  <span class="material-symbols-outlined" aria-hidden="true">{{
+                    opcion.icon
+                  }}</span>
+                  <span class="rl-filter-option__label">{{
+                    opcion.label
+                  }}</span>
                 </label>
               }
             </div>
             <div class="rl-filter-menu__footer">
-              <ui2-button variant="ghost" size="sm" (clicked)="limpiarFiltro()">Limpiar</ui2-button>
-              <ui2-button variant="primary" size="sm" (clicked)="cerrarFiltroMenu()">Aplicar</ui2-button>
+              <ui2-button variant="ghost" size="sm" (clicked)="limpiarFiltro()"
+                >Limpiar</ui2-button
+              >
+              <ui2-button
+                variant="primary"
+                size="sm"
+                (clicked)="cerrarFiltroMenu()"
+                >Aplicar</ui2-button
+              >
             </div>
           </div>
         }
@@ -96,7 +114,11 @@
   <!-- ========================================================== -->
   @if (isLoadingRutinas()) {
     <div class="rl-state">
-      <ui2-spinner size="md" color="primary" label="Cargando rutinas…"></ui2-spinner>
+      <ui2-spinner
+        size="md"
+        color="primary"
+        label="Cargando rutinas…"
+      ></ui2-spinner>
     </div>
   } @else if (rutinas().length === 0) {
     <ui2-empty-state
@@ -134,10 +156,13 @@
                   <div class="rl-card__title">
                     <h3 class="rl-card__name">{{ rutina.nombre }}</h3>
                     <ui2-pill
-                      [variant]="rutina.visibilidad === 'privado' ? 'neutral' : 'soft'"
+                      [variant]="
+                        rutina.visibilidad === 'privado' ? 'neutral' : 'soft'
+                      "
                       [icon]="visibilidadIcon(rutina.visibilidad)"
                       size="sm"
-                    >{{ visibilidadLabel(rutina.visibilidad) }}</ui2-pill>
+                      >{{ visibilidadLabel(rutina.visibilidad) }}</ui2-pill
+                    >
                   </div>
                   @if (rutina.descripcion) {
                     <p class="rl-card__desc">{{ rutina.descripcion }}</p>
@@ -145,12 +170,21 @@
                   <div class="rl-card__meta">
                     @if (rutina.dateCreated) {
                       <span class="rl-card__meta-item">
-                        <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+                        <span
+                          class="material-symbols-outlined"
+                          aria-hidden="true"
+                          >schedule</span
+                        >
                         {{ formatDateLong(rutina.dateCreated) }}
                       </span>
                     }
                     @if (!isOwner(rutina)) {
-                      <ui2-pill variant="custom" color="var(--ink-500)" size="sm">De otro fisio</ui2-pill>
+                      <ui2-pill
+                        variant="custom"
+                        color="var(--ink-500)"
+                        size="sm"
+                        >De otro fisio</ui2-pill
+                      >
                     }
                   </div>
                 </div>
@@ -164,7 +198,9 @@
                   aria-label="Más acciones"
                   (click)="toggleRutinaMenu(rutina.id)"
                 >
-                  <span class="material-symbols-outlined" aria-hidden="true">more_vert</span>
+                  <span class="material-symbols-outlined" aria-hidden="true"
+                    >more_vert</span
+                  >
                 </button>
 
                 @if (openRutinaMenuId() === rutina.id) {
@@ -175,16 +211,22 @@
                       role="menuitem"
                       (click)="editarRutina(rutina); openRutinaMenuId.set(null)"
                     >
-                      <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                      <span class="material-symbols-outlined" aria-hidden="true"
+                        >edit</span
+                      >
                       <span>Editar</span>
                     </button>
                     <button
                       type="button"
                       class="rl-action-option"
                       role="menuitem"
-                      (click)="duplicarRutina(rutina); openRutinaMenuId.set(null)"
+                      (click)="
+                        duplicarRutina(rutina); openRutinaMenuId.set(null)
+                      "
                     >
-                      <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+                      <span class="material-symbols-outlined" aria-hidden="true"
+                        >content_copy</span
+                      >
                       <span>Duplicar</span>
                     </button>
                     @if (isOwner(rutina)) {
@@ -193,22 +235,40 @@
                         type="button"
                         class="rl-action-option"
                         role="menuitem"
-                        (click)="cambiarVisibilidadRutina(rutina); openRutinaMenuId.set(null)"
+                        (click)="
+                          cambiarVisibilidadRutina(rutina);
+                          openRutinaMenuId.set(null)
+                        "
                       >
-                        <span class="material-symbols-outlined" aria-hidden="true">
-                          {{ rutina.visibilidad === 'privado' ? 'domain' : 'lock' }}
+                        <span
+                          class="material-symbols-outlined"
+                          aria-hidden="true"
+                        >
+                          {{
+                            rutina.visibilidad === 'privado' ? 'domain' : 'lock'
+                          }}
                         </span>
                         <span>
-                          {{ rutina.visibilidad === 'privado' ? 'Compartir con clínica' : 'Hacer privada' }}
+                          {{
+                            rutina.visibilidad === 'privado'
+                              ? 'Compartir con clínica'
+                              : 'Hacer privada'
+                          }}
                         </span>
                       </button>
                       <button
                         type="button"
                         class="rl-action-option rl-action-option--danger"
                         role="menuitem"
-                        (click)="eliminarRutina(rutina); openRutinaMenuId.set(null)"
+                        (click)="
+                          eliminarRutina(rutina); openRutinaMenuId.set(null)
+                        "
                       >
-                        <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                        <span
+                          class="material-symbols-outlined"
+                          aria-hidden="true"
+                          >delete</span
+                        >
                         <span>Eliminar</span>
                       </button>
                     }
@@ -226,7 +286,11 @@
                   </div>
                 } @else if (previewEjercicios().length > 0) {
                   <ol class="rl-preview-list">
-                    @for (ej of previewEjercicios(); track ej.id; let i = $index) {
+                    @for (
+                      ej of previewEjercicios();
+                      track ej.id;
+                      let i = $index
+                    ) {
                       <li class="rl-preview-item">
                         <div class="rl-preview-item__media">
                           @if (ej.ejercicio.portada) {
@@ -240,11 +304,17 @@
                               [alt]="ej.ejercicio.nombre"
                             />
                           } @else {
-                            <span class="material-symbols-outlined" aria-hidden="true">fitness_center</span>
+                            <span
+                              class="material-symbols-outlined"
+                              aria-hidden="true"
+                              >fitness_center</span
+                            >
                           }
                         </div>
                         <div class="rl-preview-item__body">
-                          <p class="rl-preview-item__name">{{ i + 1 }}. {{ ej.ejercicio.nombre }}</p>
+                          <p class="rl-preview-item__name">
+                            {{ i + 1 }}. {{ ej.ejercicio.nombre }}
+                          </p>
                           <p class="rl-preview-item__meta">
                             {{ ej.series || 3 }} × {{ ej.repeticiones || 12 }}
                             @if (ej.descansoSeg) {
@@ -262,10 +332,13 @@
                       iconLeft="assignment_ind"
                       [fullWidth]="true"
                       (clicked)="asignarAPaciente(rutina)"
-                    >Asignar a paciente</ui2-button>
+                      >Asignar a paciente</ui2-button
+                    >
                   </div>
                 } @else {
-                  <p class="rl-preview-empty">Esta rutina no tiene ejercicios.</p>
+                  <p class="rl-preview-empty">
+                    Esta rutina no tiene ejercicios.
+                  </p>
                 }
               </div>
             }

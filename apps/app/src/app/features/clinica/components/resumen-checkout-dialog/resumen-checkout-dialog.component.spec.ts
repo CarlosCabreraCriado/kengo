@@ -61,7 +61,9 @@ describe('ResumenCheckoutDialogComponent', () => {
     expect(impuestos).toContain('298.53 €/mes');
     expect(impuestos).toContain('inversión del sujeto pasivo');
     expect(impuestos).toContain('279 €/mes');
-    expect(texto('[data-testid="resumen-cobro"]')).toContain('Hoy, al confirmar');
+    expect(texto('[data-testid="resumen-cobro"]')).toContain(
+      'Hoy, al confirmar',
+    );
     expect(texto('ui2-dialog-content')).toContain('3 fisioterapeutas');
   });
 

@@ -152,7 +152,11 @@
 }
 
 .series-dot.current {
-  background: linear-gradient(135deg, var(--kengo-primary), var(--kengo-primary-dark));
+  background: linear-gradient(
+    135deg,
+    var(--kengo-primary),
+    var(--kengo-primary-dark)
+  );
   box-shadow:
     0 0 0 3px rgba(var(--kengo-primary-rgb), 0.18),
     var(--shadow-pill-coral);
@@ -177,7 +181,8 @@
 }
 
 @keyframes pulse-current {
-  0%, 100% {
+  0%,
+  100% {
     box-shadow:
       0 0 0 3px rgba(var(--kengo-primary-rgb), 0.18),
       0 3px 12px rgba(var(--kengo-primary-rgb), 0.32);
@@ -324,7 +329,11 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
-.actions-bar.compact .action-buttons ::ng-deep ui2-button.primary-action button {
+.actions-bar.compact
+  .action-buttons
+  ::ng-deep
+  ui2-button.primary-action
+  button {
   width: 64px;
   height: 64px;
   padding: 0;

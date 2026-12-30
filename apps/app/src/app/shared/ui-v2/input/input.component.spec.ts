@@ -7,10 +7,17 @@ import { Ui2InputComponent } from './input.component';
 @Component({
   standalone: true,
   imports: [Ui2InputComponent, ReactiveFormsModule],
-  template: `<ui2-input label="Email" type="email" [formControl]="control" [error]="error" />`,
+  template: `<ui2-input
+    label="Email"
+    type="email"
+    [formControl]="control"
+    [error]="error"
+  />`,
 })
 class HostComponent {
-  control = new FormControl<string | number | null>('inicial', { nonNullable: false });
+  control = new FormControl<string | number | null>('inicial', {
+    nonNullable: false,
+  });
   error: string | null = null;
 }
 
@@ -29,10 +36,13 @@ class SpellcheckHostComponent {
  * veces se escribe el DOM. Es la garantía de que teclear no provoca una
  * reescritura programática (causa del flicker de la QuickType bar en iOS).
  */
-function contarEscrituras(el: HTMLInputElement | HTMLTextAreaElement): () => number {
+function contarEscrituras(
+  el: HTMLInputElement | HTMLTextAreaElement,
+): () => number {
   const proto = Object.getPrototypeOf(el) as object;
   const desc = Object.getOwnPropertyDescriptor(proto, 'value');
-  if (!desc?.get || !desc.set) throw new Error('Descriptor de value no disponible');
+  if (!desc?.get || !desc.set)
+    throw new Error('Descriptor de value no disponible');
   let escrituras = 0;
   Object.defineProperty(el, 'value', {
     configurable: true,
@@ -51,7 +61,9 @@ describe('Ui2InputComponent (CVA)', () => {
   let inputEl: HTMLInputElement;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [HostComponent] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [HostComponent],
+    }).compileComponents();
     fixture = TestBed.createComponent(HostComponent);
     host = fixture.componentInstance;
     fixture.detectChanges();
@@ -106,7 +118,9 @@ describe('Ui2InputComponent (CVA)', () => {
   it('el mensaje de error se monta dentro de la zona de mensajes', () => {
     host.error = 'Email no válido';
     fixture.detectChanges();
-    const msg = fixture.nativeElement.querySelector('.ui2-input__msg-zone .ui2-input__msg--error');
+    const msg = fixture.nativeElement.querySelector(
+      '.ui2-input__msg-zone .ui2-input__msg--error',
+    );
     expect(msg?.textContent?.trim()).toBe('Email no válido');
   });
 });
@@ -115,10 +129,13 @@ describe('Ui2InputComponent (spellcheck por defecto)', () => {
   let fixture: ComponentFixture<SpellcheckHostComponent>;
   let host: SpellcheckHostComponent;
 
-  const inputEl = (): HTMLInputElement => fixture.nativeElement.querySelector('input');
+  const inputEl = (): HTMLInputElement =>
+    fixture.nativeElement.querySelector('input');
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [SpellcheckHostComponent] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [SpellcheckHostComponent],
+    }).compileComponents();
     fixture = TestBed.createComponent(SpellcheckHostComponent);
     host = fixture.componentInstance;
   });

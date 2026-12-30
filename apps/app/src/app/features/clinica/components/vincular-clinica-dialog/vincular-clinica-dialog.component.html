@@ -15,18 +15,22 @@
           autocomplete="off"
           iconLeft="key"
           [error]="
-            form.get('codigo')?.touched && form.get('codigo')?.errors?.['required']
+            form.get('codigo')?.touched &&
+            form.get('codigo')?.errors?.['required']
               ? 'El código es requerido'
-              : form.get('codigo')?.touched && form.get('codigo')?.errors?.['minlength']
-              ? 'El código debe tener 8 caracteres'
-              : null
+              : form.get('codigo')?.touched &&
+                  form.get('codigo')?.errors?.['minlength']
+                ? 'El código debe tener 8 caracteres'
+                : null
           "
         ></ui2-input>
       </div>
 
       @if (error()) {
         <div class="vc-error" role="alert">
-          <span class="material-symbols-outlined" aria-hidden="true">error</span>
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >error</span
+          >
           {{ error() }}
         </div>
       }

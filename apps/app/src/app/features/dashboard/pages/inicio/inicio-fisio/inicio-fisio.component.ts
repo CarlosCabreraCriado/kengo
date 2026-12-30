@@ -1,4 +1,12 @@
-import { Component, ChangeDetectionStrategy, DestroyRef, OnDestroy, OnInit, computed, inject } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  DestroyRef,
+  OnDestroy,
+  OnInit,
+  computed,
+  inject,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Dialog } from '@angular/cdk/dialog';
@@ -12,7 +20,12 @@ import { RutinaBuilderService } from '../../../../rutinas/data-access/rutina-bui
 import { PageLoaderService } from '../../../../../core/services/page-loader.service';
 import { ThemeService } from '../../../../../core/services/theme.service';
 import { ToastService } from '../../../../../shared/services/toast/toast.service';
-import type { Clinica, NotificacionApp, PlanPorVencer, Usuario } from '../../../../../../types/global';
+import type {
+  Clinica,
+  NotificacionApp,
+  PlanPorVencer,
+  Usuario,
+} from '../../../../../../types/global';
 import { rawAssetUrl } from '../../../../../core/utils/asset-url';
 import {
   daysBetweenYMD,
@@ -79,7 +92,9 @@ export class InicioFisioComponent implements OnInit, OnDestroy {
 
   alertasCount = this.notificacionesService.pendientes;
 
-  planesCount = computed(() => this.dashboardService.planesProximosAExpirar().length);
+  planesCount = computed(
+    () => this.dashboardService.planesProximosAExpirar().length,
+  );
 
   /** Hay al menos un plan que vence en ≤2 días (urgencia alta). */
   hayPlanesUrgentes = computed(() =>
@@ -89,7 +104,9 @@ export class InicioFisioComponent implements OnInit, OnDestroy {
   );
 
   /** Estado general para decidir título y CTA del hero. */
-  estadoSituacion = computed<'urgente' | 'pendiente' | 'tranquilo' | 'cargando'>(() => {
+  estadoSituacion = computed<
+    'urgente' | 'pendiente' | 'tranquilo' | 'cargando'
+  >(() => {
     if (this.dashboardService.cargando()) return 'cargando';
     if (this.hayPlanesUrgentes() || this.alertasCount() > 0) return 'urgente';
     if (this.planesCount() > 0) return 'pendiente';
@@ -107,7 +124,9 @@ export class InicioFisioComponent implements OnInit, OnDestroy {
     const partes: string[] = [];
     const pacientes = this.dashboardService.pacientesActivos();
     if (pacientes > 0) {
-      partes.push(`<b>${pacientes}</b> ${pacientes === 1 ? 'paciente activo' : 'pacientes activos'}`);
+      partes.push(
+        `<b>${pacientes}</b> ${pacientes === 1 ? 'paciente activo' : 'pacientes activos'}`,
+      );
     }
     if (this.alertasCount() > 0) {
       partes.push(
@@ -119,7 +138,9 @@ export class InicioFisioComponent implements OnInit, OnDestroy {
         `<b>${this.planesCount()}</b> ${this.planesCount() === 1 ? 'plan por vencer' : 'planes por vencer'}`,
       );
     }
-    return partes.length > 0 ? partes.join(' · ') : 'Sin alertas. Disfruta del día.';
+    return partes.length > 0
+      ? partes.join(' · ')
+      : 'Sin alertas. Disfruta del día.';
   });
 
   heroSubDesktop = computed<string>(() => {
@@ -151,12 +172,15 @@ export class InicioFisioComponent implements OnInit, OnDestroy {
 
   // --- Notificaciones recientes ---
   notificacionesRecientes = computed(() =>
-    this.notificacionesService.notificaciones()
+    this.notificacionesService
+      .notificaciones()
       .filter((n) => !n.leida)
       .slice(0, 5),
   );
 
-  hayNotificacionesRecientes = computed(() => this.notificacionesRecientes().length > 0);
+  hayNotificacionesRecientes = computed(
+    () => this.notificacionesRecientes().length > 0,
+  );
 
   // --- Planes por vencer ---
   planesPorVencer = this.dashboardService.planesProximosAExpirar;
@@ -179,7 +203,9 @@ export class InicioFisioComponent implements OnInit, OnDestroy {
   }
 
   colorUrgencia(plan: PlanPorVencer): string {
-    return this.diasParaVencer(plan.fechaFin) <= 2 ? 'var(--danger)' : 'var(--warning)';
+    return this.diasParaVencer(plan.fechaFin) <= 2
+      ? 'var(--danger)'
+      : 'var(--warning)';
   }
 
   formatearTiempoRelativo(fecha: string): string {
@@ -253,9 +279,8 @@ export class InicioFisioComponent implements OnInit, OnDestroy {
   }
 
   private async seleccionarPaciente(): Promise<Usuario | null> {
-    const { SelectorPacienteComponent } = await import(
-      '../../../../../shared/ui/selector-paciente/selector-paciente.component'
-    );
+    const { SelectorPacienteComponent } =
+      await import('../../../../../shared/ui/selector-paciente/selector-paciente.component');
 
     const dialogRef = this.dialog.open<Usuario>(SelectorPacienteComponent, {
       width: '500px',
@@ -299,7 +324,10 @@ export class InicioFisioComponent implements OnInit, OnDestroy {
 
   /** CTA primary del hero — varía según el estado: alertas urgentes, planes, etc. */
   ctaPrincipal(): void {
-    if (this.estadoSituacion() === 'urgente' || this.estadoSituacion() === 'pendiente') {
+    if (
+      this.estadoSituacion() === 'urgente' ||
+      this.estadoSituacion() === 'pendiente'
+    ) {
       this.irAPacientes();
     } else {
       this.irACrearPlan();

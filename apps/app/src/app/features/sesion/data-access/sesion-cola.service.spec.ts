@@ -1,4 +1,9 @@
-import { TestBed, fakeAsync, flushMicrotasks, tick } from '@angular/core/testing';
+import {
+  TestBed,
+  fakeAsync,
+  flushMicrotasks,
+  tick,
+} from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { ConvexError } from 'convex/values';
 import { FunctionReference, getFunctionName } from 'convex/server';
@@ -156,7 +161,10 @@ describe('SesionColaService', () => {
     await cola.drenar();
 
     expect(
-      cola.encolarFeedback(USER, PE1, undefined, { dolorEscala: 7, notaPaciente: 'duele' }),
+      cola.encolarFeedback(USER, PE1, undefined, {
+        dolorEscala: 7,
+        notaPaciente: 'duele',
+      }),
     ).toBeTrue();
     expect(cola.pendientes()).toBe(1);
 
@@ -188,7 +196,9 @@ describe('SesionColaService', () => {
     expect(await drenado).toBeTrue();
     // Se reenvía la versión con feedback (create es idempotente en servidor).
     expect(mutation.calls.count()).toBe(2);
-    expect((mutation.calls.mostRecent().args[1] as CrearPayload).dolorEscala).toBe(4);
+    expect(
+      (mutation.calls.mostRecent().args[1] as CrearPayload).dolorEscala,
+    ).toBe(4);
   });
 
   it('reencolar el mismo ejercicio no duplica la operación', () => {
@@ -234,7 +244,10 @@ describe('SesionColaService', () => {
       clinicId: 'c1',
     });
     expect(mutation.calls.mostRecent().args[1]).toEqual(
-      jasmine.objectContaining({ sessionId: 's-hoy', observacionesGenerales: 'bien' }),
+      jasmine.objectContaining({
+        sessionId: 's-hoy',
+        observacionesGenerales: 'bien',
+      }),
     );
   });
 

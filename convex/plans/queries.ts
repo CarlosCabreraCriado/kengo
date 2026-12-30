@@ -94,7 +94,7 @@ async function enrichPlans(ctx: QueryCtx, plans: Doc<"plans">[]) {
   return plans.map((plan, i) => {
     const ejercicios = (allPlanExercises[i] ?? []).map((pe) => {
       const exercise = pe.exerciseId
-        ? exercisesMap.get(pe.exerciseId) ?? null
+        ? (exercisesMap.get(pe.exerciseId) ?? null)
         : null;
       return {
         ...pe,
@@ -132,13 +132,11 @@ async function loadPlanExercises(ctx: QueryCtx, planId: Id<"plans">) {
     .query("planExercises")
     .withIndex("by_planId_sort", (q) => q.eq("planId", planId))
     .collect();
-  const exerciseIds = exercises
-    .map((pe) => pe.exerciseId)
-    .filter(Boolean);
+  const exerciseIds = exercises.map((pe) => pe.exerciseId).filter(Boolean);
   const exercisesMap = await batchGetMap<"exercises">(ctx, exerciseIds);
   return exercises.map((pe) => {
     const exercise = pe.exerciseId
-      ? exercisesMap.get(pe.exerciseId) ?? null
+      ? (exercisesMap.get(pe.exerciseId) ?? null)
       : null;
     return {
       ...pe,
@@ -183,7 +181,9 @@ export const listEnCursoPacientesInClinics = query({
       .withIndex("by_userId", (q) => q.eq("userId", user._id))
       .collect();
     const gestionadas = new Set(
-      misMembresias.filter((m) => tieneGestion(m.puesto)).map((m) => m.clinicId),
+      misMembresias
+        .filter((m) => tieneGestion(m.puesto))
+        .map((m) => m.clinicId),
     );
     if (!args.clinicIds.every((cid) => gestionadas.has(cid))) {
       throw new Error("No tienes permisos para esta acción en esta clínica");
@@ -202,9 +202,7 @@ export const listEnCursoPacientesInClinics = query({
 
     const pacienteIds = Array.from(
       new Set(
-        memberships
-          .filter((m) => esPaciente(m.puesto))
-          .map((m) => m.userId),
+        memberships.filter((m) => esPaciente(m.puesto)).map((m) => m.userId),
       ),
     );
 
@@ -452,13 +450,12 @@ export const getNextSessionForPatient = query({
       pacienteId: targetId,
       clinicId: targetClinicId,
       clinicIdsPermitidas: permitidas,
-    } =
-      await resolveAndAssertPacienteAndClinic(
-        ctx,
-        args.pacienteId,
-        args.clinicId,
-        user._id,
-      );
+    } = await resolveAndAssertPacienteAndClinic(
+      ctx,
+      args.pacienteId,
+      args.clinicId,
+      user._id,
+    );
     // Tope (S04, plan `rendimiento`): cada día evaluado cuesta lecturas.
     const lookahead = Math.min(
       Math.max(1, Math.floor(args.maxDaysLookahead ?? 30)),

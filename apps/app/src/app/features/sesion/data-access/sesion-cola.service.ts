@@ -135,7 +135,10 @@ export class SesionColaService {
     // Volver a primer plano (nativo y web): la red puede haber vuelto sin
     // evento de conectividad.
     const onVisible = () => {
-      if (this.document.visibilityState === 'visible' && this.pendientes() > 0) {
+      if (
+        this.document.visibilityState === 'visible' &&
+        this.pendientes() > 0
+      ) {
         void this.drenar();
       }
     };
@@ -221,7 +224,10 @@ export class SesionColaService {
 
   encolarCompletar(
     userId: string,
-    datos: Omit<Extract<OperacionCola, { tipo: 'completar' }>, 'id' | 'userId' | 'tipo'>,
+    datos: Omit<
+      Extract<OperacionCola, { tipo: 'completar' }>,
+      'id' | 'userId' | 'tipo'
+    >,
   ): void {
     this.encolar(userId, { tipo: 'completar', ...datos });
   }
@@ -310,7 +316,11 @@ export class SesionColaService {
         this.logger.warn('[SesionCola] operación descartada:', op.tipo, error);
         return 'descartar';
       }
-      this.logger.warn('[SesionCola] operación pendiente de reintento:', op.tipo, error);
+      this.logger.warn(
+        '[SesionCola] operación pendiente de reintento:',
+        op.tipo,
+        error,
+      );
       return 'reintentar';
     }
   }
@@ -320,10 +330,13 @@ export class SesionColaService {
     clinicId?: Id<'clinics'>,
   ): Promise<Id<'sessions'> | null> {
     const sesiones = (await this.conTimeout(
-      this.convex.query(api.sessions.queries.getByPacienteAndDateWithExecutions, {
-        fecha,
-        ...(clinicId ? { clinicId } : {}),
-      }),
+      this.convex.query(
+        api.sessions.queries.getByPacienteAndDateWithExecutions,
+        {
+          fecha,
+          ...(clinicId ? { clinicId } : {}),
+        },
+      ),
     )) as { _id: Id<'sessions'> }[] | undefined;
     return sesiones?.[0]?._id ?? null;
   }
@@ -331,7 +344,10 @@ export class SesionColaService {
   private conTimeout<R>(p: Promise<R>): Promise<R> {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const limite = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new TimeoutCola()), SESION_COLA_TIMEOUT_MS);
+      timer = setTimeout(
+        () => reject(new TimeoutCola()),
+        SESION_COLA_TIMEOUT_MS,
+      );
     });
     return Promise.race([p, limite]).finally(() => clearTimeout(timer));
   }
@@ -341,7 +357,10 @@ export class SesionColaService {
     this.guardar();
   }
 
-  private nueva(userId: string, op: SinIdentidad<OperacionCola>): OperacionCola {
+  private nueva(
+    userId: string,
+    op: SinIdentidad<OperacionCola>,
+  ): OperacionCola {
     const id =
       typeof crypto !== 'undefined' && 'randomUUID' in crypto
         ? crypto.randomUUID()
@@ -361,7 +380,10 @@ export class SesionColaService {
 
   private guardar(): void {
     try {
-      localStorage.setItem(SESION_COLA_STORAGE_KEY, JSON.stringify(this.cola()));
+      localStorage.setItem(
+        SESION_COLA_STORAGE_KEY,
+        JSON.stringify(this.cola()),
+      );
     } catch (error) {
       this.logger.error('[SesionCola] no se pudo persistir la cola:', error);
     }

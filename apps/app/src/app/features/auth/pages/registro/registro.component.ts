@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, signal, ViewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+  ViewChild,
+} from '@angular/core';
 import { RouterLink, Router, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../../../core/auth/services/auth.service';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
@@ -20,7 +26,10 @@ import {
 } from '../../../../shared/ui-v2';
 import { DialogService } from '../../../../shared/services/dialog';
 import { LEGAL_DOCS, type LegalDocId } from '@kengo/legal';
-import type { CreateUsuarioPayload, RegistroErrorCode } from '@kengo/shared-models';
+import type {
+  CreateUsuarioPayload,
+  RegistroErrorCode,
+} from '@kengo/shared-models';
 
 @Component({
   standalone: true,
@@ -80,12 +89,15 @@ export class RegistroComponent {
   // (datos de salud) exige consentimiento **explícito** y diferenciado del
   // resto de condiciones: no vale un "al continuar aceptas" ni una casilla ya
   // marcada. `requiredTrue` impide continuar sin marcarlos.
-  passwordForm = this.fb.group({
-    password: ['', passwordRequired()],
-    repetir: ['', passwordRepeatRequired],
-    aceptaTerminos: [false, Validators.requiredTrue],
-    consienteDatosSalud: [false, Validators.requiredTrue],
-  }, { validators: passwordMatchValidator() });
+  passwordForm = this.fb.group(
+    {
+      password: ['', passwordRequired()],
+      repetir: ['', passwordRepeatRequired],
+      aceptaTerminos: [false, Validators.requiredTrue],
+      consienteDatosSalud: [false, Validators.requiredTrue],
+    },
+    { validators: passwordMatchValidator() },
+  );
 
   nextStep(): void {
     if (this.stepper) {
@@ -111,9 +123,8 @@ export class RegistroComponent {
    * abre en un diálogo sobre la propia pantalla.
    */
   async abrirLegal(doc: LegalDocId): Promise<void> {
-    const { LegalDialogComponent } = await import(
-      '../../../legal/components/legal-dialog/legal-dialog.component'
-    );
+    const { LegalDialogComponent } =
+      await import('../../../legal/components/legal-dialog/legal-dialog.component');
     this.dialogService.openInformative(LegalDialogComponent, { data: { doc } });
   }
 
@@ -131,7 +142,8 @@ export class RegistroComponent {
         last_name: this.datosForm.value.apellidos!.trim(),
         email: this.datosForm.value.email!.toLowerCase().trim(),
         password: this.passwordForm.value.password!,
-        codigo_clinica: this.codigoClinicaForm.value.codigo?.trim() || undefined,
+        codigo_clinica:
+          this.codigoClinicaForm.value.codigo?.trim() || undefined,
         // Versión del texto que el usuario acaba de aceptar. El backend la
         // guarda como prueba del consentimiento (art. 7.1 RGPD).
         consent_version: LEGAL_DOCS['privacidad'].version,
@@ -161,13 +173,19 @@ export class RegistroComponent {
   private handleRegistroError(code: RegistroErrorCode): void {
     switch (code) {
       case 'EMAIL_DUPLICADO':
-        this.error.set('Este email ya está registrado. Intenta iniciar sesión o usa otro email.');
+        this.error.set(
+          'Este email ya está registrado. Intenta iniciar sesión o usa otro email.',
+        );
         break;
       case 'CLINICA_NO_ENCONTRADA':
-        this.error.set('El código de clínica no es válido. Verifica el código o déjalo en blanco.');
+        this.error.set(
+          'El código de clínica no es válido. Verifica el código o déjalo en blanco.',
+        );
         break;
       case 'VALIDATION_ERROR':
-        this.error.set('Los datos ingresados no son válidos. Revisa el formulario.');
+        this.error.set(
+          'Los datos ingresados no son válidos. Revisa el formulario.',
+        );
         break;
       case 'SERVER_ERROR':
       default:

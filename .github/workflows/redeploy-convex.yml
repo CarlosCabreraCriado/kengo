@@ -8,7 +8,7 @@ on:
   schedule:
     # Domingos 05:30 UTC: fuera de la cadena de crons de Convex (02:00-04:30 UTC)
     # y en la franja de menor tráfico de la app.
-    - cron: "30 5 * * 0"
+    - cron: '30 5 * * 0'
   workflow_dispatch: {}
 
 permissions:

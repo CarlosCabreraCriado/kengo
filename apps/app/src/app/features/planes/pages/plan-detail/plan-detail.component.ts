@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit, signal, computed } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  computed,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Location, NgOptimizedImage } from '@angular/common';
 import { Dialog } from '@angular/cdk/dialog';
@@ -118,8 +126,10 @@ export class PlanDetailComponent implements OnInit, OnDestroy {
 
   heroSubtitle = computed(() => {
     const action = this.actionType();
-    if (action === 'created') return 'El plan ha sido asignado correctamente al paciente.';
-    if (action === 'updated') return 'Los cambios se han guardado correctamente.';
+    if (action === 'created')
+      return 'El plan ha sido asignado correctamente al paciente.';
+    if (action === 'updated')
+      return 'Los cambios se han guardado correctamente.';
     return '';
   });
 
@@ -151,7 +161,9 @@ export class PlanDetailComponent implements OnInit, OnDestroy {
 
   pageOverline = computed(() => {
     const total = this.totalEjercicios();
-    return total > 0 ? `${total} ejercicio${total === 1 ? '' : 's'}` : 'Plan de tratamiento';
+    return total > 0
+      ? `${total} ejercicio${total === 1 ? '' : 's'}`
+      : 'Plan de tratamiento';
   });
 
   // ===== Adherencia / Dolor =====
@@ -189,11 +201,15 @@ export class PlanDetailComponent implements OnInit, OnDestroy {
   diasSemanaArray: DiaSemana[] = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
   // ===== Estado del plan =====
-  estadoActual = computed<EstadoPlan>(() => (this.plan()?.estado as EstadoPlan) ?? 'borrador');
+  estadoActual = computed<EstadoPlan>(
+    () => (this.plan()?.estado as EstadoPlan) ?? 'borrador',
+  );
 
   estadoActualLabel = computed(() => estadoLabelOf(this.estadoActual()));
   estadoActualVariant = computed(() => estadoVariantOf(this.estadoActual()));
-  estadoActualDescripcion = computed(() => ESTADO_DESCRIPCION[this.estadoActual()]);
+  estadoActualDescripcion = computed(
+    () => ESTADO_DESCRIPCION[this.estadoActual()],
+  );
 
   /**
    * True cuando el plan es una versión histórica: fue reemplazado por otra
@@ -268,7 +284,10 @@ export class PlanDetailComponent implements OnInit, OnDestroy {
         // si quedó un modo edición abandonado. Un carrito de plan nuevo se
         // conserva: resetear siempre borraba, vía autosave, el borrador en
         // localStorage del paciente activo con solo abrir un detalle.
-        if (this.actionType() !== null || this.planBuilderService.isEditMode()) {
+        if (
+          this.actionType() !== null ||
+          this.planBuilderService.isEditMode()
+        ) {
           this.planBuilderService.resetForNewPlan();
         }
         this.cargarMetricasPaciente(plan);
@@ -307,7 +326,10 @@ export class PlanDetailComponent implements OnInit, OnDestroy {
         this.dolorPromedio.set(Math.round(avg * 10) / 10);
       }
     } catch (err) {
-      this.logger.warn('[plan-detail] error cargando métricas del paciente', err);
+      this.logger.warn(
+        '[plan-detail] error cargando métricas del paciente',
+        err,
+      );
     }
   }
 
@@ -350,9 +372,8 @@ export class PlanDetailComponent implements OnInit, OnDestroy {
       `${pacienteOrigen?.first_name ?? ''} ${pacienteOrigen?.last_name ?? ''}`.trim() ||
       'el mismo paciente';
 
-    const { CopiarPlanSheetComponent } = await import(
-      '../../components/copiar-plan-sheet/copiar-plan-sheet.component'
-    );
+    const { CopiarPlanSheetComponent } =
+      await import('../../components/copiar-plan-sheet/copiar-plan-sheet.component');
     const sheetRef = this.dialogService.openSheet<
       InstanceType<typeof CopiarPlanSheetComponent>,
       CopiarPlanSheetData,
@@ -385,7 +406,9 @@ export class PlanDetailComponent implements OnInit, OnDestroy {
     // Reemplazar solo con aviso si hay algo que perder: el carrito en
     // memoria o un borrador persistido del paciente destino.
     const enCarrito = this.planBuilderService.items().length;
-    const enBorrador = this.planBuilderService.countItemsFor(pacienteDestino.id);
+    const enBorrador = this.planBuilderService.countItemsFor(
+      pacienteDestino.id,
+    );
     const previos = Math.max(enCarrito, enBorrador);
     if (previos > 0) {
       const confirmed = await this.dialogService.confirm({
@@ -399,7 +422,9 @@ export class PlanDetailComponent implements OnInit, OnDestroy {
 
     const res = this.planBuilderService.loadFromPlan(p, pacienteDestino);
     if (res.cargados === 0) {
-      this.toastService.error('Este plan no tiene ejercicios que se puedan copiar');
+      this.toastService.error(
+        'Este plan no tiene ejercicios que se puedan copiar',
+      );
       return;
     }
 
@@ -417,14 +442,16 @@ export class PlanDetailComponent implements OnInit, OnDestroy {
 
   /** Mismo patrón que `rutinas-list` y el carrito: selector de la clínica activa. */
   private async seleccionarPaciente(): Promise<Usuario | null> {
-    const { SelectorPacienteComponent } = await import(
-      '../../../../shared/ui/selector-paciente/selector-paciente.component'
+    const { SelectorPacienteComponent } =
+      await import('../../../../shared/ui/selector-paciente/selector-paciente.component');
+    const ref = this.dialog.open<Usuario | undefined>(
+      SelectorPacienteComponent,
+      {
+        width: '500px',
+        maxWidth: '95vw',
+        panelClass: 'selector-paciente-dialog',
+      },
     );
-    const ref = this.dialog.open<Usuario | undefined>(SelectorPacienteComponent, {
-      width: '500px',
-      maxWidth: '95vw',
-      panelClass: 'selector-paciente-dialog',
-    });
     const paciente = await firstValueFrom(ref.closed);
     return paciente ?? null;
   }
@@ -587,12 +614,11 @@ export class PlanDetailComponent implements OnInit, OnDestroy {
       planTitulo: p.titulo,
     };
 
-    const { DialogoPdfComponent } = await import(
-      '../../../../../app/shared/ui/dialogo-pdf/dialogo-pdf.component'
-    );
-    this.dialogService.openForm<InstanceType<typeof DialogoPdfComponent>, DialogoPdfData>(
-      DialogoPdfComponent,
-      { data },
-    );
+    const { DialogoPdfComponent } =
+      await import('../../../../../app/shared/ui/dialogo-pdf/dialogo-pdf.component');
+    this.dialogService.openForm<
+      InstanceType<typeof DialogoPdfComponent>,
+      DialogoPdfData
+    >(DialogoPdfComponent, { data });
   }
 }

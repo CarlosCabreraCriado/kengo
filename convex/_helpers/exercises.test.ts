@@ -108,7 +108,11 @@ test("tipo null se guarda como repeticiones", () => {
 
 test("normalizarMetricaEjercicio sigue intacto", () => {
   assert.deepEqual(
-    normalizarMetricaEjercicio({ tipo: "duracion", repeticiones: 5, duracionSeg: 30 }),
+    normalizarMetricaEjercicio({
+      tipo: "duracion",
+      repeticiones: 5,
+      duracionSeg: 30,
+    }),
     { tipo: "duracion", repeticiones: undefined, duracionSeg: 30 },
   );
 });

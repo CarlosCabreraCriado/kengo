@@ -11,11 +11,7 @@
  * consentimiento a los usuarios existentes.
  */
 
-export type LegalDocId =
-  | 'privacidad'
-  | 'terminos'
-  | 'cookies'
-  | 'aviso-legal';
+export type LegalDocId = 'privacidad' | 'terminos' | 'cookies' | 'aviso-legal';
 
 export interface LegalDocMeta {
   /** Identificador estable, coincide con el segmento de ruta. */

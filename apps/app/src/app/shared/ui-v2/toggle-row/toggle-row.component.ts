@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+} from '@angular/core';
 import { Ui2ListRowComponent } from '../list-row/list-row.component';
 import { Ui2ToggleComponent } from '../toggle/toggle.component';
 

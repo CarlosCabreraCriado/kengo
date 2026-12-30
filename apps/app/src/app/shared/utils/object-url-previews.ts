@@ -16,7 +16,9 @@ export interface FilePreview {
  * Debe llamarse en un contexto de inyección (inicializador de campo o
  * constructor del componente).
  */
-export function objectUrlPreviews(files: Signal<File[]>): Signal<FilePreview[]> {
+export function objectUrlPreviews(
+  files: Signal<File[]>,
+): Signal<FilePreview[]> {
   const urls = new Map<File, string>();
 
   inject(DestroyRef).onDestroy(() => {

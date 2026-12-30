@@ -41,8 +41,8 @@ interface OpcionClinica {
           <span class="hero__overline">MULTICLÍNICA</span>
           <h1 class="hero__title">¿Dónde trabajas hoy?</h1>
           <p class="hero__sub">
-            Perteneces a varias clínicas. Elige cuál usar ahora — podrás
-            cambiar en cualquier momento desde el menú.
+            Perteneces a varias clínicas. Elige cuál usar ahora — podrás cambiar
+            en cualquier momento desde el menú.
           </p>
         </header>
 
@@ -134,7 +134,10 @@ interface OpcionClinica {
         animation: hero-in 520ms ease-out both;
       }
       .hero__overline {
-        font: 700 11px/1 'Galvji', system-ui, sans-serif;
+        font:
+          700 11px/1 'Galvji',
+          system-ui,
+          sans-serif;
         letter-spacing: 1.6px;
         color: var(--kengo-primary, #e75c3e);
         text-transform: uppercase;
@@ -149,7 +152,10 @@ interface OpcionClinica {
         letter-spacing: -0.5px;
       }
       .hero__sub {
-        font: 500 14px/1.55 'Galvji', system-ui, sans-serif;
+        font:
+          500 14px/1.55 'Galvji',
+          system-ui,
+          sans-serif;
         color: var(--ink-500, #6b6b6b);
         max-width: 38ch;
         margin: 0 auto;
@@ -192,10 +198,7 @@ interface OpcionClinica {
       .option:hover {
         transform: translateY(-2px);
         box-shadow:
-          var(
-            --shadow-card-strong,
-            0 14px 28px -14px rgba(17, 17, 17, 0.18)
-          ),
+          var(--shadow-card-strong, 0 14px 28px -14px rgba(17, 17, 17, 0.18)),
           0 2px 4px rgba(17, 17, 17, 0.04);
         border-color: var(--kengo-primary-light, #f1ad96);
       }
@@ -216,7 +219,10 @@ interface OpcionClinica {
         gap: 6px;
       }
       .option__name {
-        font: 600 16px/1.2 'KengoDisplay', 'Galvji', serif;
+        font:
+          600 16px/1.2 'KengoDisplay',
+          'Galvji',
+          serif;
         color: var(--ink-900, #111);
         max-width: 100%;
         overflow: hidden;

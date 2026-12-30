@@ -152,10 +152,7 @@ test("shouldGrantGraceOnPastDue: sin fila previa → concede", () => {
 });
 
 test("shouldGrantGraceOnPastDue: ya past_due con gracia corriendo → NO resetea (H-4)", () => {
-  assert.equal(
-    shouldGrantGraceOnPastDue("past_due", 1_700_000_000_000),
-    false,
-  );
+  assert.equal(shouldGrantGraceOnPastDue("past_due", 1_700_000_000_000), false);
 });
 
 test("shouldGrantGraceOnPastDue: past_due SIN gracia (payment_failed perdido por ordering) → concede", () => {
@@ -195,7 +192,10 @@ test("resolveVarianteFromPriceId: sin priceId → undefined", () => {
     resolveVarianteFromPriceId(undefined, "price_base", "price_ilim"),
     undefined,
   );
-  assert.equal(resolveVarianteFromPriceId("", "price_base", "price_ilim"), undefined);
+  assert.equal(
+    resolveVarianteFromPriceId("", "price_base", "price_ilim"),
+    undefined,
+  );
 });
 
 test("resolveVarianteFromPriceId: env vars sin configurar → undefined (nunca falso positivo)", () => {

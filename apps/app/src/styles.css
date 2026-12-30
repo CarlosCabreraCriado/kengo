@@ -1,5 +1,5 @@
 /* You can add global styles to this file, and also import other style files */
-@import "tailwindcss";
+@import 'tailwindcss';
 @theme {
   --color-primary: #e75c3e;
 }
@@ -64,7 +64,8 @@
   /* Shadows estáticas (no dependen del color primario) */
   --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.04);
   --shadow-card-strong: 0 8px 20px rgba(0, 0, 0, 0.06);
-  --shadow-tab-bar: 0 8px 24px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+  --shadow-tab-bar:
+    0 8px 24px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
 
   /* Shadows derivadas del color primario — gobernadas por ThemeService.
      Se redefinen dinámicamente en :root al cargar la app y al cambiar de
@@ -105,20 +106,20 @@
      Para overlays inline (NO recomendado: preferir DialogService), usar
      --z-modal o superior según corresponda.
      ========================================= */
-  --z-base: 0;             /* fondo (ui2-cream-bg) */
-  --z-content: 10;         /* contenido normal del shell, section wrappers */
-  --z-sticky: 20;          /* headers/footers sticky internos de página */
-  --z-floating: 30;        /* controles flotantes locales de página */
-  --z-loader: 50;          /* page-loader-overlay, loaders sticky */
-  --z-header: 60;          /* top bar (mobile y desktop) */
-  --z-banner: 70;          /* offline-banner, billing-banner sobre header */
-  --z-drawer: 90;          /* drawers, carrito ejercicios, timeline */
-  --z-sidebar: 200;        /* sidebar desktop (:host) */
+  --z-base: 0; /* fondo (ui2-cream-bg) */
+  --z-content: 10; /* contenido normal del shell, section wrappers */
+  --z-sticky: 20; /* headers/footers sticky internos de página */
+  --z-floating: 30; /* controles flotantes locales de página */
+  --z-loader: 50; /* page-loader-overlay, loaders sticky */
+  --z-header: 60; /* top bar (mobile y desktop) */
+  --z-banner: 70; /* offline-banner, billing-banner sobre header */
+  --z-drawer: 90; /* drawers, carrito ejercicios, timeline */
+  --z-sidebar: 200; /* sidebar desktop (:host) */
   --z-sidebar-toggle: 250; /* botón toggle del sidebar — por encima del header */
-  --z-modal: 1000;         /* CDK Dialog default — referencia, no asignar a mano */
-  --z-menu: 1100;          /* dropdowns (user menu, notificaciones) sobre modales */
-  --z-toast: 1300;         /* toasts/snackbars */
-  --z-critical: 9999;      /* connection-error: emergencia, tapa todo */
+  --z-modal: 1000; /* CDK Dialog default — referencia, no asignar a mano */
+  --z-menu: 1100; /* dropdowns (user menu, notificaciones) sobre modales */
+  --z-toast: 1300; /* toasts/snackbars */
+  --z-critical: 9999; /* connection-error: emergencia, tapa todo */
 
   /* Altura reservada para el banner de impersonación (soporte). Incluye la
      safe-area superior para que en dispositivos con notch el banner no quede
@@ -276,19 +277,37 @@
 
   /* Shadow utilities with opacity */
   .shadow-kengo-primary\/25 {
-    --tw-shadow: 0 10px 15px -3px rgba(var(--kengo-primary-rgb), 0.25), 0 4px 6px -4px rgba(var(--kengo-primary-rgb), 0.25);
-    --tw-shadow-colored: 0 10px 15px -3px rgba(var(--kengo-primary-rgb), 0.25), 0 4px 6px -4px rgba(var(--kengo-primary-rgb), 0.25);
-    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+    --tw-shadow:
+      0 10px 15px -3px rgba(var(--kengo-primary-rgb), 0.25),
+      0 4px 6px -4px rgba(var(--kengo-primary-rgb), 0.25);
+    --tw-shadow-colored:
+      0 10px 15px -3px rgba(var(--kengo-primary-rgb), 0.25),
+      0 4px 6px -4px rgba(var(--kengo-primary-rgb), 0.25);
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+      var(--tw-shadow);
   }
   .shadow-kengo-primary\/30 {
-    --tw-shadow: 0 10px 15px -3px rgba(var(--kengo-primary-rgb), 0.3), 0 4px 6px -4px rgba(var(--kengo-primary-rgb), 0.3);
-    --tw-shadow-colored: 0 10px 15px -3px rgba(var(--kengo-primary-rgb), 0.3), 0 4px 6px -4px rgba(var(--kengo-primary-rgb), 0.3);
-    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+    --tw-shadow:
+      0 10px 15px -3px rgba(var(--kengo-primary-rgb), 0.3),
+      0 4px 6px -4px rgba(var(--kengo-primary-rgb), 0.3);
+    --tw-shadow-colored:
+      0 10px 15px -3px rgba(var(--kengo-primary-rgb), 0.3),
+      0 4px 6px -4px rgba(var(--kengo-primary-rgb), 0.3);
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+      var(--tw-shadow);
   }
   .shadow-kengo-primary\/40 {
-    --tw-shadow: 0 10px 15px -3px rgba(var(--kengo-primary-rgb), 0.4), 0 4px 6px -4px rgba(var(--kengo-primary-rgb), 0.4);
-    --tw-shadow-colored: 0 10px 15px -3px rgba(var(--kengo-primary-rgb), 0.4), 0 4px 6px -4px rgba(var(--kengo-primary-rgb), 0.4);
-    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+    --tw-shadow:
+      0 10px 15px -3px rgba(var(--kengo-primary-rgb), 0.4),
+      0 4px 6px -4px rgba(var(--kengo-primary-rgb), 0.4);
+    --tw-shadow-colored:
+      0 10px 15px -3px rgba(var(--kengo-primary-rgb), 0.4),
+      0 4px 6px -4px rgba(var(--kengo-primary-rgb), 0.4);
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+      var(--tw-shadow);
   }
   .shadow-lg-kengo-primary\/25 {
     box-shadow: 0 10px 15px -3px rgba(var(--kengo-primary-rgb), 0.25);
@@ -365,10 +384,18 @@
 
   /* Primary gradient background */
   .bg-gradient-kengo-primary {
-    background: linear-gradient(135deg, var(--kengo-primary) 0%, var(--kengo-primary-dark) 100%);
+    background: linear-gradient(
+      135deg,
+      var(--kengo-primary) 0%,
+      var(--kengo-primary-dark) 100%
+    );
   }
   .bg-gradient-kengo-primary-horizontal {
-    background: linear-gradient(to right, var(--kengo-primary) 0%, var(--kengo-primary-dark) 100%);
+    background: linear-gradient(
+      to right,
+      var(--kengo-primary) 0%,
+      var(--kengo-primary-dark) 100%
+    );
   }
 
   /* Border with opacity */
@@ -435,37 +462,87 @@
      ========================================= */
 
   /* Cream */
-  .bg-cream-50  { background-color: var(--cream-50); }
-  .bg-cream-100 { background-color: var(--cream-100); }
-  .border-cream-100 { border-color: var(--cream-100); }
+  .bg-cream-50 {
+    background-color: var(--cream-50);
+  }
+  .bg-cream-100 {
+    background-color: var(--cream-100);
+  }
+  .border-cream-100 {
+    border-color: var(--cream-100);
+  }
 
   /* Ink */
-  .bg-ink-100   { background-color: var(--ink-100); }
-  .text-ink-300 { color: var(--ink-300); }
-  .text-ink-400 { color: var(--ink-400); }
-  .text-ink-500 { color: var(--ink-500); }
-  .text-ink-700 { color: var(--ink-700); }
-  .text-ink-900 { color: var(--ink-900); }
-  .border-ink-100 { border-color: var(--ink-100); }
-  .border-ink-300 { border-color: var(--ink-300); }
+  .bg-ink-100 {
+    background-color: var(--ink-100);
+  }
+  .text-ink-300 {
+    color: var(--ink-300);
+  }
+  .text-ink-400 {
+    color: var(--ink-400);
+  }
+  .text-ink-500 {
+    color: var(--ink-500);
+  }
+  .text-ink-700 {
+    color: var(--ink-700);
+  }
+  .text-ink-900 {
+    color: var(--ink-900);
+  }
+  .border-ink-100 {
+    border-color: var(--ink-100);
+  }
+  .border-ink-300 {
+    border-color: var(--ink-300);
+  }
 
   /* Semantic */
-  .bg-success { background-color: var(--success); }
-  .bg-warning { background-color: var(--warning); }
-  .bg-danger  { background-color: var(--danger); }
-  .bg-info    { background-color: var(--info); }
-  .text-success { color: var(--success); }
-  .text-warning { color: var(--warning); }
-  .text-danger  { color: var(--danger); }
-  .text-info    { color: var(--info); }
+  .bg-success {
+    background-color: var(--success);
+  }
+  .bg-warning {
+    background-color: var(--warning);
+  }
+  .bg-danger {
+    background-color: var(--danger);
+  }
+  .bg-info {
+    background-color: var(--info);
+  }
+  .text-success {
+    color: var(--success);
+  }
+  .text-warning {
+    color: var(--warning);
+  }
+  .text-danger {
+    color: var(--danger);
+  }
+  .text-info {
+    color: var(--info);
+  }
 
   /* Shadows */
-  .shadow-card         { box-shadow: var(--shadow-card); }
-  .shadow-card-strong  { box-shadow: var(--shadow-card-strong); }
-  .shadow-cta-coral    { box-shadow: var(--shadow-cta-coral); }
-  .shadow-pill-coral   { box-shadow: var(--shadow-pill-coral); }
-  .shadow-toggle-coral { box-shadow: var(--shadow-toggle-coral); }
-  .shadow-tab-bar      { box-shadow: var(--shadow-tab-bar); }
+  .shadow-card {
+    box-shadow: var(--shadow-card);
+  }
+  .shadow-card-strong {
+    box-shadow: var(--shadow-card-strong);
+  }
+  .shadow-cta-coral {
+    box-shadow: var(--shadow-cta-coral);
+  }
+  .shadow-pill-coral {
+    box-shadow: var(--shadow-pill-coral);
+  }
+  .shadow-toggle-coral {
+    box-shadow: var(--shadow-toggle-coral);
+  }
+  .shadow-tab-bar {
+    box-shadow: var(--shadow-tab-bar);
+  }
 
   /* Cream coral gradient (Card tinted) */
   .bg-tinted-coral {
@@ -474,15 +551,27 @@
 
   /* Coral gradient utilities used by ui2-cta-bar / ui2-message-bubble (me) */
   .bg-coral-gradient {
-    background: linear-gradient(135deg, var(--kengo-primary), var(--kengo-primary-dark));
+    background: linear-gradient(
+      135deg,
+      var(--kengo-primary),
+      var(--kengo-primary-dark)
+    );
   }
 
   /* Safe-area utilities (notch iOS, navigation bar Android).
      Aplicar en headers fijos, tab bars, botones flotantes y CTA bars. */
-  .pt-safe { padding-top: var(--safe-top); }
-  .pb-safe { padding-bottom: var(--safe-bottom); }
-  .pl-safe { padding-left: var(--safe-left); }
-  .pr-safe { padding-right: var(--safe-right); }
+  .pt-safe {
+    padding-top: var(--safe-top);
+  }
+  .pb-safe {
+    padding-bottom: var(--safe-bottom);
+  }
+  .pl-safe {
+    padding-left: var(--safe-left);
+  }
+  .pr-safe {
+    padding-right: var(--safe-right);
+  }
   .px-safe {
     padding-left: var(--safe-left);
     padding-right: var(--safe-right);
@@ -491,29 +580,37 @@
     padding-top: var(--safe-top);
     padding-bottom: var(--safe-bottom);
   }
-  .mt-safe { margin-top: var(--safe-top); }
-  .mb-safe { margin-bottom: var(--safe-bottom); }
-  .h-safe-top { height: var(--safe-top); }
-  .h-safe-bottom { height: var(--safe-bottom); }
+  .mt-safe {
+    margin-top: var(--safe-top);
+  }
+  .mb-safe {
+    margin-bottom: var(--safe-bottom);
+  }
+  .h-safe-top {
+    height: var(--safe-top);
+  }
+  .h-safe-bottom {
+    height: var(--safe-bottom);
+  }
 }
 
 @font-face {
   font-family: kengoFont;
-  src: url(/assets/fonts/SocialGothic-Bold.woff2) format("woff2");
+  src: url(/assets/fonts/SocialGothic-Bold.woff2) format('woff2');
   font-display: swap;
 }
 
 /* Alias V2: misma fuente, nombre alineado con la guía de diseño */
 @font-face {
   font-family: KengoDisplay;
-  src: url(/assets/fonts/SocialGothic-Bold.woff2) format("woff2");
+  src: url(/assets/fonts/SocialGothic-Bold.woff2) format('woff2');
   font-weight: 700;
   font-display: swap;
 }
 
 @font-face {
   font-family: Galvji;
-  src: url(/assets/fonts/galvji.woff2) format("woff2");
+  src: url(/assets/fonts/galvji.woff2) format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -521,7 +618,7 @@
 
 @font-face {
   font-family: Galvji;
-  src: url(/assets/fonts/galvji-bold.woff2) format("woff2");
+  src: url(/assets/fonts/galvji-bold.woff2) format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -529,7 +626,7 @@
 
 @font-face {
   font-family: Galvji;
-  src: url(/assets/fonts/galvji-oblique.woff2) format("woff2");
+  src: url(/assets/fonts/galvji-oblique.woff2) format('woff2');
   font-weight: 400;
   font-style: italic;
   font-display: swap;
@@ -537,7 +634,7 @@
 
 @font-face {
   font-family: Galvji;
-  src: url(/assets/fonts/galvji-bold-oblique.woff2) format("woff2");
+  src: url(/assets/fonts/galvji-bold-oblique.woff2) format('woff2');
   font-weight: 700;
   font-style: italic;
   font-display: swap;
@@ -591,9 +688,9 @@ body {
 button,
 a,
 label,
-[role="button"],
-[role="tab"],
-[role="menuitem"],
+[role='button'],
+[role='tab'],
+[role='menuitem'],
 ui2-patient-tab-bar,
 ui2-patient-header,
 ui2-web-topbar,
@@ -613,7 +710,7 @@ img {
 /* Defensa frente a herencia: los campos editables siempre seleccionables. */
 input,
 textarea,
-[contenteditable="true"] {
+[contenteditable='true'] {
   -webkit-user-select: text;
   user-select: text;
 }
@@ -665,14 +762,14 @@ body.kb-visible ui2-patient-tab-bar {
   *,
   *::before,
   *::after {
-    scrollbar-width: none;        /* Firefox */
-    -ms-overflow-style: none;     /* IE 10+ / Edge legacy */
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE 10+ / Edge legacy */
   }
   *::-webkit-scrollbar,
   ::-webkit-scrollbar {
     width: 0;
     height: 0;
-    display: none;                /* Chrome / Safari / iOS WebView */
+    display: none; /* Chrome / Safari / iOS WebView */
   }
 }
 
@@ -694,7 +791,7 @@ input.mat-input-element:-webkit-autofill {
 
 body {
   margin: 0;
-  font-family: Galvji, "Helvetica Neue", sans-serif;
+  font-family: Galvji, 'Helvetica Neue', sans-serif;
 }
 
 /* Material Symbols icon styles — subset auto-hosteado en /assets/fonts/
@@ -727,18 +824,18 @@ body {
 
 .relleno {
   font-variation-settings:
-    "FILL" 1,
-    "wght" 400,
-    "GRAD" 0,
-    "opsz" 24;
+    'FILL' 1,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
 }
 
 .titulo-kengo {
-  font-family: "kengoFont" !important;
+  font-family: 'kengoFont' !important;
 }
 
 .fuente-kengo {
-  font-family: "kengoFont";
+  font-family: 'kengoFont';
   color: var(--color-primary);
 }
 
@@ -859,11 +956,8 @@ html.platform-android *::after {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding:
-    calc(1rem + var(--safe-top))
-    calc(1rem + var(--safe-right))
-    calc(1rem + var(--safe-bottom))
-    calc(1rem + var(--safe-left));
+  padding: calc(1rem + var(--safe-top)) calc(1rem + var(--safe-right))
+    calc(1rem + var(--safe-bottom)) calc(1rem + var(--safe-left));
   max-height: 100vh;
   max-width: 100vw;
 }

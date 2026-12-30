@@ -20,7 +20,11 @@ function readRegistry() {
 }
 
 function writeRegistry(registry) {
-  writeFileSync(REGISTRY_PATH, JSON.stringify(registry, null, 2) + '\n', 'utf-8');
+  writeFileSync(
+    REGISTRY_PATH,
+    JSON.stringify(registry, null, 2) + '\n',
+    'utf-8',
+  );
 }
 
 function nextFreeBase(registry) {
@@ -33,19 +37,35 @@ function nextFreeBase(registry) {
 }
 
 function getOrRegisterPuertos() {
-  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf-8'));
+  const pkg = JSON.parse(
+    readFileSync(new URL('../package.json', import.meta.url), 'utf-8'),
+  );
   const projectName = pkg.name;
   const registry = readRegistry();
 
   if (!registry.projects[projectName]) {
     const base = nextFreeBase(registry);
-    registry.projects[projectName] = { base, registered: new Date().toISOString().slice(0, 10) };
+    registry.projects[projectName] = {
+      base,
+      registered: new Date().toISOString().slice(0, 10),
+    };
     writeRegistry(registry);
-    console.log(styleText('green', `  ✓ Proyecto registrado: ${projectName} → base ${base} (rango ${base}-${base + BLOCK_SIZE - 1})`));
+    console.log(
+      styleText(
+        'green',
+        `  ✓ Proyecto registrado: ${projectName} → base ${base} (rango ${base}-${base + BLOCK_SIZE - 1})`,
+      ),
+    );
   }
 
   const base = registry.projects[projectName].base;
-  return { app: base, api: base + 1, landingpage: base + 2, projectName, version: pkg.version };
+  return {
+    app: base,
+    api: base + 1,
+    landingpage: base + 2,
+    projectName,
+    version: pkg.version,
+  };
 }
 
 function changePortSlot(projectName, slot) {
@@ -53,7 +73,9 @@ function changePortSlot(projectName, slot) {
   const registry = readRegistry();
   registry.projects[projectName] = {
     base,
-    registered: registry.projects[projectName]?.registered || new Date().toISOString().slice(0, 10),
+    registered:
+      registry.projects[projectName]?.registered ||
+      new Date().toISOString().slice(0, 10),
   };
   writeRegistry(registry);
   return { app: base, api: base + 1, landingpage: base + 2 };
@@ -75,10 +97,13 @@ function buildBanner(ports) {
   ];
 
   const styled = lineas.map((l, i) => {
-    if (i === 1) return `   ${styleText('bold', 'KENGO')}  ${styleText('dim', `v${ports.version}`)}`;
+    if (i === 1)
+      return `   ${styleText('bold', 'KENGO')}  ${styleText('dim', `v${ports.version}`)}`;
     if (i === 2) return `   ${styleText('dim', 'Plataforma de fisioterapia')}`;
-    if (i === 3) return `   ${styleText('dim', `Puertos: ${ports.app}-${ports.app + BLOCK_SIZE - 1}`)}`;
-    if (i === 5) return `   ${styleText('dim', 'Desarrollado por')} ${styleText('bold', 'Nodus Development')}`;
+    if (i === 3)
+      return `   ${styleText('dim', `Puertos: ${ports.app}-${ports.app + BLOCK_SIZE - 1}`)}`;
+    if (i === 5)
+      return `   ${styleText('dim', 'Desarrollado por')} ${styleText('bold', 'Nodus Development')}`;
     return l;
   });
 
@@ -94,31 +119,92 @@ function buildBanner(ports) {
 
 function buildProyectos(ports) {
   return [
-    { name: `App   ${styleText('dim', `(Angular Frontend :${ports.app} → kengo.localhost)`)}`, value: 'app' },
-    { name: `Landing ${styleText('dim', `(Angular Landing :${ports.landingpage} → kengo-landingpage.localhost)`)}`, value: 'landingpage' },
+    {
+      name: `App   ${styleText('dim', `(Angular Frontend :${ports.app} → kengo.localhost)`)}`,
+      value: 'app',
+    },
+    {
+      name: `Landing ${styleText('dim', `(Angular Landing :${ports.landingpage} → kengo-landingpage.localhost)`)}`,
+      value: 'landingpage',
+    },
     new Separator(styleText('dim', '  ── iOS ──')),
-    { name: `Build de aplicación (iOS) ${styleText('dim', '(build native + iconos + sync + Xcode)')}`, value: 'ios:build' },
-    { name: `Sincronizar y abrir Xcode (iOS) ${styleText('dim', '(sync + open, sin rebuild)')}`, value: 'ios:sync-open' },
-    { name: `Run en simulador iOS ${styleText('dim', '(cap run ios)')}`, value: 'ios:run' },
+    {
+      name: `Build de aplicación (iOS) ${styleText('dim', '(build native + iconos + sync + Xcode)')}`,
+      value: 'ios:build',
+    },
+    {
+      name: `Sincronizar y abrir Xcode (iOS) ${styleText('dim', '(sync + open, sin rebuild)')}`,
+      value: 'ios:sync-open',
+    },
+    {
+      name: `Run en simulador iOS ${styleText('dim', '(cap run ios)')}`,
+      value: 'ios:run',
+    },
     new Separator(styleText('dim', '  ── Android ──')),
-    { name: `Build de aplicación (Android) ${styleText('dim', '(build native + iconos + sync + Android Studio)')}`, value: 'android:build' },
-    { name: `Sincronizar y abrir Android Studio ${styleText('dim', '(sync + open, sin rebuild)')}`, value: 'android:sync-open' },
-    { name: `Run en emulador/dispositivo Android ${styleText('dim', '(cap run android)')}`, value: 'android:run' },
-    { name: `Release para Play Store ${styleText('dim', '(build + sync + gradlew bundleRelease → AAB)')}`, value: 'android:release' },
+    {
+      name: `Build de aplicación (Android) ${styleText('dim', '(build native + iconos + sync + Android Studio)')}`,
+      value: 'android:build',
+    },
+    {
+      name: `Sincronizar y abrir Android Studio ${styleText('dim', '(sync + open, sin rebuild)')}`,
+      value: 'android:sync-open',
+    },
+    {
+      name: `Run en emulador/dispositivo Android ${styleText('dim', '(cap run android)')}`,
+      value: 'android:run',
+    },
+    {
+      name: `Release para Play Store ${styleText('dim', '(build + sync + gradlew bundleRelease → AAB)')}`,
+      value: 'android:release',
+    },
     new Separator(styleText('dim', '  ── Configuración ──')),
-    { name: styleText('dim', 'Cambiar rango de puertos'), value: 'change-ports' },
+    {
+      name: styleText('dim', 'Cambiar rango de puertos'),
+      value: 'change-ports',
+    },
   ];
 }
 
 function buildComandos(ports) {
   return {
     app: {
-      development: [['pnpm', ['exec', 'nx', 'serve', 'app', `--port=${ports.app}`]]],
-      production: [['pnpm', ['exec', 'nx', 'serve', 'app', '--configuration=production', `--port=${ports.app}`]]],
+      development: [
+        ['pnpm', ['exec', 'nx', 'serve', 'app', `--port=${ports.app}`]],
+      ],
+      production: [
+        [
+          'pnpm',
+          [
+            'exec',
+            'nx',
+            'serve',
+            'app',
+            '--configuration=production',
+            `--port=${ports.app}`,
+          ],
+        ],
+      ],
     },
     landingpage: {
-      development: [['pnpm', ['exec', 'nx', 'serve', 'landingpage', `--port=${ports.landingpage}`]]],
-      production: [['pnpm', ['exec', 'nx', 'serve', 'landingpage', '--configuration=production', `--port=${ports.landingpage}`]]],
+      development: [
+        [
+          'pnpm',
+          ['exec', 'nx', 'serve', 'landingpage', `--port=${ports.landingpage}`],
+        ],
+      ],
+      production: [
+        [
+          'pnpm',
+          [
+            'exec',
+            'nx',
+            'serve',
+            'landingpage',
+            '--configuration=production',
+            `--port=${ports.landingpage}`,
+          ],
+        ],
+      ],
     },
   };
 }
@@ -145,8 +231,14 @@ function buildSlotChoices(currentBase) {
 }
 
 const MODOS = [
-  { name: `Desarrollo ${styleText('dim', '(hot-reload, sourcemaps)')}`, value: 'development' },
-  { name: `Produccion ${styleText('dim', '(build optimizado)')}`, value: 'production' },
+  {
+    name: `Desarrollo ${styleText('dim', '(hot-reload, sourcemaps)')}`,
+    value: 'development',
+  },
+  {
+    name: `Produccion ${styleText('dim', '(build optimizado)')}`,
+    value: 'production',
+  },
 ];
 
 // ── Pipeline secuencial (iOS/Android) ────────────────────────────────
@@ -156,7 +248,9 @@ async function runSequential(steps) {
     const { label, cmd, args, cwd, optional } = step;
     const cwdHint = cwd ? styleText('dim', `  (${cwd})`) : '';
     console.log(`\n${styleText('cyan', '▶')} ${styleText('bold', label)}`);
-    console.log(`  ${styleText('dim', `${cmd} ${args.join(' ')}`)}${cwdHint}\n`);
+    console.log(
+      `  ${styleText('dim', `${cmd} ${args.join(' ')}`)}${cwdHint}\n`,
+    );
 
     const exitCode = await new Promise((resolve) => {
       const child = spawn(cmd, args, {
@@ -174,10 +268,20 @@ async function runSequential(steps) {
 
     if (exitCode !== 0) {
       if (optional) {
-        console.log(styleText('yellow', `\n  ⚠ Paso opcional falló (exit ${exitCode}). Continuando.`));
+        console.log(
+          styleText(
+            'yellow',
+            `\n  ⚠ Paso opcional falló (exit ${exitCode}). Continuando.`,
+          ),
+        );
         continue;
       }
-      console.log(styleText('red', `\n  ✗ Paso falló (exit ${exitCode}). Pipeline abortado.\n`));
+      console.log(
+        styleText(
+          'red',
+          `\n  ✗ Paso falló (exit ${exitCode}). Pipeline abortado.\n`,
+        ),
+      );
       return exitCode;
     }
   }
@@ -202,7 +306,12 @@ async function runNativeBuildCompleto(plat) {
   const hasIconSource = existsSync(ICON_SOURCE);
   if (!hasIconSource) {
     console.log(styleText('yellow', `\n  ⚠ No se encontró ${ICON_SOURCE}.`));
-    console.log(styleText('dim', '    Saltando regeneración de iconos. Ver docs/CAPACITOR_NATIVE_APP.md §6.6.'));
+    console.log(
+      styleText(
+        'dim',
+        '    Saltando regeneración de iconos. Ver docs/CAPACITOR_NATIVE_APP.md §6.6.',
+      ),
+    );
   }
 
   // Sin los PNG foreground/background, @capacitor/assets no genera el icono
@@ -210,24 +319,50 @@ async function runNativeBuildCompleto(plat) {
   if (plat === 'android' && hasIconSource) {
     const faltan = ANDROID_ADAPTIVE_ICON_SOURCES.filter((f) => !existsSync(f));
     if (faltan.length > 0) {
-      console.log(styleText('yellow', `\n  ⚠ Faltan fuentes del icono adaptativo: ${faltan.join(', ')}.`));
-      console.log(styleText('dim', '    El icono adaptativo de Android no se regenerará. Ver apps/app/CLAUDE.md (Splash screen nativo).'));
+      console.log(
+        styleText(
+          'yellow',
+          `\n  ⚠ Faltan fuentes del icono adaptativo: ${faltan.join(', ')}.`,
+        ),
+      );
+      console.log(
+        styleText(
+          'dim',
+          '    El icono adaptativo de Android no se regenerará. Ver apps/app/CLAUDE.md (Splash screen nativo).',
+        ),
+      );
     }
   }
 
   const steps = [
-    { label: 'Build native (Angular bundle)', cmd: 'pnpm', args: ['run', 'build:native'] },
+    {
+      label: 'Build native (Angular bundle)',
+      cmd: 'pnpm',
+      args: ['run', 'build:native'],
+    },
     ...(hasIconSource
-      ? [{
-          label: 'Regenerar iconos y splash',
-          cmd: 'pnpm',
-          args: ['exec', 'capacitor-assets', 'generate'],
-          cwd: 'apps/app',
-          optional: true,
-        }]
+      ? [
+          {
+            label: 'Regenerar iconos y splash',
+            cmd: 'pnpm',
+            args: ['exec', 'capacitor-assets', 'generate'],
+            cwd: 'apps/app',
+            optional: true,
+          },
+        ]
       : []),
-    { label: `Sincronizar proyecto ${nombre}`, cmd: 'pnpm', args: ['exec', 'cap', 'sync', plat], cwd: 'apps/app' },
-    { label: `Abrir proyecto en ${ide}`, cmd: 'pnpm', args: ['exec', 'cap', 'open', plat], cwd: 'apps/app' },
+    {
+      label: `Sincronizar proyecto ${nombre}`,
+      cmd: 'pnpm',
+      args: ['exec', 'cap', 'sync', plat],
+      cwd: 'apps/app',
+    },
+    {
+      label: `Abrir proyecto en ${ide}`,
+      cmd: 'pnpm',
+      args: ['exec', 'cap', 'open', plat],
+      cwd: 'apps/app',
+    },
   ];
 
   return runSequential(steps);
@@ -236,32 +371,72 @@ async function runNativeBuildCompleto(plat) {
 async function runNativeSyncOpen(plat) {
   const { nombre, ide } = NATIVE_PLATFORMS[plat];
   return runSequential([
-    { label: `Sincronizar proyecto ${nombre}`, cmd: 'pnpm', args: ['exec', 'cap', 'sync', plat], cwd: 'apps/app' },
-    { label: `Abrir proyecto en ${ide}`, cmd: 'pnpm', args: ['exec', 'cap', 'open', plat], cwd: 'apps/app' },
+    {
+      label: `Sincronizar proyecto ${nombre}`,
+      cmd: 'pnpm',
+      args: ['exec', 'cap', 'sync', plat],
+      cwd: 'apps/app',
+    },
+    {
+      label: `Abrir proyecto en ${ide}`,
+      cmd: 'pnpm',
+      args: ['exec', 'cap', 'open', plat],
+      cwd: 'apps/app',
+    },
   ]);
 }
 
 async function runNativeRun(plat) {
-  const label = plat === 'ios' ? 'Run en simulador iOS' : 'Run en emulador/dispositivo Android';
+  const label =
+    plat === 'ios'
+      ? 'Run en simulador iOS'
+      : 'Run en emulador/dispositivo Android';
   return runSequential([
     { label, cmd: 'pnpm', args: ['exec', 'cap', 'run', plat], cwd: 'apps/app' },
   ]);
 }
 
-const ANDROID_AAB_PATH = 'apps/app/android/app/build/outputs/bundle/release/app-release.aab';
+const ANDROID_AAB_PATH =
+  'apps/app/android/app/build/outputs/bundle/release/app-release.aab';
 
 async function runAndroidRelease() {
-  console.log(styleText('yellow', '\n  ⚠ Sin keystore/signingConfig configurado, el AAB saldrá sin firmar'));
-  console.log(styleText('dim', '    y Play Console lo rechazará. Ver docs/PUBLICAR_ANDROID_GOOGLE_PLAY.md.'));
+  console.log(
+    styleText(
+      'yellow',
+      '\n  ⚠ Sin keystore/signingConfig configurado, el AAB saldrá sin firmar',
+    ),
+  );
+  console.log(
+    styleText(
+      'dim',
+      '    y Play Console lo rechazará. Ver docs/PUBLICAR_ANDROID_GOOGLE_PLAY.md.',
+    ),
+  );
 
   const code = await runSequential([
-    { label: 'Build native (Angular bundle)', cmd: 'pnpm', args: ['run', 'build:native'] },
-    { label: 'Sincronizar proyecto Android', cmd: 'pnpm', args: ['exec', 'cap', 'sync', 'android'], cwd: 'apps/app' },
-    { label: 'Generar AAB de release (bundleRelease)', cmd: './gradlew', args: ['bundleRelease'], cwd: 'apps/app/android' },
+    {
+      label: 'Build native (Angular bundle)',
+      cmd: 'pnpm',
+      args: ['run', 'build:native'],
+    },
+    {
+      label: 'Sincronizar proyecto Android',
+      cmd: 'pnpm',
+      args: ['exec', 'cap', 'sync', 'android'],
+      cwd: 'apps/app',
+    },
+    {
+      label: 'Generar AAB de release (bundleRelease)',
+      cmd: './gradlew',
+      args: ['bundleRelease'],
+      cwd: 'apps/app/android',
+    },
   ]);
 
   if (code === 0) {
-    console.log(styleText('green', `  ✓ AAB generado en ${ANDROID_AAB_PATH}\n`));
+    console.log(
+      styleText('green', `  ✓ AAB generado en ${ANDROID_AAB_PATH}\n`),
+    );
   }
   return code;
 }
@@ -272,9 +447,16 @@ function checkCaddy() {
   try {
     execSync('which caddy', { stdio: 'ignore' });
   } catch {
-    console.log(styleText('yellow', '\n  ⚠ Caddy no está instalado. Los dominios .localhost no funcionarán.'));
+    console.log(
+      styleText(
+        'yellow',
+        '\n  ⚠ Caddy no está instalado. Los dominios .localhost no funcionarán.',
+      ),
+    );
     console.log(styleText('yellow', '    Instala con: brew install caddy'));
-    console.log(styleText('yellow', '    Después ejecuta: bash scripts/setup-caddy.sh\n'));
+    console.log(
+      styleText('yellow', '    Después ejecuta: bash scripts/setup-caddy.sh\n'),
+    );
     return;
   }
 
@@ -313,7 +495,12 @@ async function main() {
         const newPorts = changePortSlot(ports.projectName, slot);
         ports = { ...ports, ...newPorts };
         const base = newPorts.app;
-        console.log(styleText('green', `\n  ✓ Puertos actualizados: ${base}-${base + BLOCK_SIZE - 1}\n`));
+        console.log(
+          styleText(
+            'green',
+            `\n  ✓ Puertos actualizados: ${base}-${base + BLOCK_SIZE - 1}\n`,
+          ),
+        );
         continue;
       }
 
@@ -339,7 +526,9 @@ async function main() {
     }
 
     const comandos = buildComandos(ports)[proyecto][modo];
-    console.log(`\n${styleText('bold', 'Iniciando')} ${proyecto} en modo ${modo}\n`);
+    console.log(
+      `\n${styleText('bold', 'Iniciando')} ${proyecto} en modo ${modo}\n`,
+    );
 
     const portEnv = {
       KENGO_PORT_APP: String(ports.app),
@@ -354,7 +543,10 @@ async function main() {
         env: { ...process.env, ...portEnv },
       });
       child.on('error', (err) => {
-        console.error(`Error ejecutando ${cmd} ${args.join(' ')}:`, err.message);
+        console.error(
+          `Error ejecutando ${cmd} ${args.join(' ')}:`,
+          err.message,
+        );
       });
       return child;
     });

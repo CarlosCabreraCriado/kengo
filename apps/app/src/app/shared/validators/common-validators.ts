@@ -10,7 +10,10 @@ import { ValidatorFn, Validators } from '@angular/forms';
  * });
  * ```
  */
-export const emailRequired: ValidatorFn[] = [Validators.required, Validators.email];
+export const emailRequired: ValidatorFn[] = [
+  Validators.required,
+  Validators.email,
+];
 
 /**
  * Email opcional: solo valida formato si hay valor.

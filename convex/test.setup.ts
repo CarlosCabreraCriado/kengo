@@ -63,7 +63,9 @@ export type T = TestConvex<typeof schema>;
 /** Instancia de Convex en memoria con todos los componentes de `convex.config.ts`. */
 export function crearT(): T {
   const t = convexTest(schema, modules);
-  const anyT = t as unknown as TestConvex<SchemaDefinition<GenericSchema, boolean>>;
+  const anyT = t as unknown as TestConvex<
+    SchemaDefinition<GenericSchema, boolean>
+  >;
   for (const nombre of AGREGADOS) aggregateTest.register(anyT, nombre);
   migrationsTest.register(anyT, "migrations");
   t.registerComponent("stripe", stripeSchema, stripeModules);

@@ -10,7 +10,10 @@ import {
 import { FormsModule } from '@angular/forms';
 import { SesionStateService } from '../../../../data-access/sesion-state.service';
 import { EscalaDolorComponent } from '../../componentes/escala-dolor/escala-dolor.component';
-import { checkmarkAnimation, fadeAnimation } from '../../realizar-plan.animations';
+import {
+  checkmarkAnimation,
+  fadeAnimation,
+} from '../../realizar-plan.animations';
 import {
   Ui2ButtonComponent,
   Ui2CardComponent,
@@ -50,7 +53,9 @@ import {
       <!-- Checkmark animado -->
       <div class="celebracion" @checkmark>
         <div class="checkmark-circle">
-          <span class="material-symbols-outlined" aria-hidden="true">check</span>
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >check</span
+          >
         </div>
         <h2 class="celebracion-title">¡Ejercicio completado!</h2>
         <p class="celebracion-sub">{{ nombreEjercicio() }}</p>
@@ -96,9 +101,7 @@ import {
         </ui2-button>
 
         @if (dolorSeleccionado() === null) {
-          <p class="hint">
-            Selecciona un nivel de dolor para continuar
-          </p>
+          <p class="hint">Selecciona un nivel de dolor para continuar</p>
         }
       </div>
     </div>
@@ -220,13 +223,16 @@ import {
   `,
 })
 export class FeedbackEjercicioComponent {
-  @Output() enviarFeedback = new EventEmitter<{ dolor: number; nota?: string }>();
+  @Output() enviarFeedback = new EventEmitter<{
+    dolor: number;
+    nota?: string;
+  }>();
 
   private registroService = inject(SesionStateService);
 
   readonly esUltimoEjercicio = this.registroService.esUltimoEjercicio;
   readonly nombreEjercicio = computed(
-    () => this.registroService.ejercicioActual()?.ejercicio?.nombre || ''
+    () => this.registroService.ejercicioActual()?.ejercicio?.nombre || '',
   );
 
   // Progreso de la sesión

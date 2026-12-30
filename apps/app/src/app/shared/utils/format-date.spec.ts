@@ -41,10 +41,7 @@ describe('formatDate', () => {
       // Tomamos una fecha lejana del mismo año, pero distinta de hoy/ayer.
       const fechaMismoAno = `${year}-03-15`;
       // Si por casualidad coincide con hoy o ayer, saltamos.
-      if (
-        fechaMismoAno !== hoyYMD &&
-        fechaMismoAno !== ayerDevice()
-      ) {
+      if (fechaMismoAno !== hoyYMD && fechaMismoAno !== ayerDevice()) {
         const label = formatDate(fechaMismoAno, 'long');
         expect(label).not.toMatch(/\(Ayer\)$/);
         expect(label).not.toBe('Hoy');

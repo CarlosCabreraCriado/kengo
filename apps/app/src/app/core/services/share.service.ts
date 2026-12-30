@@ -18,7 +18,9 @@ export class ShareService {
 
   get isAvailable(): boolean {
     if (this.platform.isNative()) return true;
-    return typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+    return (
+      typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+    );
   }
 
   async share(options: ShareOptions): Promise<boolean> {
@@ -30,7 +32,10 @@ export class ShareService {
         return false;
       }
     }
-    if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') {
+    if (
+      typeof navigator === 'undefined' ||
+      typeof navigator.share !== 'function'
+    ) {
       return false;
     }
     try {

@@ -124,7 +124,11 @@ export function siguienteLlamadaMantenimiento(
       return { ...siguientePaso, motivo: "tope-lotes" };
     }
     return {
-      llamada: { step: actual.step, cursor: resultado.cursor, batch: batch + 1 },
+      llamada: {
+        step: actual.step,
+        cursor: resultado.cursor,
+        batch: batch + 1,
+      },
       esperaMs: 0,
       motivo: "siguiente-lote",
     };

@@ -27,7 +27,9 @@
   box-shadow: var(--shadow-card);
   text-decoration: none;
   cursor: pointer;
-  transition: transform 0.15s, box-shadow 0.15s;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
   font: inherit;
   color: var(--ink-900);
 }
@@ -42,7 +44,11 @@
 }
 
 .mqa__tile--primary {
-  background: linear-gradient(135deg, var(--kengo-primary), var(--kengo-primary-dark));
+  background: linear-gradient(
+    135deg,
+    var(--kengo-primary),
+    var(--kengo-primary-dark)
+  );
   border-color: transparent;
   box-shadow: 0 8px 18px -4px rgba(var(--kengo-primary-rgb), 0.4);
   color: white;

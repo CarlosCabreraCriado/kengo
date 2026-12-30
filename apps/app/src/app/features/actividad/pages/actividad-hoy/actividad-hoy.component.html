@@ -21,15 +21,34 @@
   } @else {
     <ui2-big-title
       [overline]="fechaHoy()"
-      [title]="todoCompletado() ? '¡FELICIDADES!' : (hayActividadHoy() ? 'TU ACTIVIDAD DE HOY' : 'DÍA DE DESCANSO')"
-      [sub]="todoCompletado() ? 'Has completado todos los ejercicios de hoy' : (hayActividadHoy() ? 'Pulsa Continuar cuando estés listo' : 'No tienes ejercicios programados para hoy')"
+      [title]="
+        todoCompletado()
+          ? '¡FELICIDADES!'
+          : hayActividadHoy()
+            ? 'TU ACTIVIDAD DE HOY'
+            : 'DÍA DE DESCANSO'
+      "
+      [sub]="
+        todoCompletado()
+          ? 'Has completado todos los ejercicios de hoy'
+          : hayActividadHoy()
+            ? 'Pulsa Continuar cuando estés listo'
+            : 'No tienes ejercicios programados para hoy'
+      "
     ></ui2-big-title>
 
     @if (hayActividadHoy() && !todoCompletado()) {
       <ui2-section [padding]="'4px 20px 14px'">
         <ui2-cta-bar
           [title]="progresoTotal().completados > 0 ? 'CONTINUAR' : 'COMENZAR'"
-          [subtitle]="progresoTotal().completados + '/' + progresoTotal().total + ' · ' + tiempoEstimadoHoy() + ' estimado'"
+          [subtitle]="
+            progresoTotal().completados +
+            '/' +
+            progresoTotal().total +
+            ' · ' +
+            tiempoEstimadoHoy() +
+            ' estimado'
+          "
           icon="play_arrow"
           (clicked)="iniciarSesionHoy()"
         ></ui2-cta-bar>
@@ -41,7 +60,11 @@
         [label]="'Ejercicios de hoy · ' + totalSeriesHoy() + ' series'"
       >
         <ui2-card [padding]="0">
-          @for (ejercicio of ejerciciosUnificadosHoy(); track ejercicio.id; let i = $index) {
+          @for (
+            ejercicio of ejerciciosUnificadosHoy();
+            track ejercicio.id;
+            let i = $index
+          ) {
             <button
               type="button"
               class="ah-exercise-row"
@@ -61,14 +84,22 @@
                     [alt]="ejercicio.ejercicio.nombre"
                   />
                 } @else {
-                  <span class="material-symbols-outlined" aria-hidden="true">fitness_center</span>
+                  <span class="material-symbols-outlined" aria-hidden="true"
+                    >fitness_center</span
+                  >
                 }
                 @if (ejercicio.completadoHoy) {
-                  <span class="ah-exercise-row__check material-symbols-outlined" aria-hidden="true">check</span>
+                  <span
+                    class="ah-exercise-row__check material-symbols-outlined"
+                    aria-hidden="true"
+                    >check</span
+                  >
                 }
               </span>
               <span class="ah-exercise-row__text">
-                <span class="ah-exercise-row__name">{{ ejercicio.ejercicio.nombre }}</span>
+                <span class="ah-exercise-row__name">{{
+                  ejercicio.ejercicio.nombre
+                }}</span>
                 <span class="ah-exercise-row__meta">
                   {{ ejercicio.series ?? 3 }} series ×
                   @if (ejercicio.duracionSeg) {
@@ -78,7 +109,11 @@
                   }
                 </span>
               </span>
-              <span class="material-symbols-outlined ah-exercise-row__chev" aria-hidden="true">chevron_right</span>
+              <span
+                class="material-symbols-outlined ah-exercise-row__chev"
+                aria-hidden="true"
+                >chevron_right</span
+              >
             </button>
           }
         </ui2-card>
@@ -88,7 +123,11 @@
     @if (proximosDias().length > 0) {
       <ui2-section label="Próximos días" action="Ver agenda">
         <ui2-card [padding]="0">
-          @for (dia of proximosDias(); track dia.fecha.toISOString(); let i = $index) {
+          @for (
+            dia of proximosDias();
+            track dia.fecha.toISOString();
+            let i = $index
+          ) {
             <button
               type="button"
               class="ah-day-row"
@@ -108,13 +147,17 @@
                 class="material-symbols-outlined ah-day-row__chev"
                 [class.ah-day-row__chev--rot]="esDiaExpandido(dia.fecha)"
                 aria-hidden="true"
-              >expand_more</span>
+                >expand_more</span
+              >
             </button>
 
             @if (esDiaExpandido(dia.fecha)) {
               <div class="ah-day-content">
                 <ul class="ah-day-list">
-                  @for (ejercicio of dia.ejercicios; track ejercicio.planItemId) {
+                  @for (
+                    ejercicio of dia.ejercicios;
+                    track ejercicio.planItemId
+                  ) {
                     <li class="ah-day-list__item">
                       <span class="ah-day-list__thumb">
                         @if (ejercicio.portada) {
@@ -128,11 +171,17 @@
                             [alt]="ejercicio.nombre"
                           />
                         } @else {
-                          <span class="material-symbols-outlined" aria-hidden="true">fitness_center</span>
+                          <span
+                            class="material-symbols-outlined"
+                            aria-hidden="true"
+                            >fitness_center</span
+                          >
                         }
                       </span>
                       <span class="ah-day-list__text">
-                        <span class="ah-day-list__name">{{ ejercicio.nombre }}</span>
+                        <span class="ah-day-list__name">{{
+                          ejercicio.nombre
+                        }}</span>
                         <span class="ah-day-list__meta">
                           {{ ejercicio.series }} ×
                           @if (ejercicio.duracionSeg) {
@@ -151,7 +200,8 @@
                     size="md"
                     iconLeft="play_arrow"
                     (clicked)="iniciarSesionDia(dia)"
-                  >Comenzar sesión</ui2-button>
+                    >Comenzar sesión</ui2-button
+                  >
                 </div>
               </div>
             }

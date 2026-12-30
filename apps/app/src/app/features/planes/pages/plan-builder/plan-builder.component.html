@@ -1,7 +1,10 @@
 <ui2-editor-page [loading]="isLoading()" loadingLabel="Cargando…">
   <!-- Header -->
   <header class="ui2-ed-header">
-    <ui2-back-button (clicked)="cancelar()" ariaLabel="Volver"></ui2-back-button>
+    <ui2-back-button
+      (clicked)="cancelar()"
+      ariaLabel="Volver"
+    ></ui2-back-button>
     <div class="ui2-ed-header__title">
       <ui2-big-title
         [title]="pageTitle()"
@@ -14,14 +17,16 @@
         size="sm"
         iconLeft="library_books"
         (clicked)="cargarPlantilla()"
-      >Cargar rutina</ui2-button>
+        >Cargar rutina</ui2-button
+      >
       <ui2-button
         variant="secondary"
         size="sm"
         iconLeft="bookmark_add"
         [disabled]="totalItems() === 0"
         (clicked)="guardarComoPlantilla()"
-      >Guardar rutina</ui2-button>
+        >Guardar rutina</ui2-button
+      >
     </div>
   </header>
 
@@ -36,7 +41,9 @@
           gradient="coral"
         ></ui2-avatar>
         <div class="pb-patient__info">
-          <h3 class="pb-patient__name">{{ pac.first_name }} {{ pac.last_name }}</h3>
+          <h3 class="pb-patient__name">
+            {{ pac.first_name }} {{ pac.last_name }}
+          </h3>
           @if (pac.email) {
             <p class="pb-patient__email">{{ pac.email }}</p>
           }
@@ -92,16 +99,21 @@
           ></ui2-segmented>
           @if (resumenDuracion(); as resumen) {
             <p class="pb-duration-tip">
-              <span class="material-symbols-outlined" aria-hidden="true">event_repeat</span>
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >event_repeat</span
+              >
               <span>{{ resumen }}</span>
             </p>
           }
           @if (isEditMode() && svc.hasActivity()) {
             <p class="pb-duration-tip">
-              <span class="material-symbols-outlined" aria-hidden="true">history</span>
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >history</span
+              >
               <span>
-                Este plan ya tiene días registrados: si retrasas el inicio o cambias los
-                ejercicios se creará una versión nueva desde hoy y los días anteriores se conservan.
+                Este plan ya tiene días registrados: si retrasas el inicio o
+                cambias los ejercicios se creará una versión nueva desde hoy y
+                los días anteriores se conservan.
               </span>
             </p>
           }
@@ -114,7 +126,11 @@
       <header class="ui2-ed-list-head">
         <div class="ui2-ed-list-head__left">
           <ui2-section-label>Ejercicios</ui2-section-label>
-          <span class="ui2-ed-list-head__count">{{ totalItems() }} ejercicio{{ totalItems() === 1 ? '' : 's' }}</span>
+          <span class="ui2-ed-list-head__count"
+            >{{ totalItems() }} ejercicio{{
+              totalItems() === 1 ? '' : 's'
+            }}</span
+          >
         </div>
         @if (totalItems() > 0) {
           <ui2-button
@@ -122,7 +138,8 @@
             size="sm"
             iconLeft="add"
             (clicked)="irAGaleria()"
-          >Añadir</ui2-button>
+            >Añadir</ui2-button
+          >
         }
       </header>
 
@@ -135,7 +152,9 @@
           @for (it of items(); track it.ejercicio.id; let i = $index) {
             <article
               class="ui2-ed-ex-item"
-              [attr.data-collapsed]="ejercicioEditando() !== i ? 'true' : 'false'"
+              [attr.data-collapsed]="
+                ejercicioEditando() !== i ? 'true' : 'false'
+              "
               cdkDrag
               [cdkDragDisabled]="ejercicioEditando() === i"
             >
@@ -154,10 +173,16 @@
                           [alt]="it.ejercicio.nombre"
                         />
                       } @else {
-                        <span class="material-symbols-outlined" aria-hidden="true">fitness_center</span>
+                        <span
+                          class="material-symbols-outlined"
+                          aria-hidden="true"
+                          >fitness_center</span
+                        >
                       }
                     </div>
-                    <span class="ui2-ed-ex__name">{{ it.ejercicio.nombre }}</span>
+                    <span class="ui2-ed-ex__name">{{
+                      it.ejercicio.nombre
+                    }}</span>
                   </div>
                 </ui2-card>
               </div>
@@ -178,10 +203,14 @@
                       cdkDragHandle
                       aria-label="Reordenar ejercicio"
                     >
-                      <span class="material-symbols-outlined" aria-hidden="true">drag_indicator</span>
+                      <span class="material-symbols-outlined" aria-hidden="true"
+                        >drag_indicator</span
+                      >
                     </button>
 
-                    <span class="ui2-ed-ex__order" aria-hidden="true">{{ i + 1 }}</span>
+                    <span class="ui2-ed-ex__order" aria-hidden="true">{{
+                      i + 1
+                    }}</span>
 
                     <div class="ui2-ed-ex__thumb">
                       @if (it.ejercicio.portada) {
@@ -195,7 +224,11 @@
                           [alt]="it.ejercicio.nombre"
                         />
                       } @else {
-                        <span class="material-symbols-outlined" aria-hidden="true">fitness_center</span>
+                        <span
+                          class="material-symbols-outlined"
+                          aria-hidden="true"
+                          >fitness_center</span
+                        >
                       }
                     </div>
 
@@ -213,7 +246,9 @@
                           </ui2-pill>
                         }
                         @if (it.descansoSeg) {
-                          <ui2-pill variant="soft" size="sm" icon="timer">{{ it.descansoSeg }}s</ui2-pill>
+                          <ui2-pill variant="soft" size="sm" icon="timer"
+                            >{{ it.descansoSeg }}s</ui2-pill
+                          >
                         }
                       </div>
                       <app-plan-week-dots
@@ -228,7 +263,11 @@
                       size="sm"
                       iconLeft="expand_more"
                       [iconOnly]="true"
-                      [ariaLabel]="ejercicioEditando() === i ? 'Contraer ejercicio' : 'Editar ejercicio'"
+                      [ariaLabel]="
+                        ejercicioEditando() === i
+                          ? 'Contraer ejercicio'
+                          : 'Editar ejercicio'
+                      "
                       [ariaExpanded]="ejercicioEditando() === i"
                       [ariaControls]="'ex-details-' + i"
                       (clicked)="toggleEdicion(i)"
@@ -252,7 +291,9 @@
                       </label>
                       @if (it.tipo === 'duracion') {
                         <label class="ui2-ed-dosage-field">
-                          <span class="ui2-ed-dosage-field__label">Duración (s)</span>
+                          <span class="ui2-ed-dosage-field__label"
+                            >Duración (s)</span
+                          >
                           <input
                             type="number"
                             inputmode="numeric"
@@ -278,7 +319,9 @@
                         </label>
                       }
                       <label class="ui2-ed-dosage-field">
-                        <span class="ui2-ed-dosage-field__label">Descanso (s)</span>
+                        <span class="ui2-ed-dosage-field__label"
+                          >Descanso (s)</span
+                        >
                         <input
                           type="number"
                           inputmode="numeric"
@@ -292,7 +335,9 @@
                     </div>
 
                     <div class="ui2-ed-days-block">
-                      <span class="ui2-ed-days-block__label">Días de la semana</span>
+                      <span class="ui2-ed-days-block__label"
+                        >Días de la semana</span
+                      >
                       <app-plan-day-toggles
                         [value]="it.diasSemana ?? []"
                         (valueChange)="setDias(i, $event)"
@@ -300,18 +345,24 @@
                     </div>
 
                     <label class="ui2-ed-textarea">
-                      <span class="ui2-ed-textarea__label">Instrucciones para el paciente</span>
+                      <span class="ui2-ed-textarea__label"
+                        >Instrucciones para el paciente</span
+                      >
                       <textarea
                         class="ui2-ed-textarea__input"
                         rows="2"
                         [value]="it.instruccionesPaciente ?? ''"
                         placeholder="Notas o indicaciones específicas"
-                        (change)="updateText(i, 'instruccionesPaciente', $event)"
+                        (change)="
+                          updateText(i, 'instruccionesPaciente', $event)
+                        "
                       ></textarea>
                     </label>
 
                     <label class="ui2-ed-textarea ui2-ed-textarea--private">
-                      <span class="ui2-ed-textarea__label">Notas privadas (solo fisio)</span>
+                      <span class="ui2-ed-textarea__label"
+                        >Notas privadas (solo fisio)</span
+                      >
                       <textarea
                         class="ui2-ed-textarea__input"
                         rows="2"
@@ -337,7 +388,8 @@
                         size="sm"
                         iconLeft="delete"
                         (clicked)="removeEjercicio(it.ejercicio.id)"
-                      >Eliminar</ui2-button>
+                        >Eliminar</ui2-button
+                      >
                     </div>
                   </div>
                 </div>
@@ -346,12 +398,10 @@
           }
         </div>
 
-        <button
-          type="button"
-          class="ui2-ed-add-cta"
-          (click)="irAGaleria()"
-        >
-          <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
+        <button type="button" class="ui2-ed-add-cta" (click)="irAGaleria()">
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >add_circle</span
+          >
           <span>Añadir ejercicio desde la galería</span>
         </button>
       } @placeholder {
@@ -384,6 +434,7 @@
       [loading]="isSaving()"
       [disabled]="saveDisabled()"
       (clicked)="guardarPlan()"
-    >Guardar plan</ui2-button>
+      >Guardar plan</ui2-button
+    >
   </ui2-editor-cta>
 }

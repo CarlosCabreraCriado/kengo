@@ -1,4 +1,7 @@
-:host { display: block; width: 100%; }
+:host {
+  display: block;
+  width: 100%;
+}
 
 .ah-page {
   display: flex;
@@ -28,9 +31,15 @@
   font: inherit;
   color: inherit;
 }
-.ah-exercise-row:hover { background: rgba(0, 0, 0, 0.02); }
-.ah-exercise-row--bordered { border-top: 1px solid rgba(0, 0, 0, 0.04); }
-.ah-exercise-row--done { opacity: 0.65; }
+.ah-exercise-row:hover {
+  background: rgba(0, 0, 0, 0.02);
+}
+.ah-exercise-row--bordered {
+  border-top: 1px solid rgba(0, 0, 0, 0.04);
+}
+.ah-exercise-row--done {
+  opacity: 0.65;
+}
 .ah-exercise-row__thumb {
   position: relative;
   width: 48px;
@@ -103,8 +112,12 @@
   color: inherit;
   transition: background 0.12s;
 }
-.ah-day-row:hover { background: rgba(0, 0, 0, 0.02); }
-.ah-day-row--bordered { border-top: 1px solid rgba(0, 0, 0, 0.04); }
+.ah-day-row:hover {
+  background: rgba(0, 0, 0, 0.02);
+}
+.ah-day-row--bordered {
+  border-top: 1px solid rgba(0, 0, 0, 0.04);
+}
 .ah-day-row__date {
   display: flex;
   flex-direction: column;
@@ -126,7 +139,9 @@
   color: var(--ink-400);
   transition: transform 0.2s;
 }
-.ah-day-row__chev--rot { transform: rotate(180deg); }
+.ah-day-row__chev--rot {
+  transform: rotate(180deg);
+}
 
 .ah-day-content {
   padding: 4px 14px 14px;

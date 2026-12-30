@@ -22,9 +22,7 @@
       "installMode": "lazy",
       "updateMode": "prefetch",
       "resources": {
-        "files": [
-          "/*.js"
-        ]
+        "files": ["/*.js"]
       }
     },
     {

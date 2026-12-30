@@ -82,7 +82,9 @@ const VARIANTS: Record<Ui2InactivityBannerVariant, VariantSpec> = {
   `,
   styles: [
     `
-      :host { display: block; }
+      :host {
+        display: block;
+      }
       .ui2-iab {
         display: flex;
         align-items: center;

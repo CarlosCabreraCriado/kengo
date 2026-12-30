@@ -162,11 +162,7 @@ export const getClinicIdForResource = query({
         const pacienteId = args.resourceId as Id<"users">;
         const paciente = await ctx.db.get(pacienteId);
         if (!paciente) return denegado;
-        const clinicId = await resolvePacienteClinic(
-          ctx,
-          user._id,
-          pacienteId,
-        );
+        const clinicId = await resolvePacienteClinic(ctx, user._id, pacienteId);
         if (!clinicId) return denegado;
         return await withClinicName(ctx, clinicId, true);
       }

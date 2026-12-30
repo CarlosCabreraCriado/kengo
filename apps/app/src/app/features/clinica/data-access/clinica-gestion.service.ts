@@ -3,7 +3,10 @@ import { Observable, from, map } from 'rxjs';
 import { SessionService } from '../../../core/auth/services/session.service';
 import { ClinicaActivaService } from '../../../core/auth/services/clinica-activa.service';
 import { ConvexService } from '../../../core/convex/convex.service';
-import { StorageService, UploadPrefix } from '../../../core/services/storage.service';
+import {
+  StorageService,
+  UploadPrefix,
+} from '../../../core/services/storage.service';
 import { mensajeDeError } from '../../../shared/utils/error-message';
 import { api } from '../../../../../../../convex/_generated/api';
 import type { Id } from '../../../../../../../convex/_generated/dataModel';
@@ -76,7 +79,9 @@ export class ClinicaGestionService {
   /**
    * Crea una nueva clínica (el usuario se convierte en administrador)
    */
-  async crearClinica(payload: CreateClinicaPayload): Promise<CrearClinicaResponse> {
+  async crearClinica(
+    payload: CreateClinicaPayload,
+  ): Promise<CrearClinicaResponse> {
     this.loading.set(true);
     this.error.set(null);
 
@@ -132,29 +137,26 @@ export class ClinicaGestionService {
     try {
       const convexId = clinicaId as Id<'clinics'>;
 
-      await this.convex.mutation(
-        api.clinics.mutations.update,
-        {
-          clinicId: convexId,
-          nombre: payload.nombre ?? undefined,
-          nombreComercial:
-            payload.nombreComercial === undefined
-              ? undefined
-              : payload.nombreComercial,
-          telefono: payload.telefono ?? undefined,
-          email: payload.email ?? undefined,
-          web: payload.web === undefined ? undefined : payload.web,
-          direccion: payload.direccion ?? undefined,
-          postal: payload.postal ?? undefined,
-          nif: payload.nif ?? undefined,
-          colorPrimario: payload.colorPrimario ?? undefined,
-          logo: payload.logo ?? undefined,
-          addImageKeys: payload.imagenes?.create,
-          removeImageIds: payload.imagenes?.delete as
-            | Id<'clinicFiles'>[]
-            | undefined,
-        },
-      );
+      await this.convex.mutation(api.clinics.mutations.update, {
+        clinicId: convexId,
+        nombre: payload.nombre ?? undefined,
+        nombreComercial:
+          payload.nombreComercial === undefined
+            ? undefined
+            : payload.nombreComercial,
+        telefono: payload.telefono ?? undefined,
+        email: payload.email ?? undefined,
+        web: payload.web === undefined ? undefined : payload.web,
+        direccion: payload.direccion ?? undefined,
+        postal: payload.postal ?? undefined,
+        nif: payload.nif ?? undefined,
+        colorPrimario: payload.colorPrimario ?? undefined,
+        logo: payload.logo ?? undefined,
+        addImageKeys: payload.imagenes?.create,
+        removeImageIds: payload.imagenes?.delete as
+          | Id<'clinicFiles'>[]
+          | undefined,
+      });
 
       // El borrado de las keys huérfanas en R2 lo hace ahora el backend
       // (clinics.update lo programa vía scheduler), dentro del flujo admin ya
@@ -200,7 +202,8 @@ export class ClinicaGestionService {
       };
     } catch (err) {
       const errorMsg = mensajeDeError(err, 'Error al generar código');
-      const errorCode = (err as { data?: { code?: string } } | null)?.data?.code;
+      const errorCode = (err as { data?: { code?: string } } | null)?.data
+        ?.code;
       this.error.set(errorMsg);
       return { success: false, error: errorMsg, errorCode };
     } finally {
@@ -225,17 +228,21 @@ export class ClinicaGestionService {
       }),
     ).pipe(
       map((codes) =>
-        (codes ?? []).map((c): CodigoAcceso => ({
-          id: c._id,
-          codigo: c.codigo,
-          tipo: c.tipo,
-          activo: c.activo,
-          usosMaximos: c.usosMaximos ?? null,
-          usosActuales: c.usosActuales,
-          fechaExpiracion: c.fechaExpiracion ? new Date(c.fechaExpiracion) : null,
-          email: c.email ?? null,
-          fechaCreacion: new Date(c._creationTime),
-        })),
+        (codes ?? []).map(
+          (c): CodigoAcceso => ({
+            id: c._id,
+            codigo: c.codigo,
+            tipo: c.tipo,
+            activo: c.activo,
+            usosMaximos: c.usosMaximos ?? null,
+            usosActuales: c.usosActuales,
+            fechaExpiracion: c.fechaExpiracion
+              ? new Date(c.fechaExpiracion)
+              : null,
+            email: c.email ?? null,
+            fechaCreacion: new Date(c._creationTime),
+          }),
+        ),
       ),
     );
   }
@@ -249,10 +256,9 @@ export class ClinicaGestionService {
 
     try {
       // codigoId es el Convex ID (almacenado en 'id' del CodigoAcceso)
-      await this.convex.mutation(
-        api.accessCodes.mutations.deactivate,
-        { codeId: codigoId as unknown as Id<'accessCodes'> },
-      );
+      await this.convex.mutation(api.accessCodes.mutations.deactivate, {
+        codeId: codigoId as unknown as Id<'accessCodes'>,
+      });
       return { success: true };
     } catch (err) {
       const errorMsg = mensajeDeError(err, 'Error al desactivar código');
@@ -271,10 +277,9 @@ export class ClinicaGestionService {
     this.error.set(null);
 
     try {
-      await this.convex.mutation(
-        api.accessCodes.mutations.reactivate,
-        { codeId: codigoId as unknown as Id<'accessCodes'> },
-      );
+      await this.convex.mutation(api.accessCodes.mutations.reactivate, {
+        codeId: codigoId as unknown as Id<'accessCodes'>,
+      });
       return { success: true };
     } catch (err) {
       const errorMsg = mensajeDeError(err, 'Error al reactivar código');

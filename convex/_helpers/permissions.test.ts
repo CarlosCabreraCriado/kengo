@@ -14,7 +14,10 @@ import { strict as assert } from "node:assert";
 // Mock minimal de ctx.db (mismo estilo que authorization.test.ts): solo
 // `.query(table).withIndex(idx, q).unique()` y `ctx.db.get(id)`.
 type MockDoc = { _id: string; [k: string]: unknown };
-type IndexQuery = { eqs: Array<[string, unknown]>; eq(f: string, v: unknown): IndexQuery };
+type IndexQuery = {
+  eqs: Array<[string, unknown]>;
+  eq(f: string, v: unknown): IndexQuery;
+};
 
 function makeIndexQuery(): IndexQuery {
   const q: IndexQuery = {
@@ -42,7 +45,9 @@ function makeCtx(tables: Record<string, MockDoc[]>) {
         return {
           withIndex: (_idx: string, build: (q: IndexQuery) => IndexQuery) => {
             const q = build(makeIndexQuery());
-            const matches = docs.filter((d) => q.eqs.every(([f, v]) => d[f] === v));
+            const matches = docs.filter((d) =>
+              q.eqs.every(([f, v]) => d[f] === v),
+            );
             return {
               unique: async () => (matches.length === 1 ? matches[0] : null),
               collect: async () => matches,
@@ -106,7 +111,9 @@ async function run() {
 
   await test("admin de la clínica pasa el check ['admin']", async () => {
     const ctx = makeCtx({ clinicMemberships: memberships });
-    const m = (await checkClinicPermission(ctx, "adminA", "A", ["admin"])) as MockDoc;
+    const m = (await checkClinicPermission(ctx, "adminA", "A", [
+      "admin",
+    ])) as MockDoc;
     assert.equal(m._id, "m1");
   });
 

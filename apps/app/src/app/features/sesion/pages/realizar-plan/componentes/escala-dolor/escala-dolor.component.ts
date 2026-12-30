@@ -20,7 +20,9 @@ import {
   template: `
     <ui2-card [padding]="16">
       <div class="escala-container">
-        <ui2-section-label color="var(--ink-700)">{{ label }}</ui2-section-label>
+        <ui2-section-label color="var(--ink-700)">{{
+          label
+        }}</ui2-section-label>
 
         <div class="escala-visual">
           <div class="escala-bar">
@@ -60,7 +62,9 @@ import {
     </ui2-card>
   `,
   styles: `
-    :host { display: block; }
+    :host {
+      display: block;
+    }
 
     .escala-container {
       display: flex;

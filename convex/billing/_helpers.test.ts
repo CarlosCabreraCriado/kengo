@@ -176,7 +176,11 @@ test("buildCustomerOwnerPatch: name = owner anterior → email y name", () => {
 
 test("buildCustomerOwnerPatch: name vacío → se rellena aunque no haya anterior", () => {
   assert.deepEqual(
-    buildCustomerOwnerPatch({ email: "luis@clinica.es", name: null }, ana, undefined),
+    buildCustomerOwnerPatch(
+      { email: "luis@clinica.es", name: null },
+      ana,
+      undefined,
+    ),
     { email: "ana@clinica.es", name: "Ana Pérez" },
   );
 });
@@ -275,7 +279,13 @@ test("resumenTarjeta: card, sepa y otros", () => {
       type: "card",
       card: { brand: "visa", last4: "4242", exp_month: 9, exp_year: 2028 },
     }),
-    { tipo: "card", marca: "visa", ultimos4: "4242", caducaMes: 9, caducaAnio: 2028 },
+    {
+      tipo: "card",
+      marca: "visa",
+      ultimos4: "4242",
+      caducaMes: 9,
+      caducaAnio: 2028,
+    },
   );
   assert.deepEqual(
     resumenTarjeta({ type: "sepa_debit", sepa_debit: { last4: "3000" } }),
@@ -288,27 +298,51 @@ test("resumenTarjeta: card, sepa y otros", () => {
 
 test("debeMarcarPendiente: solo si era la activa y la sub sigue viva", () => {
   assert.equal(
-    debeMarcarPendiente({ pmRetirado: "pm_1", defaultActual: "pm_1", estadoLocal: "active" }),
+    debeMarcarPendiente({
+      pmRetirado: "pm_1",
+      defaultActual: "pm_1",
+      estadoLocal: "active",
+    }),
     true,
   );
   assert.equal(
-    debeMarcarPendiente({ pmRetirado: "pm_1", defaultActual: "pm_1", estadoLocal: "trialing" }),
+    debeMarcarPendiente({
+      pmRetirado: "pm_1",
+      defaultActual: "pm_1",
+      estadoLocal: "trialing",
+    }),
     true,
   );
   assert.equal(
-    debeMarcarPendiente({ pmRetirado: "pm_1", defaultActual: "pm_2", estadoLocal: "active" }),
+    debeMarcarPendiente({
+      pmRetirado: "pm_1",
+      defaultActual: "pm_2",
+      estadoLocal: "active",
+    }),
     false,
   );
   assert.equal(
-    debeMarcarPendiente({ pmRetirado: "pm_1", defaultActual: null, estadoLocal: "active" }),
+    debeMarcarPendiente({
+      pmRetirado: "pm_1",
+      defaultActual: null,
+      estadoLocal: "active",
+    }),
     false,
   );
   assert.equal(
-    debeMarcarPendiente({ pmRetirado: "pm_1", defaultActual: "pm_1", estadoLocal: "canceled" }),
+    debeMarcarPendiente({
+      pmRetirado: "pm_1",
+      defaultActual: "pm_1",
+      estadoLocal: "canceled",
+    }),
     false,
   );
   assert.equal(
-    debeMarcarPendiente({ pmRetirado: "pm_1", defaultActual: "pm_1", estadoLocal: undefined }),
+    debeMarcarPendiente({
+      pmRetirado: "pm_1",
+      defaultActual: "pm_1",
+      estadoLocal: undefined,
+    }),
     false,
   );
 });
@@ -344,7 +378,10 @@ const TRIAL_END = Date.UTC(2026, 9, 9, 22, 30);
 
 test("formatFechaLargaEs: fecha larga en español en la TZ dada (Madrid por defecto)", () => {
   assert.equal(formatFechaLargaEs(TRIAL_END), "10 de octubre de 2026");
-  assert.equal(formatFechaLargaEs(TRIAL_END, "Atlantic/Canary"), "9 de octubre de 2026");
+  assert.equal(
+    formatFechaLargaEs(TRIAL_END, "Atlantic/Canary"),
+    "9 de octubre de 2026",
+  );
   assert.equal(formatFechaLargaEs(TRIAL_END, "UTC"), "9 de octubre de 2026");
 });
 
@@ -356,7 +393,9 @@ test("buildCheckoutSubmitMessage: create_subscription → importe, dos regímene
       importeMensualEur: 279,
     }),
   );
-  assert.ok(msg.startsWith("Plan Smart Ilimitado: 279 € al mes, sin impuestos."));
+  assert.ok(
+    msg.startsWith("Plan Smart Ilimitado: 279 € al mes, sin impuestos."),
+  );
   assert.ok(msg.includes("+7 % de IGIC (298,53 € al mes)"));
   assert.ok(msg.includes("inversión del sujeto pasivo"));
   assert.ok(msg.includes("no se cobra nada"));
@@ -396,7 +435,11 @@ test("buildCheckoutSubmitMessage: a medida sin importe → sin cifras", () => {
     importeMensualEur: null,
     trialEndMs: TRIAL_END,
   });
-  assert.ok(msg.startsWith("Plan a medida: el importe pactado aparecerá en tu factura."));
+  assert.ok(
+    msg.startsWith(
+      "Plan a medida: el importe pactado aparecerá en tu factura.",
+    ),
+  );
   assert.ok(!msg.includes("€"));
   assert.ok(!msg.includes("IGIC ("));
   assert.ok(msg.includes("+7 % de IGIC;"));
@@ -405,15 +448,36 @@ test("buildCheckoutSubmitMessage: a medida sin importe → sin cifras", () => {
 
 test("buildCheckoutSubmitMessage: nunca supera el máximo de Stripe", () => {
   const casos = [
-    buildCheckoutSubmitMessage({ accion: "create_subscription", planLabel: "Plan Medium Ilimitado", importeMensualEur: 489 }),
-    buildCheckoutSubmitMessage({ accion: "attach_pm_end_trial", planLabel: "Plan Medium Ilimitado", importeMensualEur: 489, trialEndMs: TRIAL_END }),
-    buildCheckoutSubmitMessage({ accion: "attach_pm_end_trial", planLabel: "Plan a medida", importeMensualEur: 12345.67, trialEndMs: TRIAL_END }),
-    buildCheckoutSubmitMessage({ accion: "create_subscription", planLabel: "X".repeat(2000), importeMensualEur: 1 }),
+    buildCheckoutSubmitMessage({
+      accion: "create_subscription",
+      planLabel: "Plan Medium Ilimitado",
+      importeMensualEur: 489,
+    }),
+    buildCheckoutSubmitMessage({
+      accion: "attach_pm_end_trial",
+      planLabel: "Plan Medium Ilimitado",
+      importeMensualEur: 489,
+      trialEndMs: TRIAL_END,
+    }),
+    buildCheckoutSubmitMessage({
+      accion: "attach_pm_end_trial",
+      planLabel: "Plan a medida",
+      importeMensualEur: 12345.67,
+      trialEndMs: TRIAL_END,
+    }),
+    buildCheckoutSubmitMessage({
+      accion: "create_subscription",
+      planLabel: "X".repeat(2000),
+      importeMensualEur: 1,
+    }),
   ];
   for (const msg of casos) {
     assert.ok(msg.length <= CHECKOUT_CUSTOM_TEXT_MAX, `longitud ${msg.length}`);
   }
-  assert.ok(casos[0].length < 700, `mensaje normal demasiado largo: ${casos[0].length}`);
+  assert.ok(
+    casos[0].length < 700,
+    `mensaje normal demasiado largo: ${casos[0].length}`,
+  );
   assert.ok(casos[3].endsWith("…"));
 });
 
@@ -445,7 +509,15 @@ test("tieneFacturaEnDunning: past_due/unpaid/incomplete", () => {
   for (const s of ["past_due", "unpaid", "incomplete"]) {
     assert.equal(tieneFacturaEnDunning(s), true, s);
   }
-  for (const s of ["trialing", "active", "canceled", "incomplete_expired", "", null, undefined]) {
+  for (const s of [
+    "trialing",
+    "active",
+    "canceled",
+    "incomplete_expired",
+    "",
+    null,
+    undefined,
+  ]) {
     assert.equal(tieneFacturaEnDunning(s), false, String(s));
   }
 });
@@ -476,8 +548,22 @@ const T0 = Date.UTC(2026, 10, 26, 17, 41) / 1000; // 26 nov 2026
 
 test("detectarCobrosSolapados: caso Muné (26 nov→26 dic y 5 dic→5 ene)", () => {
   const r = detectarCobrosSolapados([
-    { id: "in_1", subscriptionId: "sub_m", amountPaid: 8900, periodoInicio: T0, periodoFin: T0 + 30 * D, creditadoTrasPago: 0 },
-    { id: "in_2", subscriptionId: "sub_m", amountPaid: 13322, periodoInicio: T0 + 9 * D, periodoFin: T0 + 40 * D, creditadoTrasPago: 0 },
+    {
+      id: "in_1",
+      subscriptionId: "sub_m",
+      amountPaid: 8900,
+      periodoInicio: T0,
+      periodoFin: T0 + 30 * D,
+      creditadoTrasPago: 0,
+    },
+    {
+      id: "in_2",
+      subscriptionId: "sub_m",
+      amountPaid: 13322,
+      periodoInicio: T0 + 9 * D,
+      periodoFin: T0 + 40 * D,
+      creditadoTrasPago: 0,
+    },
   ]);
   assert.equal(r.length, 1);
   assert.equal(r[0].anterior.id, "in_1");
@@ -487,20 +573,69 @@ test("detectarCobrosSolapados: caso Muné (26 nov→26 dic y 5 dic→5 ene)", ()
 
 test("detectarCobrosSolapados: meses consecutivos no se marcan", () => {
   const r = detectarCobrosSolapados([
-    { id: "in_1", subscriptionId: "sub_a", amountPaid: 8900, periodoInicio: T0, periodoFin: T0 + 30 * D, creditadoTrasPago: 0 },
-    { id: "in_2", subscriptionId: "sub_a", amountPaid: 8900, periodoInicio: T0 + 30 * D, periodoFin: T0 + 61 * D, creditadoTrasPago: 0 },
+    {
+      id: "in_1",
+      subscriptionId: "sub_a",
+      amountPaid: 8900,
+      periodoInicio: T0,
+      periodoFin: T0 + 30 * D,
+      creditadoTrasPago: 0,
+    },
+    {
+      id: "in_2",
+      subscriptionId: "sub_a",
+      amountPaid: 8900,
+      periodoInicio: T0 + 30 * D,
+      periodoFin: T0 + 61 * D,
+      creditadoTrasPago: 0,
+    },
     // Corte con unas horas de solape por redondeo: tolerado.
-    { id: "in_3", subscriptionId: "sub_a", amountPaid: 8900, periodoInicio: T0 + 61 * D - 3600, periodoFin: T0 + 91 * D, creditadoTrasPago: 0 },
+    {
+      id: "in_3",
+      subscriptionId: "sub_a",
+      amountPaid: 8900,
+      periodoInicio: T0 + 61 * D - 3600,
+      periodoFin: T0 + 91 * D,
+      creditadoTrasPago: 0,
+    },
   ]);
   assert.deepEqual(r, []);
 });
 
 test("detectarCobrosSolapados: ignora 0 €, ya creditadas y subs distintas", () => {
   const r = detectarCobrosSolapados([
-    { id: "in_0", subscriptionId: "sub_a", amountPaid: 0, periodoInicio: T0, periodoFin: T0 + 30 * D, creditadoTrasPago: 0 },
-    { id: "in_cred", subscriptionId: "sub_a", amountPaid: 8900, periodoInicio: T0, periodoFin: T0 + 30 * D, creditadoTrasPago: 8900 },
-    { id: "in_1", subscriptionId: "sub_a", amountPaid: 8900, periodoInicio: T0 + 9 * D, periodoFin: T0 + 40 * D, creditadoTrasPago: 0 },
-    { id: "in_b", subscriptionId: "sub_b", amountPaid: 8900, periodoInicio: T0, periodoFin: T0 + 30 * D, creditadoTrasPago: 0 },
+    {
+      id: "in_0",
+      subscriptionId: "sub_a",
+      amountPaid: 0,
+      periodoInicio: T0,
+      periodoFin: T0 + 30 * D,
+      creditadoTrasPago: 0,
+    },
+    {
+      id: "in_cred",
+      subscriptionId: "sub_a",
+      amountPaid: 8900,
+      periodoInicio: T0,
+      periodoFin: T0 + 30 * D,
+      creditadoTrasPago: 8900,
+    },
+    {
+      id: "in_1",
+      subscriptionId: "sub_a",
+      amountPaid: 8900,
+      periodoInicio: T0 + 9 * D,
+      periodoFin: T0 + 40 * D,
+      creditadoTrasPago: 0,
+    },
+    {
+      id: "in_b",
+      subscriptionId: "sub_b",
+      amountPaid: 8900,
+      periodoInicio: T0,
+      periodoFin: T0 + 30 * D,
+      creditadoTrasPago: 0,
+    },
   ]);
   assert.deepEqual(r, []);
 });

@@ -23,11 +23,11 @@ Kengo es una plataforma de gestión para fisioterapia diseñada para fisioterape
 
 ### 1.1 Métodos de Autenticación
 
-| Método | Descripción |
-|--------|-------------|
-| **Email/Contraseña** | Login tradicional con credenciales |
-| **Magic Link** | Autenticación sin contraseña mediante enlace mágico o código QR |
-| **Invitaciones** | Aceptación de invitaciones de Directus con configuración de contraseña |
+| Método               | Descripción                                                            |
+| -------------------- | ---------------------------------------------------------------------- |
+| **Email/Contraseña** | Login tradicional con credenciales                                     |
+| **Magic Link**       | Autenticación sin contraseña mediante enlace mágico o código QR        |
+| **Invitaciones**     | Aceptación de invitaciones de Directus con configuración de contraseña |
 
 ### 1.2 Gestión de Sesión
 
@@ -38,6 +38,7 @@ Kengo es una plataforma de gestión para fisioterapia diseñada para fisioterape
 ### 1.3 Protección de Rutas
 
 Rutas protegidas por `AuthGuard`:
+
 - Verifica que el usuario esté autenticado
 - Carga datos de usuario si no están disponibles
 - Redirige a `/login` si no hay sesión válida
@@ -48,14 +49,15 @@ Rutas protegidas por `AuthGuard`:
 
 ### 2.1 Roles del Sistema
 
-| Rol | Descripción | Capacidades |
-|-----|-------------|-------------|
-| **Fisioterapeuta** | Profesional sanitario | Crear planes, gestionar pacientes, configurar ejercicios |
-| **Paciente** | Usuario que recibe tratamiento | Ejecutar planes asignados, registrar feedback |
+| Rol                | Descripción                    | Capacidades                                              |
+| ------------------ | ------------------------------ | -------------------------------------------------------- |
+| **Fisioterapeuta** | Profesional sanitario          | Crear planes, gestionar pacientes, configurar ejercicios |
+| **Paciente**       | Usuario que recibe tratamiento | Ejecutar planes asignados, registrar feedback            |
 
 ### 2.2 Multi-Rol
 
 Los usuarios pueden tener ambos roles simultáneamente:
+
 - Toggle para cambiar entre modos fisio/paciente
 - UI y servicios se adaptan al rol activo
 - Listas de planes separadas según perspectiva
@@ -63,6 +65,7 @@ Los usuarios pueden tener ambos roles simultáneamente:
 ### 2.3 Perfil de Usuario
 
 Datos gestionables:
+
 - Nombre y apellidos
 - Email y teléfono
 - Avatar/foto de perfil
@@ -75,17 +78,18 @@ Datos gestionables:
 
 ### 3.1 Funcionalidades del Catálogo
 
-| Función | Descripción |
-|---------|-------------|
-| **Búsqueda** | Filtrado por texto con debounce de 500ms |
-| **Categorías** | Filtrado múltiple por categorías |
-| **Ordenación** | Por nombre (A-Z, Z-A) |
-| **Paginación** | Configurable (24 items por defecto) |
-| **Vistas** | Grid (viñetas) o lista |
+| Función        | Descripción                              |
+| -------------- | ---------------------------------------- |
+| **Búsqueda**   | Filtrado por texto con debounce de 500ms |
+| **Categorías** | Filtrado múltiple por categorías         |
+| **Ordenación** | Por nombre (A-Z, Z-A)                    |
+| **Paginación** | Configurable (24 items por defecto)      |
+| **Vistas**     | Grid (viñetas) o lista                   |
 
 ### 3.2 Detalle de Ejercicio
 
 Cada ejercicio contiene:
+
 - Nombre y descripción
 - Video demostrativo
 - Imagen de portada
@@ -103,16 +107,17 @@ Cada ejercicio contiene:
 
 ### 4.1 Estados del Plan
 
-| Estado | Descripción |
-|--------|-------------|
-| `borrador` | Plan en preparación, no visible para paciente |
-| `activo` | Paciente puede realizar los ejercicios |
-| `completado` | Plan finalizado |
-| `cancelado` | Plan descartado |
+| Estado       | Descripción                                   |
+| ------------ | --------------------------------------------- |
+| `borrador`   | Plan en preparación, no visible para paciente |
+| `activo`     | Paciente puede realizar los ejercicios        |
+| `completado` | Plan finalizado                               |
+| `cancelado`  | Plan descartado                               |
 
 ### 4.2 Configuración del Plan
 
 Metadatos del plan:
+
 - Título y descripción
 - Paciente asignado
 - Fecha de inicio y fin (opcional)
@@ -122,19 +127,20 @@ Metadatos del plan:
 
 Cada ejercicio en un plan tiene:
 
-| Parámetro | Descripción | Default |
-|-----------|-------------|---------|
-| `series` | Número de series | 3 |
-| `repeticiones` | Repeticiones por serie | 12 |
-| `duracion_seg` | Duración si es temporizado | - |
-| `descanso_seg` | Tiempo de descanso | 45s |
-| `dias_semana` | Días programados | L, X, V |
-| `instrucciones_paciente` | Notas para el paciente | - |
-| `notas_fisio` | Notas internas del fisio | - |
+| Parámetro                | Descripción                | Default |
+| ------------------------ | -------------------------- | ------- |
+| `series`                 | Número de series           | 3       |
+| `repeticiones`           | Repeticiones por serie     | 12      |
+| `duracion_seg`           | Duración si es temporizado | -       |
+| `descanso_seg`           | Tiempo de descanso         | 45s     |
+| `dias_semana`            | Días programados           | L, X, V |
+| `instrucciones_paciente` | Notas para el paciente     | -       |
+| `notas_fisio`            | Notas internas del fisio   | -       |
 
 ### 4.4 Plan Builder
 
 Constructor de planes con:
+
 - **Carrito de ejercicios**: Metáfora de "carrito de compra" para añadir ejercicios
 - **Drag & Drop**: Reordenación de ejercicios
 - **Auto-guardado**: Persistencia en localStorage (TTL 7 días)
@@ -150,9 +156,9 @@ Las rutinas son plantillas reutilizables de ejercicios que pueden aplicarse a m�
 
 ### 5.2 Visibilidad
 
-| Tipo | Descripción |
-|------|-------------|
-| `privado` | Solo el autor puede usarla |
+| Tipo      | Descripción                                         |
+| --------- | --------------------------------------------------- |
+| `privado` | Solo el autor puede usarla                          |
 | `publico` | Disponible para todos los fisios de la organización |
 
 ### 5.3 Operaciones
@@ -174,12 +180,12 @@ Las rutinas son plantillas reutilizables de ejercicios que pueden aplicarse a m�
 └─────────────────────────────────────────────────────────────┘
 ```
 
-| Pantalla | Descripción |
-|----------|-------------|
-| **Resumen** | Vista previa de ejercicios antes de comenzar |
-| **Ejercicio Activo** | Video, temporizador/contador, instrucciones |
-| **Descanso** | Timer de descanso con opción de saltar |
-| **Feedback Final** | Escala de dolor y notas post-ejercicio |
+| Pantalla             | Descripción                                  |
+| -------------------- | -------------------------------------------- |
+| **Resumen**          | Vista previa de ejercicios antes de comenzar |
+| **Ejercicio Activo** | Video, temporizador/contador, instrucciones  |
+| **Descanso**         | Timer de descanso con opción de saltar       |
+| **Feedback Final**   | Escala de dolor y notas post-ejercicio       |
 
 ### 6.2 Flujo de Ejercicio
 
@@ -207,6 +213,7 @@ Permite ejecutar ejercicios de múltiples planes activos en una sola sesión.
 ### 7.1 Dashboard de Actividad
 
 Vista del paciente que muestra:
+
 - Planes activos para hoy
 - Ejercicios programados según día de la semana
 - Estado de completitud por ejercicio
@@ -214,16 +221,17 @@ Vista del paciente que muestra:
 
 ### 7.2 Indicadores de Estado
 
-| Badge | Significado |
-|-------|-------------|
-| `pending` | Ejercicios pendientes (muestra cantidad) |
-| `completed` | Todos completados |
-| `rest` | Día de descanso |
-| `loading` | Cargando datos |
+| Badge       | Significado                              |
+| ----------- | ---------------------------------------- |
+| `pending`   | Ejercicios pendientes (muestra cantidad) |
+| `completed` | Todos completados                        |
+| `rest`      | Día de descanso                          |
+| `loading`   | Cargando datos                           |
 
 ### 7.3 Registro de Ejercicios
 
 Cada ejecución registra:
+
 - Fecha y hora de realización
 - Repeticiones/duración realizadas
 - Escala de dolor (0-10)
@@ -249,12 +257,12 @@ Cada ejecución registra:
 
 ### 8.3 Operaciones
 
-| Acción | Descripción |
-|--------|-------------|
-| Ver planes | Listar todos los planes del paciente |
-| Crear plan | Iniciar nuevo plan para el paciente |
-| Editar plan | Modificar plan existente |
-| Cancelar plan | Marcar plan como cancelado |
+| Acción        | Descripción                          |
+| ------------- | ------------------------------------ |
+| Ver planes    | Listar todos los planes del paciente |
+| Crear plan    | Iniciar nuevo plan para el paciente  |
+| Editar plan   | Modificar plan existente             |
+| Cancelar plan | Marcar plan como cancelado           |
 
 ---
 
@@ -263,6 +271,7 @@ Cada ejecución registra:
 ### 9.1 Información de Clínica
 
 Datos gestionables:
+
 - Nombre y contacto
 - Dirección y NIF
 - Logo y color primario (branding)
@@ -418,16 +427,16 @@ Datos gestionables:
 
 ## Tecnologías Clave
 
-| Tecnología | Uso |
-|------------|-----|
-| **Angular 20** | Framework principal con standalone components |
-| **Angular Material 20** | Componentes UI |
-| **Tailwind CSS 4** | Estilos utility-first |
-| **Signals** | Gestión de estado reactivo |
-| **httpResource** | Caché y carga de datos HTTP |
-| **Directus CMS** | Backend y gestión de contenido |
-| **Node.js API** | Endpoints personalizados |
-| **localStorage** | Persistencia de borradores y sesiones |
+| Tecnología              | Uso                                           |
+| ----------------------- | --------------------------------------------- |
+| **Angular 20**          | Framework principal con standalone components |
+| **Angular Material 20** | Componentes UI                                |
+| **Tailwind CSS 4**      | Estilos utility-first                         |
+| **Signals**             | Gestión de estado reactivo                    |
+| **httpResource**        | Caché y carga de datos HTTP                   |
+| **Directus CMS**        | Backend y gestión de contenido                |
+| **Node.js API**         | Endpoints personalizados                      |
+| **localStorage**        | Persistencia de borradores y sesiones         |
 
 ---
 

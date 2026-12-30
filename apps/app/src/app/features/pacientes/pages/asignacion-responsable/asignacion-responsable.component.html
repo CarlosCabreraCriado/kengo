@@ -90,9 +90,13 @@
                   gradient="coral"
                 />
                 <div class="asignacion-row__name">
-                  <span class="asignacion-row__patient-name">{{ fullName(p) }}</span>
+                  <span class="asignacion-row__patient-name">{{
+                    fullName(p)
+                  }}</span>
                   @if (p.email) {
-                    <span class="asignacion-row__patient-email">{{ p.email }}</span>
+                    <span class="asignacion-row__patient-email">{{
+                      p.email
+                    }}</span>
                   }
                 </div>
                 @if (tienesCambio(p.id)) {

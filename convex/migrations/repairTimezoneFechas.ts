@@ -43,7 +43,12 @@ import { v } from "convex/values";
 import { FunctionReference } from "convex/server";
 import { internal } from "../_generated/api";
 import { Doc, Id } from "../_generated/dataModel";
-import { internalAction, internalQuery, MutationCtx, QueryCtx } from "../_generated/server";
+import {
+  internalAction,
+  internalQuery,
+  MutationCtx,
+  QueryCtx,
+} from "../_generated/server";
 import { internalMutation } from "../_helpers/mutationWithTriggers";
 import {
   DEFAULT_TZ,
@@ -186,7 +191,8 @@ export async function repairForUserImpl(
   const tz = user?.timezone;
   if (!tz) return { ...base, skipped: "sin_timezone" };
   base.tz = tz;
-  if (!isValidIanaTimezone(tz)) return { ...base, skipped: "timezone_invalida" };
+  if (!isValidIanaTimezone(tz))
+    return { ...base, skipped: "timezone_invalida" };
   if (user.tzRepairDoneAt !== undefined) {
     return { ...base, skipped: "ya_reparado" };
   }
@@ -293,13 +299,21 @@ export async function repairForUserImpl(
 
   // Rachas y métricas de clínica (async, fuera de esta transacción).
   if (fechas.length > 0) {
-    await ctx.scheduler.runAfter(0, internal.snapshots.internal.recomputePatient, {
-      pacienteId: userId,
-    });
+    await ctx.scheduler.runAfter(
+      0,
+      internal.snapshots.internal.recomputePatient,
+      {
+        pacienteId: userId,
+      },
+    );
     for (const clinicId of clinicasTocadas) {
-      await ctx.scheduler.runAfter(0, internal.snapshots.internal.recomputeClinic, {
-        clinicId,
-      });
+      await ctx.scheduler.runAfter(
+        0,
+        internal.snapshots.internal.recomputeClinic,
+        {
+          clinicId,
+        },
+      );
     }
   }
 
@@ -366,9 +380,13 @@ export const runAll = internalMutation({
       const tz = user.timezone;
       if (!tz || !isValidIanaTimezone(tz) || tz === DEFAULT_TZ) continue;
       if (user.tzRepairDoneAt !== undefined) continue;
-      await ctx.scheduler.runAfter(encolados * 100, selfInternal.repairForUser, {
-        userId: user._id,
-      });
+      await ctx.scheduler.runAfter(
+        encolados * 100,
+        selfInternal.repairForUser,
+        {
+          userId: user._id,
+        },
+      );
       encolados += 1;
     }
     console.log(`[repairTimezoneFechas:runAll] encolados=${encolados}`);
@@ -403,9 +421,7 @@ export const validateUser = internalQuery({
  */
 export const validate = internalAction({
   args: {},
-  handler: async (
-    ctx,
-  ): Promise<{ usuarios: number; incoherentes: number }> => {
+  handler: async (ctx): Promise<{ usuarios: number; incoherentes: number }> => {
     const userIds: Id<"users">[] = await ctx.runQuery(
       selfInternal.listUsersWithForeignTz,
       {},

@@ -25,8 +25,12 @@ import { Ui2ButtonComponent, Ui2CardComponent } from '../../../shared/ui-v2';
     @if (cola.pendientes() > 0) {
       <ui2-card variant="tinted" [padding]="14">
         <div class="flex items-center gap-3" role="status">
-          <span class="material-symbols-outlined text-ink-500" aria-hidden="true">cloud_off</span>
-          <p class="m-0 flex-1 text-[13px] leading-snug text-ink-700">
+          <span
+            class="material-symbols-outlined text-ink-500"
+            aria-hidden="true"
+            >cloud_off</span
+          >
+          <p class="text-ink-700 m-0 flex-1 text-[13px] leading-snug">
             Tus registros se guardarán cuando vuelva la conexión.
           </p>
           <ui2-button
@@ -43,8 +47,12 @@ import { Ui2ButtonComponent, Ui2CardComponent } from '../../../shared/ui-v2';
     @if (cola.descartados() > 0) {
       <ui2-card [padding]="14">
         <div class="flex items-center gap-3" role="alert">
-          <span class="material-symbols-outlined text-warning" aria-hidden="true">error</span>
-          <p class="m-0 flex-1 text-[13px] leading-snug text-ink-700">
+          <span
+            class="material-symbols-outlined text-warning"
+            aria-hidden="true"
+            >error</span
+          >
+          <p class="text-ink-700 m-0 flex-1 text-[13px] leading-snug">
             Algunos registros tenían más de 48 horas y no se pudieron guardar.
           </p>
           <button

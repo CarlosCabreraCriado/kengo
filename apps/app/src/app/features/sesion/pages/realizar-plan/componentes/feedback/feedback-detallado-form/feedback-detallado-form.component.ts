@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { EscalaDolorComponent } from '../../escala-dolor/escala-dolor.component';
 import {
@@ -39,8 +44,14 @@ export class FeedbackDetalladoFormComponent {
   readonly notasExpandidas = input.required<Set<string>>();
   readonly observaciones = input.required<string>();
 
-  readonly dolorEjercicioChange = output<{ planItemId: string; valor: number }>();
-  readonly notaEjercicioChange = output<{ planItemId: string; valor: string }>();
+  readonly dolorEjercicioChange = output<{
+    planItemId: string;
+    valor: number;
+  }>();
+  readonly notaEjercicioChange = output<{
+    planItemId: string;
+    valor: string;
+  }>();
   readonly toggleNota = output<string>();
   readonly observacionesChange = output<string>();
   readonly volverAModoSimplificado = output<void>();

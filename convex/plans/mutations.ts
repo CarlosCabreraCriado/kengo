@@ -194,9 +194,7 @@ export const create = mutation({
     // Activación evaluada en el día del PACIENTE (su TZ, fallback Madrid).
     const today = getCurrentDateInTz(tzOf(paciente));
     const estadoInicial: "activo" | "borrador" =
-      fechaInicio && fechaFin && fechaFin >= today
-        ? "activo"
-        : "borrador";
+      fechaInicio && fechaFin && fechaFin >= today ? "activo" : "borrador";
 
     const planId = await ctx.db.insert("plans", {
       titulo: args.titulo,
@@ -257,9 +255,7 @@ export const updateEstado = mutation({
     }
     if (plan.estado === args.estado) return { planId: plan._id };
 
-    const today = getCurrentDateInTz(
-      await getPatientTz(ctx, plan.pacienteId),
-    );
+    const today = getCurrentDateInTz(await getPatientTz(ctx, plan.pacienteId));
 
     let planIdActivo: Id<"plans"> = plan._id;
     if (args.estado === "activo") {
@@ -296,7 +292,10 @@ export const updateEstado = mutation({
   },
 });
 
-async function planHasActivity(ctx: MutationCtx, planId: Id<"plans">): Promise<boolean> {
+async function planHasActivity(
+  ctx: MutationCtx,
+  planId: Id<"plans">,
+): Promise<boolean> {
   const anyExecution = await ctx.db
     .query("exerciseExecutions")
     .withIndex("by_planId", (q) => q.eq("planId", planId))
@@ -335,7 +334,9 @@ async function aplicarEdicion(
     .withIndex("by_planId", (q) => q.eq("planId", plan._id))
     .collect();
   const nuevos = cambios.ejercicios?.map((ej) => sanearEjercicioPrescrito(ej));
-  const cambianEjercicios = nuevos ? ejerciciosCambian(actuales, nuevos) : false;
+  const cambianEjercicios = nuevos
+    ? ejerciciosCambian(actuales, nuevos)
+    : false;
 
   const decision = decidirEdicion({
     plan,
@@ -377,12 +378,14 @@ async function aplicarEdicion(
   // ── En sitio: los días ya contados no cambian. ──
   const patch: Partial<Doc<"plans">> = {};
   if (cambios.titulo !== undefined) patch.titulo = cambios.titulo;
-  if (cambios.descripcion !== undefined) patch.descripcion = cambios.descripcion;
+  if (cambios.descripcion !== undefined)
+    patch.descripcion = cambios.descripcion;
   if (decision.cambianFechas) {
     patch.fechaInicio = decision.fechas.fechaInicio;
     patch.fechaFin = decision.fechas.fechaFin;
   }
-  if (decision.fechaCierre !== undefined) patch.fechaCierre = decision.fechaCierre;
+  if (decision.fechaCierre !== undefined)
+    patch.fechaCierre = decision.fechaCierre;
   if (Object.keys(patch).length > 0) await ctx.db.patch(plan._id, patch);
 
   if (nuevos) {
@@ -395,7 +398,10 @@ async function aplicarEdicion(
       // Misma prescripción: solo cambian (si acaso) las notas privadas, que
       // se parchean sin reinsertar.
       const ordenados = [...actuales].sort((a, b) => a.sort - b.sort);
-      for (const { indice, notasFisio } of notasFisioCambiadas(actuales, nuevos)) {
+      for (const { indice, notasFisio } of notasFisioCambiadas(
+        actuales,
+        nuevos,
+      )) {
         await ctx.db.patch(ordenados[indice]._id, { notasFisio });
       }
     }
@@ -478,9 +484,7 @@ export const remove = mutation({
     assertEsUltimaVersion(plan);
     await requireActiveSubscription(ctx, plan.clinicId);
 
-    const today = getCurrentDateInTz(
-      await getPatientTz(ctx, plan.pacienteId),
-    );
+    const today = getCurrentDateInTz(await getPatientTz(ctx, plan.pacienteId));
 
     const conservar =
       (await planHasActivity(ctx, args.planId)) || planHaContado(plan, today);

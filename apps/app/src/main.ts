@@ -13,6 +13,7 @@ if (Capacitor.getPlatform() === 'android') {
 // Sentry antes que Angular, para no perder los fallos del arranque. Sin DSN,
 // o fuera de la app nativa, resuelve al instante sin cargar nada.
 initSentry().finally(() => {
-  bootstrapApplication(AppComponent, appConfig)
-    .catch((err) => console.error(err));
+  bootstrapApplication(AppComponent, appConfig).catch((err) =>
+    console.error(err),
+  );
 });

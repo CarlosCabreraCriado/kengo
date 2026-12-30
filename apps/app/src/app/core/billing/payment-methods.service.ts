@@ -1,4 +1,10 @@
-import { Injectable, computed, inject, signal, type Signal } from '@angular/core';
+import {
+  Injectable,
+  computed,
+  inject,
+  signal,
+  type Signal,
+} from '@angular/core';
 import { ConvexService } from '../convex/convex.service';
 import { LoggerService } from '../services/logger.service';
 import { ToastService } from '../../shared/services/toast/toast.service';

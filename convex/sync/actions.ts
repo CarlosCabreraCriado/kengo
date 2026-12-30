@@ -56,9 +56,12 @@ export const syncFromDirectus = internalAction({
           directusUpdatedAt: effectiveUpdatedMs(c),
         }));
 
-      const res = await ctx.runMutation(internal.sync.internal.upsertCategories, {
-        items,
-      });
+      const res = await ctx.runMutation(
+        internal.sync.internal.upsertCategories,
+        {
+          items,
+        },
+      );
       summary.categorias.created = res.created;
       summary.categorias.updated = res.updated;
 
@@ -73,7 +76,11 @@ export const syncFromDirectus = internalAction({
         itemsUpdated: res.updated,
         itemsArchived: 0,
       });
-      console.info("[sync/categorias]", { since, fetched: items.length, ...res });
+      console.info("[sync/categorias]", {
+        since,
+        fetched: items.length,
+        ...res,
+      });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       summary.errors.push(`categorias: ${msg}`);
@@ -114,9 +121,12 @@ export const syncFromDirectus = internalAction({
           directusUpdatedAt: effectiveUpdatedMs(e),
         }));
 
-      const res = await ctx.runMutation(internal.sync.internal.upsertExercises, {
-        items,
-      });
+      const res = await ctx.runMutation(
+        internal.sync.internal.upsertExercises,
+        {
+          items,
+        },
+      );
       summary.ejercicios.created = res.created;
       summary.ejercicios.updated = res.updated;
 
@@ -170,7 +180,8 @@ export const syncFromDirectus = internalAction({
       const items = dxRel
         .filter(
           (r) =>
-            r.ejercicios_id_ejercicio != null && r.categorias_id_categoria != null,
+            r.ejercicios_id_ejercicio != null &&
+            r.categorias_id_categoria != null,
         )
         .map((r) => ({
           directusId: r.id,

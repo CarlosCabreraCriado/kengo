@@ -44,16 +44,26 @@ export type Ui2StepperOrientation = 'horizontal' | 'vertical';
       </div>
     }
   `,
-  styles: [`
-    :host { display: block; }
-    .ui2-step__content {
-      animation: ui2-step-in 0.2s ease-out;
-    }
-    @keyframes ui2-step-in {
-      from { opacity: 0; transform: translateX(8px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-  `],
+  styles: [
+    `
+      :host {
+        display: block;
+      }
+      .ui2-step__content {
+        animation: ui2-step-in 0.2s ease-out;
+      }
+      @keyframes ui2-step-in {
+        from {
+          opacity: 0;
+          transform: translateX(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+    `,
+  ],
 })
 export class Ui2StepComponent {
   @Input() label = '';
@@ -73,11 +83,18 @@ export class Ui2StepComponent {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="ui2-stepper" [class.ui2-stepper--vertical]="orientation === 'vertical'">
+    <div
+      class="ui2-stepper"
+      [class.ui2-stepper--vertical]="orientation === 'vertical'"
+    >
       <div
         class="ui2-stepper__header-wrap"
-        [class.ui2-stepper__header-wrap--scroll-start]="showHints() && canScrollStart()"
-        [class.ui2-stepper__header-wrap--scroll-end]="showHints() && canScrollEnd()"
+        [class.ui2-stepper__header-wrap--scroll-start]="
+          showHints() && canScrollStart()
+        "
+        [class.ui2-stepper__header-wrap--scroll-end]="
+          showHints() && canScrollEnd()
+        "
       >
         <div
           #headerEl
@@ -85,19 +102,28 @@ export class Ui2StepComponent {
           [class.ui2-stepper__header--vertical]="orientation === 'vertical'"
         >
           <!-- $index estable: proyección de <ng-content>, el orden es la propia identidad del step -->
-          @for (step of steps; track $index; let i = $index; let isLast = $last) {
+          @for (
+            step of steps;
+            track $index;
+            let i = $index;
+            let isLast = $last
+          ) {
             <button
               type="button"
               class="ui2-stepper__step"
               [class.ui2-stepper__step--active]="i === selectedIndex"
-              [class.ui2-stepper__step--completed]="step.completed || i < selectedIndex"
+              [class.ui2-stepper__step--completed]="
+                step.completed || i < selectedIndex
+              "
               [class.ui2-stepper__step--clickable]="canClick(i, step)"
               [disabled]="!canClick(i, step)"
               (click)="onStepClick(i, step)"
             >
               <span class="ui2-stepper__indicator">
                 @if (step.completed || i < selectedIndex) {
-                  <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                  <span class="material-symbols-outlined" aria-hidden="true"
+                    >check</span
+                  >
                 } @else {
                   {{ i + 1 }}
                 }
@@ -118,10 +144,16 @@ export class Ui2StepComponent {
           }
         </div>
         @if (showHints()) {
-          <span class="ui2-stepper__scroll-hint ui2-stepper__scroll-hint--start" aria-hidden="true">
+          <span
+            class="ui2-stepper__scroll-hint ui2-stepper__scroll-hint--start"
+            aria-hidden="true"
+          >
             <span class="material-symbols-outlined">chevron_left</span>
           </span>
-          <span class="ui2-stepper__scroll-hint ui2-stepper__scroll-hint--end" aria-hidden="true">
+          <span
+            class="ui2-stepper__scroll-hint ui2-stepper__scroll-hint--end"
+            aria-hidden="true"
+          >
             <span class="material-symbols-outlined">chevron_right</span>
           </span>
         }
@@ -132,165 +164,211 @@ export class Ui2StepComponent {
       </div>
     </div>
   `,
-  styles: [`
-    :host { display: block; }
-    .ui2-stepper { display: flex; flex-direction: column; }
-    .ui2-stepper--vertical { flex-direction: row; }
+  styles: [
+    `
+      :host {
+        display: block;
+      }
+      .ui2-stepper {
+        display: flex;
+        flex-direction: column;
+      }
+      .ui2-stepper--vertical {
+        flex-direction: row;
+      }
 
-    .ui2-stepper__header-wrap {
-      position: relative;
-      margin-bottom: 20px;
-    }
-    .ui2-stepper__header {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-    }
-    .ui2-stepper__header::-webkit-scrollbar { display: none; }
-    .ui2-stepper__header--vertical {
-      flex-direction: column;
-      align-items: flex-start;
-      margin: 0 24px 0 0;
-      overflow-x: visible;
-    }
+      .ui2-stepper__header-wrap {
+        position: relative;
+        margin-bottom: 20px;
+      }
+      .ui2-stepper__header {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      .ui2-stepper__header::-webkit-scrollbar {
+        display: none;
+      }
+      .ui2-stepper__header--vertical {
+        flex-direction: column;
+        align-items: flex-start;
+        margin: 0 24px 0 0;
+        overflow-x: visible;
+      }
 
-    .ui2-stepper__scroll-hint {
-      position: absolute;
-      top: 0;
-      bottom: 4px;
-      width: 36px;
-      display: inline-flex;
-      align-items: center;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.18s ease-out;
-      color: var(--kengo-primary);
-    }
-    .ui2-stepper__scroll-hint .material-symbols-outlined {
-      font-size: 20px;
-      font-variation-settings: "FILL" 1;
-      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.08));
-      animation: ui2-stepper-hint-pulse 1.6s ease-in-out infinite;
-    }
-    .ui2-stepper__scroll-hint--start {
-      left: 0;
-      justify-content: flex-start;
-      background: linear-gradient(
-        to right,
-        var(--ui2-stepper-bg, white) 35%,
-        rgba(255, 255, 255, 0)
-      );
-    }
-    .ui2-stepper__scroll-hint--end {
-      right: 0;
-      justify-content: flex-end;
-      background: linear-gradient(
-        to left,
-        var(--ui2-stepper-bg, white) 35%,
-        rgba(255, 255, 255, 0)
-      );
-    }
-    .ui2-stepper__header-wrap--scroll-start .ui2-stepper__scroll-hint--start { opacity: 1; }
-    .ui2-stepper__header-wrap--scroll-end .ui2-stepper__scroll-hint--end { opacity: 1; }
+      .ui2-stepper__scroll-hint {
+        position: absolute;
+        top: 0;
+        bottom: 4px;
+        width: 36px;
+        display: inline-flex;
+        align-items: center;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.18s ease-out;
+        color: var(--kengo-primary);
+      }
+      .ui2-stepper__scroll-hint .material-symbols-outlined {
+        font-size: 20px;
+        font-variation-settings: 'FILL' 1;
+        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.08));
+        animation: ui2-stepper-hint-pulse 1.6s ease-in-out infinite;
+      }
+      .ui2-stepper__scroll-hint--start {
+        left: 0;
+        justify-content: flex-start;
+        background: linear-gradient(
+          to right,
+          var(--ui2-stepper-bg, white) 35%,
+          rgba(255, 255, 255, 0)
+        );
+      }
+      .ui2-stepper__scroll-hint--end {
+        right: 0;
+        justify-content: flex-end;
+        background: linear-gradient(
+          to left,
+          var(--ui2-stepper-bg, white) 35%,
+          rgba(255, 255, 255, 0)
+        );
+      }
+      .ui2-stepper__header-wrap--scroll-start .ui2-stepper__scroll-hint--start {
+        opacity: 1;
+      }
+      .ui2-stepper__header-wrap--scroll-end .ui2-stepper__scroll-hint--end {
+        opacity: 1;
+      }
 
-    @keyframes ui2-stepper-hint-pulse {
-      0%, 100% { transform: translateX(0); opacity: 0.65; }
-      50% { transform: translateX(2px); opacity: 1; }
-    }
-    .ui2-stepper__scroll-hint--start .material-symbols-outlined {
-      animation-name: ui2-stepper-hint-pulse-rev;
-    }
-    @keyframes ui2-stepper-hint-pulse-rev {
-      0%, 100% { transform: translateX(0); opacity: 0.65; }
-      50% { transform: translateX(-2px); opacity: 1; }
-    }
+      @keyframes ui2-stepper-hint-pulse {
+        0%,
+        100% {
+          transform: translateX(0);
+          opacity: 0.65;
+        }
+        50% {
+          transform: translateX(2px);
+          opacity: 1;
+        }
+      }
+      .ui2-stepper__scroll-hint--start .material-symbols-outlined {
+        animation-name: ui2-stepper-hint-pulse-rev;
+      }
+      @keyframes ui2-stepper-hint-pulse-rev {
+        0%,
+        100% {
+          transform: translateX(0);
+          opacity: 0.65;
+        }
+        50% {
+          transform: translateX(-2px);
+          opacity: 1;
+        }
+      }
 
-    @media (prefers-reduced-motion: reduce) {
-      .ui2-stepper__scroll-hint .material-symbols-outlined { animation: none; }
-      .ui2-stepper__scroll-hint { transition: none; }
-    }
+      @media (prefers-reduced-motion: reduce) {
+        .ui2-stepper__scroll-hint .material-symbols-outlined {
+          animation: none;
+        }
+        .ui2-stepper__scroll-hint {
+          transition: none;
+        }
+      }
 
-    .ui2-stepper__step {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-      padding: 6px 4px;
-      border: 0;
-      background: transparent;
-      font-family: Galvji, sans-serif;
-      cursor: not-allowed;
-    }
-    .ui2-stepper__step--clickable { cursor: pointer; }
+      .ui2-stepper__step {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+        padding: 6px 4px;
+        border: 0;
+        background: transparent;
+        font-family: Galvji, sans-serif;
+        cursor: not-allowed;
+      }
+      .ui2-stepper__step--clickable {
+        cursor: pointer;
+      }
 
-    .ui2-stepper__indicator {
-      display: inline-grid;
-      place-items: center;
-      width: 28px;
-      height: 28px;
-      border-radius: 9999px;
-      background: var(--ink-100);
-      color: var(--ink-500);
-      font-size: 13px;
-      font-weight: 700;
-      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
-      flex-shrink: 0;
-    }
-    .ui2-stepper__step--active .ui2-stepper__indicator {
-      background: var(--kengo-primary);
-      color: white;
-      box-shadow: var(--shadow-pill-coral);
-    }
-    .ui2-stepper__step--completed .ui2-stepper__indicator {
-      background: var(--success);
-      color: white;
-    }
-    .ui2-stepper__indicator .material-symbols-outlined { font-size: 18px; }
+      .ui2-stepper__indicator {
+        display: inline-grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 9999px;
+        background: var(--ink-100);
+        color: var(--ink-500);
+        font-size: 13px;
+        font-weight: 700;
+        transition:
+          background 0.2s,
+          color 0.2s,
+          box-shadow 0.2s;
+        flex-shrink: 0;
+      }
+      .ui2-stepper__step--active .ui2-stepper__indicator {
+        background: var(--kengo-primary);
+        color: white;
+        box-shadow: var(--shadow-pill-coral);
+      }
+      .ui2-stepper__step--completed .ui2-stepper__indicator {
+        background: var(--success);
+        color: white;
+      }
+      .ui2-stepper__indicator .material-symbols-outlined {
+        font-size: 18px;
+      }
 
-    .ui2-stepper__label {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      line-height: 1.2;
-    }
-    .ui2-stepper__label-text {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--ink-700);
-      white-space: nowrap;
-    }
-    .ui2-stepper__step--active .ui2-stepper__label-text { color: var(--kengo-primary); }
-    .ui2-stepper__optional {
-      font-size: 11px;
-      color: var(--ink-400);
-      margin-top: 1px;
-    }
+      .ui2-stepper__label {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        line-height: 1.2;
+      }
+      .ui2-stepper__label-text {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink-700);
+        white-space: nowrap;
+      }
+      .ui2-stepper__step--active .ui2-stepper__label-text {
+        color: var(--kengo-primary);
+      }
+      .ui2-stepper__optional {
+        font-size: 11px;
+        color: var(--ink-400);
+        margin-top: 1px;
+      }
 
-    .ui2-stepper__connector {
-      flex: 1;
-      min-width: 16px;
-      height: 2px;
-      background: var(--ink-100);
-      border-radius: 1px;
-      align-self: center;
-      transition: background 0.2s;
-    }
-    .ui2-stepper__connector--completed { background: var(--success); }
+      .ui2-stepper__connector {
+        flex: 1;
+        min-width: 16px;
+        height: 2px;
+        background: var(--ink-100);
+        border-radius: 1px;
+        align-self: center;
+        transition: background 0.2s;
+      }
+      .ui2-stepper__connector--completed {
+        background: var(--success);
+      }
 
-    .ui2-stepper--vertical .ui2-stepper__connector {
-      width: 2px;
-      height: 24px;
-      min-width: 2px;
-      margin-left: 13px;
-      align-self: flex-start;
-    }
+      .ui2-stepper--vertical .ui2-stepper__connector {
+        width: 2px;
+        height: 24px;
+        min-width: 2px;
+        margin-left: 13px;
+        align-self: flex-start;
+      }
 
-    .ui2-stepper__content { flex: 1; }
-  `],
+      .ui2-stepper__content {
+        flex: 1;
+      }
+    `,
+  ],
 })
 export class Ui2StepperComponent
   implements AfterContentInit, AfterViewInit, OnChanges, OnDestroy
@@ -303,7 +381,10 @@ export class Ui2StepperComponent
   @Input() linear = false;
 
   @Output() selectedIndexChange = new EventEmitter<number>();
-  @Output() selectionChange = new EventEmitter<{ selectedIndex: number; previousIndex: number }>();
+  @Output() selectionChange = new EventEmitter<{
+    selectedIndex: number;
+    previousIndex: number;
+  }>();
 
   steps: Ui2StepComponent[] = [];
 
@@ -336,7 +417,9 @@ export class Ui2StepperComponent
     this.zone.runOutsideAngular(() => {
       el.addEventListener('scroll', this.scrollHandler, { passive: true });
       if (typeof ResizeObserver !== 'undefined') {
-        this.resizeObserver = new ResizeObserver(() => this.updateScrollHints());
+        this.resizeObserver = new ResizeObserver(() =>
+          this.updateScrollHints(),
+        );
         this.resizeObserver.observe(el);
       }
     });
@@ -353,7 +436,10 @@ export class Ui2StepperComponent
   }
 
   ngOnDestroy(): void {
-    this.headerEl?.nativeElement.removeEventListener('scroll', this.scrollHandler);
+    this.headerEl?.nativeElement.removeEventListener(
+      'scroll',
+      this.scrollHandler,
+    );
     this.resizeObserver?.disconnect();
   }
 
@@ -392,23 +478,33 @@ export class Ui2StepperComponent
   }
 
   goToStep(index: number): void {
-    if (index < 0 || index >= this.steps.length || index === this.selectedIndex) return;
+    if (index < 0 || index >= this.steps.length || index === this.selectedIndex)
+      return;
     const previousIndex = this.selectedIndex;
     this.selectedIndex = index;
     this.refreshSteps();
     this.scheduleHintUpdate();
     this.selectedIndexChange.emit(this.selectedIndex);
-    this.selectionChange.emit({ selectedIndex: this.selectedIndex, previousIndex });
+    this.selectionChange.emit({
+      selectedIndex: this.selectedIndex,
+      previousIndex,
+    });
   }
 
-  next(): void { this.goToStep(this.selectedIndex + 1); }
-  previous(): void { this.goToStep(this.selectedIndex - 1); }
+  next(): void {
+    this.goToStep(this.selectedIndex + 1);
+  }
+  previous(): void {
+    this.goToStep(this.selectedIndex - 1);
+  }
   reset(): void {
     this.steps.forEach((s) => (s.completed = false));
     this.goToStep(0);
   }
 
   private refreshSteps(): void {
-    this.steps.forEach((step, i) => step.isActive.set(i === this.selectedIndex));
+    this.steps.forEach((step, i) =>
+      step.isActive.set(i === this.selectedIndex),
+    );
   }
 }

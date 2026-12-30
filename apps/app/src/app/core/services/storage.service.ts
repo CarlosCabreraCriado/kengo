@@ -1,5 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import { CapacitorHttp, type HttpOptions, type HttpResponse } from '@capacitor/core';
+import {
+  CapacitorHttp,
+  type HttpOptions,
+  type HttpResponse,
+} from '@capacitor/core';
 import { ConvexService } from '../convex/convex.service';
 import { api } from '../../../../../../convex/_generated/api';
 import { LoggerService } from './logger.service';
@@ -66,7 +70,10 @@ export class StorageService {
       });
     } catch (err) {
       this.logger.error('[storage] generateUploadUrl falló', err);
-      const motivo = (err as { message?: string })?.message?.replace(/^Uncaught Error:\s*/, '');
+      const motivo = (err as { message?: string })?.message?.replace(
+        /^Uncaught Error:\s*/,
+        '',
+      );
       throw new UploadError(
         motivo
           ? `No se pudo preparar la subida: ${motivo}`

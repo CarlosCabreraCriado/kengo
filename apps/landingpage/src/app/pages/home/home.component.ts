@@ -132,16 +132,25 @@ export class HomeComponent {
         const nuevo = document.body.scrollHeight;
         if (nuevo === alto) return;
         alto = nuevo;
-        document.getElementById(fragment)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+        document
+          .getElementById(fragment)
+          ?.scrollIntoView({ behavior: 'instant', block: 'start' });
       });
-      const eventos = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+      const eventos = [
+        'wheel',
+        'touchstart',
+        'keydown',
+        'pointerdown',
+      ] as const;
       const soltar = () => {
         ro.disconnect();
         clearTimeout(tope);
         eventos.forEach((ev) => window.removeEventListener(ev, soltar));
       };
       const tope = setTimeout(soltar, 2500);
-      eventos.forEach((ev) => window.addEventListener(ev, soltar, { passive: true }));
+      eventos.forEach((ev) =>
+        window.addEventListener(ev, soltar, { passive: true }),
+      );
       ro.observe(document.body);
       return soltar;
     };

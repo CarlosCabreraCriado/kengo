@@ -208,7 +208,11 @@ export const listForCurrentFisio = query({
     const clinicIds = await getManagedClinicIds(ctx, user._id);
 
     if (clinicIds.length === 0) {
-      return { page: [] as Doc<"physioAlerts">[], isDone: true, continueCursor: "" };
+      return {
+        page: [] as Doc<"physioAlerts">[],
+        isDone: true,
+        continueCursor: "",
+      };
     }
 
     // Multi-clínica (legacy): union de las alertas que ve el usuario en cada

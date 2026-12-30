@@ -15,14 +15,14 @@ export const slideAnimation = trigger('slide', [
     style({ transform: 'translateX(100%)', opacity: 0 }),
     animate(
       '300ms ease-out',
-      style({ transform: 'translateX(0)', opacity: 1 })
+      style({ transform: 'translateX(0)', opacity: 1 }),
     ),
   ]),
   transition(':decrement', [
     style({ transform: 'translateX(-100%)', opacity: 0 }),
     animate(
       '300ms ease-out',
-      style({ transform: 'translateX(0)', opacity: 1 })
+      style({ transform: 'translateX(0)', opacity: 1 }),
     ),
   ]),
 ]);
@@ -33,7 +33,7 @@ export const checkmarkAnimation = trigger('checkmark', [
     style({ transform: 'scale(0)', opacity: 0 }),
     animate(
       '400ms cubic-bezier(0.68, -0.55, 0.265, 1.55)',
-      style({ transform: 'scale(1)', opacity: 1 })
+      style({ transform: 'scale(1)', opacity: 1 }),
     ),
   ]),
 ]);
@@ -49,7 +49,7 @@ export const pulseAnimation = trigger('pulse', [
         style({ transform: 'scale(1)', offset: 0 }),
         style({ transform: 'scale(1.05)', offset: 0.5 }),
         style({ transform: 'scale(1)', offset: 1 }),
-      ])
+      ]),
     ),
   ]),
 ]);
@@ -60,13 +60,13 @@ export const fadeAnimation = trigger('fade', [
     style({ opacity: 0, transform: 'translateY(10px)' }),
     animate(
       '200ms ease-out',
-      style({ opacity: 1, transform: 'translateY(0)' })
+      style({ opacity: 1, transform: 'translateY(0)' }),
     ),
   ]),
   transition(':leave', [
     animate(
       '150ms ease-in',
-      style({ opacity: 0, transform: 'translateY(-10px)' })
+      style({ opacity: 0, transform: 'translateY(-10px)' }),
     ),
   ]),
 ]);
@@ -77,7 +77,7 @@ export const celebrateAnimation = trigger('celebrate', [
     style({ transform: 'scale(0) rotate(-180deg)', opacity: 0 }),
     animate(
       '600ms cubic-bezier(0.68, -0.55, 0.265, 1.55)',
-      style({ transform: 'scale(1) rotate(0)', opacity: 1 })
+      style({ transform: 'scale(1) rotate(0)', opacity: 1 }),
     ),
   ]),
 ]);
@@ -92,11 +92,11 @@ export const staggerAnimation = trigger('stagger', [
         stagger(100, [
           animate(
             '300ms ease-out',
-            style({ opacity: 1, transform: 'translateY(0)' })
+            style({ opacity: 1, transform: 'translateY(0)' }),
           ),
         ]),
       ],
-      { optional: true }
+      { optional: true },
     ),
   ]),
 ]);
@@ -107,7 +107,7 @@ export const slideUpAnimation = trigger('slideUp', [
     style({ opacity: 0, transform: 'translateY(30px)' }),
     animate(
       '400ms ease-out',
-      style({ opacity: 1, transform: 'translateY(0)' })
+      style({ opacity: 1, transform: 'translateY(0)' }),
     ),
   ]),
 ]);

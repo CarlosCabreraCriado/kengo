@@ -42,8 +42,18 @@ import { PLAZO_RESPUESTA } from '../../shared/site-config';
       aria-label="¿Hablamos? Déjanos tus datos y te llamamos"
       (click)="dialogo.abrir()"
     >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path
+          d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"
+        />
       </svg>
       <span class="txt">¿Hablamos?</span>
     </button>
@@ -55,8 +65,20 @@ import { PLAZO_RESPUESTA } from '../../shared/site-config';
       (close)="dialogo.cerrar()"
     >
       <div class="dlg-in">
-        <button type="button" class="cerrar" aria-label="Cerrar" (click)="dialogo.cerrar()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <button
+          type="button"
+          class="cerrar"
+          aria-label="Cerrar"
+          (click)="dialogo.cerrar()"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
@@ -219,7 +241,8 @@ export class ContactoFabComponent {
   protected readonly plazo = PLAZO_RESPUESTA;
   protected readonly demoVisible = signal(false);
 
-  private readonly dlg = viewChild.required<ElementRef<HTMLDialogElement>>('dlg');
+  private readonly dlg =
+    viewChild.required<ElementRef<HTMLDialogElement>>('dlg');
 
   constructor() {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;

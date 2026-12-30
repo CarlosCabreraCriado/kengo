@@ -1,12 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 
 export type Ui2AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-export type Ui2AvatarGradient =
-  | 'indigo'
-  | 'coral'
-  | 'amber'
-  | 'green';
+export type Ui2AvatarGradient = 'indigo' | 'coral' | 'amber' | 'green';
 
 const SIZE_PX: Record<Ui2AvatarSize, number> = {
   xs: 28,
@@ -18,7 +19,8 @@ const SIZE_PX: Record<Ui2AvatarSize, number> = {
 
 const GRADIENTS: Record<Ui2AvatarGradient, string> = {
   indigo: 'linear-gradient(135deg, #6366f1, #4338ca)',
-  coral: 'linear-gradient(135deg, var(--kengo-primary), var(--kengo-primary-dark))',
+  coral:
+    'linear-gradient(135deg, var(--kengo-primary), var(--kengo-primary-dark))',
   amber: 'linear-gradient(135deg, #f59e0b, var(--kengo-primary))',
   green: 'linear-gradient(135deg, #34d399, #059669)',
 };
@@ -64,52 +66,57 @@ const GRADIENTS: Record<Ui2AvatarGradient, string> = {
       }
     </span>
   `,
-  styles: [`
-    :host { display: inline-flex; flex-shrink: 0; }
-    .ui2-avatar {
-      position: relative;
-      display: inline-flex;
-      flex-shrink: 0;
-    }
-    .ui2-avatar__inner {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      color: white;
-      font-family: KengoDisplay, kengoFont, sans-serif;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      line-height: 1;
-    }
-    .ui2-avatar__inner--bordered {
-      border: 2.5px solid white;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
-    }
-    .ui2-avatar__inner--active {
-      box-shadow:
-        0 0 0 2px var(--kengo-primary),
-        0 6px 16px rgba(var(--kengo-primary-rgb), 0.35);
-    }
-    .ui2-avatar__inner--bordered.ui2-avatar__inner--active {
-      box-shadow:
-        0 0 0 2px var(--kengo-primary),
-        0 6px 16px rgba(var(--kengo-primary-rgb), 0.35);
-    }
-    .ui2-avatar__img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .ui2-avatar__dot {
-      position: absolute;
-      bottom: 0;
-      right: 0;
-      border-radius: 50%;
-      background: var(--success);
-      border: 2.5px solid white;
-    }
-  `],
+  styles: [
+    `
+      :host {
+        display: inline-flex;
+        flex-shrink: 0;
+      }
+      .ui2-avatar {
+        position: relative;
+        display: inline-flex;
+        flex-shrink: 0;
+      }
+      .ui2-avatar__inner {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        color: white;
+        font-family: KengoDisplay, kengoFont, sans-serif;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        line-height: 1;
+      }
+      .ui2-avatar__inner--bordered {
+        border: 2.5px solid white;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+      }
+      .ui2-avatar__inner--active {
+        box-shadow:
+          0 0 0 2px var(--kengo-primary),
+          0 6px 16px rgba(var(--kengo-primary-rgb), 0.35);
+      }
+      .ui2-avatar__inner--bordered.ui2-avatar__inner--active {
+        box-shadow:
+          0 0 0 2px var(--kengo-primary),
+          0 6px 16px rgba(var(--kengo-primary-rgb), 0.35);
+      }
+      .ui2-avatar__img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .ui2-avatar__dot {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        border-radius: 50%;
+        background: var(--success);
+        border: 2.5px solid white;
+      }
+    `,
+  ],
 })
 export class Ui2AvatarComponent {
   readonly name = input<string>('');
@@ -131,6 +138,8 @@ export class Ui2AvatarComponent {
     if (!n) return '?';
     const parts = n.split(/\s+/).filter(Boolean);
     if (parts.length === 1) return parts[0]!.charAt(0).toUpperCase();
-    return (parts[0]!.charAt(0) + parts[parts.length - 1]!.charAt(0)).toUpperCase();
+    return (
+      parts[0]!.charAt(0) + parts[parts.length - 1]!.charAt(0)
+    ).toUpperCase();
   });
 }

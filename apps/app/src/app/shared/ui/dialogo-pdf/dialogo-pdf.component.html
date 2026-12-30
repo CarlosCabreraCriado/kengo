@@ -1,9 +1,11 @@
 <ui2-dialog-host variant="standard">
-  <ui2-dialog-header title="Opciones de PDF" (closeClick)="close()"></ui2-dialog-header>
+  <ui2-dialog-header
+    title="Opciones de PDF"
+    (closeClick)="close()"
+  ></ui2-dialog-header>
 
   <ui2-dialog-content>
     <div class="flex flex-col gap-3">
-
       <!-- Descargar -->
       <button
         type="button"
@@ -13,7 +15,9 @@
       >
         <div class="option-icon">
           @if (descargando()) {
-            <span class="material-symbols-outlined spin">progress_activity</span>
+            <span class="material-symbols-outlined spin"
+              >progress_activity</span
+            >
           } @else {
             <span class="material-symbols-outlined">download</span>
           }
@@ -36,7 +40,9 @@
       >
         <div class="option-icon">
           @if (imprimiendo()) {
-            <span class="material-symbols-outlined spin">progress_activity</span>
+            <span class="material-symbols-outlined spin"
+              >progress_activity</span
+            >
           } @else {
             <span class="material-symbols-outlined">print</span>
           }
@@ -74,7 +80,11 @@
           </div>
           <div class="option-action">
             <span class="material-symbols-outlined">
-              @if (bloqueoEnvio()) { lock } @else { chevron_right }
+              @if (bloqueoEnvio()) {
+                lock
+              } @else {
+                chevron_right
+              }
             </span>
           </div>
         </button>
@@ -83,7 +93,11 @@
       <!-- Formulario de email -->
       @if (mostrarEmailForm()) {
         <div class="email-form">
-          <label for="pdf-email-destino" class="text-sm font-medium text-gray-700">Email del destinatario</label>
+          <label
+            for="pdf-email-destino"
+            class="text-sm font-medium text-gray-700"
+            >Email del destinatario</label
+          >
           <input
             id="pdf-email-destino"
             type="email"
@@ -109,10 +123,16 @@
               (click)="enviarEmail()"
             >
               @if (enviando()) {
-                <span class="material-symbols-outlined spin" style="font-size: 1rem">progress_activity</span>
+                <span
+                  class="material-symbols-outlined spin"
+                  style="font-size: 1rem"
+                  >progress_activity</span
+                >
                 Enviando...
               } @else {
-                <span class="material-symbols-outlined" style="font-size: 1rem">send</span>
+                <span class="material-symbols-outlined" style="font-size: 1rem"
+                  >send</span
+                >
                 Enviar
               }
             </button>
@@ -127,7 +147,6 @@
           PDF enviado correctamente a {{ emailDestino() }}
         </div>
       }
-
     </div>
   </ui2-dialog-content>
 </ui2-dialog-host>

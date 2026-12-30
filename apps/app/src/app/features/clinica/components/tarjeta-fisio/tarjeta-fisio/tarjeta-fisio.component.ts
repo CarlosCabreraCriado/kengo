@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from '@angular/core';
 import { Usuario } from '../../../../../types/global';
 import { assetUrl } from '../../../../core/utils/asset-url';
 import {
@@ -35,7 +40,9 @@ export class TarjetaFisioComponent {
     return `${assetUrl(f.avatar, { fit: 'cover', width: 128, height: 128 })}`;
   });
 
-  readonly numeroColegiado = computed(() => this.fisio()?.numero_colegiado ?? null);
+  readonly numeroColegiado = computed(
+    () => this.fisio()?.numero_colegiado ?? null,
+  );
   readonly telefono = computed(() => this.fisio()?.telefono ?? null);
   readonly email = computed(() => this.fisio()?.email ?? null);
 }

@@ -88,10 +88,18 @@
             ></ui2-input>
 
             <div class="auth-form__nav">
-              <ui2-button variant="ghost" iconLeft="arrow_back" (clicked)="previousStep()">
+              <ui2-button
+                variant="ghost"
+                iconLeft="arrow_back"
+                (clicked)="previousStep()"
+              >
                 Anterior
               </ui2-button>
-              <ui2-button variant="primary" iconRight="arrow_forward" (clicked)="nextStep()">
+              <ui2-button
+                variant="primary"
+                iconRight="arrow_forward"
+                (clicked)="nextStep()"
+              >
                 Siguiente
               </ui2-button>
             </div>
@@ -132,13 +140,21 @@
             <div class="auth-form__consents">
               <ui2-checkbox formControlName="aceptaTerminos">
                 He leído y acepto los
-                <button type="button" class="auth-form__legal-link" (click)="abrirLegal('terminos')">
+                <button
+                  type="button"
+                  class="auth-form__legal-link"
+                  (click)="abrirLegal('terminos')"
+                >
                   Términos y condiciones
                 </button>
                 y la
-                <button type="button" class="auth-form__legal-link" (click)="abrirLegal('privacidad')">
-                  Política de privacidad
-                </button>.
+                <button
+                  type="button"
+                  class="auth-form__legal-link"
+                  (click)="abrirLegal('privacidad')"
+                >
+                  Política de privacidad</button
+                >.
               </ui2-checkbox>
 
               <ui2-checkbox formControlName="consienteDatosSalud">

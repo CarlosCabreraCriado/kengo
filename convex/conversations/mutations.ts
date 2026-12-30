@@ -47,7 +47,12 @@ export const startConversationWithPatient = mutation({
 
     if (args.clinicId) {
       // El caller debe ser fisio/admin de la clínica indicada…
-      await assertCanAccessClinic(ctx, fisio._id, args.clinicId, PUESTOS_GESTION);
+      await assertCanAccessClinic(
+        ctx,
+        fisio._id,
+        args.clinicId,
+        PUESTOS_GESTION,
+      );
       // …y el paciente debe pertenecer a esa clínica como paciente.
       const pacienteMembership = await ctx.db
         .query("clinicMemberships")
@@ -56,7 +61,9 @@ export const startConversationWithPatient = mutation({
         )
         .unique();
       if (!membershipEsPaciente(pacienteMembership)) {
-        throw new Error("Este paciente no pertenece a la clínica seleccionada.");
+        throw new Error(
+          "Este paciente no pertenece a la clínica seleccionada.",
+        );
       }
       clinicId = args.clinicId;
     } else {

@@ -24,9 +24,7 @@ type DBCtx = GenericQueryCtx<DataModel>;
  * `totalEsperados`. Maneja cadenas de N versiones: cada predecesor se elimina si
  * su sucesor inmediato sigue en la lista.
  */
-export function dropSupersededVersions(
-  plans: Doc<"plans">[],
-): Doc<"plans">[] {
+export function dropSupersededVersions(plans: Doc<"plans">[]): Doc<"plans">[] {
   const ids = new Set(plans.map((p) => p._id));
   return plans.filter((p) => !(p.planSucesor && ids.has(p.planSucesor)));
 }
@@ -179,9 +177,7 @@ export async function getClinicIdForPatient(
  * plan. Útil para `sessions.totalEsperados` y para
  * `dailyPatientRollup.planAggregates`.
  */
-export function sumExpectedByPlan(
-  items: ExpectedExerciseItem[],
-): {
+export function sumExpectedByPlan(items: ExpectedExerciseItem[]): {
   totalEsperados: number;
   porPlan: Map<Id<"plans">, number>;
 } {

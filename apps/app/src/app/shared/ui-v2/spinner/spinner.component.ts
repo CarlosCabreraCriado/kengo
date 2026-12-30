@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from '@angular/core';
 
 type SpinnerSize = 'sm' | 'md' | 'lg' | 'xl';
 type SpinnerColor = 'primary' | 'white' | 'ink';
@@ -33,28 +38,34 @@ const COLORS: Record<SpinnerColor, string> = {
       }
     </span>
   `,
-  styles: [`
-    :host { display: inline-flex; }
-    .ui2-spinner-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .ui2-spinner {
-      display: inline-block;
-      border-style: solid;
-      border-radius: 50%;
-      animation: ui2-spinner-spin 0.6s linear infinite;
-      flex-shrink: 0;
-    }
-    .ui2-spinner__label {
-      font-size: 13px;
-      color: var(--ink-700);
-    }
-    @keyframes ui2-spinner-spin {
-      to { transform: rotate(360deg); }
-    }
-  `],
+  styles: [
+    `
+      :host {
+        display: inline-flex;
+      }
+      .ui2-spinner-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .ui2-spinner {
+        display: inline-block;
+        border-style: solid;
+        border-radius: 50%;
+        animation: ui2-spinner-spin 0.6s linear infinite;
+        flex-shrink: 0;
+      }
+      .ui2-spinner__label {
+        font-size: 13px;
+        color: var(--ink-700);
+      }
+      @keyframes ui2-spinner-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    `,
+  ],
 })
 export class Ui2SpinnerComponent {
   readonly size = input<SpinnerSize>('md');

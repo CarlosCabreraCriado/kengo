@@ -34,44 +34,50 @@ import { Ui2SpinnerComponent } from '../spinner/spinner.component';
   template: `
     @if (loading()) {
       <div class="ui2-ep__loading">
-        <ui2-spinner size="lg" color="primary" [label]="loadingLabel()"></ui2-spinner>
+        <ui2-spinner
+          size="lg"
+          color="primary"
+          [label]="loadingLabel()"
+        ></ui2-spinner>
       </div>
     }
     <ng-content></ng-content>
   `,
-  styles: [`
-    :host {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      max-width: 1280px;
-      margin: 0 auto;
-      gap: 16px;
-      /* padding-bottom reserva: tab-bar (70px) + offset inferior + 8px de gap +
-         alto del botón (~56px) + 36px de respiración entre último item y CTA. */
-      padding: 12px 20px calc(170px + max(16px, var(--safe-bottom)));
-    }
-
-    /* A partir de 768px el shell ya no pinta la tab-bar (sidebar + topbar), así
-       que no hay nada que reservar y el CTA pasa a sticky en el flujo. */
-    @media (min-width: 768px) {
+  styles: [
+    `
       :host {
-        padding: 28px 32px 0;
-        gap: 24px;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 1280px;
+        margin: 0 auto;
+        gap: 16px;
+        /* padding-bottom reserva: tab-bar (70px) + offset inferior + 8px de gap +
+         alto del botón (~56px) + 36px de respiración entre último item y CTA. */
+        padding: 12px 20px calc(170px + max(16px, var(--safe-bottom)));
       }
-    }
 
-    .ui2-ep__loading {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      background: rgba(255, 255, 255, 0.65);
-      backdrop-filter: blur(4px);
-      z-index: var(--z-loader);
-    }
-  `],
+      /* A partir de 768px el shell ya no pinta la tab-bar (sidebar + topbar), así
+       que no hay nada que reservar y el CTA pasa a sticky en el flujo. */
+      @media (min-width: 768px) {
+        :host {
+          padding: 28px 32px 0;
+          gap: 24px;
+        }
+      }
+
+      .ui2-ep__loading {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: rgba(255, 255, 255, 0.65);
+        backdrop-filter: blur(4px);
+        z-index: var(--z-loader);
+      }
+    `,
+  ],
 })
 export class Ui2EditorPageComponent {
   readonly loading = input(false);

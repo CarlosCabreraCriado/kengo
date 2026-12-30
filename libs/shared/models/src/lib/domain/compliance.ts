@@ -3,7 +3,11 @@
  * Tipos transformados para uso en las apps
  */
 
-export type TipoCumplimiento = 'completado' | 'parcial' | 'fallido' | 'descanso';
+export type TipoCumplimiento =
+  | 'completado'
+  | 'parcial'
+  | 'fallido'
+  | 'descanso';
 
 export interface CumplimientoDia {
   fecha: string;

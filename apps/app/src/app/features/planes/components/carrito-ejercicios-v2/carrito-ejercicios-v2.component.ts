@@ -97,16 +97,25 @@ export class Ui2CarritoEjerciciosComponent
   );
 
   readonly total = computed(() =>
-    this.rutinaSvc.isActive() ? this.rutinaSvc.totalItems() : this.svc.totalItems(),
+    this.rutinaSvc.isActive()
+      ? this.rutinaSvc.totalItems()
+      : this.svc.totalItems(),
   );
 
   readonly perfilUrl = computed(() => {
     const avatar = this.svc.paciente()?.avatar;
     if (!avatar) return null;
-    return assetUrl(avatar, { fit: 'cover', width: 120, height: 120, quality: 80 });
+    return assetUrl(avatar, {
+      fit: 'cover',
+      width: 120,
+      height: 120,
+      quality: 80,
+    });
   });
 
-  readonly tabLabel = computed(() => (this.isRutinaMode() ? 'Rutina' : 'Asignar'));
+  readonly tabLabel = computed(() =>
+    this.isRutinaMode() ? 'Rutina' : 'Asignar',
+  );
 
   readonly headerTitle = computed(() => {
     if (this.isRutinaMode()) return 'Nueva rutina';
@@ -241,9 +250,8 @@ export class Ui2CarritoEjerciciosComponent
   }
 
   async cambiarPaciente(): Promise<void> {
-    const { SelectorPacienteComponent } = await import(
-      '../../../../shared/ui/selector-paciente/selector-paciente.component'
-    );
+    const { SelectorPacienteComponent } =
+      await import('../../../../shared/ui/selector-paciente/selector-paciente.component');
 
     const dialogRef = this.dialog.open<Usuario>(SelectorPacienteComponent, {
       width: '500px',
@@ -303,9 +311,8 @@ export class Ui2CarritoEjerciciosComponent
       return;
     }
 
-    const { SelectorRutinaComponent } = await import(
-      '../../../rutinas/components/selector-rutina/selector-rutina.component'
-    );
+    const { SelectorRutinaComponent } =
+      await import('../../../rutinas/components/selector-rutina/selector-rutina.component');
 
     const dialogRef = this.dialog.open<string>(SelectorRutinaComponent, {
       width: '600px',
@@ -351,9 +358,8 @@ export class Ui2CarritoEjerciciosComponent
     // Sin este guard, un doble toque abre dos diálogos y guarda dos rutinas.
     if (this.guardandoRutina()) return;
 
-    const { DialogoGuardarRutinaComponent } = await import(
-      '../../../rutinas/components/dialogo-guardar-rutina/dialogo-guardar-rutina.component'
-    );
+    const { DialogoGuardarRutinaComponent } =
+      await import('../../../rutinas/components/dialogo-guardar-rutina/dialogo-guardar-rutina.component');
 
     const dialogRef = this.dialog.open(DialogoGuardarRutinaComponent, {
       width: '400px',
@@ -364,7 +370,11 @@ export class Ui2CarritoEjerciciosComponent
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(async (result) => {
         const data = result as
-          | { nombre: string; descripcion: string; visibilidad: 'privado' | 'clinica' }
+          | {
+              nombre: string;
+              descripcion: string;
+              visibilidad: 'privado' | 'clinica';
+            }
           | undefined;
         if (!data) return;
 
@@ -375,8 +385,16 @@ export class Ui2CarritoEjerciciosComponent
           // `if (res)` daba siempre true y un fallo acababa mostrando "Rutina
           // guardada", destruyendo el builder y navegando fuera.
           const res = this.rutinaSvc.isActive()
-            ? await this.rutinaSvc.save(data.nombre, data.descripcion, data.visibilidad)
-            : await this.svc.saveAsRutina(data.nombre, data.descripcion, data.visibilidad);
+            ? await this.rutinaSvc.save(
+                data.nombre,
+                data.descripcion,
+                data.visibilidad,
+              )
+            : await this.svc.saveAsRutina(
+                data.nombre,
+                data.descripcion,
+                data.visibilidad,
+              );
 
           if (res.status === 'ok') {
             this.toastService.success('Rutina guardada');

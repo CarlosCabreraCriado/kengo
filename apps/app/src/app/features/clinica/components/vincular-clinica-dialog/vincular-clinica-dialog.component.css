@@ -10,7 +10,7 @@
   text-align: center;
   text-transform: uppercase;
   letter-spacing: 0.3em;
-  font-family: ui-monospace, "SF Mono", monospace;
+  font-family: ui-monospace, 'SF Mono', monospace;
   font-size: 18px;
   font-weight: 700;
 }

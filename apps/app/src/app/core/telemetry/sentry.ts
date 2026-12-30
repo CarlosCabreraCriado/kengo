@@ -34,7 +34,10 @@ let sentry: SentryCapacitor | null = null;
 export async function initSentry(): Promise<void> {
   if (!env.SENTRY_DSN || !Capacitor.isNativePlatform()) return;
   try {
-    const [cap, ng] = await Promise.all([import('@sentry/capacitor'), import('@sentry/angular')]);
+    const [cap, ng] = await Promise.all([
+      import('@sentry/capacitor'),
+      import('@sentry/angular'),
+    ]);
     cap.init(
       {
         dsn: env.SENTRY_DSN,
@@ -42,7 +45,11 @@ export async function initSentry(): Promise<void> {
         environment: env.production ? 'production' : 'development',
         sendDefaultPii: false,
         initialScope: {
-          tags: { 'webview.chromium': String(parseChromiumVersion(navigator.userAgent) ?? 'n/a') },
+          tags: {
+            'webview.chromium': String(
+              parseChromiumVersion(navigator.userAgent) ?? 'n/a',
+            ),
+          },
         },
         beforeSend: limpiarEvento,
         beforeBreadcrumb: limpiarBreadcrumb,
@@ -65,7 +72,11 @@ export function capturarError(err: unknown, mensaje?: string): void {
 }
 
 export function anotarBreadcrumb(mensaje: string): void {
-  sentry?.addBreadcrumb({ category: 'app', level: 'warning', message: mensaje });
+  sentry?.addBreadcrumb({
+    category: 'app',
+    level: 'warning',
+    message: mensaje,
+  });
 }
 
 /** ErrorHandler global: manda a Sentry y mantiene el log por consola de Angular. */

@@ -36,7 +36,11 @@ import {
     <div class="sesion-completada-container">
       <!-- Celebración -->
       <div class="celebracion" @celebrate>
-        <span class="material-symbols-outlined celebracion-icon" aria-hidden="true">celebration</span>
+        <span
+          class="material-symbols-outlined celebracion-icon"
+          aria-hidden="true"
+          >celebration</span
+        >
         <ui2-big-title
           title="¡Sesión completada!"
           sub="Has terminado todos los ejercicios de hoy"
@@ -61,7 +65,9 @@ import {
       <!-- Resumen de dolor por ejercicio -->
       @if (registros().length > 0) {
         <div class="resumen-dolor" @fade>
-          <ui2-section-label color="var(--ink-700)">Resumen de dolor</ui2-section-label>
+          <ui2-section-label color="var(--ink-700)"
+            >Resumen de dolor</ui2-section-label
+          >
           <div class="resumen-list">
             @for (registro of registrosConNombre(); track registro.planItemId) {
               <ui2-card [padding]="14">
@@ -219,7 +225,8 @@ import {
     }
 
     @keyframes bounce {
-      0%, 100% {
+      0%,
+      100% {
         transform: translateY(0);
       }
       50% {

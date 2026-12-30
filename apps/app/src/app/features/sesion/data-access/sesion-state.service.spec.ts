@@ -52,7 +52,10 @@ describe('SesionStateService — cierre con la cola de envíos', () => {
         { provide: SesionColaService, useValue: cola },
         { provide: SesionPersistenceService, useValue: persistencia },
         { provide: ConvexService, useValue: {} },
-        { provide: SessionService, useValue: { usuario: signal({ id: 'u1' }) } },
+        {
+          provide: SessionService,
+          useValue: { usuario: signal({ id: 'u1' }) },
+        },
         {
           provide: ClinicaActivaService,
           useValue: { selectedClinicaId: signal('c1') },

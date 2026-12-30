@@ -131,7 +131,16 @@ function formatDateTime(date: Date): string {
 }
 
 const KNOWN_EXTENSIONS = new Set([
-  "webp", "jpg", "jpeg", "png", "avif", "gif", "mp4", "webm", "mov", "pdf",
+  "webp",
+  "jpg",
+  "jpeg",
+  "png",
+  "avif",
+  "gif",
+  "mp4",
+  "webm",
+  "mov",
+  "pdf",
 ]);
 
 function ensureExtension(rawKey: string, defaultExt = "webp"): string {
@@ -307,9 +316,18 @@ function renderPlanInfoBox(
   const textX = MARGIN + PAD_X;
   const textW = CONTENT_WIDTH - PAD_X * 2;
 
-  const estTitulo: EstiloTexto = { font: "Helvetica-Bold", size: 16, width: textW };
+  const estTitulo: EstiloTexto = {
+    font: "Helvetica-Bold",
+    size: 16,
+    width: textW,
+  };
   const estPeriodo: EstiloTexto = { font: "Helvetica", size: 9, width: textW };
-  const estDesc: EstiloTexto = { font: "Helvetica", size: 10, width: textW, lineGap: 2 };
+  const estDesc: EstiloTexto = {
+    font: "Helvetica",
+    size: 10,
+    width: textW,
+    lineGap: 2,
+  };
 
   const titulo = data.plan.titulo;
   const periodo = `Periodo: ${formatDate(data.plan.fechaInicio)} - ${formatDate(data.plan.fechaFin)}`;
@@ -358,10 +376,7 @@ function renderPlanInfoBox(
   doc.font("Helvetica");
 }
 
-function renderPersonasRow(
-  doc: PDFKit.PDFDocument,
-  data: PlanPdfData,
-): void {
+function renderPersonasRow(doc: PDFKit.PDFDocument, data: PlanPdfData): void {
   const boxWidth = (CONTENT_WIDTH - 10) / 2;
   const hasColegiado = !!data.fisio.numero_colegiado;
   const boxHeight = hasColegiado ? 78 : 65;
@@ -441,8 +456,16 @@ const CARD_GAP = 8;
 const CHIP_H = 16;
 const INSTR_X = MARGIN + 10;
 const EST_NOMBRE_BASE = { font: "Helvetica", size: 12 } as const;
-const EST_CHIP: EstiloTexto = { font: "Helvetica", size: 9, width: CONTENT_WIDTH };
-const EST_INSTR_LABEL: EstiloTexto = { font: "Helvetica", size: 8, width: CONTENT_WIDTH - 20 };
+const EST_CHIP: EstiloTexto = {
+  font: "Helvetica",
+  size: 9,
+  width: CONTENT_WIDTH,
+};
+const EST_INSTR_LABEL: EstiloTexto = {
+  font: "Helvetica",
+  size: 8,
+  width: CONTENT_WIDTH - 20,
+};
 const EST_INSTR: EstiloTexto = {
   font: "Helvetica",
   size: 9,
@@ -634,7 +657,14 @@ function renderEjercicioCard(
 
   if (instrucciones) {
     const textoY = startY + layout.instrTextoY;
-    escribir(doc, ETIQUETA_INSTR, INSTR_X, textoY - 12, EST_INSTR_LABEL, "#059669");
+    escribir(
+      doc,
+      ETIQUETA_INSTR,
+      INSTR_X,
+      textoY - 12,
+      EST_INSTR_LABEL,
+      "#059669",
+    );
     escribir(doc, instrucciones, INSTR_X, textoY, EST_INSTR, "#374151");
   }
 
@@ -649,12 +679,20 @@ function renderInstruccionesContinuacion(
 ): void {
   const startY = doc.y;
   const textoY = startY + 10 + 12;
-  const cardHeight = 10 + 12 + medirTexto(doc, instrucciones, EST_INSTR) + CARD_PAD_BOTTOM;
+  const cardHeight =
+    10 + 12 + medirTexto(doc, instrucciones, EST_INSTR) + CARD_PAD_BOTTOM;
 
   doc
     .roundedRect(MARGIN, startY, CONTENT_WIDTH, cardHeight, 6)
     .fillAndStroke("#fafafa", "#e5e7eb");
-  escribir(doc, ETIQUETA_INSTR_CONT, INSTR_X, textoY - 12, EST_INSTR_LABEL, "#059669");
+  escribir(
+    doc,
+    ETIQUETA_INSTR_CONT,
+    INSTR_X,
+    textoY - 12,
+    EST_INSTR_LABEL,
+    "#059669",
+  );
   escribir(doc, instrucciones, INSTR_X, textoY, EST_INSTR, "#374151");
 
   doc.x = MARGIN;
@@ -676,7 +714,10 @@ function renderEjercicio(
 ): void {
   const layout = calcularLayoutEjercicio(doc, ejercicio, !!imageBuffer);
   const instrucciones = normalizarTexto(ejercicio.instruccionesPaciente);
-  const altoTotal = altoTarjeta(layout, medirTexto(doc, instrucciones, EST_INSTR));
+  const altoTotal = altoTarjeta(
+    layout,
+    medirTexto(doc, instrucciones, EST_INSTR),
+  );
   const altoPaginaVacia = LIMITE_Y - MARGIN;
   const lineaInstrH = medirTexto(doc, "X", EST_INSTR);
 
@@ -684,7 +725,10 @@ function renderEjercicio(
     const minimoParaPartir = instrucciones
       ? layout.instrTextoY + lineaInstrH * 3 + CARD_PAD_BOTTOM
       : altoTotal;
-    if (altoTotal <= altoPaginaVacia || espacioRestante(doc) < minimoParaPartir) {
+    if (
+      altoTotal <= altoPaginaVacia ||
+      espacioRestante(doc) < minimoParaPartir
+    ) {
       asegurarEspacio(doc, Infinity);
     }
   }
@@ -848,9 +892,7 @@ export async function buildPdfBuffer(data: PlanPdfData): Promise<Buffer> {
   const colorFondoClaro = lightenColor(colorPrimario, 0.92);
 
   const [logoBuffer, ...ejercicioBuffers] = await Promise.all([
-    data.clinica.logo
-      ? fetchAsset(data.clinica.logo)
-      : Promise.resolve(null),
+    data.clinica.logo ? fetchAsset(data.clinica.logo) : Promise.resolve(null),
     ...data.ejercicios.map((ej) =>
       ej.portada
         ? fetchAsset(ej.portada, { width: 110, height: 110, fit: "cover" })
@@ -889,7 +931,12 @@ export async function buildPdfBuffer(data: PlanPdfData): Promise<Buffer> {
   }
 
   if (data.magicLinkUrl) {
-    await renderQRSection(doc, data.magicLinkUrl, colorPrimario, colorFondoClaro);
+    await renderQRSection(
+      doc,
+      data.magicLinkUrl,
+      colorPrimario,
+      colorFondoClaro,
+    );
   }
   addFooterToAllPages(doc, data.clinica.nombre);
 

@@ -42,7 +42,10 @@ export const createPatient = action({
      */
     confirmReuseExisting: v.optional(v.boolean()),
   },
-  handler: async (ctx, args): Promise<{
+  handler: async (
+    ctx,
+    args,
+  ): Promise<{
     success: boolean;
     error?: string;
     code?: string;
@@ -58,10 +61,18 @@ export const createPatient = action({
     const email = args.email.toLowerCase().trim();
 
     if (!firstName || !lastName) {
-      return { success: false, error: "Nombre y apellidos son obligatorios", code: "DATOS_INVALIDOS" };
+      return {
+        success: false,
+        error: "Nombre y apellidos son obligatorios",
+        code: "DATOS_INVALIDOS",
+      };
     }
     if (!EMAIL_REGEX.test(email)) {
-      return { success: false, error: "Email no válido", code: "DATOS_INVALIDOS" };
+      return {
+        success: false,
+        error: "Email no válido",
+        code: "DATOS_INVALIDOS",
+      };
     }
 
     // Bloquea la creación si la clínica no tiene suscripción operativa.
@@ -76,13 +87,20 @@ export const createPatient = action({
     // clinicId arbitrario.
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) {
-      return { success: false, error: "No autenticado", code: "NO_AUTENTICADO" };
+      return {
+        success: false,
+        error: "No autenticado",
+        code: "NO_AUTENTICADO",
+      };
     }
     try {
-      await ctx.runQuery(internal.users.internal.assertCanCreatePatientInClinic, {
-        externalId: identity.subject,
-        clinicId: args.clinicId,
-      });
+      await ctx.runQuery(
+        internal.users.internal.assertCanCreatePatientInClinic,
+        {
+          externalId: identity.subject,
+          clinicId: args.clinicId,
+        },
+      );
     } catch {
       return {
         success: false,
@@ -126,7 +144,9 @@ export const createPatient = action({
       cuentaExistente = result.cuentaExistente;
     } catch (err) {
       if (err instanceof ConvexError) {
-        const data = err.data as { code?: string; message?: string } | undefined;
+        const data = err.data as
+          | { code?: string; message?: string }
+          | undefined;
         const code = data?.code;
         if (
           code === "DUPLICADO_EN_CLINICA" ||
@@ -197,11 +217,11 @@ export const createPatient = action({
     if (cuentaExistente) {
       let emailEnviado = false;
       try {
-        const clinica = await ctx.runQuery(
-          internal.clinics.internal.getById,
-          { clinicId: args.clinicId },
-        );
-        const nombreFisio = `${requester.firstName ?? ""} ${requester.lastName ?? ""}`.trim();
+        const clinica = await ctx.runQuery(internal.clinics.internal.getById, {
+          clinicId: args.clinicId,
+        });
+        const nombreFisio =
+          `${requester.firstName ?? ""} ${requester.lastName ?? ""}`.trim();
         // Su nombre real: el upsert no pisa los datos de una cuenta activa,
         // así que el del formulario puede no coincidir.
         const paciente = await ctx.runQuery(
@@ -256,11 +276,11 @@ export const createPatient = action({
     let emailEnviado = false;
     if (codigoAcceso && accessToken) {
       try {
-        const clinica = await ctx.runQuery(
-          internal.clinics.internal.getById,
-          { clinicId: args.clinicId },
-        );
-        const nombreFisio = `${requester.firstName ?? ""} ${requester.lastName ?? ""}`.trim();
+        const clinica = await ctx.runQuery(internal.clinics.internal.getById, {
+          clinicId: args.clinicId,
+        });
+        const nombreFisio =
+          `${requester.firstName ?? ""} ${requester.lastName ?? ""}`.trim();
         emailEnviado = await ctx.runAction(
           internal.email.actions.sendPatientInvitationEmail,
           {

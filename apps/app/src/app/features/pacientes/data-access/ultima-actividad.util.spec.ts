@@ -20,7 +20,11 @@ describe('ultima-actividad.util', () => {
   });
 
   it('ultimaActividadLabel usa "hoy" y "ayer" en los casos límite', () => {
-    expect(ultimaActividadLabel({ fecha: '2026-09-07', diasDesde: 0 })).toContain('(hoy)');
-    expect(ultimaActividadLabel({ fecha: '2026-09-06', diasDesde: 1 })).toContain('(ayer)');
+    expect(
+      ultimaActividadLabel({ fecha: '2026-09-07', diasDesde: 0 }),
+    ).toContain('(hoy)');
+    expect(
+      ultimaActividadLabel({ fecha: '2026-09-06', diasDesde: 1 }),
+    ).toContain('(ayer)');
   });
 });

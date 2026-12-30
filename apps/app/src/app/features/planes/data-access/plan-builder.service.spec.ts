@@ -107,9 +107,15 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
           provide: ClinicaActivaService,
           useValue: { selectedClinicaId: clinicaActivaId },
         },
-        { provide: AsignacionesService, useValue: { autoAsignar: jasmine.createSpy() } },
+        {
+          provide: AsignacionesService,
+          useValue: { autoAsignar: jasmine.createSpy() },
+        },
         { provide: RutinasService, useValue: { getRutinaById } },
-        { provide: PlanesService, useValue: { getPlanById: jasmine.createSpy() } },
+        {
+          provide: PlanesService,
+          useValue: { getPlanById: jasmine.createSpy() },
+        },
         {
           provide: LoggerService,
           useValue: { error: jasmine.createSpy(), warn: jasmine.createSpy() },
@@ -185,9 +191,13 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
         itemPlan(ejercicio('dur', { tipo: 'duracion' }), 2, {
           repeticiones: 10,
         }),
-        itemPlan(ejercicio('dur2', { tipo: 'duracion', duracionDefectoSeg: 45 }), 3, {
-          tipo: 'duracion',
-        }),
+        itemPlan(
+          ejercicio('dur2', { tipo: 'duracion', duracionDefectoSeg: 45 }),
+          3,
+          {
+            tipo: 'duracion',
+          },
+        ),
       ]);
 
       service.loadFromPlan(p, usuario('pac1'));
@@ -219,7 +229,10 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
       service.fechaFin.set('2026-02-01');
       service.markAsSaved();
 
-      service.loadFromPlan(plan([itemPlan(ejercicio('e1'), 1)]), usuario('pac1'));
+      service.loadFromPlan(
+        plan([itemPlan(ejercicio('e1'), 1)]),
+        usuario('pac1'),
+      );
 
       expect(service.isEditMode()).toBeFalse();
       expect(service.planId()).toBeNull();
@@ -235,10 +248,16 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
     it('fija el paciente destino y los punteros del carrito con fisioId', () => {
       service.paciente.set(usuario('pac1'));
 
-      service.loadFromPlan(plan([itemPlan(ejercicio('e1'), 1)]), usuario('pac2', 'Otra'));
+      service.loadFromPlan(
+        plan([itemPlan(ejercicio('e1'), 1)]),
+        usuario('pac2', 'Otra'),
+      );
 
       expect(service.paciente()?.id).toBe('pac2');
-      expect(CarritoPointers.read()).toEqual({ pacienteId: 'pac2', fisioId: FISIO_ID });
+      expect(CarritoPointers.read()).toEqual({
+        pacienteId: 'pac2',
+        fisioId: FISIO_ID,
+      });
     });
 
     it('si todos los ejercicios son fantasmas no toca el estado', () => {
@@ -259,7 +278,10 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
     });
 
     it('persiste el carrito bajo la clave del paciente destino', async () => {
-      service.loadFromPlan(plan([itemPlan(ejercicio('e1'), 1)]), usuario('pac2'));
+      service.loadFromPlan(
+        plan([itemPlan(ejercicio('e1'), 1)]),
+        usuario('pac2'),
+      );
 
       TestBed.tick();
       await new Promise((r) => setTimeout(r, 450));
@@ -278,7 +300,10 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
 
     beforeEach(() => {
       mutation = TestBed.inject(ConvexService).mutation as jasmine.Spy;
-      service.loadFromPlan(plan([itemPlan(ejercicio('e1'), 1)]), usuario('pac1'));
+      service.loadFromPlan(
+        plan([itemPlan(ejercicio('e1'), 1)]),
+        usuario('pac1'),
+      );
       service.planId.set('plan_origen');
     });
 
@@ -323,7 +348,11 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
           fechaInicio: null,
           fechaFin: null,
           drawerOpen: false,
-          items: [itemPlan(ejercicio('x'), 1), itemPlan(ejercicio('y'), 2), itemPlan(ejercicio('z'), 3)],
+          items: [
+            itemPlan(ejercicio('x'), 1),
+            itemPlan(ejercicio('y'), 2),
+            itemPlan(ejercicio('z'), 3),
+          ],
         }),
       );
 
@@ -345,7 +374,10 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
         rutina: {
           id: 'rut1',
           nombre: 'Rutina lumbar',
-          ejercicios: [{ ejercicio: ejercicio('e1') }, { ejercicio: ejercicio('e2') }],
+          ejercicios: [
+            { ejercicio: ejercicio('e1') },
+            { ejercicio: ejercicio('e2') },
+          ],
         },
       });
     });

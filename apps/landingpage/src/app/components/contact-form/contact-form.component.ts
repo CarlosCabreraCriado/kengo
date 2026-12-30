@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import {
   ReactiveFormsModule,
   FormBuilder,
@@ -28,7 +34,9 @@ type ContactState = 'form' | 'sending' | 'success' | 'error';
       @case ('form') {
         <form [formGroup]="contactForm" (ngSubmit)="enviar()">
           <div class="form-group">
-            <label [attr.for]="idPrefix() + '-nombre'" class="form-label">Nombre *</label>
+            <label [attr.for]="idPrefix() + '-nombre'" class="form-label"
+              >Nombre *</label
+            >
             <input
               [id]="idPrefix() + '-nombre'"
               type="text"
@@ -40,7 +48,9 @@ type ContactState = 'form' | 'sending' | 'success' | 'error';
           </div>
 
           <div class="form-group">
-            <label [attr.for]="idPrefix() + '-email'" class="form-label">Email *</label>
+            <label [attr.for]="idPrefix() + '-email'" class="form-label"
+              >Email *</label
+            >
             <input
               [id]="idPrefix() + '-email'"
               type="email"
@@ -52,7 +62,9 @@ type ContactState = 'form' | 'sending' | 'success' | 'error';
           </div>
 
           <div class="form-group">
-            <label [attr.for]="idPrefix() + '-asunto'" class="form-label">Asunto</label>
+            <label [attr.for]="idPrefix() + '-asunto'" class="form-label"
+              >Asunto</label
+            >
             <input
               [id]="idPrefix() + '-asunto'"
               type="text"
@@ -63,7 +75,9 @@ type ContactState = 'form' | 'sending' | 'success' | 'error';
           </div>
 
           <div class="form-group">
-            <label [attr.for]="idPrefix() + '-mensaje'" class="form-label">Mensaje *</label>
+            <label [attr.for]="idPrefix() + '-mensaje'" class="form-label"
+              >Mensaje *</label
+            >
             <textarea
               [id]="idPrefix() + '-mensaje'"
               formControlName="mensaje"
@@ -178,7 +192,9 @@ type ContactState = 'form' | 'sending' | 'success' | 'error';
         font-size: 15px;
         color: var(--color-ink);
         font-family: inherit;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        transition:
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
         box-sizing: border-box;
       }
 
@@ -317,7 +333,9 @@ export class ContactFormComponent {
     this.estado.set('sending');
 
     this.http
-      .post<{ success: boolean }>(
+      .post<{
+        success: boolean;
+      }>(
         `${environment.convexSiteUrl}/api/contact/send`,
         this.contactForm.value,
       )

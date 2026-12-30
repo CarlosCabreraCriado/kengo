@@ -96,7 +96,11 @@ const ESTADO_VM: Record<SubscriptionEstado, EstadoVm> = {
   active: { texto: 'Activa', variant: 'success', icon: 'check_circle' },
   past_due: { texto: 'Pago pendiente', variant: 'warning', icon: 'error' },
   canceled: { texto: 'Cancelada', variant: 'neutral', icon: 'block' },
-  incomplete: { texto: 'Incompleta', variant: 'warning', icon: 'hourglass_empty' },
+  incomplete: {
+    texto: 'Incompleta',
+    variant: 'warning',
+    icon: 'hourglass_empty',
+  },
   unpaid: { texto: 'Suspendida', variant: 'danger', icon: 'lock' },
   none: { texto: 'Sin suscripción', variant: 'neutral', icon: 'info' },
   enterprise_pending: {
@@ -190,8 +194,10 @@ export class SuscripcionComponent {
    * (owner anterior) o se retiró y hay que añadir otra antes del próximo cobro.
    */
   protected readonly metodoPagoPendiente = this.subs.metodoPagoPendiente;
-  protected readonly metodoPagoPendienteDesde = this.subs.metodoPagoPendienteDesde;
-  protected readonly metodoPagoRetiradoPorNombre = this.subs.metodoPagoRetiradoPorNombre;
+  protected readonly metodoPagoPendienteDesde =
+    this.subs.metodoPagoPendienteDesde;
+  protected readonly metodoPagoRetiradoPorNombre =
+    this.subs.metodoPagoRetiradoPorNombre;
   protected readonly metodoPagoActivo = this.subs.metodoPagoActivo;
   protected readonly proximoCobro = computed(
     () => this.suscripcion()?.currentPeriodEnd ?? this.suscripcion()?.trialEnd,
@@ -495,7 +501,9 @@ export class SuscripcionComponent {
     const plan = this.planActual();
     // En pre-checkout manda la variante elegida en el segmented (es la que
     // viaja a `iniciarCheckout`); en trial la sub ya tiene la suya.
-    const variante = this.preCheckout() ? this.varianteCards() : this.variante();
+    const variante = this.preCheckout()
+      ? this.varianteCards()
+      : this.variante();
 
     let planLabel = 'Tu plan';
     let importeMensualEur: number | null = null;
@@ -504,7 +512,8 @@ export class SuscripcionComponent {
       const pf = this.proximaFactura();
       importeMensualEur = pf ? pf.subtotal / 100 : null;
     } else if (plan) {
-      planLabel = variante === 'ilimitada' ? `${plan.nombre} Ilimitado` : plan.nombre;
+      planLabel =
+        variante === 'ilimitada' ? `${plan.nombre} Ilimitado` : plan.nombre;
       importeMensualEur =
         variante === 'ilimitada' ? plan.precioIlimitadoEur : plan.precioBaseEur;
     }
@@ -586,7 +595,9 @@ export class SuscripcionComponent {
     if (estado === 'none' || estado === 'incomplete')
       return 'Activar suscripción';
     if (estado === 'trialing')
-      return this.trialConTarjeta() ? 'Gestionar pago' : 'Añadir método de pago';
+      return this.trialConTarjeta()
+        ? 'Gestionar pago'
+        : 'Añadir método de pago';
     if (estado === 'past_due' || estado === 'unpaid')
       return 'Actualizar método de pago';
     return 'Gestionar pago';
@@ -628,7 +639,9 @@ export class SuscripcionComponent {
     const precioNuevo = this.precioOtraVarianteEur();
 
     const confirmado = await this.dialogService.confirm({
-      title: aIlimitada ? 'Pasar a pacientes ilimitados' : 'Volver al plan base',
+      title: aIlimitada
+        ? 'Pasar a pacientes ilimitados'
+        : 'Volver al plan base',
       message: aIlimitada
         ? `Tu suscripción pasará de ${precioActual} € a ${precioNuevo} €/mes + impuestos (prorrateado en el ciclo actual) y podrás vincular pacientes sin límite.`
         : `Tu suscripción pasará de ${precioActual} € a ${precioNuevo} €/mes + impuestos. El plan ${plan.nombre} base admite hasta ${plan.limitePacientes} pacientes vinculados.`,

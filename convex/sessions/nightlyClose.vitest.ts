@@ -140,7 +140,10 @@ describe("closeOpenSessionsAtEndOfDay", () => {
     }
 
     // Un solo lote (6 < tamaño de lote): al acabar programa los recálculos.
-    await t.mutation(internal.sessions.internal.closeOpenSessionsAtEndOfDay, {});
+    await t.mutation(
+      internal.sessions.internal.closeOpenSessionsAtEndOfDay,
+      {},
+    );
     const programados = await recomputeClinicProgramados(t);
     expect(programados).toHaveLength(2);
     expect(new Set(programados)).toEqual(new Set([clinicaA._id, clinicaB._id]));
@@ -156,7 +159,10 @@ describe("closeOpenSessionsAtEndOfDay", () => {
       clinica._id,
     );
 
-    await t.mutation(internal.sessions.internal.closeOpenSessionsAtEndOfDay, {});
+    await t.mutation(
+      internal.sessions.internal.closeOpenSessionsAtEndOfDay,
+      {},
+    );
     await drenar(t);
     const tras1 = await t.run(async (ctx) => ctx.db.get(id));
     expect(tras1!.estado).not.toBe("en_curso");

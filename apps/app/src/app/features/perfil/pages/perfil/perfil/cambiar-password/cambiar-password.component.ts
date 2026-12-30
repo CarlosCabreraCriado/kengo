@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
-import { Ui2ButtonComponent, Ui2InputComponent } from '../../../../../../shared/ui-v2';
+import {
+  Ui2ButtonComponent,
+  Ui2InputComponent,
+} from '../../../../../../shared/ui-v2';
 
 @Component({
   selector: 'app-change-password',

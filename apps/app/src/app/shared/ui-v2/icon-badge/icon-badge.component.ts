@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from '@angular/core';
 
 /**
  * Cuadrado tinted con icono Material Symbol centrado.
@@ -21,20 +26,26 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
         class="material-symbols-outlined"
         [style.font-size.px]="iconSizePx()"
         aria-hidden="true"
-      >{{ icon() }}</span>
+        >{{ icon() }}</span
+      >
     </span>
   `,
-  styles: [`
-    :host { display: inline-flex; flex-shrink: 0; }
-    .ui2-icon-badge {
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-    .ui2-icon-badge .material-symbols-outlined {
-      line-height: 1;
-    }
-  `],
+  styles: [
+    `
+      :host {
+        display: inline-flex;
+        flex-shrink: 0;
+      }
+      .ui2-icon-badge {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+      .ui2-icon-badge .material-symbols-outlined {
+        line-height: 1;
+      }
+    `,
+  ],
 })
 export class Ui2IconBadgeComponent {
   readonly icon = input.required<string>();

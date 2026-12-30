@@ -63,7 +63,11 @@ async function escenario(t: T): Promise<{
 
 function entrada(
   planExerciseId: Id<"planExercises">,
-  extra: { dolorEscala?: number; esfuerzoEscala?: number; notaPaciente?: string } = {},
+  extra: {
+    dolorEscala?: number;
+    esfuerzoEscala?: number;
+    notaPaciente?: string;
+  } = {},
 ) {
   return {
     planExerciseId,

@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Event as RouterEvent } from '@angular/router';
@@ -34,7 +39,10 @@ export class ActividadShellComponent {
   /** URL actual reactiva al router. */
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
-      filter((evt: RouterEvent): evt is NavigationEnd => evt instanceof NavigationEnd),
+      filter(
+        (evt: RouterEvent): evt is NavigationEnd =>
+          evt instanceof NavigationEnd,
+      ),
       map((evt) => evt.urlAfterRedirects),
       startWith(this.router.url),
     ),

@@ -13,16 +13,18 @@ export function useResponsive(): ResponsiveSignals {
   const breakpointObserver = inject(BreakpointObserver);
 
   const esMobile = toSignal(
-    breakpointObserver
-      .observe([KENGO_BREAKPOINTS.MOBILE])
-      .pipe(map((r) => r.matches), takeUntilDestroyed()),
+    breakpointObserver.observe([KENGO_BREAKPOINTS.MOBILE]).pipe(
+      map((r) => r.matches),
+      takeUntilDestroyed(),
+    ),
     { initialValue: false },
   );
 
   const esDesktop = toSignal(
-    breakpointObserver
-      .observe([KENGO_BREAKPOINTS.DESKTOP])
-      .pipe(map((r) => r.matches), takeUntilDestroyed()),
+    breakpointObserver.observe([KENGO_BREAKPOINTS.DESKTOP]).pipe(
+      map((r) => r.matches),
+      takeUntilDestroyed(),
+    ),
     { initialValue: false },
   );
 

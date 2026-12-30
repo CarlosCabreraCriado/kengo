@@ -39,4 +39,3 @@ Para empujar el tag al remoto (si aún no lo está):
 ```bash
 git push origin archive/directus-backup-final
 ```
-

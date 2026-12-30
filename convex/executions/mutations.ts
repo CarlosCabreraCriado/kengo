@@ -46,7 +46,11 @@ function assertEscala(campo: string, valor: number | undefined): void {
  * la cola de reintentos del cliente.
  */
 function sanearFeedback<
-  T extends { dolorEscala?: number; esfuerzoEscala?: number; notaPaciente?: string },
+  T extends {
+    dolorEscala?: number;
+    esfuerzoEscala?: number;
+    notaPaciente?: string;
+  },
 >(entrada: T): T {
   assertEscala("dolorEscala", entrada.dolorEscala);
   assertEscala("esfuerzoEscala", entrada.esfuerzoEscala);
@@ -394,9 +398,12 @@ export const applyFeedbackBatch = mutation({
         esfuerzoEscala?: number;
         notaPaciente?: string;
       } = {};
-      if (entrada.dolorEscala !== undefined) patch.dolorEscala = entrada.dolorEscala;
-      if (entrada.esfuerzoEscala !== undefined) patch.esfuerzoEscala = entrada.esfuerzoEscala;
-      if (entrada.notaPaciente !== undefined) patch.notaPaciente = entrada.notaPaciente;
+      if (entrada.dolorEscala !== undefined)
+        patch.dolorEscala = entrada.dolorEscala;
+      if (entrada.esfuerzoEscala !== undefined)
+        patch.esfuerzoEscala = entrada.esfuerzoEscala;
+      if (entrada.notaPaciente !== undefined)
+        patch.notaPaciente = entrada.notaPaciente;
 
       if (Object.keys(patch).length > 0) {
         await ctx.db.patch(entrada.executionId, patch);
@@ -481,4 +488,3 @@ async function createImpl(
 
   return executionId;
 }
-

@@ -25,7 +25,9 @@
         <div class="borrar__clinicas">
           <h4>
             Eres propietario de
-            {{ clinicasACerrar.length === 1 ? 'una clínica' : 'varias clínicas' }}
+            {{
+              clinicasACerrar.length === 1 ? 'una clínica' : 'varias clínicas'
+            }}
           </h4>
           <p>
             Al eliminar tu cuenta
@@ -42,7 +44,11 @@
                 <span class="borrar__clinica-detalle">
                   @if (clinica.otrosMiembros > 0) {
                     {{ clinica.otrosMiembros }}
-                    {{ clinica.otrosMiembros === 1 ? 'persona perderá' : 'personas perderán' }}
+                    {{
+                      clinica.otrosMiembros === 1
+                        ? 'persona perderá'
+                        : 'personas perderán'
+                    }}
                     el acceso.
                   } @else {
                     No hay más miembros.
@@ -75,7 +81,9 @@
             </li>
           }
           @if (data.resumen.conversaciones > 0) {
-            <li>{{ data.resumen.conversaciones }} conversación(es) y sus mensajes.</li>
+            <li>
+              {{ data.resumen.conversaciones }} conversación(es) y sus mensajes.
+            </li>
           }
           @if (data.resumen.clinicas > 0) {
             <li>Tu vinculación con {{ data.resumen.clinicas }} clínica(s).</li>
@@ -92,7 +100,11 @@
       @if (cierraClinicas) {
         <ui2-checkbox [formControl]="aceptaCierre">
           Entiendo que
-          {{ clinicasACerrar.length === 1 ? 'la clínica se cerrará' : 'las clínicas se cerrarán' }}
+          {{
+            clinicasACerrar.length === 1
+              ? 'la clínica se cerrará'
+              : 'las clínicas se cerrarán'
+          }}
           y que sus datos, incluidos los de sus pacientes, se borrarán de forma
           permanente.
         </ui2-checkbox>

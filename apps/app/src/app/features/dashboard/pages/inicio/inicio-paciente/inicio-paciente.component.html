@@ -12,7 +12,7 @@
       <p class="ip-hero__sub" [innerHTML]="heroSub()"></p>
       @if (sinPlanesActivos() && !cargandoFisio() && fisioAsignado()) {
         <ui2-button
-          class="hidden! md:block! ip-hero__cta"
+          class="ip-hero__cta hidden! md:block!"
           variant="primary"
           size="md"
           iconLeft="chat"
@@ -76,8 +76,12 @@
             class="ip-hero-web__cta-primary"
             (click)="iniciarSesionHoy()"
           >
-            <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
-            <span>{{ progreso().completados > 0 ? 'Continuar sesión' : 'Empezar sesión' }}</span>
+            <span class="material-symbols-outlined" aria-hidden="true"
+              >play_arrow</span
+            >
+            <span>{{
+              progreso().completados > 0 ? 'Continuar sesión' : 'Empezar sesión'
+            }}</span>
           </button>
           <button
             type="button"
@@ -136,7 +140,14 @@
     <ui2-section [padding]="'4px 20px 14px'" class="ip-mobile-only">
       <ui2-cta-bar
         [title]="progreso().completados > 0 ? 'CONTINUAR' : 'COMENZAR'"
-        [subtitle]="progreso().completados + '/' + progreso().total + ' · ' + tiempoEstimadoHoy() + ' estimado'"
+        [subtitle]="
+          progreso().completados +
+          '/' +
+          progreso().total +
+          ' · ' +
+          tiempoEstimadoHoy() +
+          ' estimado'
+        "
         icon="play_arrow"
         (clicked)="iniciarSesionHoy()"
       ></ui2-cta-bar>
@@ -184,7 +195,9 @@
               <div>
                 <span class="ip-exercises-web__eyebrow">Ejercicios de hoy</span>
                 <h3 class="ip-exercises-web__title">
-                  {{ ejerciciosHoy().length }} EJERCICIOS · ~{{ tiempoEstimadoHoy() }}
+                  {{ ejerciciosHoy().length }} EJERCICIOS · ~{{
+                    tiempoEstimadoHoy()
+                  }}
                 </h3>
               </div>
               <button
@@ -210,7 +223,10 @@
       }
 
       <!-- Activity chart — datos reales vía EstadisticasService -->
-      <ui2-section [padding]="'6px 20px 10px'" class="ip-activity-chart-section">
+      <ui2-section
+        [padding]="'6px 20px 10px'"
+        class="ip-activity-chart-section"
+      >
         <ui2-web-activity-chart
           [data]="actividad10dias()"
           [delta]="adherenciaDeltaTexto()"
@@ -254,7 +270,10 @@
 
       <!-- Próxima sesión — siguiente día con entrenamiento programado -->
       @if (proximaSesion(); as ps) {
-        <ui2-section [padding]="'6px 20px 10px'" class="ip-next-appointment-section">
+        <ui2-section
+          [padding]="'6px 20px 10px'"
+          class="ip-next-appointment-section"
+        >
           <ui2-next-appointment
             [data]="ps"
             (planClick)="irAPlan()"

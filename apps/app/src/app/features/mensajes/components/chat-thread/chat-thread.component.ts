@@ -32,7 +32,11 @@ const UMBRAL_BORDE_PX = 80;
       @if (mensajes.loadingOlder()) {
         <p class="thread__older" role="status">Cargando mensajes anteriores…</p>
       } @else if (mensajes.canLoadOlder()) {
-        <button type="button" class="thread__older" (click)="cargarAnteriores()">
+        <button
+          type="button"
+          class="thread__older"
+          (click)="cargarAnteriores()"
+        >
           Cargar mensajes anteriores
         </button>
       }
@@ -121,7 +125,9 @@ export class ChatThreadComponent {
   constructor() {
     effect(() => {
       const items = this.items();
-      afterNextRender(() => this.trasPintar(items), { injector: this.injector });
+      afterNextRender(() => this.trasPintar(items), {
+        injector: this.injector,
+      });
     });
   }
 
@@ -163,7 +169,9 @@ export class ChatThreadComponent {
       // Han llegado mensajes anteriores arriba: mantener a la vista lo que
       // se estaba leyendo.
       el.scrollTop =
-        el.scrollHeight - this.restaurar.scrollHeight + this.restaurar.scrollTop;
+        el.scrollHeight -
+        this.restaurar.scrollHeight +
+        this.restaurar.scrollTop;
       this.restaurar = null;
     } else if (ultimoId !== this.ultimoIdPrevio) {
       // Mensaje nuevo al final: seguirlo si se estaba abajo o si es mío.

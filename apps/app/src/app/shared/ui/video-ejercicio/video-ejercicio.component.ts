@@ -14,7 +14,10 @@ import {
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { buildAssetUrl, parseAssetUrl } from '../../../core/utils/asset-url';
-import { BackButtonService, BackHandler } from '../../../core/services/back-button.service';
+import {
+  BackButtonService,
+  BackHandler,
+} from '../../../core/services/back-button.service';
 
 /** APIs de fullscreen con prefijo WebKit (iOS/Safari), ausentes del lib.dom. */
 interface WebkitVideoElement extends HTMLVideoElement {
@@ -64,26 +67,44 @@ const POSTER_HEIGHT = 720;
           alt="Imagen del ejercicio"
         />
       } @else {
-        <div class="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-kengo-primary to-kengo-tertiary">
-          <span class="material-symbols-outlined text-6xl text-white/90">videocam</span>
-          <span class="text-sm font-medium text-white/90">Sin video disponible</span>
+        <div
+          class="from-kengo-primary to-kengo-tertiary flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br"
+        >
+          <span class="material-symbols-outlined text-6xl text-white/90"
+            >videocam</span
+          >
+          <span class="text-sm font-medium text-white/90"
+            >Sin video disponible</span
+          >
         </div>
       }
 
       <!-- Overlay de pausa -->
       @if (pausado()) {
-        <div class="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/60 backdrop-blur-sm">
-          <div class="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-kengo-primary to-kengo-primary-dark pl-1 shadow-xl transition-transform hover:scale-110">
-            <span class="material-symbols-outlined text-4xl text-white">play_arrow</span>
+        <div
+          class="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/60 backdrop-blur-sm"
+        >
+          <div
+            class="from-kengo-primary to-kengo-primary-dark flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br pl-1 shadow-xl transition-transform hover:scale-110"
+          >
+            <span class="material-symbols-outlined text-4xl text-white"
+              >play_arrow</span
+            >
           </div>
-          <span class="text-sm font-medium text-white drop-shadow-md">Toca para reproducir</span>
+          <span class="text-sm font-medium text-white drop-shadow-md"
+            >Toca para reproducir</span
+          >
         </div>
       }
 
       <!-- Indicador de carga -->
       @if (cargando()) {
-        <div class="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-[2px]">
-          <div class="loading-spinner h-14 w-14 animate-spin rounded-full border-4 border-white/20"></div>
+        <div
+          class="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-[2px]"
+        >
+          <div
+            class="loading-spinner h-14 w-14 animate-spin rounded-full border-4 border-white/20"
+          ></div>
         </div>
       }
 
@@ -91,11 +112,13 @@ const POSTER_HEIGHT = 720;
       @if (videoUrl) {
         <button
           type="button"
-          class="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 backdrop-blur-md transition-colors hover:bg-white/25"
+          class="absolute top-4 right-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 backdrop-blur-md transition-colors hover:bg-white/25"
           aria-label="Ver a pantalla completa"
           (click)="abrirPantallaCompleta($event)"
         >
-          <span class="material-symbols-outlined text-white" aria-hidden="true">open_in_full</span>
+          <span class="material-symbols-outlined text-white" aria-hidden="true"
+            >open_in_full</span
+          >
         </button>
       }
     </div>
@@ -153,10 +176,16 @@ export class VideoEjercicioComponent implements AfterViewInit, BackHandler {
       }
     };
     this.document.addEventListener('fullscreenchange', onFullscreenChange);
-    this.document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+    this.document.addEventListener(
+      'webkitfullscreenchange',
+      onFullscreenChange,
+    );
     inject(DestroyRef).onDestroy(() => {
       this.document.removeEventListener('fullscreenchange', onFullscreenChange);
-      this.document.removeEventListener('webkitfullscreenchange', onFullscreenChange);
+      this.document.removeEventListener(
+        'webkitfullscreenchange',
+        onFullscreenChange,
+      );
       this.backButton.unregister(this);
     });
   }
@@ -208,7 +237,9 @@ export class VideoEjercicioComponent implements AfterViewInit, BackHandler {
    */
   abrirPantallaCompleta(event: Event): void {
     event.stopPropagation();
-    const video = this.videoRef?.nativeElement as WebkitVideoElement | undefined;
+    const video = this.videoRef?.nativeElement as
+      | WebkitVideoElement
+      | undefined;
     if (!video) return;
 
     this.reproduciendoAlEntrar = !video.paused;
@@ -219,7 +250,9 @@ export class VideoEjercicioComponent implements AfterViewInit, BackHandler {
 
     // Web y Android: Fullscreen API estándar. iOS (iPhone) no la expone en
     // elementos, pero sí `webkitEnterFullscreen`, que abre AVPlayer nativo.
-    const request = video.requestFullscreen?.bind(video) ?? video.webkitRequestFullscreen?.bind(video);
+    const request =
+      video.requestFullscreen?.bind(video) ??
+      video.webkitRequestFullscreen?.bind(video);
     if (request) {
       Promise.resolve(request()).catch(() => this.onSalirPantallaCompleta());
     } else if (typeof video.webkitEnterFullscreen === 'function') {

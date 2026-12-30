@@ -26,7 +26,7 @@
 
   @if (esDesktop()) {
     <!-- Desktop shell: sidebar fija + topbar + main scrollable -->
-    <section class="relative z-10 flex h-app flex-row">
+    <section class="h-app relative z-10 flex flex-row">
       <ui2-patient-sidebar
         class="h-full shrink-0"
         [groups]="pacienteSidebarGroups()"
@@ -42,7 +42,10 @@
           [userName]="firstName()"
           [avatarUrl]="avatarUrl()"
         ></ui2-web-topbar>
-        <main appScrollContainer class="relative min-h-0 flex-1 overflow-y-auto">
+        <main
+          appScrollContainer
+          class="relative min-h-0 flex-1 overflow-y-auto"
+        >
           <router-outlet></router-outlet>
           <ui2-page-loader-overlay></ui2-page-loader-overlay>
         </main>
@@ -50,15 +53,16 @@
     </section>
   } @else {
     <!-- Mobile shell: header floating + main scrollable + tab bar floating -->
-    <section
-      class="relative z-10 m-auto flex h-app max-w-3xl flex-col"
-    >
+    <section class="h-app relative z-10 m-auto flex max-w-3xl flex-col">
       <ui2-patient-header
         [clinica]="clinicaActual()"
         [userName]="userName()"
         [avatarUrl]="avatarUrl()"
       ></ui2-patient-header>
-      <main appScrollContainer class="ui2-main-mobile relative min-h-0 flex-1 overflow-y-auto">
+      <main
+        appScrollContainer
+        class="ui2-main-mobile relative min-h-0 flex-1 overflow-y-auto"
+      >
         <router-outlet></router-outlet>
         <ui2-page-loader-overlay></ui2-page-loader-overlay>
       </main>
@@ -83,7 +87,7 @@
 
   @if (esDesktop()) {
     <!-- Desktop: sidebar + topbar + main scrollable -->
-    <section class="relative z-10 flex h-app flex-row">
+    <section class="h-app relative z-10 flex flex-row">
       <ui2-patient-sidebar
         class="h-full shrink-0"
         brandTag="FISIOTERAPIA"
@@ -113,9 +117,7 @@
     </section>
   } @else {
     <!-- Mobile: header floating + main scrollable + tab bar floating -->
-    <section
-      class="relative z-10 m-auto flex h-app max-w-3xl flex-col"
-    >
+    <section class="h-app relative z-10 m-auto flex max-w-3xl flex-col">
       <ui2-patient-header
         [clinica]="clinicaActual()"
         [userName]="userName()"
@@ -136,7 +138,7 @@
 
 <!-- Auth / sin navegación: layout mínimo -->
 @if (!mostrarNavegacion()) {
-  <section class="m-auto flex h-app max-w-7xl flex-col">
+  <section class="h-app m-auto flex max-w-7xl flex-col">
     <main class="main relative z-10 flex min-h-0 flex-1 flex-col">
       <router-outlet></router-outlet>
       <ui2-page-loader-overlay></ui2-page-loader-overlay>

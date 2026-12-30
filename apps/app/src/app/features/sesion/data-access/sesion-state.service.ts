@@ -1,10 +1,4 @@
-import {
-  Injectable,
-  computed,
-  inject,
-  signal,
-  effect,
-} from '@angular/core';
+import { Injectable, computed, inject, signal, effect } from '@angular/core';
 import { assetUrl, videoUrl } from '../../../core/utils/asset-url';
 import { SessionService } from '../../../core/auth/services/session.service';
 import { ClinicaActivaService } from '../../../core/auth/services/clinica-activa.service';
@@ -148,7 +142,9 @@ export class SesionStateService {
     return total > 0 ? (completados / total) * 100 : 0;
   });
 
-  readonly esUltimaSerie = computed(() => this.serieActual() >= this.totalSeries());
+  readonly esUltimaSerie = computed(
+    () => this.serieActual() >= this.totalSeries(),
+  );
 
   readonly esUltimoEjercicio = computed(() => {
     const total = this.totalEjercicios();
@@ -172,7 +168,9 @@ export class SesionStateService {
     return Math.floor((Date.now() - inicio.getTime()) / 1000);
   });
 
-  readonly usuarioId = computed(() => this.sessionService.usuario()?.id ?? null);
+  readonly usuarioId = computed(
+    () => this.sessionService.usuario()?.id ?? null,
+  );
 
   constructor() {
     // Cada ejecución creada en servidor (ahora o en un reintento) actualiza
@@ -321,12 +319,10 @@ export class SesionStateService {
           .map((e) => e.planExercise?._id)
           .filter((id): id is Id<'planExercises'> => !!id),
       );
-      const firstUncompletedIdx = items.findIndex(
-        (item) => {
-          const id = this.tryResolvePlanExerciseId(item);
-          return !id || !completedPlanExerciseIds.has(id as Id<'planExercises'>);
-        },
-      );
+      const firstUncompletedIdx = items.findIndex((item) => {
+        const id = this.tryResolvePlanExerciseId(item);
+        return !id || !completedPlanExerciseIds.has(id as Id<'planExercises'>);
+      });
       const fallbackIdx =
         firstUncompletedIdx === -1
           ? Math.max(0, items.length - 1)
@@ -358,7 +354,9 @@ export class SesionStateService {
    * por `EjercicioSesionMultiPlan.planItemId === execution.planExercise._id`).
    * Aplica el hint de UI guardado si coincide con la sesión rehidratada.
    */
-  async iniciarSesionMultiPlan(config: ConfigSesionMultiPlan): Promise<boolean> {
+  async iniciarSesionMultiPlan(
+    config: ConfigSesionMultiPlan,
+  ): Promise<boolean> {
     try {
       this.resetearEstado();
 
@@ -535,7 +533,9 @@ export class SesionStateService {
 
     let planExerciseId: Id<'planExercises'>;
     try {
-      planExerciseId = this.resolvePlanExerciseId(planItemId) as Id<'planExercises'>;
+      planExerciseId = this.resolvePlanExerciseId(
+        planItemId,
+      ) as Id<'planExercises'>;
     } catch (error) {
       this.logger.error('No se pudo resolver planExerciseId:', error);
       return;
@@ -621,7 +621,9 @@ export class SesionStateService {
     if (!userId) return this.cola.pendientes() === 0;
 
     for (const reg of this.registrosSesion()) {
-      const feedback = data.feedbacks.find((f) => f.planItemId === reg.planItemId);
+      const feedback = data.feedbacks.find(
+        (f) => f.planItemId === reg.planItemId,
+      );
       if (!feedback) continue;
       const planExerciseId = this.tryResolvePlanExerciseId(reg.planItemId);
       if (!planExerciseId) continue;
@@ -633,7 +635,9 @@ export class SesionStateService {
 
     const clinicId = this.clinicaActiva.selectedClinicaId();
     this.cola.encolarCompletar(userId, {
-      sessionId: (this.sesionActualId() ?? undefined) as Id<'sessions'> | undefined,
+      sessionId: (this.sesionActualId() ?? undefined) as
+        | Id<'sessions'>
+        | undefined,
       fecha: getTodayYmd(getDeviceTz()),
       clinicId: (clinicId ?? undefined) as Id<'clinics'> | undefined,
       fechaFin: new Date().toISOString(),
@@ -843,7 +847,8 @@ export class SesionStateService {
         const candidate = i as EjercicioPlan & { _convexId?: string };
         return candidate.id === planItem || candidate._convexId === planItem;
       });
-      const candidateConvexId = (found as { _convexId?: string } | undefined)?._convexId;
+      const candidateConvexId = (found as { _convexId?: string } | undefined)
+        ?._convexId;
       if (candidateConvexId) return candidateConvexId;
     }
     throw new Error(`No se pudo resolver planExerciseId: ${String(planItem)}`);

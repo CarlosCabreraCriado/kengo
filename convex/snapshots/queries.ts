@@ -17,11 +17,7 @@ import { getPatientToday } from "../_helpers/patientTz";
 import { CLINIC_REF_TZ, getDateOffsetInTz } from "../_helpers/datetime";
 import { patientsByClinicAdherencia } from "../aggregates/patientsByClinicAdherencia";
 
-const ventana = v.union(
-  v.literal("7d"),
-  v.literal("15d"),
-  v.literal("30d"),
-);
+const ventana = v.union(v.literal("7d"), v.literal("15d"), v.literal("30d"));
 
 type Ventana = "7d" | "15d" | "30d";
 
@@ -269,7 +265,9 @@ export const getClinicMetrics = query({
     );
     return {
       ...metricas,
-      _id: snapshot?._id ?? (`fisio:${args.clinicId}` as Id<"clinicMetricsSnapshot">),
+      _id:
+        snapshot?._id ??
+        (`fisio:${args.clinicId}` as Id<"clinicMetricsSnapshot">),
       _creationTime: snapshot?._creationTime ?? Date.now(),
       clinicId: args.clinicId,
       ventana: args.ventana,

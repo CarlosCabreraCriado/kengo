@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 import { ShareService } from '../../../../../core/services/share.service';
 import { ClipboardService } from '../../../../../core/services/clipboard.service';
 import { DialogService } from '../../../../../shared/services/dialog/dialog.service';
@@ -59,6 +66,10 @@ export class MiClinicaQuickActionsComponent {
     }
 
     const copied = await this.clipboard.write(text);
-    this.notify.emit(copied ? 'Datos copiados al portapapeles' : 'No se pudo copiar la información');
+    this.notify.emit(
+      copied
+        ? 'Datos copiados al portapapeles'
+        : 'No se pudo copiar la información',
+    );
   }
 }

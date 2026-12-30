@@ -185,10 +185,12 @@ export async function checkClinicPermission(
  * Se trata `!billing` como permisivo: clínica recién creada (race con la
  * action de trial start) o clínica pre-Stripe que aún no tiene registro.
  */
-export function billingPermiteOperar(billing: {
-  estadoLocal: string;
-  graceUntil?: number;
-} | null): boolean {
+export function billingPermiteOperar(
+  billing: {
+    estadoLocal: string;
+    graceUntil?: number;
+  } | null,
+): boolean {
   if (!billing) return true;
   if (billing.estadoLocal === "trialing" || billing.estadoLocal === "active") {
     return true;

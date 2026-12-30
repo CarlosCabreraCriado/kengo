@@ -16,12 +16,15 @@ describe('AssetHostService', () => {
 
   /** Mapa host → resuelve (true) o rechaza (false). */
   function mockFetch(reachable: Record<string, boolean>): void {
-    fetchSpy = spyOn(window, 'fetch').and.callFake((input: RequestInfo | URL) => {
-      const url = String(input);
-      const host = Object.keys(reachable).find((h) => url.startsWith(h));
-      if (host && reachable[host]) return Promise.resolve(new Response(null, { status: 404 }));
-      return Promise.reject(new TypeError('Failed to fetch'));
-    });
+    fetchSpy = spyOn(window, 'fetch').and.callFake(
+      (input: RequestInfo | URL) => {
+        const url = String(input);
+        const host = Object.keys(reachable).find((h) => url.startsWith(h));
+        if (host && reachable[host])
+          return Promise.resolve(new Response(null, { status: 404 }));
+        return Promise.reject(new TypeError('Failed to fetch'));
+      },
+    );
   }
 
   beforeEach(() => {
@@ -29,7 +32,10 @@ describe('AssetHostService', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: NetworkService, useValue: { online: online.asReadonly() } },
-        { provide: LoggerService, useValue: { info: () => undefined, warn: () => undefined } },
+        {
+          provide: LoggerService,
+          useValue: { info: () => undefined, warn: () => undefined },
+        },
       ],
     });
     setAssetsBase(ASSETS_PRIMARY_BASE);
@@ -64,7 +70,9 @@ describe('AssetHostService', () => {
     await service.probe();
     expect(service.fallbackActivo()).toBeTrue();
 
-    fetchSpy.and.callFake(() => Promise.resolve(new Response(null, { status: 404 })));
+    fetchSpy.and.callFake(() =>
+      Promise.resolve(new Response(null, { status: 404 })),
+    );
     await service.probe();
     expect(service.fallbackActivo()).toBeFalse();
   });

@@ -68,5 +68,9 @@ export function describirErrorRutina(error: unknown): ErrorRutina {
 
   const code = (error as { data?: { code?: string } } | null)?.data?.code;
   const conocido = code ? MENSAJES[code] : undefined;
-  return { kind: 'mostrar', code: code ?? 'DESCONOCIDO', ...(conocido ?? GENERICO) };
+  return {
+    kind: 'mostrar',
+    code: code ?? 'DESCONOCIDO',
+    ...(conocido ?? GENERICO),
+  };
 }

@@ -6,7 +6,11 @@ import {
   provideAppInitializer,
   provideZoneChangeDetection,
 } from '@angular/core';
-import { provideRouter, RouteReuseStrategy, withPreloading } from '@angular/router';
+import {
+  provideRouter,
+  RouteReuseStrategy,
+  withPreloading,
+} from '@angular/router';
 import { routes } from './app.routes';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideHttpClient, withFetch } from '@angular/common/http';
@@ -49,14 +53,22 @@ export const appConfig: ApplicationConfig = {
       // Deshabilitado en native: el SW interfiere con WKWebView (capacitor://) y
       // el bridge nativo. La caché en native la gestiona el packager.
       enabled: !isDevMode() && !isCapacitorNativePlatform(),
-      registrationStrategy: 'registerWhenStable:30000'
+      registrationStrategy: 'registerWhenStable:30000',
     }),
     // Aviso «Hay una versión nueva» en la web (inerte en nativo y en dev).
     provideAppInitializer(() => inject(SwUpdateService).init()),
     // Servicios singleton que mantienen estado de sesión y deben purgarse
     // al hacer logout (SessionService.limpiar() recorre el multi-provide).
-    { provide: SESSION_RESETTABLES, useExisting: PlanBuilderService, multi: true },
-    { provide: SESSION_RESETTABLES, useExisting: RutinaBuilderService, multi: true },
+    {
+      provide: SESSION_RESETTABLES,
+      useExisting: PlanBuilderService,
+      multi: true,
+    },
+    {
+      provide: SESSION_RESETTABLES,
+      useExisting: RutinaBuilderService,
+      multi: true,
+    },
     // Los toasts pendientes del usuario anterior no deben sobrevivir al logout.
     { provide: SESSION_RESETTABLES, useExisting: ToastService, multi: true },
     // La conversación seleccionada y la búsqueda no deben sobrevivir al
@@ -65,7 +77,15 @@ export const appConfig: ApplicationConfig = {
     // Push/badge: cubre cierres de sesión que no pasan por AuthService.logout
     // (sesión zombie en el arranque). En el logout normal duplica parte del
     // teardown; todo idempotente.
-    { provide: SESSION_RESETTABLES, useExisting: PushNotificationService, multi: true },
-    { provide: SESSION_RESETTABLES, useExisting: BadgeSyncService, multi: true },
+    {
+      provide: SESSION_RESETTABLES,
+      useExisting: PushNotificationService,
+      multi: true,
+    },
+    {
+      provide: SESSION_RESETTABLES,
+      useExisting: BadgeSyncService,
+      multi: true,
+    },
   ],
 };

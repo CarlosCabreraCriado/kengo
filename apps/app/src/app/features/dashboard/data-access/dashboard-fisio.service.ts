@@ -54,7 +54,8 @@ export class DashboardFisioService {
     api.snapshots.queries.getClinicMetrics,
     () => {
       const usuario = this.sessionService.usuario();
-      if (!usuario?.id || !this.sessionService.enModoFisio()) return 'skip' as const;
+      if (!usuario?.id || !this.sessionService.enModoFisio())
+        return 'skip' as const;
       const id = this.clinicaActiva.selectedClinicaId();
       if (!id) return 'skip' as const;
       return { clinicId: id as Id<'clinics'>, ventana: '15d' as const };
@@ -66,7 +67,8 @@ export class DashboardFisioService {
     api.dashboard.queries.planesPorVencer,
     () => {
       const usuario = this.sessionService.usuario();
-      if (!usuario?.id || !this.sessionService.enModoFisio()) return 'skip' as const;
+      if (!usuario?.id || !this.sessionService.enModoFisio())
+        return 'skip' as const;
       return {};
     },
   );
@@ -78,7 +80,8 @@ export class DashboardFisioService {
     api.users.queries.listPatientsByClinic,
     () => {
       const usuario = this.sessionService.usuario();
-      if (!usuario?.id || !this.sessionService.enModoFisio()) return 'skip' as const;
+      if (!usuario?.id || !this.sessionService.enModoFisio())
+        return 'skip' as const;
       const id = this.clinicaActiva.selectedClinicaId();
       if (!id) return 'skip' as const;
       return { clinicId: id as Id<'clinics'>, limit: 1 };
@@ -91,7 +94,8 @@ export class DashboardFisioService {
     api.dashboard.queries.getActividadDiariaClinica,
     () => {
       const usuario = this.sessionService.usuario();
-      if (!usuario?.id || !this.sessionService.enModoFisio()) return 'skip' as const;
+      if (!usuario?.id || !this.sessionService.enModoFisio())
+        return 'skip' as const;
       const id = this.clinicaActiva.selectedClinicaId();
       if (!id) return 'skip' as const;
       return { clinicId: id as Id<'clinics'> };
@@ -125,9 +129,15 @@ export class DashboardFisioService {
     };
   });
 
-  readonly pacientesActivos = computed(() => this.resumen()?.pacientesActivos ?? 0);
-  readonly adherenciaPromedio = computed(() => this.resumen()?.adherenciaPromedio ?? 0);
-  readonly planesProximosAExpirar = computed(() => this.resumen()?.planesPorVencer ?? []);
+  readonly pacientesActivos = computed(
+    () => this.resumen()?.pacientesActivos ?? 0,
+  );
+  readonly adherenciaPromedio = computed(
+    () => this.resumen()?.adherenciaPromedio ?? 0,
+  );
+  readonly planesProximosAExpirar = computed(
+    () => this.resumen()?.planesPorVencer ?? [],
+  );
   readonly pacientesTotal = computed(() => {
     const value = this.totalPacientesSub.value() as { total: number } | null;
     return value?.total ?? 0;

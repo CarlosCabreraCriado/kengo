@@ -30,7 +30,10 @@ interface BannerVm {
   mensajeNativo?: string;
 }
 
-const VARIANT_STYLES: Record<BannerVariant, { bg: string; fg: string; border: string }> = {
+const VARIANT_STYLES: Record<
+  BannerVariant,
+  { bg: string; fg: string; border: string }
+> = {
   danger: {
     bg: 'rgba(239, 68, 68, 0.10)',
     fg: 'var(--danger)',
@@ -70,7 +73,8 @@ const RUTAS_OCULTAR = ['/mi-clinica/suscripcion'];
             <span
               class="material-symbols-outlined billing-banner__icon"
               aria-hidden="true"
-            >{{ vm.icon }}</span>
+              >{{ vm.icon }}</span
+            >
             <div class="billing-banner__copy">
               <p class="billing-banner__title">{{ vm.titulo }}</p>
               <p class="billing-banner__message">{{ vm.mensaje }}</p>
@@ -81,7 +85,8 @@ const RUTAS_OCULTAR = ['/mi-clinica/suscripcion'];
                 size="sm"
                 iconRight="arrow_forward"
                 (clicked)="abrirSuscripcion()"
-              >{{ vm.ctaLabel }}</ui2-button>
+                >{{ vm.ctaLabel }}</ui2-button
+              >
             }
           </div>
         </ui2-card>
@@ -206,7 +211,8 @@ export class BillingBannerComponent {
         icon: 'block',
         titulo: 'Suscripción cancelada',
         mensaje: 'Reactívala para volver a crear planes y gestionar pacientes.',
-        mensajeNativo: 'La reactivación se gestiona desde la versión web de Kengo.',
+        mensajeNativo:
+          'La reactivación se gestiona desde la versión web de Kengo.',
         ctaLabel: 'Reactivar',
       };
     }
@@ -228,7 +234,8 @@ export class BillingBannerComponent {
         icon: 'lock',
         titulo: 'Suscripción suspendida',
         mensaje: 'Actualiza el método de pago para volver a usar la app.',
-        mensajeNativo: 'El método de pago se actualiza desde la versión web de Kengo.',
+        mensajeNativo:
+          'El método de pago se actualiza desde la versión web de Kengo.',
         ctaLabel: 'Resolver',
       };
     }

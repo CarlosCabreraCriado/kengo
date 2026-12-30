@@ -77,10 +77,10 @@ export interface PreviewEjercicioData {
           <!-- Instrucciones del paciente -->
           @if (data.ejercicio.instruccionesPaciente) {
             <div class="rounded-xl bg-zinc-50 p-3">
-              <p class="text-xs font-semibold text-zinc-500 mb-1">
+              <p class="mb-1 text-xs font-semibold text-zinc-500">
                 Instrucciones
               </p>
-              <p class="text-sm text-zinc-700 leading-relaxed">
+              <p class="text-sm leading-relaxed text-zinc-700">
                 {{ data.ejercicio.instruccionesPaciente }}
               </p>
             </div>
@@ -101,7 +101,7 @@ export interface PreviewEjercicioData {
               }
               @case ('activo') {
                 <span
-                  class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold estado-activo-badge"
+                  class="estado-activo-badge inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
                 >
                   <span class="material-symbols-outlined text-sm"
                     >play_circle</span

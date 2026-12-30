@@ -31,5 +31,7 @@ export function setAssetsBase(base: string): void {
 
 /** true si `url` apunta a cualquiera de las dos bases de assets. */
 export function isAssetsUrl(url: string): boolean {
-  return url.startsWith(ASSETS_PRIMARY_BASE) || url.startsWith(ASSETS_FALLBACK_BASE);
+  return (
+    url.startsWith(ASSETS_PRIMARY_BASE) || url.startsWith(ASSETS_FALLBACK_BASE)
+  );
 }

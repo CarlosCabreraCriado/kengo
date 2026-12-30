@@ -64,12 +64,7 @@ test("computeRachaMaxima: todos completados → length", () => {
 
 test("computeRachaMaxima: descanso no rompe la racha", () => {
   assert.equal(
-    computeRachaMaxima([
-      "completado",
-      "descanso",
-      "completado",
-      "completado",
-    ]),
+    computeRachaMaxima(["completado", "descanso", "completado", "completado"]),
     3,
   );
 });
@@ -137,18 +132,12 @@ test("computeAggregatesFromExecutions: mixed completados y dolor parcial", () =>
 
 // computeRiskScore
 test("computeRiskScore: paciente perfecto (0 inact, 100 adh) → 0", () => {
-  assert.equal(
-    computeRiskScore({ inactividadDias: 0, adherencia: 100 }),
-    0,
-  );
+  assert.equal(computeRiskScore({ inactividadDias: 0, adherencia: 100 }), 0);
 });
 
 test("computeRiskScore: 14d inactivo + 0 adh → 90", () => {
   // 50 (inact) + 40 (adh) = 90, sin tendencia.
-  assert.equal(
-    computeRiskScore({ inactividadDias: 14, adherencia: 0 }),
-    90,
-  );
+  assert.equal(computeRiskScore({ inactividadDias: 14, adherencia: 0 }), 90);
 });
 
 test("computeRiskScore: tendencia negativa suma hasta 10", () => {

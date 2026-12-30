@@ -10,7 +10,12 @@ import { ConvexService } from '../../convex/convex.service';
 import { AssetHostService } from '../../services/asset-host.service';
 import { NetworkService } from '../../services/network.service';
 
-type BannerEstado = 'hidden' | 'offline' | 'reconnected' | 'restricted' | 'reconnecting';
+type BannerEstado =
+  | 'hidden'
+  | 'offline'
+  | 'reconnected'
+  | 'restricted'
+  | 'reconnecting';
 
 const TEXTO: Record<Exclude<BannerEstado, 'hidden'>, string> = {
   offline: 'Sin conexión',
@@ -52,50 +57,63 @@ const ICONO: Record<Exclude<BannerEstado, 'hidden'>, string> = {
         role="status"
         aria-live="polite"
       >
-        <span class="material-symbols-outlined offline-banner__icon" aria-hidden="true">
+        <span
+          class="material-symbols-outlined offline-banner__icon"
+          aria-hidden="true"
+        >
           {{ icono() }}
         </span>
         {{ texto() }}
       </div>
     }
   `,
-  styles: [`
-    .offline-banner {
-      position: fixed;
-      top: calc(var(--safe-top) + 64px);
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: var(--z-banner);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 14px;
-      border-radius: 9999px;
-      background: var(--ink-900);
-      color: white;
-      font-size: 12px;
-      font-weight: 700;
-      box-shadow: var(--shadow-card-strong);
-      white-space: nowrap;
-      animation: offline-banner-in 200ms ease-out;
-    }
-    .offline-banner--ok {
-      background: var(--success);
-    }
-    .offline-banner--warn {
-      background: var(--warning, #b45309);
-    }
-    .offline-banner__icon {
-      font-size: 16px;
-    }
-    @keyframes offline-banner-in {
-      from { opacity: 0; transform: translate(-50%, -6px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .offline-banner { animation: none; }
-    }
-  `],
+  styles: [
+    `
+      .offline-banner {
+        position: fixed;
+        top: calc(var(--safe-top) + 64px);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: var(--z-banner);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        border-radius: 9999px;
+        background: var(--ink-900);
+        color: white;
+        font-size: 12px;
+        font-weight: 700;
+        box-shadow: var(--shadow-card-strong);
+        white-space: nowrap;
+        animation: offline-banner-in 200ms ease-out;
+      }
+      .offline-banner--ok {
+        background: var(--success);
+      }
+      .offline-banner--warn {
+        background: var(--warning, #b45309);
+      }
+      .offline-banner__icon {
+        font-size: 16px;
+      }
+      @keyframes offline-banner-in {
+        from {
+          opacity: 0;
+          transform: translate(-50%, -6px);
+        }
+        to {
+          opacity: 1;
+          transform: translate(-50%, 0);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .offline-banner {
+          animation: none;
+        }
+      }
+    `,
+  ],
 })
 export class OfflineBannerComponent {
   private readonly network = inject(NetworkService);
@@ -150,7 +168,8 @@ export class OfflineBannerComponent {
     // estado transitorio (offline / flash de reconexión), que tienen prioridad.
     effect(() => {
       const restricted = this.assetHost.fallbackActivo();
-      const wsDown = this.convex.hasEverConnected() && !this.convex.isConnected();
+      const wsDown =
+        this.convex.hasEverConnected() && !this.convex.isConnected();
       const actual = untracked(this.estado);
       if (actual === 'offline' || actual === 'reconnected') return;
 

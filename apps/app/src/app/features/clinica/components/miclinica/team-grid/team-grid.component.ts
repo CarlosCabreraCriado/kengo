@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+} from '@angular/core';
 import {
   Ui2AvatarComponent,
   Ui2ButtonComponent,
@@ -27,9 +32,9 @@ export class MiClinicaTeamGridComponent {
   readonly puedeAnadirFisio = input<boolean>(false);
   readonly expandable = input<boolean>(false);
   readonly expanded = input<boolean>(true);
-  readonly avatarUrlFn = input<(avatar: string | null | undefined) => string | null>(
-    () => null,
-  );
+  readonly avatarUrlFn = input<
+    (avatar: string | null | undefined) => string | null
+  >(() => null);
   readonly esAdminFn = input<(fisioId: string) => boolean>(() => false);
 
   readonly anadirFisio = output<void>();

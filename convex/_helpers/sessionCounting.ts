@@ -166,7 +166,9 @@ export function computeDayCounts(
       c.canonicalPlanId === s.canonicalPlanId,
   );
   // Pasada 3: mismo ejercicio de catálogo, sin restricción de plan.
-  matchPass((c, s) => c.exerciseId !== undefined && c.exerciseId === s.exerciseId);
+  matchPass(
+    (c, s) => c.exerciseId !== undefined && c.exerciseId === s.exerciseId,
+  );
 
   const extras = candidatas.filter((_, i) => !candidateConsumed[i]);
 

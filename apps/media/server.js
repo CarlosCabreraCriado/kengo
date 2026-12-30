@@ -135,7 +135,8 @@ function sanitizeKey(raw) {
   if (key.includes('..') || key.includes('//')) return null;
   if (!/^[A-Za-z0-9_\-./]+$/.test(key)) return null;
   const ext = extensionOf(key);
-  if (!IMAGE_EXTENSIONS.has(ext) && !PASSTHROUGH_EXTENSIONS.has(ext)) return null;
+  if (!IMAGE_EXTENSIONS.has(ext) && !PASSTHROUGH_EXTENSIONS.has(ext))
+    return null;
   return key;
 }
 
@@ -163,7 +164,8 @@ function splitTransformPath(reqPath) {
  */
 function parseTransform(raw) {
   const source = {};
-  for (const [name, value] of Object.entries(raw)) source[OPTION_ALIASES[name] || name] = value;
+  for (const [name, value] of Object.entries(raw))
+    source[OPTION_ALIASES[name] || name] = value;
   const clampDim = (v) => {
     const n = Number.parseInt(String(v), 10);
     if (!Number.isFinite(n) || n <= 0) return undefined;
@@ -172,13 +174,16 @@ function parseTransform(raw) {
   const width = source.width ? clampDim(source.width) : undefined;
   const height = source.height ? clampDim(source.height) : undefined;
   const fit = FITS[String(source.fit)] ? String(source.fit) : undefined;
-  const format = OUTPUT_FORMATS.has(String(source.format)) ? String(source.format) : undefined;
+  const format = OUTPUT_FORMATS.has(String(source.format))
+    ? String(source.format)
+    : undefined;
   let quality;
   if (source.quality !== undefined) {
     const q = Number.parseInt(String(source.quality), 10);
     if (Number.isFinite(q)) quality = Math.min(Math.max(q, 1), 100);
   }
-  if (!width && !height && !fit && !format && quality === undefined) return null;
+  if (!width && !height && !fit && !format && quality === undefined)
+    return null;
   return { width, height, fit, format, quality };
 }
 
@@ -186,7 +191,11 @@ function parseTransform(raw) {
 function negotiateFormat(t, accept) {
   if (t.format !== 'auto') return t;
   const a = String(accept || '');
-  const format = /image\/avif/.test(a) ? 'avif' : /image\/webp/.test(a) ? 'webp' : 'jpg';
+  const format = /image\/avif/.test(a)
+    ? 'avif'
+    : /image\/webp/.test(a)
+      ? 'webp'
+      : 'jpg';
   return { ...t, format };
 }
 
@@ -221,7 +230,10 @@ async function getImageBuffer(key) {
   const body = await streamToBuffer(obj.Body);
   const entry = {
     body,
-    contentType: obj.ContentType || CONTENT_TYPES[extensionOf(key)] || 'application/octet-stream',
+    contentType:
+      obj.ContentType ||
+      CONTENT_TYPES[extensionOf(key)] ||
+      'application/octet-stream',
     etag: obj.ETag,
   };
   cache.set(key, entry);
@@ -268,21 +280,28 @@ async function getTransformed(key, t) {
   const entry = {
     body,
     contentType: CONTENT_TYPES[outExt] || 'application/octet-stream',
-    etag: original.etag ? `${original.etag.replace(/"$/, '')}-${Buffer.from(ck).toString('base64url').slice(0, 16)}"` : undefined,
+    etag: original.etag
+      ? `${original.etag.replace(/"$/, '')}-${Buffer.from(ck).toString('base64url').slice(0, 16)}"`
+      : undefined,
   };
   cache.set(ck, entry);
   return entry;
 }
 
 function isNotFound(err) {
-  return err && (err.name === 'NoSuchKey' || err.$metadata?.httpStatusCode === 404);
+  return (
+    err && (err.name === 'NoSuchKey' || err.$metadata?.httpStatusCode === 404)
+  );
 }
 
 function setCommonHeaders(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Range');
-  res.setHeader('Access-Control-Expose-Headers', 'Content-Length, Content-Range, ETag, Accept-Ranges');
+  res.setHeader(
+    'Access-Control-Expose-Headers',
+    'Content-Length, Content-Range, ETag, Accept-Ranges',
+  );
   res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
   res.setHeader('X-Kengo-Media', 'railway-fallback');
 }
@@ -319,7 +338,9 @@ app.get('/{*splat}', async (req, res) => {
       const raw = parseTransform({ ...req.query, ...pathOptions });
       const t = raw && negotiateFormat(raw, req.headers.accept);
       if (raw?.format === 'auto') res.setHeader('Vary', 'Accept');
-      const entry = t ? await getTransformed(key, t) : await getImageBuffer(key);
+      const entry = t
+        ? await getTransformed(key, t)
+        : await getImageBuffer(key);
       if (entry.etag) {
         res.setHeader('ETag', entry.etag);
         if (req.headers['if-none-match'] === entry.etag) {
@@ -339,10 +360,14 @@ app.get('/{*splat}', async (req, res) => {
 
     // Vídeos / PDF / otros → streaming directo con soporte Range.
     const obj = await getObject(key, req.headers.range);
-    res.setHeader('Content-Type', obj.ContentType || CONTENT_TYPES[ext] || 'application/octet-stream');
+    res.setHeader(
+      'Content-Type',
+      obj.ContentType || CONTENT_TYPES[ext] || 'application/octet-stream',
+    );
     res.setHeader('Accept-Ranges', 'bytes');
     if (obj.ETag) res.setHeader('ETag', obj.ETag);
-    if (obj.ContentLength !== undefined) res.setHeader('Content-Length', String(obj.ContentLength));
+    if (obj.ContentLength !== undefined)
+      res.setHeader('Content-Length', String(obj.ContentLength));
     if (obj.ContentRange) {
       res.setHeader('Content-Range', obj.ContentRange);
       res.status(206);
@@ -375,5 +400,7 @@ app.get('/{*splat}', async (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Media fallback server running on port ${PORT} (cache ${CACHE_MB} MB, bucket ${BUCKET})`);
+  console.log(
+    `Media fallback server running on port ${PORT} (cache ${CACHE_MB} MB, bucket ${BUCKET})`,
+  );
 });

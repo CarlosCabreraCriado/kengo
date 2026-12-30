@@ -24,21 +24,28 @@
               </div>
               <h2 class="cc-welcome__title">Tu clínica en Kengo</h2>
               <p class="cc-welcome__sub">
-                Estás a un paso de poner en marcha tu espacio. Te lo contamos antes de empezar.
+                Estás a un paso de poner en marcha tu espacio. Te lo contamos
+                antes de empezar.
               </p>
             </div>
 
             <ui2-card variant="tinted" [padding]="18">
               <div class="cc-trial">
                 <div class="cc-trial__icon" aria-hidden="true">
-                  <span class="material-symbols-outlined">workspace_premium</span>
+                  <span class="material-symbols-outlined"
+                    >workspace_premium</span
+                  >
                 </div>
                 <div class="cc-trial__body">
-                  <p class="cc-trial__badge">{{ trialDays }} días de prueba gratis</p>
+                  <p class="cc-trial__badge">
+                    {{ trialDays }} días de prueba gratis
+                  </p>
                   <p class="cc-trial__copy">
-                    Al crear tu clínica activarás automáticamente un periodo de prueba de
+                    Al crear tu clínica activarás automáticamente un periodo de
+                    prueba de
                     <strong>{{ trialDays }} días</strong> con acceso a
-                    <strong>todas las funcionalidades</strong> de Kengo, sin coste alguno.
+                    <strong>todas las funcionalidades</strong> de Kengo, sin
+                    coste alguno.
                   </p>
                 </div>
               </div>
@@ -46,16 +53,25 @@
 
             <ul class="cc-welcome__list">
               <li>
-                <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >check_circle</span
+                >
                 <span>No introducirás datos de pago para empezar.</span>
               </li>
               <li>
-                <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >check_circle</span
+                >
                 <span>Configurarás logo, color e imágenes de tu clínica.</span>
               </li>
               <li>
-                <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-                <span>Podrás invitar a otros fisios y pacientes en cualquier momento.</span>
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >check_circle</span
+                >
+                <span
+                  >Podrás invitar a otros fisios y pacientes en cualquier
+                  momento.</span
+                >
               </li>
             </ul>
           </div>
@@ -73,9 +89,11 @@
               [required]="true"
               iconLeft="apartment"
               [error]="
-                form.get('nombre')?.touched && form.get('nombre')?.errors?.['required']
+                form.get('nombre')?.touched &&
+                form.get('nombre')?.errors?.['required']
                   ? 'El nombre es requerido'
-                  : form.get('nombre')?.touched && form.get('nombre')?.errors?.['minlength']
+                  : form.get('nombre')?.touched &&
+                      form.get('nombre')?.errors?.['minlength']
                     ? 'Mínimo 2 caracteres'
                     : null
               "
@@ -88,7 +106,8 @@
               iconLeft="badge"
               hint="Nombre abreviado (máx. 15 caracteres) que se mostrará en partes de la UI."
               [error]="
-                form.get('nombreComercial')?.touched && form.get('nombreComercial')?.errors?.['maxlength']
+                form.get('nombreComercial')?.touched &&
+                form.get('nombreComercial')?.errors?.['maxlength']
                   ? 'Máximo 15 caracteres'
                   : null
               "
@@ -123,7 +142,8 @@
                 placeholder="clinica@ejemplo.com"
                 iconLeft="mail"
                 [error]="
-                  form.get('email')?.touched && form.get('email')?.errors?.['email']
+                  form.get('email')?.touched &&
+                  form.get('email')?.errors?.['email']
                     ? 'Email no válido'
                     : null
                 "
@@ -167,7 +187,11 @@
                 <div class="cc-logo-wrap">
                   @if (logoPreviewUrl()) {
                     <div class="cc-logo">
-                      <img [src]="logoPreviewUrl()" alt="Logo de la clínica" class="cc-logo-img" />
+                      <img
+                        [src]="logoPreviewUrl()"
+                        alt="Logo de la clínica"
+                        class="cc-logo-img"
+                      />
                       <div class="cc-logo-actions">
                         <button
                           type="button"
@@ -176,7 +200,11 @@
                           title="Cambiar logo"
                           aria-label="Cambiar logo"
                         >
-                          <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                          <span
+                            class="material-symbols-outlined"
+                            aria-hidden="true"
+                            >edit</span
+                          >
                         </button>
                         <button
                           type="button"
@@ -185,18 +213,31 @@
                           title="Eliminar logo"
                           aria-label="Eliminar logo"
                         >
-                          <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                          <span
+                            class="material-symbols-outlined"
+                            aria-hidden="true"
+                            >delete</span
+                          >
                         </button>
                       </div>
                     </div>
                   } @else {
-                    <button type="button" class="cc-logo-upload" (click)="openLogoUploader()">
-                      <span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span>
+                    <button
+                      type="button"
+                      class="cc-logo-upload"
+                      (click)="openLogoUploader()"
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true"
+                        >add_photo_alternate</span
+                      >
                       <span>Añadir logo</span>
                     </button>
                   }
                 </div>
-                <p class="cc-hint">PNG transparente recomendado. Se subirá solo al crear la clínica.</p>
+                <p class="cc-hint">
+                  PNG transparente recomendado. Se subirá solo al crear la
+                  clínica.
+                </p>
               </div>
 
               <div class="cc-section">
@@ -206,14 +247,20 @@
                     <button
                       type="button"
                       class="cc-color-preset"
-                      [class.cc-color-preset--active]="form.value.colorPrimario === color"
+                      [class.cc-color-preset--active]="
+                        form.value.colorPrimario === color
+                      "
                       [style.background-color]="color"
                       [title]="color"
                       [attr.aria-label]="'Seleccionar color ' + color"
                       (click)="selectColor(color)"
                     >
                       @if (form.value.colorPrimario === color) {
-                        <span class="material-symbols-outlined cc-color-check" aria-hidden="true">check</span>
+                        <span
+                          class="material-symbols-outlined cc-color-check"
+                          aria-hidden="true"
+                          >check</span
+                        >
                       }
                     </button>
                   }
@@ -227,16 +274,27 @@
                 <span
                   class="cc-preview-button"
                   [style.background]="
-                    'linear-gradient(135deg, ' + form.value.colorPrimario + ', ' + getDarkerColor(form.value.colorPrimario) + ')'
+                    'linear-gradient(135deg, ' +
+                    form.value.colorPrimario +
+                    ', ' +
+                    getDarkerColor(form.value.colorPrimario) +
+                    ')'
                   "
-                >Botón</span>
+                  >Botón</span
+                >
                 <span
                   class="cc-preview-badge"
                   [style.background-color]="form.value.colorPrimario + '20'"
                   [style.color]="form.value.colorPrimario || '#e75c3e'"
-                >Badge</span>
-                <span class="cc-preview-icon" [style.color]="form.value.colorPrimario || '#e75c3e'">
-                  <span class="material-symbols-outlined" aria-hidden="true">favorite</span>
+                  >Badge</span
+                >
+                <span
+                  class="cc-preview-icon"
+                  [style.color]="form.value.colorPrimario || '#e75c3e'"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true"
+                    >favorite</span
+                  >
                 </span>
               </div>
             </div>
@@ -249,13 +307,19 @@
             <div class="cc-section">
               <div class="cc-gallery-header">
                 <ui2-section-label>Galería (opcional)</ui2-section-label>
-                <span class="cc-gallery-count">{{ newImageFiles().length }} / 5</span>
+                <span class="cc-gallery-count"
+                  >{{ newImageFiles().length }} / 5</span
+                >
               </div>
               <div class="cc-gallery-grid">
                 <!-- La URL blob es única y estable por File; $index sigue siendo la posición para quitarla -->
                 @for (preview of newImagePreviews(); track preview.url) {
                   <div class="cc-gallery-item cc-gallery-item--new">
-                    <img [src]="preview.url" alt="Imagen seleccionada" class="cc-gallery-img" />
+                    <img
+                      [src]="preview.url"
+                      alt="Imagen seleccionada"
+                      class="cc-gallery-img"
+                    />
                     <button
                       type="button"
                       class="cc-gallery-delete"
@@ -263,7 +327,9 @@
                       title="Quitar imagen"
                       aria-label="Quitar imagen"
                     >
-                      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                      <span class="material-symbols-outlined" aria-hidden="true"
+                        >close</span
+                      >
                     </button>
                   </div>
                 }
@@ -277,12 +343,17 @@
                       class="cc-gallery-input"
                       (change)="onGalleryImagesSelected($event)"
                     />
-                    <span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span>
+                    <span class="material-symbols-outlined" aria-hidden="true"
+                      >add_photo_alternate</span
+                    >
                     <span class="cc-gallery-add-text">Añadir</span>
                   </label>
                 }
               </div>
-              <p class="cc-hint">Máximo 5 imágenes. Formatos: PNG, JPG, WebP (máx. 5 MB cada una).</p>
+              <p class="cc-hint">
+                Máximo 5 imágenes. Formatos: PNG, JPG, WebP (máx. 5 MB cada
+                una).
+              </p>
             </div>
 
             <div class="cc-section">
@@ -291,12 +362,16 @@
                 <ul class="cc-summary">
                   <li>
                     <span class="cc-summary__key">Nombre</span>
-                    <span class="cc-summary__val">{{ form.value.nombre || '—' }}</span>
+                    <span class="cc-summary__val">{{
+                      form.value.nombre || '—'
+                    }}</span>
                   </li>
                   @if (form.value.nombreComercial) {
                     <li>
                       <span class="cc-summary__key">Nombre comercial</span>
-                      <span class="cc-summary__val">{{ form.value.nombreComercial }}</span>
+                      <span class="cc-summary__val">{{
+                        form.value.nombreComercial
+                      }}</span>
                     </li>
                   }
                   @if (form.value.nif) {
@@ -309,12 +384,21 @@
                     <li>
                       <span class="cc-summary__key">Contacto</span>
                       <span class="cc-summary__val cc-summary__val--multi">
-                        @if (form.value.telefono) { <span>{{ form.value.telefono }}</span> }
-                        @if (form.value.email) { <span>{{ form.value.email }}</span> }
-                        @if (form.value.web) { <span>{{ form.value.web }}</span> }
+                        @if (form.value.telefono) {
+                          <span>{{ form.value.telefono }}</span>
+                        }
+                        @if (form.value.email) {
+                          <span>{{ form.value.email }}</span>
+                        }
+                        @if (form.value.web) {
+                          <span>{{ form.value.web }}</span>
+                        }
                         @if (form.value.direccion) {
                           <span>
-                            {{ form.value.direccion }}@if (form.value.postal) { , {{ form.value.postal }} }
+                            {{ form.value.direccion }}
+                            @if (form.value.postal) {
+                              , {{ form.value.postal }}
+                            }
                           </span>
                         } @else if (form.value.postal) {
                           <span>CP {{ form.value.postal }}</span>
@@ -324,14 +408,18 @@
                   }
                   <li>
                     <span class="cc-summary__key">Logo</span>
-                    <span class="cc-summary__val">{{ logoFile() ? 'Sí' : 'Sin logo' }}</span>
+                    <span class="cc-summary__val">{{
+                      logoFile() ? 'Sí' : 'Sin logo'
+                    }}</span>
                   </li>
                   <li>
                     <span class="cc-summary__key">Color</span>
                     <span class="cc-summary__val cc-summary__color">
                       <span
                         class="cc-summary__dot"
-                        [style.background-color]="form.value.colorPrimario || '#e75c3e'"
+                        [style.background-color]="
+                          form.value.colorPrimario || '#e75c3e'
+                        "
                       ></span>
                       <span>{{ form.value.colorPrimario }}</span>
                     </span>
@@ -346,9 +434,11 @@
                 </ul>
               </ui2-card>
               <p class="cc-final-note">
-                <span class="material-symbols-outlined" aria-hidden="true">workspace_premium</span>
-                Al pulsar <strong>Crear clínica</strong> activarás tu periodo de prueba de
-                {{ trialDays }} días y entrarás en modo fisio.
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >workspace_premium</span
+                >
+                Al pulsar <strong>Crear clínica</strong> activarás tu periodo de
+                prueba de {{ trialDays }} días y entrarás en modo fisio.
               </p>
             </div>
           </div>
@@ -357,7 +447,9 @@
 
       @if (error()) {
         <div class="cc-error" role="alert">
-          <span class="material-symbols-outlined" aria-hidden="true">error</span>
+          <span class="material-symbols-outlined" aria-hidden="true"
+            >error</span
+          >
           {{ error() }}
         </div>
       }
@@ -367,11 +459,19 @@
   <ui2-dialog-actions align="end">
     @if (isFirstStep()) {
       <ui2-button variant="secondary" (clicked)="cerrar()">Cancelar</ui2-button>
-      <ui2-button variant="primary" iconRight="arrow_forward" (clicked)="goNext()">
+      <ui2-button
+        variant="primary"
+        iconRight="arrow_forward"
+        (clicked)="goNext()"
+      >
         Empezar
       </ui2-button>
     } @else if (isLastStep()) {
-      <ui2-button variant="secondary" iconLeft="arrow_back" (clicked)="goBack()">
+      <ui2-button
+        variant="secondary"
+        iconLeft="arrow_back"
+        (clicked)="goBack()"
+      >
         Atrás
       </ui2-button>
       <ui2-button
@@ -384,7 +484,11 @@
         Crear clínica
       </ui2-button>
     } @else {
-      <ui2-button variant="secondary" iconLeft="arrow_back" (clicked)="goBack()">
+      <ui2-button
+        variant="secondary"
+        iconLeft="arrow_back"
+        (clicked)="goBack()"
+      >
         Atrás
       </ui2-button>
       <ui2-button

@@ -27,7 +27,7 @@ async function captureScreenshot(
   testInfo: TestInfo,
   route: string,
   filename: string,
-  authType: 'public' | 'protected'
+  authType: 'public' | 'protected',
 ) {
   const deviceType = getDeviceType(testInfo);
   const dateFolder = getCurrentDate();
@@ -46,7 +46,7 @@ async function captureScreenshot(
     dateFolder,
     deviceType,
     authType,
-    `${filename}.png`
+    `${filename}.png`,
   );
 
   await page.screenshot({
@@ -84,22 +84,46 @@ test.describe('Rutas Protegidas @protected', () => {
   });
 
   test('Ejercicios - Lista', async ({ page }, testInfo) => {
-    await captureScreenshot(page, testInfo, '/ejercicios', 'ejercicios', 'protected');
+    await captureScreenshot(
+      page,
+      testInfo,
+      '/ejercicios',
+      'ejercicios',
+      'protected',
+    );
     await expect(page).not.toHaveURL(/.*login/);
   });
 
   test('Ejercicio - Detalle', async ({ page }, testInfo) => {
-    await captureScreenshot(page, testInfo, '/ejercicios/11', 'ejercicio-detalle', 'protected');
+    await captureScreenshot(
+      page,
+      testInfo,
+      '/ejercicios/11',
+      'ejercicio-detalle',
+      'protected',
+    );
     await expect(page).not.toHaveURL(/.*login/);
   });
 
   test('Categorías', async ({ page }, testInfo) => {
-    await captureScreenshot(page, testInfo, '/categorias', 'categorias', 'protected');
+    await captureScreenshot(
+      page,
+      testInfo,
+      '/categorias',
+      'categorias',
+      'protected',
+    );
     await expect(page).not.toHaveURL(/.*login/);
   });
 
   test('Mis Pacientes - Lista', async ({ page }, testInfo) => {
-    await captureScreenshot(page, testInfo, '/mis-pacientes', 'mis-pacientes', 'protected');
+    await captureScreenshot(
+      page,
+      testInfo,
+      '/mis-pacientes',
+      'mis-pacientes',
+      'protected',
+    );
     await expect(page).not.toHaveURL(/.*login/);
   });
 
@@ -109,12 +133,24 @@ test.describe('Rutas Protegidas @protected', () => {
   });
 
   test('Planes - Nuevo', async ({ page }, testInfo) => {
-    await captureScreenshot(page, testInfo, '/planes/nuevo', 'planes-nuevo', 'protected');
+    await captureScreenshot(
+      page,
+      testInfo,
+      '/planes/nuevo',
+      'planes-nuevo',
+      'protected',
+    );
     await expect(page).not.toHaveURL(/.*login/);
   });
 
   test('Mi Clínica', async ({ page }, testInfo) => {
-    await captureScreenshot(page, testInfo, '/mi-clinica', 'mi-clinica', 'protected');
+    await captureScreenshot(
+      page,
+      testInfo,
+      '/mi-clinica',
+      'mi-clinica',
+      'protected',
+    );
     await expect(page).not.toHaveURL(/.*login/);
   });
 
@@ -124,7 +160,13 @@ test.describe('Rutas Protegidas @protected', () => {
   });
 
   test('Actividad Diaria', async ({ page }, testInfo) => {
-    await captureScreenshot(page, testInfo, '/actividad-diaria', 'actividad-diaria', 'protected');
+    await captureScreenshot(
+      page,
+      testInfo,
+      '/actividad-diaria',
+      'actividad-diaria',
+      'protected',
+    );
     await expect(page).not.toHaveURL(/.*login/);
   });
 

@@ -48,16 +48,29 @@ export const inspect = internalQuery({
     const huerfanos: Array<{ id: string; motivo: string }> = [];
     for (const doc of pagina.page) {
       if (tabla === "clinics") {
-        const c = doc as { _id: string; ownerUserId: Id<"users">; createdBy: Id<"users"> };
-        if (!(await vivo(c.ownerUserId))) huerfanos.push({ id: c._id, motivo: "ownerUserId inexistente" });
-        if (!(await vivo(c.createdBy))) huerfanos.push({ id: c._id, motivo: "createdBy inexistente" });
+        const c = doc as {
+          _id: string;
+          ownerUserId: Id<"users">;
+          createdBy: Id<"users">;
+        };
+        if (!(await vivo(c.ownerUserId)))
+          huerfanos.push({ id: c._id, motivo: "ownerUserId inexistente" });
+        if (!(await vivo(c.createdBy)))
+          huerfanos.push({ id: c._id, motivo: "createdBy inexistente" });
       } else if (tabla === "plans") {
-        const p = doc as { _id: string; fisioId: Id<"users">; clinicId?: Id<"clinics"> };
-        if (!(await vivo(p.fisioId))) huerfanos.push({ id: p._id, motivo: "fisioId inexistente" });
-        if (!(await vivo(p.clinicId))) huerfanos.push({ id: p._id, motivo: "clinicId inexistente" });
+        const p = doc as {
+          _id: string;
+          fisioId: Id<"users">;
+          clinicId?: Id<"clinics">;
+        };
+        if (!(await vivo(p.fisioId)))
+          huerfanos.push({ id: p._id, motivo: "fisioId inexistente" });
+        if (!(await vivo(p.clinicId)))
+          huerfanos.push({ id: p._id, motivo: "clinicId inexistente" });
       } else {
         const r = doc as { _id: string; clinicId: Id<"clinics"> };
-        if (!(await vivo(r.clinicId))) huerfanos.push({ id: r._id, motivo: "clinicId inexistente" });
+        if (!(await vivo(r.clinicId)))
+          huerfanos.push({ id: r._id, motivo: "clinicId inexistente" });
       }
     }
 

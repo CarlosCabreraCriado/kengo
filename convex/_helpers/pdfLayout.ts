@@ -31,7 +31,11 @@ export function aplicarEstilo(doc: Doc, estilo: EstiloTexto): void {
 }
 
 /** Alto real que ocupará `texto` escrito con `estilo`. Respeta los `\n`. */
-export function medirTexto(doc: Doc, texto: string, estilo: EstiloTexto): number {
+export function medirTexto(
+  doc: Doc,
+  texto: string,
+  estilo: EstiloTexto,
+): number {
   if (!texto) return 0;
   aplicarEstilo(doc, estilo);
   return doc.heightOfString(texto, {

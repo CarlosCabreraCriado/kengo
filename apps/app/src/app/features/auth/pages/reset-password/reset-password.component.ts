@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  signal,
+  OnInit,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink, Router, ActivatedRoute } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
@@ -86,7 +93,8 @@ export class ResetPasswordComponent implements OnInit {
   get confirmPasswordError(): string | undefined {
     const ctrl = this.form.controls.confirmPassword;
     if (!ctrl.touched) return undefined;
-    if (ctrl.hasError('passwordMismatch')) return 'Las contraseñas no coinciden.';
+    if (ctrl.hasError('passwordMismatch'))
+      return 'Las contraseñas no coinciden.';
     return undefined;
   }
 
@@ -94,10 +102,10 @@ export class ResetPasswordComponent implements OnInit {
     this.route.queryParams
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((params) => {
-      if (params['email']) {
-        this.email.set(params['email']);
-      }
-    });
+        if (params['email']) {
+          this.email.set(params['email']);
+        }
+      });
   }
 
   async onSubmit() {

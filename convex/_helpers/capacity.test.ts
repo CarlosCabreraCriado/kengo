@@ -73,7 +73,9 @@ async function test(name: string, fn: () => Promise<void> | void) {
 }
 
 /** Devuelve el `code` del ConvexError lanzado, o null si no lanzó. */
-async function codigoDelError(fn: () => Promise<unknown>): Promise<string | null> {
+async function codigoDelError(
+  fn: () => Promise<unknown>,
+): Promise<string | null> {
   try {
     await fn();
     return null;

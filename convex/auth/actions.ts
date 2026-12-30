@@ -63,19 +63,37 @@ export const register = action({
 
     // Validaciones
     if (!firstName || !lastName) {
-      return { success: false, error: "Nombre y apellidos son obligatorios", code: "DATOS_INVALIDOS" };
+      return {
+        success: false,
+        error: "Nombre y apellidos son obligatorios",
+        code: "DATOS_INVALIDOS",
+      };
     }
     if (!EMAIL_REGEX.test(email)) {
-      return { success: false, error: "El formato del email no es válido", code: "DATOS_INVALIDOS" };
+      return {
+        success: false,
+        error: "El formato del email no es válido",
+        code: "DATOS_INVALIDOS",
+      };
     }
     if (password.length < MIN_PASSWORD_LENGTH) {
-      return { success: false, error: "La contraseña debe tener al menos 6 caracteres", code: "DATOS_INVALIDOS" };
+      return {
+        success: false,
+        error: "La contraseña debe tener al menos 6 caracteres",
+        code: "DATOS_INVALIDOS",
+      };
     }
 
     // Verificar email duplicado
-    const exists = await ctx.runQuery(internal.auth.queries.emailExists, { email });
+    const exists = await ctx.runQuery(internal.auth.queries.emailExists, {
+      email,
+    });
     if (exists) {
-      return { success: false, error: "Este email ya está registrado", code: "EMAIL_DUPLICADO" };
+      return {
+        success: false,
+        error: "Este email ya está registrado",
+        code: "EMAIL_DUPLICADO",
+      };
     }
 
     // Validar código de clínica si se proporciona
@@ -84,7 +102,11 @@ export const register = action({
         codigo: codigoClinica,
       });
       if (!codeDoc) {
-        return { success: false, error: "El código de clínica no es válido", code: "CLINICA_NO_ENCONTRADA" };
+        return {
+          success: false,
+          error: "El código de clínica no es válido",
+          code: "CLINICA_NO_ENCONTRADA",
+        };
       }
     }
 
@@ -107,11 +129,19 @@ export const register = action({
       if (!res.ok) {
         const body = await res.text();
         console.error("[Auth] Better-Auth signup failed:", res.status, body);
-        return { success: false, error: "Error al crear la cuenta", code: "SERVER_ERROR" };
+        return {
+          success: false,
+          error: "Error al crear la cuenta",
+          code: "SERVER_ERROR",
+        };
       }
     } catch (err) {
       console.error("[Auth] Better-Auth signup error:", err);
-      return { success: false, error: "Error al crear la cuenta", code: "SERVER_ERROR" };
+      return {
+        success: false,
+        error: "Error al crear la cuenta",
+        code: "SERVER_ERROR",
+      };
     }
 
     // Dejar constancia del consentimiento prestado en el formulario. Va antes
@@ -175,7 +205,9 @@ export const requestPasswordReset = action({
     }
 
     // Buscar usuario
-    const user = await ctx.runQuery(internal.auth.queries.findUserByEmail, { email });
+    const user = await ctx.runQuery(internal.auth.queries.findUserByEmail, {
+      email,
+    });
     if (!user) {
       return successResponse; // No revelar que no existe
     }
@@ -214,12 +246,20 @@ export const resetPassword = action({
 
     // Validar formato email
     if (!EMAIL_REGEX.test(email)) {
-      return { success: false, message: "Email no válido", code: "CODIGO_INVALIDO" };
+      return {
+        success: false,
+        message: "Email no válido",
+        code: "CODIGO_INVALIDO",
+      };
     }
 
     // Validar código
     if (args.codigo.length !== 6) {
-      return { success: false, message: "Código no válido", code: "CODIGO_INVALIDO" };
+      return {
+        success: false,
+        message: "Código no válido",
+        code: "CODIGO_INVALIDO",
+      };
     }
 
     // Validar password
@@ -269,15 +309,26 @@ export const sendVerificationCode = action({
     // Obtener usuario autenticado
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) {
-      return { success: false, message: "No autenticado", code: "NO_AUTENTICADO" };
+      return {
+        success: false,
+        message: "No autenticado",
+        code: "NO_AUTENTICADO",
+      };
     }
 
     // Buscar usuario en tabla users
-    const user = await ctx.runQuery(internal.auth.queries.findUserByExternalId, {
-      externalId: identity.subject,
-    });
+    const user = await ctx.runQuery(
+      internal.auth.queries.findUserByExternalId,
+      {
+        externalId: identity.subject,
+      },
+    );
     if (!user) {
-      return { success: false, message: "Usuario no encontrado", code: "NO_AUTENTICADO" };
+      return {
+        success: false,
+        message: "Usuario no encontrado",
+        code: "NO_AUTENTICADO",
+      };
     }
 
     // Rate limit
@@ -324,18 +375,33 @@ export const verifyEmail = action({
   handler: async (ctx, args): Promise<AuthResult> => {
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) {
-      return { success: false, message: "No autenticado", code: "NO_AUTENTICADO" };
+      return {
+        success: false,
+        message: "No autenticado",
+        code: "NO_AUTENTICADO",
+      };
     }
 
-    const user = await ctx.runQuery(internal.auth.queries.findUserByExternalId, {
-      externalId: identity.subject,
-    });
+    const user = await ctx.runQuery(
+      internal.auth.queries.findUserByExternalId,
+      {
+        externalId: identity.subject,
+      },
+    );
     if (!user) {
-      return { success: false, message: "Usuario no encontrado", code: "NO_AUTENTICADO" };
+      return {
+        success: false,
+        message: "Usuario no encontrado",
+        code: "NO_AUTENTICADO",
+      };
     }
 
     if (args.codigo.length !== 6) {
-      return { success: false, message: "Código no válido", code: "CODIGO_INVALIDO" };
+      return {
+        success: false,
+        message: "Código no válido",
+        code: "CODIGO_INVALIDO",
+      };
     }
 
     const result = await ctx.runMutation(
@@ -374,7 +440,10 @@ export const establecerPassword = action({
   args: { password: v.string() },
   handler: async (ctx, args) => {
     if (args.password.length < MIN_PASSWORD_LENGTH) {
-      return { success: false, message: "La contraseña debe tener al menos 6 caracteres" };
+      return {
+        success: false,
+        message: "La contraseña debe tener al menos 6 caracteres",
+      };
     }
 
     const identity = await ctx.auth.getUserIdentity();
@@ -382,9 +451,12 @@ export const establecerPassword = action({
       return { success: false, message: "No autenticado" };
     }
 
-    const user = await ctx.runQuery(internal.auth.queries.findUserByExternalId, {
-      externalId: identity.subject,
-    });
+    const user = await ctx.runQuery(
+      internal.auth.queries.findUserByExternalId,
+      {
+        externalId: identity.subject,
+      },
+    );
     if (!user) {
       return { success: false, message: "Usuario no encontrado" };
     }

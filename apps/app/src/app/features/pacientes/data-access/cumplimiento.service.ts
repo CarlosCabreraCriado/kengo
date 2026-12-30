@@ -58,12 +58,7 @@ interface DailyRollup {
   totalExtras?: number;
   dolorPromedio?: number;
   esfuerzoPromedio?: number;
-  estadoDia:
-    | 'completado'
-    | 'parcial'
-    | 'fallido'
-    | 'descanso'
-    | 'sin_plan';
+  estadoDia: 'completado' | 'parcial' | 'fallido' | 'descanso' | 'sin_plan';
 }
 
 @Injectable({ providedIn: 'root' })
@@ -167,15 +162,16 @@ export class CumplimientoService {
       .filter((v): v is number => v != null);
     if (valores.length === 0) return null;
     return (
-      Math.round(
-        (valores.reduce((a, b) => a + b, 0) / valores.length) * 10,
-      ) / 10
+      Math.round((valores.reduce((a, b) => a + b, 0) / valores.length) * 10) /
+      10
     );
   }
 
   // ========= Helpers =========
 
-  private buildCumplimientoResponse(rollups: DailyRollup[]): CumplimientoResponse {
+  private buildCumplimientoResponse(
+    rollups: DailyRollup[],
+  ): CumplimientoResponse {
     let diasProgramados = 0;
     let diasCompletados = 0;
     let diasParciales = 0;
@@ -490,5 +486,4 @@ export class CumplimientoService {
 
     return resultado.reverse();
   }
-
 }

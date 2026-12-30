@@ -54,8 +54,11 @@ async function todasLasPaginas(
   let cursor: string | null = null;
   let paginas = 0;
   for (;;) {
-    const r: { page: { text: string }[]; isDone: boolean; continueCursor: string } =
-      await comoUsuario(t, user).query(
+    const r: {
+      page: { text: string }[];
+      isDone: boolean;
+      continueCursor: string;
+    } = await comoUsuario(t, user).query(
       api.conversations.queries.listMessagesPaginated,
       { conversationId, paginationOpts: { numItems, cursor } },
     );
@@ -89,9 +92,14 @@ describe("conversations.queries.listMessagesPaginated", () => {
       { conversationId, paginationOpts: { numItems: 50, cursor: null } },
     );
     expect(r.page).toHaveLength(1);
-    expect(Object.keys(r.page[0]).sort()).toEqual(
-      ["_creationTime", "_id", "conversationId", "readAt", "senderId", "text"],
-    );
+    expect(Object.keys(r.page[0]).sort()).toEqual([
+      "_creationTime",
+      "_id",
+      "conversationId",
+      "readAt",
+      "senderId",
+      "text",
+    ]);
     expect(r.page[0].readAt).toBeNull();
   });
 
@@ -169,7 +177,10 @@ describe("conversations.mutations.markAsRead", () => {
         )
         .collect();
       await ctx.db.patch(msgs[0]._id, { readAt: antiguoReadAt });
-      await ctx.db.patch(conversationId, { pacienteUnreadCount: 2, fisioUnreadCount: 3 });
+      await ctx.db.patch(conversationId, {
+        pacienteUnreadCount: 2,
+        fisioUnreadCount: 3,
+      });
     });
 
     await comoUsuario(t, paciente).mutation(

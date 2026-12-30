@@ -1,8 +1,5 @@
 import { ConvexError, v } from "convex/values";
-import {
-  internalMutation,
-  internalQuery,
-} from "../_generated/server";
+import { internalMutation, internalQuery } from "../_generated/server";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import {
@@ -523,10 +520,13 @@ export const applySubscriptionEvent = internalMutation({
 
     // H-1: descartar eventos de una subscription que ya no es la vigente
     // (p.ej. la S1 zombi cancelada por dunning tras reactivar con una S2).
-    if (existing && isForeignSubscriptionEvent(
-      existing.stripeSubscriptionId,
-      args.stripeSubscriptionId,
-    )) {
+    if (
+      existing &&
+      isForeignSubscriptionEvent(
+        existing.stripeSubscriptionId,
+        args.stripeSubscriptionId,
+      )
+    ) {
       console.log(
         `[billing] applySubscriptionEvent de sub ajena (clinic=${args.clinicId}, evento=${args.stripeSubscriptionId}, local=${existing.stripeSubscriptionId}) — ignorado`,
       );
@@ -534,7 +534,15 @@ export const applySubscriptionEvent = internalMutation({
     }
 
     // Ordering: si el evento es más antiguo que el último aplicado, ignorar.
-    if (existing && isOutOfOrderEvent(existing.lastStripeEventMs, args.eventCreatedMs, existing.lastStripeEventRank, args.eventRank)) {
+    if (
+      existing &&
+      isOutOfOrderEvent(
+        existing.lastStripeEventMs,
+        args.eventCreatedMs,
+        existing.lastStripeEventRank,
+        args.eventRank,
+      )
+    ) {
       console.log(
         `[billing] applySubscriptionEvent stale (clinic=${args.clinicId}, eventMs=${args.eventCreatedMs}, lastMs=${existing.lastStripeEventMs}) — ignorado`,
       );
@@ -568,7 +576,10 @@ export const applySubscriptionEvent = internalMutation({
     ) {
       patch["stripeSubscriptionId"] = args.stripeSubscriptionId;
     }
-    Object.assign(patch, marcaEventoAplicado(args.eventCreatedMs, args.eventRank));
+    Object.assign(
+      patch,
+      marcaEventoAplicado(args.eventCreatedMs, args.eventRank),
+    );
 
     // Si la subscription vuelve a active/trialing tras un past_due, limpiar
     // el periodo de gracia que pudimos haber calculado nosotros.
@@ -800,10 +811,7 @@ export const claimWebhookEvent = internalMutation({
     createdMs: v.number(),
     clinicId: v.optional(v.id("clinics")),
   },
-  handler: async (
-    ctx,
-    args,
-  ): Promise<{ skip: boolean; enCurso?: boolean }> => {
+  handler: async (ctx, args): Promise<{ skip: boolean; enCurso?: boolean }> => {
     const existing = await ctx.db
       .query("stripeWebhookEvents")
       .withIndex("by_eventId", (q) => q.eq("eventId", args.eventId))
@@ -934,19 +942,34 @@ export const markCanceled = internalMutation({
     eventRank: v.optional(v.number()),
     stripeSubscriptionId: v.optional(v.string()),
   },
-  handler: async (ctx, { clinicId, eventCreatedMs, eventRank, stripeSubscriptionId }) => {
+  handler: async (
+    ctx,
+    { clinicId, eventCreatedMs, eventRank, stripeSubscriptionId },
+  ) => {
     const existing = await ctx.db
       .query("clinicBilling")
       .withIndex("by_clinicId", (q) => q.eq("clinicId", clinicId))
       .unique();
     if (!existing) return { applied: false };
-    if (isForeignSubscriptionEvent(existing.stripeSubscriptionId, stripeSubscriptionId)) {
+    if (
+      isForeignSubscriptionEvent(
+        existing.stripeSubscriptionId,
+        stripeSubscriptionId,
+      )
+    ) {
       console.log(
         `[billing] markCanceled de sub ajena (clinic=${clinicId}, evento=${stripeSubscriptionId}, local=${existing.stripeSubscriptionId}) — ignorado`,
       );
       return { applied: false };
     }
-    if (isOutOfOrderEvent(existing.lastStripeEventMs, eventCreatedMs, existing.lastStripeEventRank, eventRank)) {
+    if (
+      isOutOfOrderEvent(
+        existing.lastStripeEventMs,
+        eventCreatedMs,
+        existing.lastStripeEventRank,
+        eventRank,
+      )
+    ) {
       return { applied: false };
     }
     await ctx.db.patch(existing._id, {
@@ -976,7 +999,13 @@ export const markPastDueWithGrace = internalMutation({
   },
   handler: async (
     ctx,
-    { clinicId, gracePeriodDays, eventCreatedMs, eventRank, stripeSubscriptionId },
+    {
+      clinicId,
+      gracePeriodDays,
+      eventCreatedMs,
+      eventRank,
+      stripeSubscriptionId,
+    },
   ) => {
     const existing = await ctx.db
       .query("clinicBilling")
@@ -984,10 +1013,22 @@ export const markPastDueWithGrace = internalMutation({
       .unique();
 
     if (existing) {
-      if (isForeignSubscriptionEvent(existing.stripeSubscriptionId, stripeSubscriptionId)) {
+      if (
+        isForeignSubscriptionEvent(
+          existing.stripeSubscriptionId,
+          stripeSubscriptionId,
+        )
+      ) {
         return;
       }
-      if (isOutOfOrderEvent(existing.lastStripeEventMs, eventCreatedMs, existing.lastStripeEventRank, eventRank)) {
+      if (
+        isOutOfOrderEvent(
+          existing.lastStripeEventMs,
+          eventCreatedMs,
+          existing.lastStripeEventRank,
+          eventRank,
+        )
+      ) {
         return;
       }
     }
@@ -1052,14 +1093,27 @@ export const markActiveAfterPayment = internalMutation({
   },
   handler: async (
     ctx,
-    { clinicId, eventCreatedMs, eventRank, stripeSubscriptionId, invoiceId, amountPaid, currency },
+    {
+      clinicId,
+      eventCreatedMs,
+      eventRank,
+      stripeSubscriptionId,
+      invoiceId,
+      amountPaid,
+      currency,
+    },
   ) => {
     const existing = await ctx.db
       .query("clinicBilling")
       .withIndex("by_clinicId", (q) => q.eq("clinicId", clinicId))
       .unique();
     if (!existing) return;
-    if (isForeignSubscriptionEvent(existing.stripeSubscriptionId, stripeSubscriptionId)) {
+    if (
+      isForeignSubscriptionEvent(
+        existing.stripeSubscriptionId,
+        stripeSubscriptionId,
+      )
+    ) {
       return;
     }
     // Durante el trial solo se emiten facturas de 0 €. Un cobro con importe
@@ -1093,7 +1147,14 @@ export const markActiveAfterPayment = internalMutation({
         },
       );
     }
-    if (isOutOfOrderEvent(existing.lastStripeEventMs, eventCreatedMs, existing.lastStripeEventRank, eventRank)) {
+    if (
+      isOutOfOrderEvent(
+        existing.lastStripeEventMs,
+        eventCreatedMs,
+        existing.lastStripeEventRank,
+        eventRank,
+      )
+    ) {
       return;
     }
     // B-7: recuperar también desde `unpaid` (el cron marcó unpaid al agotarse
@@ -1152,7 +1213,9 @@ export const checkGracePeriodsExpired = internalMutation({
       }
     }
     if (count > 0) {
-      console.log(`[billing] ${count} clínicas pasaron a unpaid por gracia agotada`);
+      console.log(
+        `[billing] ${count} clínicas pasaron a unpaid por gracia agotada`,
+      );
     }
   },
 });
@@ -1240,10 +1303,12 @@ export const listAllClinicBilling = internalQuery({
   },
 });
 
-function assertBillingPermiteOperar(billing: {
-  estadoLocal: string;
-  graceUntil?: number;
-} | null): void {
+function assertBillingPermiteOperar(
+  billing: {
+    estadoLocal: string;
+    graceUntil?: number;
+  } | null,
+): void {
   if (!billing) return;
   if (billing.estadoLocal === "trialing" || billing.estadoLocal === "active") {
     return;
@@ -1379,7 +1444,8 @@ export const assertOwnerOnClinicByExternalId = internalQuery({
     if (clinic.ownerUserId !== user._id) {
       throw new ConvexError({
         code: "OWNER_REQUIRED",
-        message: "Solo el propietario de la clínica puede realizar esta acción.",
+        message:
+          "Solo el propietario de la clínica puede realizar esta acción.",
       });
     }
     return user._id;

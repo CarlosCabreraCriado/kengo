@@ -22,14 +22,20 @@ export { Ui2SectionLabelComponent } from './section-label/section-label.componen
 export { Ui2SectionComponent } from './section/section.component';
 export { Ui2IconBadgeComponent } from './icon-badge/icon-badge.component';
 export { Ui2AvatarComponent } from './avatar/avatar.component';
-export type { Ui2AvatarSize, Ui2AvatarGradient } from './avatar/avatar.component';
+export type {
+  Ui2AvatarSize,
+  Ui2AvatarGradient,
+} from './avatar/avatar.component';
 export { Ui2PillComponent } from './pill/pill.component';
 export type { Ui2PillVariant, Ui2PillSize } from './pill/pill.component';
 export { Ui2StatusDotComponent } from './status-dot/status-dot.component';
 export { Ui2ToggleComponent } from './toggle/toggle.component';
 export { Ui2CheckboxComponent } from './checkbox/checkbox.component';
 export { Ui2ButtonComponent } from './button/button.component';
-export type { Ui2ButtonVariant, Ui2ButtonSize } from './button/button.component';
+export type {
+  Ui2ButtonVariant,
+  Ui2ButtonSize,
+} from './button/button.component';
 export { Ui2InputComponent } from './input/input.component';
 export { Ui2TextareaComponent } from './textarea/textarea.component';
 export { Ui2SelectComponent } from './select/select.component';
@@ -68,13 +74,19 @@ export {
   Ui2DialogContentComponent,
   Ui2DialogActionsComponent,
 } from './dialog/dialog.component';
-export type { Ui2DialogActionsAlign, Ui2DialogVariant } from './dialog/dialog.component';
+export type {
+  Ui2DialogActionsAlign,
+  Ui2DialogVariant,
+} from './dialog/dialog.component';
 
 // --- Toasts ---
 export { Ui2ToastContainerComponent } from './toast/toast-container.component';
 
 // --- Stepper ---
-export { Ui2StepperComponent, Ui2StepComponent } from './stepper/stepper.component';
+export {
+  Ui2StepperComponent,
+  Ui2StepComponent,
+} from './stepper/stepper.component';
 export type { Ui2StepperOrientation } from './stepper/stepper.component';
 
 // --- Moléculas ---
@@ -107,7 +119,10 @@ export { Ui2PatientHeaderComponent } from './patient-header/patient-header.compo
 export { Ui2PatientTabBarComponent } from './patient-tab-bar/patient-tab-bar.component';
 export type { TabItem } from './patient-tab-bar/patient-tab-bar.component';
 export { Ui2PatientSidebarComponent } from './patient-sidebar/patient-sidebar.component';
-export type { SidebarNavGroup, SidebarNavItem } from './patient-sidebar/patient-sidebar.component';
+export type {
+  SidebarNavGroup,
+  SidebarNavItem,
+} from './patient-sidebar/patient-sidebar.component';
 export { Ui2WebTopbarComponent } from './web-topbar/web-topbar.component';
 export { Ui2NotificacionesMenuComponent } from './notificaciones-menu/notificaciones-menu.component';
 export { Ui2ClinicaSwitchMenuComponent } from './clinica-switch-menu/clinica-switch-menu.component';

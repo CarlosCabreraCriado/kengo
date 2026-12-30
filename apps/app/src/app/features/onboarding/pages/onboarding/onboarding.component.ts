@@ -61,15 +61,16 @@ export class OnboardingComponent {
   }
 
   protected async abrirCrearClinica(): Promise<void> {
-    const { CrearClinicaDialogComponent } = await import(
-      '../../../clinica/components/crear-clinica-dialog/crear-clinica-dialog.component'
-    );
-    const ref = this.dialogService.openForm<CrearClinicaDialogComponent, undefined, boolean>(
+    const { CrearClinicaDialogComponent } =
+      await import('../../../clinica/components/crear-clinica-dialog/crear-clinica-dialog.component');
+    const ref = this.dialogService.openForm<
       CrearClinicaDialogComponent,
-    );
+      undefined,
+      boolean
+    >(CrearClinicaDialogComponent);
     ref.closed
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(async success => {
+      .subscribe(async (success) => {
         if (success) {
           await this.sessionService.refreshUsuario();
           this.router.navigate(['/inicio']);
@@ -78,15 +79,16 @@ export class OnboardingComponent {
   }
 
   protected async abrirVincular(): Promise<void> {
-    const { VincularClinicaDialogComponent } = await import(
-      '../../../clinica/components/vincular-clinica-dialog/vincular-clinica-dialog.component'
-    );
-    const ref = this.dialogService.openForm<VincularClinicaDialogComponent, undefined, boolean>(
+    const { VincularClinicaDialogComponent } =
+      await import('../../../clinica/components/vincular-clinica-dialog/vincular-clinica-dialog.component');
+    const ref = this.dialogService.openForm<
       VincularClinicaDialogComponent,
-    );
+      undefined,
+      boolean
+    >(VincularClinicaDialogComponent);
     ref.closed
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(async success => {
+      .subscribe(async (success) => {
         if (success) {
           await this.sessionService.refreshUsuario();
           this.router.navigate(['/inicio']);

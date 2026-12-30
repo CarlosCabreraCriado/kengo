@@ -1,9 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import {
-  ActivatedRouteSnapshot,
-  CanActivate,
-  Router,
-} from '@angular/router';
+import { ActivatedRouteSnapshot, CanActivate, Router } from '@angular/router';
 import { SessionService } from '../auth/services/session.service';
 import { ToastService } from '../../shared/services/toast/toast.service';
 

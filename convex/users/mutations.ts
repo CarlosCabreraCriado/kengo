@@ -314,8 +314,7 @@ export const upsertPatientWithMembership = internalMutation({
         if (existing && tieneGestion(existing.puesto)) {
           throw new ConvexError({
             code: "STAFF_EN_CLINICA",
-            message:
-              "Este email pertenece a un profesional de esta clínica.",
+            message: "Este email pertenece a un profesional de esta clínica.",
           });
         }
 

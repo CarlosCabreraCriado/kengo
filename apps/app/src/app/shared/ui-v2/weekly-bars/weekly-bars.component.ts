@@ -18,7 +18,10 @@ export interface Ui2WeeklyBar {
       <!-- $index estable: barras semanales con orden fijo por día -->
       @for (bar of data(); track $index) {
         <div class="ui2-wb__col">
-          <span class="ui2-wb__value" [class.ui2-wb__value--muted]="bar.value === 0">
+          <span
+            class="ui2-wb__value"
+            [class.ui2-wb__value--muted]="bar.value === 0"
+          >
             {{ bar.value }}%
           </span>
           <div class="ui2-wb__bar-wrap">
@@ -36,7 +39,9 @@ export interface Ui2WeeklyBar {
   `,
   styles: [
     `
-      :host { display: block; }
+      :host {
+        display: block;
+      }
       .ui2-wb {
         display: grid;
         grid-auto-flow: column;

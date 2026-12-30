@@ -1,7 +1,12 @@
 <ui2-card [padding]="20">
   <header class="mtg__head" [class.mtg__head--stacked]="expandable()">
     <div class="mtg__head-left">
-      <ui2-icon-badge icon="groups" color="var(--kengo-primary)" [size]="36" [radius]="10" />
+      <ui2-icon-badge
+        icon="groups"
+        color="var(--kengo-primary)"
+        [size]="36"
+        [radius]="10"
+      />
       <div class="mtg__head-text">
         <span class="mtg__overline">Equipo</span>
         <h3 class="mtg__title">
@@ -41,7 +46,9 @@
 
   @if (fisios().length === 0) {
     <div class="mtg__empty">
-      <span class="material-symbols-outlined" aria-hidden="true">person_off</span>
+      <span class="material-symbols-outlined" aria-hidden="true"
+        >person_off</span
+      >
       <p>Sin fisioterapeutas asignados</p>
     </div>
   } @else if (expandable() && !expanded()) {
@@ -95,7 +102,8 @@
         class="material-symbols-outlined mtg__expander-icon"
         [class.mtg__expander-icon--rotated]="expanded()"
         aria-hidden="true"
-      >expand_more</span>
+        >expand_more</span
+      >
     </button>
   }
 </ui2-card>

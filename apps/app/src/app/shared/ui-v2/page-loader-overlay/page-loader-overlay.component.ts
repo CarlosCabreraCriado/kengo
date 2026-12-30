@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { toObservable } from '@angular/core/rxjs-interop';
 
@@ -30,28 +36,30 @@ import { Ui2SpinnerComponent } from '../spinner/spinner.component';
       </div>
     }
   `,
-  styles: [`
-    :host {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: var(--z-loader);
-    }
-    .ui2-page-loader-overlay {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--cream-50);
-      opacity: 0;
-      transition: opacity 200ms ease-out;
-      pointer-events: auto;
-    }
-    .ui2-page-loader-overlay--visible {
-      opacity: 1;
-    }
-  `],
+  styles: [
+    `
+      :host {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: var(--z-loader);
+      }
+      .ui2-page-loader-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--cream-50);
+        opacity: 0;
+        transition: opacity 200ms ease-out;
+        pointer-events: auto;
+      }
+      .ui2-page-loader-overlay--visible {
+        opacity: 1;
+      }
+    `,
+  ],
 })
 export class Ui2PageLoaderOverlayComponent {
   private readonly pageLoader = inject(PageLoaderService);

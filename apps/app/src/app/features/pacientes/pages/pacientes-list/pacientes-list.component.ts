@@ -36,7 +36,11 @@ import { MetricasPacientesService } from '../../data-access/metricas-pacientes.s
 import { ClinicasService } from '../../../clinica/data-access/clinicas.service';
 import { DialogService, useResponsive } from '../../../../shared';
 
-import { Usuario, AsignacionResponsable, MetricasPacientesBulk } from '../../../../../types/global';
+import {
+  Usuario,
+  AsignacionResponsable,
+  MetricasPacientesBulk,
+} from '../../../../../types/global';
 import {
   Ui2AvatarComponent,
   Ui2ButtonComponent,
@@ -52,7 +56,12 @@ import {
 } from '../../../../shared/ui-v2';
 
 type FiltroActividad = 'todos' | 'activos' | 'inactivos';
-type OrdenPacientes = 'nombre' | 'adherencia_desc' | 'adherencia_asc' | 'dolor_desc' | 'dolor_asc';
+type OrdenPacientes =
+  | 'nombre'
+  | 'adherencia_desc'
+  | 'adherencia_asc'
+  | 'dolor_desc'
+  | 'dolor_asc';
 type Vista = 'card' | 'lista';
 
 const STORAGE_KEY_FILTRO = 'kengo:mis-pacientes:filtro';
@@ -142,7 +151,9 @@ export class PacientesListComponent implements OnInit, OnDestroy {
   });
 
   // Asignaciones de fisio responsable
-  readonly asignacionesMap = signal<Map<string, AsignacionResponsable>>(new Map());
+  readonly asignacionesMap = signal<Map<string, AsignacionResponsable>>(
+    new Map(),
+  );
 
   // Es admin en alguna clínica (delegado en SessionService)
   readonly esAdmin = this.sessionService.esAdmin;
@@ -174,11 +185,19 @@ export class PacientesListComponent implements OnInit, OnDestroy {
   readonly sortMenuAbierto = signal(false);
 
   readonly ordenOptions: OrdenOption[] = [
-    { value: 'nombre',           label: 'Nombre',            icon: 'sort_by_alpha' },
-    { value: 'adherencia_desc',  label: 'Mayor adherencia',  icon: 'trending_up' },
-    { value: 'adherencia_asc',   label: 'Menor adherencia',  icon: 'trending_down' },
-    { value: 'dolor_asc',        label: 'Menos dolor',       icon: 'sentiment_satisfied' },
-    { value: 'dolor_desc',       label: 'Más dolor',         icon: 'sentiment_stressed' },
+    { value: 'nombre', label: 'Nombre', icon: 'sort_by_alpha' },
+    {
+      value: 'adherencia_desc',
+      label: 'Mayor adherencia',
+      icon: 'trending_up',
+    },
+    {
+      value: 'adherencia_asc',
+      label: 'Menor adherencia',
+      icon: 'trending_down',
+    },
+    { value: 'dolor_asc', label: 'Menos dolor', icon: 'sentiment_satisfied' },
+    { value: 'dolor_desc', label: 'Más dolor', icon: 'sentiment_stressed' },
   ];
 
   readonly ordenLabel = computed(() => {
@@ -187,8 +206,8 @@ export class PacientesListComponent implements OnInit, OnDestroy {
   });
 
   readonly filtroOptions = computed<Ui2SegmentedOption[]>(() => [
-    { id: 'todos',     label: `Todos · ${this.totalPacientes()}` },
-    { id: 'activos',   label: `Activos · ${this.conteoActivos()}` },
+    { id: 'todos', label: `Todos · ${this.totalPacientes()}` },
+    { id: 'activos', label: `Activos · ${this.conteoActivos()}` },
     { id: 'inactivos', label: `Inactivos · ${this.conteoInactivos()}` },
   ]);
 
@@ -209,7 +228,9 @@ export class PacientesListComponent implements OnInit, OnDestroy {
     return new Set(ids as unknown as string[]);
   });
 
-  readonly totalPacientes = computed(() => this.pacientesRes.value()?.length ?? 0);
+  readonly totalPacientes = computed(
+    () => this.pacientesRes.value()?.length ?? 0,
+  );
 
   readonly conteoActivos = computed(() => {
     const todos = this.pacientesRes.value() ?? [];
@@ -217,16 +238,19 @@ export class PacientesListComponent implements OnInit, OnDestroy {
     return todos.filter((p) => activos.has(p.convexId ?? p.id)).length;
   });
 
-  readonly conteoInactivos = computed(() => this.totalPacientes() - this.conteoActivos());
+  readonly conteoInactivos = computed(
+    () => this.totalPacientes() - this.conteoActivos(),
+  );
 
   readonly pacientes = computed(() => {
     let lista = this.pacientesRes.value() ?? [];
     const filtro = this.filtroActividad();
     if (filtro !== 'todos') {
       const activos = this.idsPacientesActivos();
-      lista = filtro === 'activos'
-        ? lista.filter((p) => activos.has(p.convexId ?? p.id))
-        : lista.filter((p) => !activos.has(p.convexId ?? p.id));
+      lista =
+        filtro === 'activos'
+          ? lista.filter((p) => activos.has(p.convexId ?? p.id))
+          : lista.filter((p) => !activos.has(p.convexId ?? p.id));
     }
 
     const orden = this.ordenActual();
@@ -409,7 +433,9 @@ export class PacientesListComponent implements OnInit, OnDestroy {
       this.filtroActividad.set(value);
       try {
         localStorage.setItem(STORAGE_KEY_FILTRO, value);
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     }
   }
 
@@ -419,7 +445,9 @@ export class PacientesListComponent implements OnInit, OnDestroy {
       if (saved === 'todos' || saved === 'activos' || saved === 'inactivos') {
         return saved;
       }
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
     return 'todos';
   }
 
@@ -494,8 +522,7 @@ export class PacientesListComponent implements OnInit, OnDestroy {
   getClinicaNombre(p: Usuario): string | null {
     if (!p.clinicas || p.clinicas.length === 0) return null;
     const clinicId = p.clinicas[0].clinicId;
-    const clinica = this.clinicasService
-      .misClinicasRes
+    const clinica = this.clinicasService.misClinicasRes
       .value()
       ?.find((c) => c.id === clinicId);
     return clinica?.nombre ?? null;

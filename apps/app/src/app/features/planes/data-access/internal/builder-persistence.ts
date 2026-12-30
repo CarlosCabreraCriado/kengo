@@ -26,17 +26,12 @@ export interface BuilderPersistenceOptions<TKey> {
  *
  * No usa Angular DI: cada builder service la instancia con `new`.
  */
-export class BuilderPersistence<
-  TState extends PersistedEnvelope,
-  TKey,
-> {
+export class BuilderPersistence<TState extends PersistedEnvelope, TKey> {
   constructor(private readonly opts: BuilderPersistenceOptions<TKey>) {}
 
   buildEnvelope(): PersistedEnvelope {
     const now = new Date();
-    const expires = new Date(
-      now.getTime() + this.opts.ttlDays * 864e5,
-    );
+    const expires = new Date(now.getTime() + this.opts.ttlDays * 864e5);
     return {
       v: this.opts.schemaVersion,
       updatedAt: now.toISOString(),

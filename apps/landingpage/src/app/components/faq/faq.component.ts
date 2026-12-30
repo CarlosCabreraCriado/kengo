@@ -46,8 +46,8 @@ const JSON_LD_ID = 'faq-jsonld';
           }
           <p class="legal">
             Más detalle en la
-            <a routerLink="/legal/privacidad">política de privacidad</a> y en los
-            <a routerLink="/legal/terminos">términos</a>.
+            <a routerLink="/legal/privacidad">política de privacidad</a> y en
+            los <a routerLink="/legal/terminos">términos</a>.
           </p>
         </div>
       </div>

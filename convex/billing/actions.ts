@@ -379,7 +379,11 @@ async function resolveCustomerOwnerPatch(
   if (!data.owner) throw new Error("la clínica no tiene owner resoluble");
   const customer = await stripe.customers.retrieve(customerId);
   if ("deleted" in customer) throw new Error("customer borrado en Stripe");
-  return buildCustomerOwnerPatch(customer, data.owner, data.ownerAnteriorNombre);
+  return buildCustomerOwnerPatch(
+    customer,
+    data.owner,
+    data.ownerAnteriorNombre,
+  );
 }
 
 /**
@@ -472,14 +476,10 @@ async function resolveActiveSubscriptionId(
   localSubId: string,
   customerId: string,
 ): Promise<string> {
-  const sub = await stripe.subscriptions
-    .retrieve(localSubId)
-    .catch(() => null);
+  const sub = await stripe.subscriptions.retrieve(localSubId).catch(() => null);
 
   const isDead =
-    !sub ||
-    sub.status === "canceled" ||
-    sub.status === "incomplete_expired";
+    !sub || sub.status === "canceled" || sub.status === "incomplete_expired";
   if (!isDead) return localSubId;
 
   const subs = await stripe.subscriptions.list({
@@ -488,17 +488,14 @@ async function resolveActiveSubscriptionId(
     limit: 10,
   });
   const alive = subs.data
-    .filter(
-      (s) =>
-        s.status !== "canceled" && s.status !== "incomplete_expired",
-    )
+    .filter((s) => s.status !== "canceled" && s.status !== "incomplete_expired")
     .sort((a, b) => b.created - a.created)[0];
   if (!alive) return localSubId;
 
-  await ctx.runMutation(
-    internal.billing.internal.upsertStripeSubscriptionId,
-    { clinicId, stripeSubscriptionId: alive.id },
-  );
+  await ctx.runMutation(internal.billing.internal.upsertStripeSubscriptionId, {
+    clinicId,
+    stripeSubscriptionId: alive.id,
+  });
   console.log(
     `[billing] resolveActiveSubscriptionId clinic=${clinicId} local=${localSubId} → resolved=${alive.id}`,
   );
@@ -1096,7 +1093,11 @@ export const cancelSubscriptionForClinicClosure = internalAction({
     // dejaría al usuario sin poder borrar su cuenta. Es el caso normal de una
     // clínica cuya suscripción se canceló hace tiempo.
     const sub = await stripe.subscriptions.retrieve(subId).catch(() => null);
-    if (!sub || sub.status === "canceled" || sub.status === "incomplete_expired") {
+    if (
+      !sub ||
+      sub.status === "canceled" ||
+      sub.status === "incomplete_expired"
+    ) {
       return { ok: true, canceled: false } as const;
     }
 
@@ -1477,7 +1478,10 @@ export const auditarFacturasAbiertasEnTrial = internalAction({
     const estadoSub = new Map<string, Stripe.Subscription | null>();
     let abiertasRevisadas = 0;
 
-    for await (const inv of stripe.invoices.list({ status: "open", limit: 100 })) {
+    for await (const inv of stripe.invoices.list({
+      status: "open",
+      limit: 100,
+    })) {
       abiertasRevisadas++;
       const subId = resolveInvoiceSubscriptionId(inv);
       if (!subId) continue;
@@ -1548,7 +1552,10 @@ export const auditarCobrosDuplicados = internalAction({
     const stripe = getStripeClient();
     const desde = Math.floor(Date.now() / 1000) - diasAtras * 24 * 60 * 60;
     const facturas: FacturaCobrada[] = [];
-    const meta = new Map<string, { customerId: string | null; clinicId: string | null }>();
+    const meta = new Map<
+      string,
+      { customerId: string | null; clinicId: string | null }
+    >();
 
     for await (const inv of stripe.invoices.list({
       status: "paid",
@@ -1575,8 +1582,7 @@ export const auditarCobrosDuplicados = internalAction({
       });
       meta.set(inv.id, {
         customerId: idDeRef(inv.customer) ?? null,
-        clinicId:
-          inv.parent?.subscription_details?.metadata?.["orgId"] ?? null,
+        clinicId: inv.parent?.subscription_details?.metadata?.["orgId"] ?? null,
       });
     }
 
@@ -1861,18 +1867,26 @@ export const finalizeCheckout = internalAction({
         // los descartaría como "sub ajena". Sin `eventCreatedMs` para no
         // sellar el ordering.
         const item = sub.items.data[0];
-        await ctx.runMutation(internal.billing.internal.applySubscriptionEvent, {
-          clinicId,
-          status: sub.status,
-          trialEnd: sub.trial_end ? sub.trial_end * 1000 : undefined,
-          currentPeriodEnd: item?.current_period_end
-            ? item.current_period_end * 1000
-            : undefined,
-          cancelAtPeriodEnd: sub.cancel_at_period_end ?? false,
-          quantity: item?.quantity,
-          stripeSubscriptionId: sub.id,
-        });
-        await syncStripeCustomerTierLabel(stripe, customerId, quantity, variante);
+        await ctx.runMutation(
+          internal.billing.internal.applySubscriptionEvent,
+          {
+            clinicId,
+            status: sub.status,
+            trialEnd: sub.trial_end ? sub.trial_end * 1000 : undefined,
+            currentPeriodEnd: item?.current_period_end
+              ? item.current_period_end * 1000
+              : undefined,
+            cancelAtPeriodEnd: sub.cancel_at_period_end ?? false,
+            quantity: item?.quantity,
+            stripeSubscriptionId: sub.id,
+          },
+        );
+        await syncStripeCustomerTierLabel(
+          stripe,
+          customerId,
+          quantity,
+          variante,
+        );
       }
     }
 
@@ -2483,7 +2497,10 @@ export const reconcileLimitesAMedida = internalAction({
  */
 export const recoverClinicSubscriptionId = internalAction({
   args: { clinicId: v.id("clinics") },
-  handler: async (ctx, { clinicId }): Promise<{ ok: true; subId: string | null }> => {
+  handler: async (
+    ctx,
+    { clinicId },
+  ): Promise<{ ok: true; subId: string | null }> => {
     const data = await ctx.runQuery(
       internal.billing.internal.getBillingContext,
       { clinicId },
@@ -2499,8 +2516,7 @@ export const recoverClinicSubscriptionId = internalAction({
     });
     const alive = subs.data
       .filter(
-        (s) =>
-          s.status !== "canceled" && s.status !== "incomplete_expired",
+        (s) => s.status !== "canceled" && s.status !== "incomplete_expired",
       )
       .sort((a, b) => b.created - a.created)[0];
     if (!alive) return { ok: true, subId: null } as const;
@@ -2558,9 +2574,7 @@ export const migrateSubscriptionsToPricingV2 = internalAction({
         continue;
       }
 
-      const sub = await stripe.subscriptions
-        .retrieve(subId)
-        .catch(() => null);
+      const sub = await stripe.subscriptions.retrieve(subId).catch(() => null);
       if (!sub) {
         saltadas.push({ clinicId: row.clinicId, motivo: "sub no encontrada" });
         continue;
@@ -2811,10 +2825,16 @@ export const stampPaymentMethodMetadata = internalAction({
   args: { stripePaymentMethodId: v.string() },
   handler: async (ctx, { stripePaymentMethodId }): Promise<void> => {
     try {
-      const info: { clinicId: Id<"clinics">; userId: Id<"users">; email: string } | null =
-        await ctx.runQuery(internal.billing.paymentMethods.getContributorInfo, {
+      const info: {
+        clinicId: Id<"clinics">;
+        userId: Id<"users">;
+        email: string;
+      } | null = await ctx.runQuery(
+        internal.billing.paymentMethods.getContributorInfo,
+        {
           stripePaymentMethodId,
-        });
+        },
+      );
       if (!info) return;
       const stripe = getStripeClient();
       await stripe.paymentMethods.update(stripePaymentMethodId, {
@@ -2923,11 +2943,14 @@ export const retirarMiMetodoDePago = action({
     { stripePaymentMethodId },
   ): Promise<{ eraActiva: boolean }> => {
     const externalId = await requireExternalId(ctx);
-    const fila: { userId: Id<"users">; clinicId: Id<"clinics">; ownerUserId: Id<"users"> } =
-      await ctx.runQuery(internal.billing.paymentMethods.getForContributor, {
-        externalId,
-        stripePaymentMethodId,
-      });
+    const fila: {
+      userId: Id<"users">;
+      clinicId: Id<"clinics">;
+      ownerUserId: Id<"users">;
+    } = await ctx.runQuery(internal.billing.paymentMethods.getForContributor, {
+      externalId,
+      stripePaymentMethodId,
+    });
     const stripe = getStripeClient();
     const res = await retirarPaymentMethod(ctx, stripe, {
       stripePaymentMethodId,
@@ -3046,7 +3069,12 @@ export const reconcilePaymentMethods = internalAction({
   ): Promise<{
     apply: boolean;
     revisadas: number;
-    altas: { clinicId: Id<"clinics">; pm: string; aportadaPorUserId: Id<"users">; tarjeta: string }[];
+    altas: {
+      clinicId: Id<"clinics">;
+      pm: string;
+      aportadaPorUserId: Id<"users">;
+      tarjeta: string;
+    }[];
     bajas: { clinicId: Id<"clinics">; pm: string }[];
     defaultsActualizados: number;
     fallidas: { clinicId: Id<"clinics">; customerId: string; motivo: string }[];
@@ -3061,9 +3089,18 @@ export const reconcilePaymentMethods = internalAction({
     );
     const stripe = getStripeClient();
 
-    const altas: { clinicId: Id<"clinics">; pm: string; aportadaPorUserId: Id<"users">; tarjeta: string }[] = [];
+    const altas: {
+      clinicId: Id<"clinics">;
+      pm: string;
+      aportadaPorUserId: Id<"users">;
+      tarjeta: string;
+    }[] = [];
     const bajas: { clinicId: Id<"clinics">; pm: string }[] = [];
-    const fallidas: { clinicId: Id<"clinics">; customerId: string; motivo: string }[] = [];
+    const fallidas: {
+      clinicId: Id<"clinics">;
+      customerId: string;
+      motivo: string;
+    }[] = [];
     let defaultsActualizados = 0;
 
     for (const fila of filas) {
@@ -3079,7 +3116,9 @@ export const reconcilePaymentMethods = internalAction({
           { limit: 100 },
         );
         const idsStripe = new Set(enStripe.data.map((pm) => pm.id));
-        const idsLocales = new Set(contexto.vivas.map((f) => f.stripePaymentMethodId));
+        const idsLocales = new Set(
+          contexto.vivas.map((f) => f.stripePaymentMethodId),
+        );
 
         for (const pm of enStripe.data) {
           if (idsLocales.has(pm.id)) continue;
@@ -3094,18 +3133,22 @@ export const reconcilePaymentMethods = internalAction({
             clinicId: fila.clinicId,
             pm: pm.id,
             aportadaPorUserId,
-            tarjeta: `${tarjeta.marca ?? tarjeta.tipo} ${tarjeta.ultimos4 ?? ""}`.trim(),
+            tarjeta:
+              `${tarjeta.marca ?? tarjeta.tipo} ${tarjeta.ultimos4 ?? ""}`.trim(),
           });
           if (apply) {
-            await ctx.runMutation(internal.billing.paymentMethods.upsertFromStripe, {
-              clinicId: fila.clinicId,
-              stripeCustomerId: fila.stripeCustomerId,
-              stripePaymentMethodId: pm.id,
-              ...tarjeta,
-              attachedAtMs: creadoMs,
-              origen: contexto.vivas.length === 0 ? "backfill" : "reconcile",
-              aportadaPorUserId,
-            });
+            await ctx.runMutation(
+              internal.billing.paymentMethods.upsertFromStripe,
+              {
+                clinicId: fila.clinicId,
+                stripeCustomerId: fila.stripeCustomerId,
+                stripePaymentMethodId: pm.id,
+                ...tarjeta,
+                attachedAtMs: creadoMs,
+                origen: contexto.vivas.length === 0 ? "backfill" : "reconcile",
+                aportadaPorUserId,
+              },
+            );
             if (!pm.metadata?.["aportadaPorUserId"]) {
               await ctx.scheduler.runAfter(
                 0,
@@ -3118,11 +3161,17 @@ export const reconcilePaymentMethods = internalAction({
 
         for (const local of contexto.vivas) {
           if (idsStripe.has(local.stripePaymentMethodId)) continue;
-          bajas.push({ clinicId: fila.clinicId, pm: local.stripePaymentMethodId });
+          bajas.push({
+            clinicId: fila.clinicId,
+            pm: local.stripePaymentMethodId,
+          });
           if (apply) {
             const res: { eraActiva: boolean } = await ctx.runMutation(
               internal.billing.paymentMethods.markDetached,
-              { stripePaymentMethodId: local.stripePaymentMethodId, via: "stripe" },
+              {
+                stripePaymentMethodId: local.stripePaymentMethodId,
+                via: "stripe",
+              },
             );
             if (res.eraActiva) {
               await ctx.scheduler.runAfter(
@@ -3135,14 +3184,19 @@ export const reconcilePaymentMethods = internalAction({
         }
 
         if (apply) {
-          const customer = await stripe.customers.retrieve(fila.stripeCustomerId);
+          const customer = await stripe.customers.retrieve(
+            fila.stripeCustomerId,
+          );
           const customerDefault =
             "deleted" in customer
               ? null
-              : (idDeRef(customer.invoice_settings?.default_payment_method) ?? null);
+              : (idDeRef(customer.invoice_settings?.default_payment_method) ??
+                null);
           let subscriptionDefault: string | null = null;
           if (contexto.stripeSubscriptionId) {
-            const sub = await stripe.subscriptions.retrieve(contexto.stripeSubscriptionId);
+            const sub = await stripe.subscriptions.retrieve(
+              contexto.stripeSubscriptionId,
+            );
             subscriptionDefault = idDeRef(sub.default_payment_method) ?? null;
           }
           await ctx.runMutation(
@@ -3163,6 +3217,13 @@ export const reconcilePaymentMethods = internalAction({
     console.log(
       `[billing] reconcilePaymentMethods apply=${apply}: ${altas.length} alta(s), ${bajas.length} baja(s), ${fallidas.length} fallida(s)`,
     );
-    return { apply, revisadas: filas.length, altas, bajas, defaultsActualizados, fallidas };
+    return {
+      apply,
+      revisadas: filas.length,
+      altas,
+      bajas,
+      defaultsActualizados,
+      fallidas,
+    };
   },
 });

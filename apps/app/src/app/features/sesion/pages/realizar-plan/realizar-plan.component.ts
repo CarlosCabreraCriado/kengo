@@ -87,7 +87,10 @@ import { slideAnimation, fadeAnimation } from './realizar-plan.animations';
             }
           }
           @case ('feedback-final') {
-            @defer (when estadoPantalla() === 'feedback-final'; prefetch on idle) {
+            @defer (
+              when estadoPantalla() === 'feedback-final';
+              prefetch on idle
+            ) {
               <app-feedback-final
                 (enviarFeedback)="onEnviarFeedbackFinal($event)"
               />
@@ -109,7 +112,12 @@ import { slideAnimation, fadeAnimation } from './realizar-plan.animations';
       @if (diaDescanso()) {
         <div class="rp-overlay rp-overlay--error" @fade>
           <div class="rp-state">
-            <ui2-icon-badge icon="bedtime" color="var(--kengo-primary)" [size]="64" [radius]="20" />
+            <ui2-icon-badge
+              icon="bedtime"
+              color="var(--kengo-primary)"
+              [size]="64"
+              [radius]="20"
+            />
             <div class="rp-state__text">
               <h2 class="rp-state__title">Hoy toca descansar</h2>
               <p class="rp-state__message">
@@ -117,15 +125,25 @@ import { slideAnimation, fadeAnimation } from './realizar-plan.animations';
                 también forma parte de tu recuperación.
               </p>
               <p class="rp-state__message">
-                Si aun así quieres entrenar, puedes hacer ejercicios extra:
-                se registrarán, pero no cuentan para tu día.
+                Si aun así quieres entrenar, puedes hacer ejercicios extra: se
+                registrarán, pero no cuentan para tu día.
               </p>
             </div>
             <div class="rp-state__actions">
-              <ui2-button variant="secondary" size="md" [fullWidth]="true" (clicked)="onHacerExtra()">
+              <ui2-button
+                variant="secondary"
+                size="md"
+                [fullWidth]="true"
+                (clicked)="onHacerExtra()"
+              >
                 Hacer ejercicios extra
               </ui2-button>
-              <ui2-button variant="primary" size="lg" [fullWidth]="true" (clicked)="onVolverInicio()">
+              <ui2-button
+                variant="primary"
+                size="lg"
+                [fullWidth]="true"
+                (clicked)="onVolverInicio()"
+              >
                 Volver al inicio
               </ui2-button>
             </div>
@@ -136,13 +154,28 @@ import { slideAnimation, fadeAnimation } from './realizar-plan.animations';
       @if (error()) {
         <div class="rp-overlay rp-overlay--error" @fade>
           <div class="rp-state">
-            <ui2-icon-badge icon="sentiment_dissatisfied" color="var(--danger)" [size]="64" [radius]="20" />
+            <ui2-icon-badge
+              icon="sentiment_dissatisfied"
+              color="var(--danger)"
+              [size]="64"
+              [radius]="20"
+            />
             <h2 class="rp-state__title">{{ error() }}</h2>
             <div class="rp-state__actions">
-              <ui2-button variant="primary" size="lg" [fullWidth]="true" (clicked)="reintentar()">
+              <ui2-button
+                variant="primary"
+                size="lg"
+                [fullWidth]="true"
+                (clicked)="reintentar()"
+              >
                 Reintentar
               </ui2-button>
-              <ui2-button variant="secondary" size="md" [fullWidth]="true" (clicked)="onVolverInicio()">
+              <ui2-button
+                variant="secondary"
+                size="md"
+                [fullWidth]="true"
+                (clicked)="onVolverInicio()"
+              >
                 Volver al inicio
               </ui2-button>
             </div>
@@ -161,18 +194,34 @@ import { slideAnimation, fadeAnimation } from './realizar-plan.animations';
             (click)="cancelarSalida()"
           ></button>
           <div class="rp-state rp-state--confirm">
-            <ui2-icon-badge icon="warning" color="var(--warning)" [size]="64" [radius]="20" />
+            <ui2-icon-badge
+              icon="warning"
+              color="var(--warning)"
+              [size]="64"
+              [radius]="20"
+            />
             <div class="rp-state__text">
               <h2 class="rp-state__title">Salir de la sesión</h2>
               <p class="rp-state__message">
-                Tu progreso en esta sesión se perderá. ¿Estás seguro de que quieres salir?
+                Tu progreso en esta sesión se perderá. ¿Estás seguro de que
+                quieres salir?
               </p>
             </div>
             <div class="rp-state__actions">
-              <ui2-button variant="danger" size="md" [fullWidth]="true" (clicked)="confirmarSalida()">
+              <ui2-button
+                variant="danger"
+                size="md"
+                [fullWidth]="true"
+                (clicked)="confirmarSalida()"
+              >
                 Sí, salir
               </ui2-button>
-              <ui2-button variant="secondary" size="md" [fullWidth]="true" (clicked)="cancelarSalida()">
+              <ui2-button
+                variant="secondary"
+                size="md"
+                [fullWidth]="true"
+                (clicked)="cancelarSalida()"
+              >
                 Continuar sesión
               </ui2-button>
             </div>
@@ -454,7 +503,11 @@ export class RealizarPlanComponent implements OnInit, OnDestroy {
       index: event.index,
       totalEjercicios: this.registroService.totalEjercicios(),
       videoUrl: this.registroService.getVideoUrl(ej.ejercicio?.video),
-      posterUrl: this.registroService.getAssetUrl(ej.ejercicio?.portada, 800, 450),
+      posterUrl: this.registroService.getAssetUrl(
+        ej.ejercicio?.portada,
+        800,
+        450,
+      ),
       estado:
         event.index < currentIdx
           ? 'completado'

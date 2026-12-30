@@ -34,9 +34,7 @@ interface DialogData {
   templateUrl: './image-upload.component.html',
   styleUrls: ['./image-upload.component.css'],
   standalone: true,
-  imports: [
-    ImageCropperComponent,
-  ],
+  imports: [ImageCropperComponent],
 })
 export class ImageUploadComponent implements OnInit, OnDestroy {
   @Output() imageCropped = new EventEmitter<File>();
@@ -475,6 +473,8 @@ async function dataUrlToFile(dataUrl: string, filename: string): Promise<File> {
 
 /** @capacitor/camera rechaza con estos mensajes cuando el usuario cierra el selector. */
 function isUserCancellation(err: unknown): boolean {
-  const msg = String((err as { message?: string })?.message ?? err).toLowerCase();
+  const msg = String(
+    (err as { message?: string })?.message ?? err,
+  ).toLowerCase();
   return msg.includes('cancel') || msg.includes('no image picked');
 }

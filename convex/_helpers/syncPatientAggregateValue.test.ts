@@ -31,7 +31,10 @@ type Call =
 function makeAgg() {
   const calls: Call[] = [];
   const agg = {
-    insertIfDoesNotExist: async (_ctx: unknown, entry: { key: number; sumValue?: number }) => {
+    insertIfDoesNotExist: async (
+      _ctx: unknown,
+      entry: { key: number; sumValue?: number },
+    ) => {
       calls.push({
         op: "insertIfDoesNotExist",
         key: entry.key,
@@ -94,15 +97,7 @@ test("oldVal=null, newVal=85 → insertIfDoesNotExist con sumValue", async () =>
 
 test("oldVal=85, newVal=85 → insertIfDoesNotExist (idempotente, cubre purga)", async () => {
   const { agg, calls } = makeAgg();
-  await syncPatientAggregateValue(
-    {} as never,
-    agg,
-    NS,
-    PID,
-    85,
-    85,
-    true,
-  );
+  await syncPatientAggregateValue({} as never, agg, NS, PID, 85, 85, true);
   // Bug 3 fix: el sync anterior hacía no-op aquí (oldVal === newVal); ahora
   // re-inserta para reconciliar el aggregate si fue purgado externamente.
   assert.equal(calls.length, 1);
@@ -115,15 +110,7 @@ test("oldVal=85, newVal=85 → insertIfDoesNotExist (idempotente, cubre purga)",
 
 test("oldVal=85, newVal=90 → replaceOrInsert", async () => {
   const { agg, calls } = makeAgg();
-  await syncPatientAggregateValue(
-    {} as never,
-    agg,
-    NS,
-    PID,
-    85,
-    90,
-    true,
-  );
+  await syncPatientAggregateValue({} as never, agg, NS, PID, 85, 90, true);
   assert.equal(calls.length, 1);
   assert.deepEqual(calls[0], {
     op: "replaceOrInsert",
@@ -183,15 +170,7 @@ test("withSumValue=false (riskScore) → omite sumValue en insert", async () => 
 
 test("withSumValue=false (riskScore) → omite sumValue en replace", async () => {
   const { agg, calls } = makeAgg();
-  await syncPatientAggregateValue(
-    {} as never,
-    agg,
-    NS,
-    PID,
-    40,
-    42,
-    false,
-  );
+  await syncPatientAggregateValue({} as never, agg, NS, PID, 40, 42, false);
   assert.equal(calls.length, 1);
   assert.deepEqual(calls[0], {
     op: "replaceOrInsert",

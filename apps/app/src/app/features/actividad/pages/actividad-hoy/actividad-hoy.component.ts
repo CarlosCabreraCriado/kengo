@@ -157,7 +157,8 @@ export class ActividadHoyComponent implements OnInit, OnDestroy {
   readonly progresoTotal = this.actividadHoyService.progresoTotal;
   readonly totalSeriesHoy = this.actividadHoyService.totalSeriesHoy;
   readonly tiempoEstimadoHoy = this.actividadHoyService.tiempoEstimadoHoy;
-  readonly ejerciciosUnificadosHoy = this.actividadHoyService.ejerciciosUnificadosHoy;
+  readonly ejerciciosUnificadosHoy =
+    this.actividadHoyService.ejerciciosUnificadosHoy;
 
   readonly proximosDias = computed<DiaProximoConEjercicios[]>(() => {
     const planes = this.planesActivosYFuturos();
@@ -225,9 +226,10 @@ export class ActividadHoyComponent implements OnInit, OnDestroy {
   });
 
   readonly sinPlanesActivos = computed(
-    () => !this.cargando() &&
-         this.planesActivos().length === 0 &&
-         this.planesActivosYFuturos().length === 0
+    () =>
+      !this.cargando() &&
+      this.planesActivos().length === 0 &&
+      this.planesActivosYFuturos().length === 0,
   );
 
   ngOnInit(): void {
@@ -257,7 +259,8 @@ export class ActividadHoyComponent implements OnInit, OnDestroy {
   }
 
   private async cargarPlanesFuturos(userId: string): Promise<void> {
-    const planesFuturos = await this.planesService.getPlanesActivosYFuturosPaciente(userId);
+    const planesFuturos =
+      await this.planesService.getPlanesActivosYFuturosPaciente(userId);
     this.planesActivosYFuturos.set(planesFuturos);
   }
 

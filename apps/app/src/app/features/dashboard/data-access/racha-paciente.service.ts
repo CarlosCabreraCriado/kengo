@@ -20,7 +20,13 @@ export interface DiaSemanaCalendario {
   fecha: string;
   letra: string;
   esHoy: boolean;
-  estado: 'completado' | 'parcial' | 'fallido' | 'descanso' | 'programado' | 'futuro-descanso';
+  estado:
+    | 'completado'
+    | 'parcial'
+    | 'fallido'
+    | 'descanso'
+    | 'programado'
+    | 'futuro-descanso';
 }
 
 const LETRAS_SEMANA: DiaSemana[] = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
@@ -133,7 +139,11 @@ export class RachaPacienteService {
           // Para hoy, estado en tiempo real del backend (watchQuery
           // reactivo sobre `getDayDetailByPaciente`).
           const estadoDia = this.hoyDetalle.value()?.estadoDia;
-          if (estadoDia === 'completado' || estadoDia === 'parcial' || estadoDia === 'fallido') {
+          if (
+            estadoDia === 'completado' ||
+            estadoDia === 'parcial' ||
+            estadoDia === 'fallido'
+          ) {
             estado = estadoDia;
           } else {
             // 'descanso' | 'sin_plan' | aún cargando
@@ -185,10 +195,7 @@ export class RachaPacienteService {
     this.cargar(userId, resolvedClinicId);
   }
 
-  private async cargar(
-    userId: string,
-    clinicId: string | null,
-  ): Promise<void> {
+  private async cargar(userId: string, clinicId: string | null): Promise<void> {
     if (this.cargando()) return;
 
     this.cargando.set(true);

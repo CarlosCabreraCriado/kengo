@@ -50,9 +50,7 @@ async function cascadeRemoveStaff(
 
   const conversacionesFisio = await ctx.db
     .query("conversations")
-    .withIndex("by_fisioId_lastMessageAt", (q) =>
-      q.eq("fisioId", userId),
-    )
+    .withIndex("by_fisioId_lastMessageAt", (q) => q.eq("fisioId", userId))
     .collect();
   for (const c of conversacionesFisio) {
     if (c.clinicId !== clinicId) continue;
@@ -123,10 +121,7 @@ export const add = mutation({
       if (existing.puesto !== args.puesto) {
         // Si el cambio degrada a un admin (a fisio/paciente) y ese admin es
         // el propietario, bloquear: debe transferir la propiedad antes.
-        if (
-          existing.puesto === "admin" &&
-          args.puesto !== "admin"
-        ) {
+        if (existing.puesto === "admin" && args.puesto !== "admin") {
           await assertNotOwnerWithoutTransfer(ctx, args.clinicId, args.userId);
         }
         await ctx.db.patch(existing._id, {
@@ -152,7 +147,10 @@ export const add = mutation({
     }
 
     // Sync con Stripe si el puesto resultante o el anterior era facturable.
-    if (esFacturable(args.puesto) || (puestoAnterior && esFacturable(puestoAnterior))) {
+    if (
+      esFacturable(args.puesto) ||
+      (puestoAnterior && esFacturable(puestoAnterior))
+    ) {
       await ctx.scheduler.runAfter(
         0,
         internal.billing.internal.syncQuantityFromMemberships,

@@ -120,7 +120,9 @@ export class PatientCalendarComponent implements OnInit {
   readonly planesActivosYFuturos = signal<PlanCompleto[]>([]);
   // `mesActual` siempre es un Date a 12:00 UTC (Madrid-safe). Lecturas con
   // `getUTC*`, mutaciones con `setUTC*`.
-  readonly mesActual = signal<Date>(ymdToDateForDisplay(getTodayYmd(getDeviceTz())));
+  readonly mesActual = signal<Date>(
+    ymdToDateForDisplay(getTodayYmd(getDeviceTz())),
+  );
   readonly diaSeleccionado = signal<DiaCalendario | null>(null);
 
   readonly usuarioId = computed(() => this.sessionService.usuario()?.id);
@@ -203,7 +205,7 @@ export class PatientCalendarComponent implements OnInit {
   });
 
   readonly sinPlanesActivos = computed(
-    () => !this.cargando() && this.planesActivosYFuturos().length === 0
+    () => !this.cargando() && this.planesActivosYFuturos().length === 0,
   );
 
   private inicializado = false;
@@ -217,7 +219,7 @@ export class PatientCalendarComponent implements OnInit {
 
       if (actual) {
         const equiv = dias.find(
-          (d) => d.fecha.getTime() === actual.fecha.getTime()
+          (d) => d.fecha.getTime() === actual.fecha.getTime(),
         );
         if (equiv && equiv !== actual) {
           this.diaSeleccionado.set(equiv);
@@ -257,7 +259,8 @@ export class PatientCalendarComponent implements OnInit {
   }
 
   private async cargarPlanes(userId: string): Promise<void> {
-    const planes = await this.planesService.getPlanesActivosYFuturosPaciente(userId);
+    const planes =
+      await this.planesService.getPlanesActivosYFuturosPaciente(userId);
     this.planesActivosYFuturos.set(planes);
   }
 
@@ -344,10 +347,17 @@ export class PatientCalendarComponent implements OnInit {
   private obtenerEjerciciosDia(
     planes: PlanCompleto[],
     fechaYMD: string,
-    diaSemana: DiaSemana
-  ): { ejercicios: EjercicioCalendario[]; planes: { planId: string; titulo: string; ejercicios: number }[] } {
+    diaSemana: DiaSemana,
+  ): {
+    ejercicios: EjercicioCalendario[];
+    planes: { planId: string; titulo: string; ejercicios: number }[];
+  } {
     const ejercicios: EjercicioCalendario[] = [];
-    const planesConEjercicios: { planId: string; titulo: string; ejercicios: number }[] = [];
+    const planesConEjercicios: {
+      planId: string;
+      titulo: string;
+      ejercicios: number;
+    }[] = [];
 
     for (const plan of planes) {
       if (!this.esFechaEnRangoPlan(plan, fechaYMD)) continue;
@@ -384,7 +394,9 @@ export class PatientCalendarComponent implements OnInit {
     return { ejercicios, planes: planesConEjercicios };
   }
 
-  private obtenerEjercicioPlanItem(ej: EjercicioCalendario): EjercicioPlan | null {
+  private obtenerEjercicioPlanItem(
+    ej: EjercicioCalendario,
+  ): EjercicioPlan | null {
     const planes = this.planesActivosYFuturos();
     for (const plan of planes) {
       const item = plan.items.find((i) => i.id === ej.planItemId);

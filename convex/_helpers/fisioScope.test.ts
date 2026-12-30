@@ -164,7 +164,10 @@ async function main() {
 
   await test("fisio solo ve la de su paciente; sin responsable no aparece", async () => {
     const alerts = await pendingAlertsVisiblesEnClinica(ctx, "fisio1", "A");
-    assert.deepEqual(alerts.map((a) => a._id), ["al1"]);
+    assert.deepEqual(
+      alerts.map((a) => a._id),
+      ["al1"],
+    );
   });
 }
 

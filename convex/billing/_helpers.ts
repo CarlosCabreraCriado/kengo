@@ -58,13 +58,17 @@ export const LIMITE_FISIOS_AUTOSERVICIO = 9;
 
 export function planParaFisios(n: number): PlanTier | null {
   if (n < 1) return null;
-  return PLANES.find((p) => n >= p.rangoFisiosMin && n <= p.rangoFisiosMax) ?? null;
+  return (
+    PLANES.find((p) => n >= p.rangoFisiosMin && n <= p.rangoFisiosMax) ?? null
+  );
 }
 
 export function precioParaFisios(n: number, variante: PlanVariante): number {
   const plan = planParaFisios(n);
   if (!plan) return 0;
-  return variante === "ilimitada" ? plan.precioIlimitadoEur : plan.precioBaseEur;
+  return variante === "ilimitada"
+    ? plan.precioIlimitadoEur
+    : plan.precioBaseEur;
 }
 
 /**
@@ -204,7 +208,9 @@ const ESTADOS_CON_FACTURA_EN_DUNNING = new Set([
   "incomplete",
 ]);
 
-export function tieneFacturaEnDunning(status: string | null | undefined): boolean {
+export function tieneFacturaEnDunning(
+  status: string | null | undefined,
+): boolean {
   return ESTADOS_CON_FACTURA_EN_DUNNING.has(status ?? "");
 }
 
@@ -290,7 +296,9 @@ export function detectarCobrosSolapados(
 
   const solapados: CobroSolapado[] = [];
   for (const [subscriptionId, lista] of porSub) {
-    const ordenadas = [...lista].sort((a, b) => a.periodoInicio - b.periodoInicio);
+    const ordenadas = [...lista].sort(
+      (a, b) => a.periodoInicio - b.periodoInicio,
+    );
     for (let i = 1; i < ordenadas.length; i++) {
       const anterior = ordenadas[i - 1];
       const posterior = ordenadas[i];
@@ -411,7 +419,10 @@ export function totalConIgic(baseEur: number): number {
  * "9 de octubre de 2026". La zona horaria va explícita porque Convex corre en
  * UTC y un `trial_end` a las 23:30 en Madrid caería en el día siguiente.
  */
-export function formatFechaLargaEs(ms: number, tz: string = DEFAULT_TZ): string {
+export function formatFechaLargaEs(
+  ms: number,
+  tz: string = DEFAULT_TZ,
+): string {
   return new Date(ms).toLocaleDateString("es-ES", {
     day: "numeric",
     month: "long",

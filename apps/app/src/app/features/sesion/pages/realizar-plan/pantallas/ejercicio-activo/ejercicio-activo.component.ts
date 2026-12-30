@@ -77,10 +77,16 @@ export class EjercicioActivoComponent {
 
   readonly duracionSeg = computed(() => this.ejercicio()?.duracionSeg || 30);
   readonly repeticiones = computed(() => this.ejercicio()?.repeticiones || 12);
-  readonly instrucciones = computed(() => this.ejercicio()?.instruccionesPaciente || '');
-  readonly descripcion = computed(() => this.ejercicio()?.ejercicio?.descripcion || '');
+  readonly instrucciones = computed(
+    () => this.ejercicio()?.instruccionesPaciente || '',
+  );
+  readonly descripcion = computed(
+    () => this.ejercicio()?.ejercicio?.descripcion || '',
+  );
   readonly notasFisio = computed(() => this.ejercicio()?.notasFisio || '');
-  readonly nombreEjercicio = computed(() => this.ejercicio()?.ejercicio?.nombre ?? null);
+  readonly nombreEjercicio = computed(
+    () => this.ejercicio()?.ejercicio?.nombre ?? null,
+  );
 
   togglePanel(): void {
     this.videoExpandido.update((v) => !v);

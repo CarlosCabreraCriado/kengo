@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, NgZone, OnInit, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  NgZone,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import {
   RouterOutlet,
   Router,
@@ -118,7 +128,9 @@ export class AppComponent implements OnInit {
   private scrollContainer = inject(ScrollContainerService);
   private webviewCompat = inject(WebviewCompatService);
   // Misma instancia que usa el Router (provista vía useClass en app.config).
-  private routeReuseStrategy = inject(RouteReuseStrategy) as CustomRouteReuseStrategy;
+  private routeReuseStrategy = inject(
+    RouteReuseStrategy,
+  ) as CustomRouteReuseStrategy;
 
   public readonly mostrarNavegacion = signal(false);
 
@@ -129,7 +141,8 @@ export class AppComponent implements OnInit {
    * computed para no tener que recordar ambas fuentes en cada `@if`.
    */
   public readonly mostrarErrorConexion = computed(
-    () => this.sessionService.errorConexion() || !!this.convexService.tokenError(),
+    () =>
+      this.sessionService.errorConexion() || !!this.convexService.tokenError(),
   );
 
   /**
@@ -155,15 +168,18 @@ export class AppComponent implements OnInit {
     this.aplicarBloqueoTabs(PACIENTE_TAB_BAR_TABS),
   );
 
-  private aplicarBloqueoSidebar(
-    groups: SidebarNavGroup[],
-  ): SidebarNavGroup[] {
+  private aplicarBloqueoSidebar(groups: SidebarNavGroup[]): SidebarNavGroup[] {
     if (!this.sessionService.sinClinica()) return groups;
     return groups.map((g) => ({
       ...g,
       items: g.items.map((it) =>
         it.id === this.ID_HOME
-          ? { ...it, label: 'Empezar', route: '/onboarding', matchPrefix: '/onboarding' }
+          ? {
+              ...it,
+              label: 'Empezar',
+              route: '/onboarding',
+              matchPrefix: '/onboarding',
+            }
           : { ...it, route: null },
       ),
     }));
@@ -173,7 +189,12 @@ export class AppComponent implements OnInit {
     if (!this.sessionService.sinClinica()) return tabs;
     return tabs.map((t) =>
       t.id === this.ID_HOME
-        ? { ...t, label: 'Empezar', route: '/onboarding', matchPrefix: '/onboarding' }
+        ? {
+            ...t,
+            label: 'Empezar',
+            route: '/onboarding',
+            matchPrefix: '/onboarding',
+          }
         : { ...t, disabled: true },
     );
   }
@@ -197,7 +218,9 @@ export class AppComponent implements OnInit {
    * contrario se mantiene la marca corporativa "KENGO".
    */
   public clinicaBrandName = computed<string>(() => {
-    const comercial = this.clinicasService.selectedClinica()?.nombreComercial?.trim();
+    const comercial = this.clinicasService
+      .selectedClinica()
+      ?.nombreComercial?.trim();
     return comercial || 'KENGO';
   });
 
@@ -208,14 +231,21 @@ export class AppComponent implements OnInit {
    * estático por defecto.
    */
   public clinicaImagenUrl = computed<string | null>(() => {
-    const fileId = this.clinicasService.selectedClinica()?.imagenes?.[0]?.fileId;
+    const fileId =
+      this.clinicasService.selectedClinica()?.imagenes?.[0]?.fileId;
     if (!fileId) return null;
     return assetUrl(fileId, { width: 480, fit: 'cover' });
   });
 
-  public userName = computed(() => this.sessionService.nombreCompleto() || 'Usuario');
-  public firstName = computed(() => this.sessionService.usuario()?.first_name || 'Usuario');
-  public avatarUrl = computed(() => this.sessionService.usuario()?.avatar_url ?? null);
+  public userName = computed(
+    () => this.sessionService.nombreCompleto() || 'Usuario',
+  );
+  public firstName = computed(
+    () => this.sessionService.usuario()?.first_name || 'Usuario',
+  );
+  public avatarUrl = computed(
+    () => this.sessionService.usuario()?.avatar_url ?? null,
+  );
 
   /** Subtítulo del user row del sidebar — placeholder hasta tener datos reales del plan. */
   public userSubtitle = computed<string | null>(() => {
@@ -225,7 +255,8 @@ export class AppComponent implements OnInit {
 
   /** Breakpoint reactivo desktop (md: ≥768px). */
   public esDesktop = signal<boolean>(
-    typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches,
+    typeof window !== 'undefined' &&
+      window.matchMedia('(min-width: 768px)').matches,
   );
 
   // Rutas donde NO se debe mostrar la navegación.
@@ -262,7 +293,9 @@ export class AppComponent implements OnInit {
       const mq = window.matchMedia('(min-width: 768px)');
       const handler = (e: MediaQueryListEvent) => this.esDesktop.set(e.matches);
       mq.addEventListener('change', handler);
-      this.destroyRef.onDestroy(() => mq.removeEventListener('change', handler));
+      this.destroyRef.onDestroy(() =>
+        mq.removeEventListener('change', handler),
+      );
     }
 
     if (this.platform.isNative()) {

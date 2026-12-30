@@ -56,7 +56,13 @@ test("(a) sucesor borrado → cancelado con fechaCierre tras su ventana real", (
 
 test("(a) `antes` que no era modificado con sucesor → null", () => {
   assert.equal(computeReversionRestauracion({ estado: "activo" }, true), null);
-  assert.equal(computeReversionRestauracion({ estado: "modificado", planSucesor: null }, true), null);
+  assert.equal(
+    computeReversionRestauracion(
+      { estado: "modificado", planSucesor: null },
+      true,
+    ),
+    null,
+  );
 });
 
 test("(a) primer día afectado = día siguiente al final real del predecesor", () => {
@@ -78,24 +84,40 @@ test("(b) override manda", () => {
 
 test("(b) sin override → día siguiente a la última actividad", () => {
   assert.deepEqual(
-    inferirFechaCierreCompletado({ fechaInicio: "2026-11-01", today: "2026-12-07", ultimaActividad: "2026-12-01" }),
+    inferirFechaCierreCompletado({
+      fechaInicio: "2026-11-01",
+      today: "2026-12-07",
+      ultimaActividad: "2026-12-01",
+    }),
     { fechaCierre: "2026-12-02", fuente: "ultima_actividad" },
   );
 });
 
 test("(b) sin override ni actividad → null (requiere decisión manual)", () => {
-  assert.equal(inferirFechaCierreCompletado({ fechaInicio: "2026-11-01", today: "2026-12-07" }), null);
+  assert.equal(
+    inferirFechaCierreCompletado({
+      fechaInicio: "2026-11-01",
+      today: "2026-12-07",
+    }),
+    null,
+  );
 });
 
 test("(b) acotado a [fechaInicio, hoy+1]", () => {
   assert.equal(
-    inferirFechaCierreCompletado({ fechaInicio: "2026-11-01", today: "2026-12-07", override: "2027-01-10" })!
-      .fechaCierre,
+    inferirFechaCierreCompletado({
+      fechaInicio: "2026-11-01",
+      today: "2026-12-07",
+      override: "2027-01-10",
+    })!.fechaCierre,
     "2026-12-08",
   );
   assert.equal(
-    inferirFechaCierreCompletado({ fechaInicio: "2026-11-01", today: "2026-12-07", override: "2026-10-01" })!
-      .fechaCierre,
+    inferirFechaCierreCompletado({
+      fechaInicio: "2026-11-01",
+      today: "2026-12-07",
+      override: "2026-10-01",
+    })!.fechaCierre,
     "2026-11-01",
   );
 });

@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 
@@ -74,28 +79,37 @@ export interface DialogoGuardarRutinaResult {
       </ui2-dialog-content>
 
       <ui2-dialog-actions align="end">
-        <ui2-button variant="secondary" (clicked)="cancelar()">Cancelar</ui2-button>
+        <ui2-button variant="secondary" (clicked)="cancelar()"
+          >Cancelar</ui2-button
+        >
         <ui2-button
           variant="primary"
           iconLeft="bookmark_add"
           [disabled]="!form.valid"
           (clicked)="guardar()"
-        >Guardar rutina</ui2-button>
+          >Guardar rutina</ui2-button
+        >
       </ui2-dialog-actions>
     </ui2-dialog-host>
   `,
-  styles: [`
-    :host { display: block; }
-    .dgr-form {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-  `],
+  styles: [
+    `
+      :host {
+        display: block;
+      }
+      .dgr-form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+    `,
+  ],
 })
 export class DialogoGuardarRutinaComponent {
   private dialogRef = inject(DialogRef<DialogoGuardarRutinaResult>);
-  private data = inject<DialogoGuardarRutinaData>(DIALOG_DATA, { optional: true });
+  private data = inject<DialogoGuardarRutinaData>(DIALOG_DATA, {
+    optional: true,
+  });
   private fb = inject(FormBuilder);
 
   readonly visibilidadOptions: Ui2RadioOption[] = [
@@ -133,7 +147,8 @@ export class DialogoGuardarRutinaComponent {
       const result: DialogoGuardarRutinaResult = {
         nombre: this.form.value.nombre!,
         descripcion: this.form.value.descripcion || '',
-        visibilidad: (this.form.value.visibilidad as 'privado' | 'clinica') || 'privado',
+        visibilidad:
+          (this.form.value.visibilidad as 'privado' | 'clinica') || 'privado',
       };
       this.dialogRef.close(result);
     } else {

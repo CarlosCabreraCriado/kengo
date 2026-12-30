@@ -74,10 +74,7 @@ async function escenario(
   return { paciente, clinicId: clinica._id, planExerciseId };
 }
 
-function entrada(
-  planExerciseId: Id<"planExercises">,
-  realizadoEn?: number,
-) {
+function entrada(planExerciseId: Id<"planExercises">, realizadoEn?: number) {
   const iso = new Date(realizadoEn ?? AHORA.getTime()).toISOString();
   return {
     planExerciseId,
@@ -171,10 +168,9 @@ describe("executions.create con realizadoEn (D6)", () => {
     ).toBe("REGISTRO_CADUCADO");
     expect(
       await codigoDeError(
-        como.mutation(
-          api.executions.mutations.createBatch,
-          { entradas: [entrada(planExerciseId, AHORA.getTime() + 10 * 60_000)] },
-        ),
+        como.mutation(api.executions.mutations.createBatch, {
+          entradas: [entrada(planExerciseId, AHORA.getTime() + 10 * 60_000)],
+        }),
       ),
     ).toBe("REGISTRO_CADUCADO");
     expect(await ejecuciones(t, paciente._id)).toHaveLength(0);
@@ -297,9 +293,12 @@ describe("sesión cerrada cuyos conteos cambian", () => {
         sort: 1,
       });
     });
-    await t.mutation(internal.sessions.internal.recomputeAggregatesAndCheckAutoClose, {
-      sessionId: cerrada._id,
-    });
+    await t.mutation(
+      internal.sessions.internal.recomputeAggregatesAndCheckAutoClose,
+      {
+        sessionId: cerrada._id,
+      },
+    );
     await drenar(t);
 
     const despues = await t.run(async (ctx) => ctx.db.get(cerrada._id));

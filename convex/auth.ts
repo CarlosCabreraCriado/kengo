@@ -89,97 +89,101 @@ const authFunctions: AuthFunctions = internal.auth;
 export const authComponent = createClient<DataModel, typeof authSchema>(
   components.betterAuth,
   {
-  // LOCAL INSTALL: el cliente usa nuestro schema local (con campos del plugin
-  // admin) para tipar y validar las operaciones contra el componente.
-  local: { schema: authSchema },
-  verbose: false,
-  authFunctions,
-  triggers: {
-    user: {
-      onCreate: async (ctx, doc) => {
-        // Sincronizar usuario Better-Auth con tabla users de la app.
-        const nameParts = (doc.name || "").split(" ");
-        const firstName = nameParts[0] || "";
-        const lastName = nameParts.slice(1).join(" ") || "";
+    // LOCAL INSTALL: el cliente usa nuestro schema local (con campos del plugin
+    // admin) para tipar y validar las operaciones contra el componente.
+    local: { schema: authSchema },
+    verbose: false,
+    authFunctions,
+    triggers: {
+      user: {
+        onCreate: async (ctx, doc) => {
+          // Sincronizar usuario Better-Auth con tabla users de la app.
+          const nameParts = (doc.name || "").split(" ");
+          const firstName = nameParts[0] || "";
+          const lastName = nameParts.slice(1).join(" ") || "";
 
-        // D11 (plan `prelanzamiento`, S02): un email con un borrado de cuenta
-        // en curso no puede volver a registrarse hasta que termine.
-        const borrados = await ctx.db
-          .query("accountDeletions")
-          .withIndex("by_email", (q) => q.eq("email", doc.email))
-          .collect();
-        if (borrados.some((b) => b.terminadoEn === undefined)) {
-          console.error("[auth.onCreate] Alta rechazada: borrado en curso", {
-            email: doc.email,
-          });
-          throw new Error("ACCOUNT_DELETION_IN_PROGRESS");
-        }
-
-        const existing = await ctx.db
-          .query("users")
-          .withIndex("by_email", (q) => q.eq("email", doc.email))
-          .unique();
-
-        if (existing) {
-          // Solo permitimos rebindear el externalId si la fila estaba en estado
-          // pre-registro (paciente creado por el fisio con `pending-{email}`,
-          // ver `users/mutations.ts:upsertPatientWithMembership`). Cualquier
-          // otra fila ya está enlazada a una cuenta BA real y NO debe
-          // rebindearse silenciosamente — sería account takeover.
-          const isPending =
-            typeof existing.externalId === "string" &&
-            existing.externalId.startsWith("pending-");
-
-          if (!isPending) {
-            console.error("[auth.onCreate] Rebind rechazado: email ya enlazado", {
-              email: doc.email,
-              currentExternalId: existing.externalId,
-              attemptedExternalId: doc._id,
-            });
-            throw new Error("EMAIL_ALREADY_LINKED");
-          }
-
-          // D12 (plan `seguridad`): una fila pendiente solo se revincula si un
-          // flujo propio de activación (enlace mágico o reset con código) dejó
-          // un permiso para este email. Un alta directa en
-          // `/api/auth/sign-up/email` no lo tiene: se rechaza aquí, sin
-          // insertar un segundo `users` con el mismo email (rompería los
-          // `.unique()` sobre `by_email`).
-          const grants = await ctx.db
-            .query("relinkGrants")
+          // D11 (plan `prelanzamiento`, S02): un email con un borrado de cuenta
+          // en curso no puede volver a registrarse hasta que termine.
+          const borrados = await ctx.db
+            .query("accountDeletions")
             .withIndex("by_email", (q) => q.eq("email", doc.email))
             .collect();
-          if (grants.length === 0) {
-            console.error("[auth.onCreate] Rebind rechazado: sin permiso", {
+          if (borrados.some((b) => b.terminadoEn === undefined)) {
+            console.error("[auth.onCreate] Alta rechazada: borrado en curso", {
               email: doc.email,
-              attemptedExternalId: doc._id,
             });
-            throw new Error("PENDING_REQUIRES_GRANT");
+            throw new Error("ACCOUNT_DELETION_IN_PROGRESS");
           }
-          for (const g of grants) await ctx.db.delete(g._id);
 
-          console.info("[auth.onCreate] Rebind pending → BA user", {
-            email: doc.email,
-            from: existing.externalId,
-            to: doc._id,
-          });
-          await ctx.db.patch(existing._id, {
-            externalId: doc._id,
-            emailVerified: doc.emailVerified,
-          });
-        } else {
-          await ctx.db.insert("users", {
-            externalId: doc._id,
-            email: doc.email,
-            emailVerified: doc.emailVerified,
-            firstName,
-            lastName,
-          });
-        }
+          const existing = await ctx.db
+            .query("users")
+            .withIndex("by_email", (q) => q.eq("email", doc.email))
+            .unique();
+
+          if (existing) {
+            // Solo permitimos rebindear el externalId si la fila estaba en estado
+            // pre-registro (paciente creado por el fisio con `pending-{email}`,
+            // ver `users/mutations.ts:upsertPatientWithMembership`). Cualquier
+            // otra fila ya está enlazada a una cuenta BA real y NO debe
+            // rebindearse silenciosamente — sería account takeover.
+            const isPending =
+              typeof existing.externalId === "string" &&
+              existing.externalId.startsWith("pending-");
+
+            if (!isPending) {
+              console.error(
+                "[auth.onCreate] Rebind rechazado: email ya enlazado",
+                {
+                  email: doc.email,
+                  currentExternalId: existing.externalId,
+                  attemptedExternalId: doc._id,
+                },
+              );
+              throw new Error("EMAIL_ALREADY_LINKED");
+            }
+
+            // D12 (plan `seguridad`): una fila pendiente solo se revincula si un
+            // flujo propio de activación (enlace mágico o reset con código) dejó
+            // un permiso para este email. Un alta directa en
+            // `/api/auth/sign-up/email` no lo tiene: se rechaza aquí, sin
+            // insertar un segundo `users` con el mismo email (rompería los
+            // `.unique()` sobre `by_email`).
+            const grants = await ctx.db
+              .query("relinkGrants")
+              .withIndex("by_email", (q) => q.eq("email", doc.email))
+              .collect();
+            if (grants.length === 0) {
+              console.error("[auth.onCreate] Rebind rechazado: sin permiso", {
+                email: doc.email,
+                attemptedExternalId: doc._id,
+              });
+              throw new Error("PENDING_REQUIRES_GRANT");
+            }
+            for (const g of grants) await ctx.db.delete(g._id);
+
+            console.info("[auth.onCreate] Rebind pending → BA user", {
+              email: doc.email,
+              from: existing.externalId,
+              to: doc._id,
+            });
+            await ctx.db.patch(existing._id, {
+              externalId: doc._id,
+              emailVerified: doc.emailVerified,
+            });
+          } else {
+            await ctx.db.insert("users", {
+              externalId: doc._id,
+              email: doc.email,
+              emailVerified: doc.emailVerified,
+              firstName,
+              lastName,
+            });
+          }
+        },
       },
     },
   },
-});
+);
 
 export const { onCreate, onUpdate, onDelete } = authComponent.triggersApi();
 

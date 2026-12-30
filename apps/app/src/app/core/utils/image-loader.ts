@@ -10,7 +10,9 @@ import { buildAssetUrl, parseAssetUrl, TransformOptions } from './asset-url';
  * y mejora el ratio de caché. `scale-down` nunca amplía, así que pedir un
  * peldaño mayor que el original devuelve el original recodificado.
  */
-export const WIDTH_LADDER = [64, 128, 192, 256, 384, 512, 768, 1024, 1536, 1920] as const;
+export const WIDTH_LADDER = [
+  64, 128, 192, 256, 384, 512, 768, 1024, 1536, 1920,
+] as const;
 
 export function snapWidth(width: number): number {
   for (const step of WIDTH_LADDER) {

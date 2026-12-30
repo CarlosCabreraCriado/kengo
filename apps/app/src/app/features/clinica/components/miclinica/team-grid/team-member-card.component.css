@@ -20,7 +20,9 @@
   color: inherit;
   cursor: pointer;
   appearance: none;
-  transition: box-shadow 0.15s, transform 0.1s;
+  transition:
+    box-shadow 0.15s,
+    transform 0.1s;
 }
 
 .mtm:hover {

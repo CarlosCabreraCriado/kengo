@@ -20,7 +20,9 @@ import { AuthService } from '../../../../core/auth/services/auth.service';
   template: `
     @if (session.estaImpersonando()) {
       <div class="imp-banner" role="status" aria-live="polite">
-        <span class="material-symbols-outlined imp-banner__icon" aria-hidden="true"
+        <span
+          class="material-symbols-outlined imp-banner__icon"
+          aria-hidden="true"
           >visibility</span
         >
         <span class="imp-banner__label">

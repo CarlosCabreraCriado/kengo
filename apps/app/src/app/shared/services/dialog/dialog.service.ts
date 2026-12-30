@@ -43,15 +43,15 @@ const VARIANT_DEFAULTS: Record<
   Ui2DialogVariant,
   Pick<DialogOptions, 'hasBackdrop'>
 > = {
-  standard:    {},
+  standard: {},
   informative: {},
-  compact:     {},
-  sheet:       {},
-  fullscreen:  { hasBackdrop: false },
+  compact: {},
+  sheet: {},
+  fullscreen: { hasBackdrop: false },
 };
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class DialogService {
   private dialog = inject(Dialog);
@@ -64,7 +64,7 @@ export class DialogService {
    */
   open<T, D = unknown, R = unknown>(
     component: ComponentType<T>,
-    options: DialogOptions<D> = {}
+    options: DialogOptions<D> = {},
   ): DialogRef<R, T> {
     // Importante: NO aplicar defaults para width/maxWidth/maxHeight aquí. CDK
     // los pone como inline style en .cdk-overlay-pane y eso gana sobre el CSS
@@ -166,7 +166,7 @@ export class DialogService {
 
   openTemplate<D = unknown, R = unknown>(
     template: TemplateRef<unknown>,
-    options: DialogOptions<D> = {}
+    options: DialogOptions<D> = {},
   ): DialogRef<R> {
     return this.dialog.open<R, D>(template, {
       data: options.data,
@@ -210,14 +210,13 @@ export class DialogService {
 
     // Import dinámico para evitar ciclo con el barrel de ui-v2 y para que el
     // bundle del service no arrastre el componente.
-    const { Ui2ConfirmDialogComponent } = await import(
-      '../../ui-v2/confirm-dialog/confirm-dialog.component'
-    );
-    const ref = this.openWithVariant<InstanceType<typeof Ui2ConfirmDialogComponent>, ConfirmDialogData, boolean>(
-      Ui2ConfirmDialogComponent,
-      'compact',
-      { data },
-    );
+    const { Ui2ConfirmDialogComponent } =
+      await import('../../ui-v2/confirm-dialog/confirm-dialog.component');
+    const ref = this.openWithVariant<
+      InstanceType<typeof Ui2ConfirmDialogComponent>,
+      ConfirmDialogData,
+      boolean
+    >(Ui2ConfirmDialogComponent, 'compact', { data });
     const result = await firstValueFrom(ref.closed);
     return result === true;
   }
@@ -231,7 +230,10 @@ export class DialogService {
     return this.open<T, D, R>(component, {
       ...options,
       hasBackdrop: options.hasBackdrop ?? defaults.hasBackdrop ?? true,
-      panelClass: this.mergePanelClass(`ui-dialog-panel--${variant}`, options.panelClass),
+      panelClass: this.mergePanelClass(
+        `ui-dialog-panel--${variant}`,
+        options.panelClass,
+      ),
     });
   }
 
@@ -247,7 +249,9 @@ export class DialogService {
   private buildPanelClasses(customClasses?: string | string[]): string[] {
     const baseClasses = ['ui-dialog-panel'];
     if (customClasses) {
-      return baseClasses.concat(Array.isArray(customClasses) ? customClasses : [customClasses]);
+      return baseClasses.concat(
+        Array.isArray(customClasses) ? customClasses : [customClasses],
+      );
     }
     return baseClasses;
   }

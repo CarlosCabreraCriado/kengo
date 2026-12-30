@@ -34,9 +34,9 @@ export const DASHBOARD_ROUTES: Routes = [
       {
         path: 'paciente',
         loadComponent: () =>
-          import(
-            './pages/inicio/inicio-paciente/inicio-paciente.component'
-          ).then((m) => m.InicioPacienteComponent),
+          import('./pages/inicio/inicio-paciente/inicio-paciente.component').then(
+            (m) => m.InicioPacienteComponent,
+          ),
         canActivate: [PacienteGuard],
       },
     ],

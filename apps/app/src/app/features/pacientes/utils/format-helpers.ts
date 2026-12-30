@@ -1,6 +1,9 @@
 import { TipoCumplimiento } from '../../../../types/global';
 import { formatDate } from '../../../shared/utils/format-date';
-import { getDeviceTz, ymdFromInstant } from '../../../shared/utils/date-tz.util';
+import {
+  getDeviceTz,
+  ymdFromInstant,
+} from '../../../shared/utils/date-tz.util';
 
 /** Color tailwind para una escala de dolor 0-10. */
 export function getDolorColor(dolor: number | null): string {

@@ -11,7 +11,7 @@ export const PACIENTES_ROUTES: Routes = [
     path: '',
     loadComponent: () =>
       import('./pages/pacientes-list/pacientes-list.component').then(
-        (m) => m.PacientesListComponent
+        (m) => m.PacientesListComponent,
       ),
     canActivate: [AuthGuard, FisioGuard],
   },
@@ -19,7 +19,7 @@ export const PACIENTES_ROUTES: Routes = [
     path: 'asignacion',
     loadComponent: () =>
       import('./pages/asignacion-responsable/asignacion-responsable.component').then(
-        (m) => m.AsignacionResponsableComponent
+        (m) => m.AsignacionResponsableComponent,
       ),
     canActivate: [AuthGuard, FisioGuard, AdminGuard],
   },
@@ -27,7 +27,7 @@ export const PACIENTES_ROUTES: Routes = [
     path: ':id/sesion/:fecha',
     loadComponent: () =>
       import('./pages/sesion-detail/sesion-detail.component').then(
-        (m) => m.SesionDetailComponent
+        (m) => m.SesionDetailComponent,
       ),
     canActivate: [
       AuthGuard,
@@ -39,7 +39,7 @@ export const PACIENTES_ROUTES: Routes = [
     path: ':id',
     loadComponent: () =>
       import('./pages/paciente-detail/paciente-detail.component').then(
-        (m) => m.PacienteDetailComponent
+        (m) => m.PacienteDetailComponent,
       ),
     canActivate: [
       AuthGuard,

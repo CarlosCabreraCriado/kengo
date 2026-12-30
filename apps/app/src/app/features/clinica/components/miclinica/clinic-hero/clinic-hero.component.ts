@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  output,
+} from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { Ui2ButtonComponent } from '../../../../../shared/ui-v2';
 

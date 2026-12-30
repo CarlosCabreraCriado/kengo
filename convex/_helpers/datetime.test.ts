@@ -166,7 +166,10 @@ test("shouldCloseSession: no cierra el día en curso del paciente", () => {
   // Cron a las 02:00 UTC del 17 ene (03:00 Madrid del 17).
   const cronRun = new Date("2026-01-17T02:00:00Z");
   // Canario con sesión del 16: su día 16 ya acabó (son las 02:00 del 17) → cierra.
-  assert.equal(shouldCloseSession("2026-01-16", "Atlantic/Canary", cronRun), true);
+  assert.equal(
+    shouldCloseSession("2026-01-16", "Atlantic/Canary", cronRun),
+    true,
+  );
   // Honolulu (UTC-10): a las 02:00 UTC del 17 aún son las 16:00 del 16 → NO cierra.
   assert.equal(
     shouldCloseSession("2026-01-16", "Pacific/Honolulu", cronRun),

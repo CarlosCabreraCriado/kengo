@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, signal, computed } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+  computed,
+} from '@angular/core';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Capacitor } from '@capacitor/core';
 
@@ -50,7 +56,7 @@ export class DialogoPdfComponent {
   emailDestino = signal(this.data.pacienteEmail ?? '');
 
   accionEnProgreso = computed(
-    () => this.descargando() || this.imprimiendo() || this.enviando()
+    () => this.descargando() || this.imprimiendo() || this.enviando(),
   );
 
   /**
@@ -62,7 +68,10 @@ export class DialogoPdfComponent {
     () => this.session.enModoFisio() && this.subs.bloqueada(),
   );
 
-  private async generar(): Promise<{ url: string | null; filename: string } | null> {
+  private async generar(): Promise<{
+    url: string | null;
+    filename: string;
+  } | null> {
     const res = await this.convex.action(api.pdf.actions.generatePlanPdf, {
       planId: this.data.planConvexId as Id<'plans'>,
     });

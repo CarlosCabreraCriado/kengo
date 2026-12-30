@@ -20,5 +20,6 @@ export const environment = {
   // DSN del proyecto de Sentry (región UE, de.sentry.io). Vacío = telemetría
   // desactivada. Ver core/telemetry/sentry.ts. El DSN no es secreto: es
   // público por diseño, igual que cualquier SDK cliente.
-  SENTRY_DSN: 'https://c2454eac1efe2e6e6144ea16b09adb47@o4512601273925632.ingest.de.sentry.io/4512601278709840',
+  SENTRY_DSN:
+    'https://c2454eac1efe2e6e6144ea16b09adb47@o4512601273925632.ingest.de.sentry.io/4512601278709840',
 };

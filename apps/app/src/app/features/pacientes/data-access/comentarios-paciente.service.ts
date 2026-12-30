@@ -33,14 +33,11 @@ export class ComentariosPacienteService {
   ): Promise<ComentariosPacienteResponse> {
     // Lectura del modelo nuevo `physioAlerts`. Filtra a `tipo: comentario`
     // para mantener la semántica del legacy `listCommentsByPatient`.
-    const result = (await this.convex.query(
-      api.alerts.queries.listByPaciente,
-      {
-        pacienteId,
-        tipo: 'comentario',
-        clinicId: (clinicId ?? undefined) as Id<'clinics'> | undefined,
-      },
-    )) as { items: AlertDoc[]; pendientes: number; total: number };
+    const result = (await this.convex.query(api.alerts.queries.listByPaciente, {
+      pacienteId,
+      tipo: 'comentario',
+      clinicId: (clinicId ?? undefined) as Id<'clinics'> | undefined,
+    })) as { items: AlertDoc[]; pendientes: number; total: number };
 
     const comentarios = result.items.map((a) => ({
       id: a._id,
@@ -78,12 +75,9 @@ export class ComentariosPacienteService {
     pacienteId: string,
     clinicId?: string | null,
   ): Promise<void> {
-    await this.convex.mutation(
-      api.alerts.mutations.markAllAsReadForPatient,
-      {
-        pacienteId,
-        clinicId: (clinicId ?? undefined) as Id<'clinics'> | undefined,
-      },
-    );
+    await this.convex.mutation(api.alerts.mutations.markAllAsReadForPatient, {
+      pacienteId,
+      clinicId: (clinicId ?? undefined) as Id<'clinics'> | undefined,
+    });
   }
 }

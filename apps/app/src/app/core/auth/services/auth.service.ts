@@ -30,7 +30,9 @@ export class AuthService {
   private router = inject(Router);
   private sessionService = inject(SessionService);
   private clinicaActiva = inject(ClinicaActivaService);
-  private routeReuseStrategy = inject(RouteReuseStrategy) as CustomRouteReuseStrategy;
+  private routeReuseStrategy = inject(
+    RouteReuseStrategy,
+  ) as CustomRouteReuseStrategy;
   private betterAuth = inject(BetterAuthService);
   private convex = inject(ConvexService);
   private pushNotifications = inject(PushNotificationService);
@@ -470,17 +472,22 @@ export class AuthService {
 
     const token = await this.betterAuth.getConvexToken();
     if (!token.ok) {
-      throw new Error('Tu sesión ha caducado. Vuelve a iniciar sesión e inténtalo de nuevo.');
+      throw new Error(
+        'Tu sesión ha caducado. Vuelve a iniciar sesión e inténtalo de nuevo.',
+      );
     }
 
-    const res = await fetch(`${env.CONVEX_SITE_URL}/api/auth/convex-set-password`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token.token}`,
+    const res = await fetch(
+      `${env.CONVEX_SITE_URL}/api/auth/convex-set-password`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.token}`,
+        },
+        body: JSON.stringify({ email, password }),
       },
-      body: JSON.stringify({ email, password }),
-    });
+    );
     const body = await res.json().catch(() => ({ success: false }));
     if (!res.ok || !body?.success) {
       throw new Error(body?.message || 'Error al establecer la contraseña');
@@ -528,15 +535,18 @@ export class AuthService {
     codigo: string,
     nuevaPassword: string,
   ): Promise<ResetPasswordResult> {
-    const res = await fetch(`${env.CONVEX_SITE_URL}/api/auth/convex-reset-password`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email: email.toLowerCase().trim(),
-        codigo,
-        nuevaPassword,
-      }),
-    });
+    const res = await fetch(
+      `${env.CONVEX_SITE_URL}/api/auth/convex-reset-password`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: email.toLowerCase().trim(),
+          codigo,
+          nuevaPassword,
+        }),
+      },
+    );
     return (await res.json()) as ResetPasswordResult;
   }
 

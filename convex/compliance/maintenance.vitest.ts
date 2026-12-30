@@ -14,7 +14,12 @@ describe("siguienteLlamadaMantenimiento", () => {
     for (let i = 1; i < MAX_INTENTOS_POR_LOTE; i++) {
       const r = siguienteLlamadaMantenimiento(actual, { ok: false });
       expect(r.motivo).toBe("reintento");
-      expect(r.llamada).toEqual({ step: 3, cursor: "c-7", batch: 7, intento: i });
+      expect(r.llamada).toEqual({
+        step: 3,
+        cursor: "c-7",
+        batch: 7,
+        intento: i,
+      });
       expect(r.esperaMs).toBeGreaterThan(0);
       actual = { ...actual, intento: i };
     }

@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+} from '@angular/core';
 import { Ui2SectionLabelComponent } from '../section-label/section-label.component';
 
 /**
@@ -15,15 +20,22 @@ import { Ui2SectionLabelComponent } from '../section-label/section-label.compone
         <ui2-section-label
           [action]="action()"
           (actionClick)="actionClick.emit()"
-        >{{ label() }}</ui2-section-label>
+          >{{ label() }}</ui2-section-label
+        >
       }
       <ng-content></ng-content>
     </section>
   `,
-  styles: [`
-    :host { display: block; }
-    .ui2-section { display: block; }
-  `],
+  styles: [
+    `
+      :host {
+        display: block;
+      }
+      .ui2-section {
+        display: block;
+      }
+    `,
+  ],
 })
 export class Ui2SectionComponent {
   readonly label = input<string | null>(null);

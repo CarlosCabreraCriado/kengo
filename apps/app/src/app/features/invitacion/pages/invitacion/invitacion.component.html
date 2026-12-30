@@ -87,7 +87,10 @@
         <ui2-big-title
           title="No hemos podido aplicar la invitación"
           overline="KENGO"
-          [sub]="errorMensaje() ?? 'Vuelve a intentarlo o pide una nueva invitación al administrador de la clínica.'"
+          [sub]="
+            errorMensaje() ??
+            'Vuelve a intentarlo o pide una nueva invitación al administrador de la clínica.'
+          "
         ></ui2-big-title>
         <ui2-card [padding]="22">
           <div class="inv-actions">

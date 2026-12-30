@@ -26,10 +26,7 @@ async function entra(t: T, email: string, password: string) {
   return res.status === 200;
 }
 
-function setPassword(
-  cliente: Pick<T, "fetch">,
-  body: Record<string, unknown>,
-) {
+function setPassword(cliente: Pick<T, "fetch">, body: Record<string, unknown>) {
   return cliente.fetch("/api/auth/convex-set-password", {
     method: "POST",
     headers: { "Content-Type": "application/json", ...ORIGEN },
@@ -47,7 +44,10 @@ describe("POST /api/auth/convex-set-password", () => {
       password: "robada-123",
     });
     expect(res.status).toBe(401);
-    expect(await res.json()).toEqual({ success: false, message: "No autenticado" });
+    expect(await res.json()).toEqual({
+      success: false,
+      message: "No autenticado",
+    });
     expect(await entra(t, "victima@test.kengo", "original-123")).toBe(true);
     expect(await entra(t, "victima@test.kengo", "robada-123")).toBe(false);
   });

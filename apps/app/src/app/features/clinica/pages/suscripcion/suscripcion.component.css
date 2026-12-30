@@ -175,7 +175,7 @@
 }
 
 .plan-hero__period {
-  font-family: Galvji, "Helvetica Neue", sans-serif;
+  font-family: Galvji, 'Helvetica Neue', sans-serif;
   font-size: 12px;
   font-weight: 500;
   color: var(--ink-500);
@@ -224,8 +224,12 @@
 }
 
 @keyframes hairline-stretch {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 /* ─────────────────────  STATS  ───────────────────── */
@@ -302,7 +306,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: Galvji, "Helvetica Neue", sans-serif;
+  font-family: Galvji, 'Helvetica Neue', sans-serif;
   font-size: 14px;
   font-weight: 600;
   color: var(--ink-900);
@@ -334,7 +338,7 @@
   margin-top: 16px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: rgba(239, 68, 68, 0.10);
+  background: rgba(239, 68, 68, 0.1);
   border: 1px solid rgba(239, 68, 68, 0.18);
   color: var(--danger);
   font-size: 13px;
@@ -354,12 +358,12 @@
   background:
     radial-gradient(
       circle at 100% 0%,
-      rgba(239, 68, 68, 0.10) 0%,
+      rgba(239, 68, 68, 0.1) 0%,
       transparent 55%
     ),
     linear-gradient(158deg, #ffffff 0%, #fff5f3 100%);
   box-shadow:
-    0 18px 40px -16px rgba(239, 68, 68, 0.20),
+    0 18px 40px -16px rgba(239, 68, 68, 0.2),
     0 4px 12px -4px rgba(0, 0, 0, 0.05);
 }
 
@@ -426,7 +430,7 @@
 /* Precio neto: el impuesto (IGIC o inversión del sujeto pasivo) se aplica en
    la factura según la dirección fiscal. */
 .plan-hero__tax {
-  font-family: Galvji, "Helvetica Neue", sans-serif;
+  font-family: Galvji, 'Helvetica Neue', sans-serif;
   font-size: 11px;
   font-weight: 500;
   color: var(--ink-500);

@@ -27,12 +27,21 @@
         <header class="sesion-hero">
           <p class="sesion-hero__overline">Sesión del paciente</p>
           <div class="sesion-hero__heading">
-            <ui2-back-button (clicked)="volver()" ariaLabel="Volver al paciente" />
-            <h2 class="sesion-hero__title">{{ formatearFechaLarga(fecha()) }}</h2>
+            <ui2-back-button
+              (clicked)="volver()"
+              ariaLabel="Volver al paciente"
+            />
+            <h2 class="sesion-hero__title">
+              {{ formatearFechaLarga(fecha()) }}
+            </h2>
           </div>
           @if (hayContenido()) {
             <div class="sesion-hero__pills">
-              <ui2-pill variant="custom" [color]="estadoColor()" [icon]="estadoIcon()">
+              <ui2-pill
+                variant="custom"
+                [color]="estadoColor()"
+                [icon]="estadoIcon()"
+              >
                 {{ estadoLabel() }}
               </ui2-pill>
               <ui2-pill variant="neutral" icon="fitness_center">
@@ -45,7 +54,9 @@
               }
               @if (totalComentarios() > 0) {
                 <ui2-pill variant="primary" icon="chat_bubble">
-                  {{ totalComentarios() }} comentario{{ totalComentarios() !== 1 ? 's' : '' }}
+                  {{ totalComentarios() }} comentario{{
+                    totalComentarios() !== 1 ? 's' : ''
+                  }}
                 </ui2-pill>
               }
             </div>
@@ -66,7 +77,9 @@
                 <span class="paciente-card__label">Paciente</span>
                 <span class="paciente-card__name">{{ pacienteNombre() }}</span>
                 @if (paciente()?.email) {
-                  <span class="paciente-card__email">{{ paciente()?.email }}</span>
+                  <span class="paciente-card__email">{{
+                    paciente()?.email
+                  }}</span>
                 }
               </div>
             </div>
@@ -79,7 +92,11 @@
             <ui2-card>
               <div class="estado-kpi">
                 <div class="estado-kpi__head">
-                  <ui2-icon-badge [icon]="estadoIcon()" [color]="estadoColor()" [size]="32" />
+                  <ui2-icon-badge
+                    [icon]="estadoIcon()"
+                    [color]="estadoColor()"
+                    [size]="32"
+                  />
                   <span class="estado-kpi__label">Estado</span>
                 </div>
                 <div class="estado-kpi__value" [style.color]="estadoColor()">
@@ -97,7 +114,7 @@
               <ui2-kpi-card
                 icon="mood_bad"
                 label="Dolor medio"
-                [value]="(dolorMedio() | number:'1.0-1') ?? '—'"
+                [value]="(dolorMedio() | number: '1.0-1') ?? '—'"
                 unit="/10"
                 [iconColor]="getDolorColor(dolorMedio())"
               />
@@ -134,17 +151,28 @@
               [attr.aria-label]="'Ver plan ' + plan.titulo"
             >
               <ui2-icon-badge
-                [icon]="plan.completados >= plan.esperados && plan.esperados > 0 ? 'assignment_turned_in' : 'assignment'"
-                [color]="plan.completados > 0 ? 'var(--success)' : 'var(--ink-400)'"
+                [icon]="
+                  plan.completados >= plan.esperados && plan.esperados > 0
+                    ? 'assignment_turned_in'
+                    : 'assignment'
+                "
+                [color]="
+                  plan.completados > 0 ? 'var(--success)' : 'var(--ink-400)'
+                "
                 [size]="40"
               />
               <div class="plan-header__text">
                 <span class="plan-header__title">{{ plan.titulo }}</span>
                 <span class="plan-header__subtitle">
-                  {{ plan.completados }}/{{ plan.esperados }} ejercicio{{ plan.esperados !== 1 ? 's' : '' }}
+                  {{ plan.completados }}/{{ plan.esperados }} ejercicio{{
+                    plan.esperados !== 1 ? 's' : ''
+                  }}
                 </span>
               </div>
-              <span class="material-symbols-outlined plan-header__chevron" aria-hidden="true">
+              <span
+                class="material-symbols-outlined plan-header__chevron"
+                aria-hidden="true"
+              >
                 chevron_right
               </span>
             </button>
@@ -156,7 +184,9 @@
                   [color]="planColor(plan)"
                   size="sm"
                 />
-                <span class="plan-progress__label">{{ planPorcentaje(plan) }}%</span>
+                <span class="plan-progress__label"
+                  >{{ planPorcentaje(plan) }}%</span
+                >
               </div>
 
               @for (ej of plan.ejercicios; track ej.planExerciseId) {
@@ -194,31 +224,51 @@
                     <!-- Prescribed params -->
                     <div class="ejercicio-row__pills">
                       @if (!ej.completado) {
-                        <ui2-pill variant="custom" [color]="'var(--ink-400)'">Pendiente</ui2-pill>
+                        <ui2-pill variant="custom" [color]="'var(--ink-400)'"
+                          >Pendiente</ui2-pill
+                        >
                       }
                       @if (ej.series) {
-                        <ui2-pill variant="neutral">{{ ej.series }} series</ui2-pill>
+                        <ui2-pill variant="neutral"
+                          >{{ ej.series }} series</ui2-pill
+                        >
                       }
                       @if (ej.repeticiones) {
-                        <ui2-pill variant="neutral">{{ ej.repeticiones }} reps</ui2-pill>
+                        <ui2-pill variant="neutral"
+                          >{{ ej.repeticiones }} reps</ui2-pill
+                        >
                       }
                       @if (ej.duracionSeg) {
-                        <ui2-pill variant="neutral">{{ formatDuracion(ej.duracionSeg) }}</ui2-pill>
+                        <ui2-pill variant="neutral">{{
+                          formatDuracion(ej.duracionSeg)
+                        }}</ui2-pill>
                       }
                     </div>
 
                     <!-- Realized values (only completed) -->
-                    @if (ej.completado && (ej.repeticionesRealizadas !== undefined || ej.duracionRealSeg !== undefined)) {
+                    @if (
+                      ej.completado &&
+                      (ej.repeticionesRealizadas !== undefined ||
+                        ej.duracionRealSeg !== undefined)
+                    ) {
                       <div class="ejercicio-row__realizado">
                         @if (ej.repeticionesRealizadas !== undefined) {
                           <span class="realizado-tag">
-                            <span class="material-symbols-outlined" aria-hidden="true">replay</span>
+                            <span
+                              class="material-symbols-outlined"
+                              aria-hidden="true"
+                              >replay</span
+                            >
                             {{ ej.repeticionesRealizadas }} reps realizadas
                           </span>
                         }
                         @if (ej.duracionRealSeg !== undefined) {
                           <span class="realizado-tag">
-                            <span class="material-symbols-outlined" aria-hidden="true">timer</span>
+                            <span
+                              class="material-symbols-outlined"
+                              aria-hidden="true"
+                              >timer</span
+                            >
                             {{ formatDuracion(ej.duracionRealSeg) }}
                           </span>
                         }
@@ -228,10 +278,15 @@
                     <!-- Note -->
                     @if (ej.completado && ej.notaPaciente?.trim()) {
                       <div class="note-bubble">
-                        <span class="material-symbols-outlined note-bubble__icon" aria-hidden="true">
+                        <span
+                          class="material-symbols-outlined note-bubble__icon"
+                          aria-hidden="true"
+                        >
                           format_quote
                         </span>
-                        <span class="note-bubble__text">{{ ej.notaPaciente }}</span>
+                        <span class="note-bubble__text">{{
+                          ej.notaPaciente
+                        }}</span>
                       </div>
                     }
                   </div>
@@ -244,14 +299,17 @@
                         size="md"
                         [color]="getDolorColor(ej.dolorEscala)"
                       >
-                        {{ ej.dolorEscala }}<span class="dolor-suffix">/10</span>
+                        {{ ej.dolorEscala
+                        }}<span class="dolor-suffix">/10</span>
                       </ui2-pill>
                     </div>
                   } @else {
                     <div class="ejercicio-row__badge">
                       <ui2-icon-badge
                         [icon]="ej.completado ? 'check' : 'schedule'"
-                        [color]="ej.completado ? 'var(--success)' : 'var(--ink-400)'"
+                        [color]="
+                          ej.completado ? 'var(--success)' : 'var(--ink-400)'
+                        "
                         [size]="32"
                         [radius]="9999"
                       />
@@ -276,7 +334,10 @@
               <div class="plan-header__text">
                 <span class="plan-header__title">Ejercicios extra</span>
                 <span class="plan-header__subtitle">
-                  {{ extras().length }} no programado{{ extras().length !== 1 ? 's' : '' }} ese día · no cuentan para la sesión
+                  {{ extras().length }} no programado{{
+                    extras().length !== 1 ? 's' : ''
+                  }}
+                  ese día · no cuentan para la sesión
                 </span>
               </div>
             </div>
@@ -314,23 +375,38 @@
                     <div class="ejercicio-row__pills">
                       <ui2-pill variant="soft">Extra</ui2-pill>
                       @if (ex.planTitulo) {
-                        <ui2-pill variant="neutral">{{ ex.planTitulo }}</ui2-pill>
+                        <ui2-pill variant="neutral">{{
+                          ex.planTitulo
+                        }}</ui2-pill>
                       }
-                      <ui2-pill variant="neutral">{{ formatHora(ex.fechaHora) }}</ui2-pill>
+                      <ui2-pill variant="neutral">{{
+                        formatHora(ex.fechaHora)
+                      }}</ui2-pill>
                     </div>
 
                     <!-- Realized values -->
-                    @if (ex.repeticionesRealizadas !== undefined || ex.duracionRealSeg !== undefined) {
+                    @if (
+                      ex.repeticionesRealizadas !== undefined ||
+                      ex.duracionRealSeg !== undefined
+                    ) {
                       <div class="ejercicio-row__realizado">
                         @if (ex.repeticionesRealizadas !== undefined) {
                           <span class="realizado-tag">
-                            <span class="material-symbols-outlined" aria-hidden="true">replay</span>
+                            <span
+                              class="material-symbols-outlined"
+                              aria-hidden="true"
+                              >replay</span
+                            >
                             {{ ex.repeticionesRealizadas }} reps realizadas
                           </span>
                         }
                         @if (ex.duracionRealSeg !== undefined) {
                           <span class="realizado-tag">
-                            <span class="material-symbols-outlined" aria-hidden="true">timer</span>
+                            <span
+                              class="material-symbols-outlined"
+                              aria-hidden="true"
+                              >timer</span
+                            >
                             {{ formatDuracion(ex.duracionRealSeg) }}
                           </span>
                         }
@@ -340,10 +416,15 @@
                     <!-- Note -->
                     @if (ex.notaPaciente?.trim()) {
                       <div class="note-bubble">
-                        <span class="material-symbols-outlined note-bubble__icon" aria-hidden="true">
+                        <span
+                          class="material-symbols-outlined note-bubble__icon"
+                          aria-hidden="true"
+                        >
                           format_quote
                         </span>
-                        <span class="note-bubble__text">{{ ex.notaPaciente }}</span>
+                        <span class="note-bubble__text">{{
+                          ex.notaPaciente
+                        }}</span>
                       </div>
                     }
                   </div>
@@ -356,7 +437,8 @@
                         size="md"
                         [color]="getDolorColor(ex.dolorEscala)"
                       >
-                        {{ ex.dolorEscala }}<span class="dolor-suffix">/10</span>
+                        {{ ex.dolorEscala
+                        }}<span class="dolor-suffix">/10</span>
                       </ui2-pill>
                     </div>
                   } @else {

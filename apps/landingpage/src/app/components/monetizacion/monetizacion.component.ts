@@ -29,7 +29,9 @@ interface Idea {
       <div class="wrap">
         <div class="head scroll-reveal" webScrollAnimate>
           <span class="eyebrow">Monetización</span>
-          <h2 class="font-display">Kengo no es un gasto:<br />es una fuente de ingresos</h2>
+          <h2 class="font-display">
+            Kengo no es un gasto:<br />es una fuente de ingresos
+          </h2>
           <p>
             El trabajo que tu paciente hace en casa también tiene valor. Con
             Kengo puedes ponerle precio y hacer que la clínica facture más allá
@@ -51,22 +53,36 @@ interface Idea {
           <b class="font-display">Sube 1 € por sesión y Kengo te sale gratis</b>
           <p>
             Con {{ planes[0].precioEur }} sesiones al mes ya cubres el plan
-            {{ planes[0].nombre }}. Y tu paciente se lleva algo que antes no tenía:
-            su plan en el móvil y una línea directa contigo.
+            {{ planes[0].nombre }}. Y tu paciente se lleva algo que antes no
+            tenía: su plan en el móvil y una línea directa contigo.
           </p>
         </div>
 
         <div class="gancho scroll-reveal" webScrollAnimate>
           <div>
-            <h3 class="font-display">¿Quieres conocer más formas de monetizar Kengo?</h3>
+            <h3 class="font-display">
+              ¿Quieres conocer más formas de monetizar Kengo?
+            </h3>
             <p>
-              Hay más, y algunas no las contamos aquí. Escríbenos y en una llamada
-              de 15 minutos te explicamos cómo aplicarlas en tu clínica.
+              Hay más, y algunas no las contamos aquí. Escríbenos y en una
+              llamada de 15 minutos te explicamos cómo aplicarlas en tu clínica.
             </p>
           </div>
-          <a href="#contacto" class="btn btn-light" (click)="abrirPopup($event)">
+          <a
+            href="#contacto"
+            class="btn btn-light"
+            (click)="abrirPopup($event)"
+          >
             Quiero que me lo contéis
-            <svg fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+            <svg
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
               <path d="M5 12h14M13 6l6 6-6 6" />
             </svg>
           </a>

@@ -37,9 +37,13 @@ export const inspect = internalQuery({
     const pagina = await ctx.db
       .query("clinicMetricsSnapshot")
       .paginate({ cursor, numItems: numItems ?? 500 });
-    const snapshots: Array<{ id: Id<"clinicMetricsSnapshot">; clinicId: Id<"clinics"> }> = [];
+    const snapshots: Array<{
+      id: Id<"clinicMetricsSnapshot">;
+      clinicId: Id<"clinics">;
+    }> = [];
     for (const s of pagina.page) {
-      if (!(await viva(s.clinicId))) snapshots.push({ id: s._id, clinicId: s.clinicId });
+      if (!(await viva(s.clinicId)))
+        snapshots.push({ id: s._id, clinicId: s.clinicId });
     }
 
     // Una entrada por clínica con plan activo: son pocas, se listan de una vez.

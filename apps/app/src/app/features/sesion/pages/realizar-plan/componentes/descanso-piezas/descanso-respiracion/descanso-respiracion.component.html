@@ -1,5 +1,7 @@
 <div class="breath-hint" [class.inhale]="breathPhase() === 'inhale'">
-  <span class="breath-text">{{ breathPhase() === 'inhale' ? 'Inhala' : 'Exhala' }}</span>
+  <span class="breath-text">{{
+    breathPhase() === 'inhale' ? 'Inhala' : 'Exhala'
+  }}</span>
 </div>
 
 <div class="timer-zone" [class.warning]="isWarning()">

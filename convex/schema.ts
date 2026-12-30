@@ -502,11 +502,7 @@ export default defineSchema({
       v.literal("dolor_alto"),
       v.literal("inactividad"),
     ),
-    severidad: v.union(
-      v.literal("info"),
-      v.literal("warn"),
-      v.literal("alta"),
-    ),
+    severidad: v.union(v.literal("info"), v.literal("warn"), v.literal("alta")),
     estado: v.union(
       v.literal("pendiente"),
       v.literal("revisada"),
@@ -716,11 +712,7 @@ export default defineSchema({
   })
     .index("by_pacienteId_lastMessageAt", ["pacienteId", "lastMessageAt"])
     .index("by_fisioId_lastMessageAt", ["fisioId", "lastMessageAt"])
-    .index("by_paciente_fisio_clinic", [
-      "pacienteId",
-      "fisioId",
-      "clinicId",
-    ])
+    .index("by_paciente_fisio_clinic", ["pacienteId", "fisioId", "clinicId"])
     // Cascada de borrado de clínica.
     .index("by_clinicId", ["clinicId"]),
 

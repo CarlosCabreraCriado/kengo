@@ -103,7 +103,9 @@ export class MiClinicaComponent implements OnInit, OnDestroy {
   private readonly PAGE_LOADER_KEY = 'miclinica';
 
   /** Datos críticos: lista de clínicas resuelta. */
-  readonly pageReady = computed(() => !this.clinicasService.misClinicasRes.isLoading());
+  readonly pageReady = computed(
+    () => !this.clinicasService.misClinicasRes.isLoading(),
+  );
 
   ngOnInit(): void {
     this.pageLoader.register(this.PAGE_LOADER_KEY, this.pageReady);
@@ -170,12 +172,16 @@ export class MiClinicaComponent implements OnInit, OnDestroy {
     const usuario = this.sessionService.usuario();
     if (!clinica || !usuario) return null;
 
-    const clinicaUsuario = usuario.clinicas.find(c => c.clinicId === clinica.id);
+    const clinicaUsuario = usuario.clinicas.find(
+      (c) => c.clinicId === clinica.id,
+    );
     if (!clinicaUsuario || clinicaUsuario.puesto === null) return null;
 
     const puesto = clinicaUsuario.puesto;
-    if (puesto === 'admin') return { nombre: 'Administrador', icono: 'admin_panel_settings' };
-    if (puesto === 'fisio') return { nombre: 'Fisioterapeuta', icono: 'medical_services' };
+    if (puesto === 'admin')
+      return { nombre: 'Administrador', icono: 'admin_panel_settings' };
+    if (puesto === 'fisio')
+      return { nombre: 'Fisioterapeuta', icono: 'medical_services' };
     if (puesto === 'paciente') return { nombre: 'Paciente', icono: 'person' };
 
     return null;
@@ -208,9 +214,8 @@ export class MiClinicaComponent implements OnInit, OnDestroy {
    * paciente. Ambas ramas delegan en los métodos `abrir*` ya existentes.
    */
   async onAbrirVincularOCrear(): Promise<void> {
-    const { SeleccionarOpcionClinicaDialogComponent } = await import(
-      '../../components/seleccionar-opcion-clinica-dialog/seleccionar-opcion-clinica-dialog.component'
-    );
+    const { SeleccionarOpcionClinicaDialogComponent } =
+      await import('../../components/seleccionar-opcion-clinica-dialog/seleccionar-opcion-clinica-dialog.component');
     const ref = this.dialogService.openSheet<
       SeleccionarOpcionClinicaDialogComponent,
       undefined,
@@ -237,29 +242,32 @@ export class MiClinicaComponent implements OnInit, OnDestroy {
 
   // ===== Dialog Methods =====
   async abrirVincularClinica() {
-    const { VincularClinicaDialogComponent } = await import(
-      '../../components/vincular-clinica-dialog/vincular-clinica-dialog.component'
-    );
-    const ref = this.dialogService.openForm<VincularClinicaDialogComponent, undefined, boolean>(
+    const { VincularClinicaDialogComponent } =
+      await import('../../components/vincular-clinica-dialog/vincular-clinica-dialog.component');
+    const ref = this.dialogService.openForm<
       VincularClinicaDialogComponent,
-    );
+      undefined,
+      boolean
+    >(VincularClinicaDialogComponent);
     ref.closed
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(success => {
-        if (success) this.showSnackbar('Te has vinculado a la clínica exitosamente');
+      .subscribe((success) => {
+        if (success)
+          this.showSnackbar('Te has vinculado a la clínica exitosamente');
       });
   }
 
   async abrirCrearClinica() {
-    const { CrearClinicaDialogComponent } = await import(
-      '../../components/crear-clinica-dialog/crear-clinica-dialog.component'
-    );
-    const ref = this.dialogService.openForm<CrearClinicaDialogComponent, undefined, boolean>(
+    const { CrearClinicaDialogComponent } =
+      await import('../../components/crear-clinica-dialog/crear-clinica-dialog.component');
+    const ref = this.dialogService.openForm<
       CrearClinicaDialogComponent,
-    );
+      undefined,
+      boolean
+    >(CrearClinicaDialogComponent);
     ref.closed
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(success => {
+      .subscribe((success) => {
         if (success) this.showSnackbar('Clínica creada exitosamente');
       });
   }
@@ -267,9 +275,8 @@ export class MiClinicaComponent implements OnInit, OnDestroy {
   async abrirAnadirFisio() {
     const clinica = this.currentClinic();
     if (!clinica) return;
-    const { GenerarCodigoDialogComponent } = await import(
-      '../../components/generar-codigo-dialog/generar-codigo-dialog.component'
-    );
+    const { GenerarCodigoDialogComponent } =
+      await import('../../components/generar-codigo-dialog/generar-codigo-dialog.component');
     const ref = this.dialogService.openForm<
       GenerarCodigoDialogComponent,
       GenerarCodigoDialogData,
@@ -281,49 +288,47 @@ export class MiClinicaComponent implements OnInit, OnDestroy {
         tipoFijo: 'fisioterapeuta',
       },
     });
-    ref.closed
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(result => {
-        if (result?.codigo) {
-          this.showSnackbar(`Código generado: ${result.codigo}`);
-        } else if (result?.requiereContactoVentas) {
-          const limite = this.limiteFisios();
-          this.toastService.warning(
-            `Has alcanzado el plan máximo (${limite ?? 9} fisios). Contacta con ventas para un plan a medida.`,
-          );
-          this.abrirDialogContactarVentas();
-        } else if (result?.plazasAgotadas) {
-          const limite = this.limiteFisios();
-          this.toastService.warning(
-            limite === null
-              ? 'Has ocupado todas las plazas de tu contrato. Contacta con nosotros para ampliarlo.'
-              : `Has ocupado las ${limite} plazas de tu contrato. Contacta con nosotros para ampliarlo.`,
-          );
-          this.abrirDialogContactarVentas();
-        } else if (result?.limitePacientesAlcanzado) {
-          this.toastService.warning(
-            this.subscriptionService.pagosSoloWeb()
-              ? 'Has alcanzado el límite de pacientes de tu plan. La ampliación se gestiona desde la versión web de Kengo.'
-              : 'Has alcanzado el límite de pacientes de tu plan. Pasa a ilimitado desde Suscripción.',
-          );
-          void this.router.navigate(['/mi-clinica/suscripcion']);
-        }
-      });
+    ref.closed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result) => {
+      if (result?.codigo) {
+        this.showSnackbar(`Código generado: ${result.codigo}`);
+      } else if (result?.requiereContactoVentas) {
+        const limite = this.limiteFisios();
+        this.toastService.warning(
+          `Has alcanzado el plan máximo (${limite ?? 9} fisios). Contacta con ventas para un plan a medida.`,
+        );
+        this.abrirDialogContactarVentas();
+      } else if (result?.plazasAgotadas) {
+        const limite = this.limiteFisios();
+        this.toastService.warning(
+          limite === null
+            ? 'Has ocupado todas las plazas de tu contrato. Contacta con nosotros para ampliarlo.'
+            : `Has ocupado las ${limite} plazas de tu contrato. Contacta con nosotros para ampliarlo.`,
+        );
+        this.abrirDialogContactarVentas();
+      } else if (result?.limitePacientesAlcanzado) {
+        this.toastService.warning(
+          this.subscriptionService.pagosSoloWeb()
+            ? 'Has alcanzado el límite de pacientes de tu plan. La ampliación se gestiona desde la versión web de Kengo.'
+            : 'Has alcanzado el límite de pacientes de tu plan. Pasa a ilimitado desde Suscripción.',
+        );
+        void this.router.navigate(['/mi-clinica/suscripcion']);
+      }
+    });
   }
 
   async abrirEditarClinica() {
     const clinica = this.currentClinic();
     if (!clinica) return;
-    const { EditarClinicaDialogComponent } = await import(
-      '../../components/editar-clinica-dialog/editar-clinica-dialog.component'
-    );
-    const ref = this.dialogService.openForm<EditarClinicaDialogComponent, Clinica, boolean>(
+    const { EditarClinicaDialogComponent } =
+      await import('../../components/editar-clinica-dialog/editar-clinica-dialog.component');
+    const ref = this.dialogService.openForm<
       EditarClinicaDialogComponent,
-      { data: clinica, maxWidth: '720px' },
-    );
+      Clinica,
+      boolean
+    >(EditarClinicaDialogComponent, { data: clinica, maxWidth: '720px' });
     ref.closed
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(success => {
+      .subscribe((success) => {
         if (success) this.showSnackbar('Clínica actualizada exitosamente');
       });
   }
@@ -477,7 +482,10 @@ export class MiClinicaComponent implements OnInit, OnDestroy {
       const dias = this.subscriptionService.diasRestantesTrial();
       return `Trial · ${dias} día${dias === 1 ? '' : 's'} restante${dias === 1 ? '' : 's'}`;
     }
-    if (this.subscriptionService.cancelaAlFinDelPeriodo() && sub.currentPeriodEnd) {
+    if (
+      this.subscriptionService.cancelaAlFinDelPeriodo() &&
+      sub.currentPeriodEnd
+    ) {
       const fecha = new Date(sub.currentPeriodEnd).toLocaleDateString('es-ES', {
         day: '2-digit',
         month: '2-digit',
@@ -576,14 +584,15 @@ export class MiClinicaComponent implements OnInit, OnDestroy {
     const c = this.currentClinic();
     const direccion = c?.direccion?.trim() || null;
     const postal = c?.postal?.trim() || null;
-    const direccionCompleta = [direccion, postal].filter(Boolean).join(', ') || null;
+    const direccionCompleta =
+      [direccion, postal].filter(Boolean).join(', ') || null;
     return [
       { label: 'Teléfono', value: c?.telefono ?? null, icon: 'phone' },
       { label: 'Email', value: c?.email ?? null, icon: 'mail' },
       { label: 'Web', value: c?.web ?? null, icon: 'language' },
       { label: 'Dirección', value: direccionCompleta, icon: 'location_on' },
       { label: 'NIF', value: c?.nif ?? null, mono: true, icon: 'badge' },
-    ].filter(f => f.value && f.value.trim() !== '');
+    ].filter((f) => f.value && f.value.trim() !== '');
   });
 
   /** Devuelve si un fisio concreto es admin de la clínica activa (para etiqueta de rol). */
@@ -606,9 +615,8 @@ export class MiClinicaComponent implements OnInit, OnDestroy {
   async abrirDetalleMiembro(miembro: Usuario): Promise<void> {
     const clinica = this.currentClinic();
     if (!clinica) return;
-    const { MiembroDetailDialogComponent } = await import(
-      '../../components/miembro-detail-dialog/miembro-detail-dialog.component'
-    );
+    const { MiembroDetailDialogComponent } =
+      await import('../../components/miembro-detail-dialog/miembro-detail-dialog.component');
     this.dialogService.openSheet(MiembroDetailDialogComponent, {
       data: { clinicaId: clinica.id, fisioId: miembro.id },
     });

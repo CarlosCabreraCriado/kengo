@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnDestroy,
+  OnInit,
+  computed,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 import {
   Ui2BigTitleComponent,
   Ui2EmptyStateComponent,
@@ -51,14 +60,18 @@ export class MensajesInboxComponent implements OnInit, OnDestroy {
 
   readonly subtitle = computed(() => {
     const total = this.totalUnread();
-    return total === 0 ? 'Al día' : `${total} ${total === 1 ? 'nuevo' : 'nuevos'}`;
+    return total === 0
+      ? 'Al día'
+      : `${total} ${total === 1 ? 'nuevo' : 'nuevos'}`;
   });
 
   readonly heroOverline = 'MENSAJES';
 
   readonly heroTitle = computed(() => {
     const total = this.totalUnread();
-    return total === 0 ? 'Al día' : `${total} ${total === 1 ? 'nuevo' : 'nuevos'}`;
+    return total === 0
+      ? 'Al día'
+      : `${total} ${total === 1 ? 'nuevo' : 'nuevos'}`;
   });
 
   onSearchChange(term: string): void {

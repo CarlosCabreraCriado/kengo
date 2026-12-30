@@ -172,7 +172,11 @@ describe('ConvexService — watchPaginatedQuery', () => {
     expect(r.loadMore(50)).toBeFalse();
 
     const loadMore = jasmine.createSpy('loadMore').and.returnValue(true);
-    emitir({ results: [{ _id: 'm2' }, { _id: 'm1' }], status: 'CanLoadMore', loadMore });
+    emitir({
+      results: [{ _id: 'm2' }, { _id: 'm1' }],
+      status: 'CanLoadMore',
+      loadMore,
+    });
 
     expect(r.results().length).toBe(2);
     expect(r.status()).toBe('CanLoadMore');

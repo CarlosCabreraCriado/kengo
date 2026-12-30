@@ -77,9 +77,7 @@ export async function computeUnreadBadgeForUser(
       .collect(),
     ctx.db
       .query("conversations")
-      .withIndex("by_fisioId_lastMessageAt", (q) =>
-        q.eq("fisioId", userId),
-      )
+      .withIndex("by_fisioId_lastMessageAt", (q) => q.eq("fisioId", userId))
       .collect(),
     getMemberClinicIdSet(ctx, userId),
   ]);

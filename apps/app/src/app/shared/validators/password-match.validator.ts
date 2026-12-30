@@ -17,7 +17,7 @@ import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
  */
 export function passwordMatchValidator(
   passwordField = 'password',
-  confirmField = 'repetir'
+  confirmField = 'repetir',
 ): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
     const password = control.get(passwordField);

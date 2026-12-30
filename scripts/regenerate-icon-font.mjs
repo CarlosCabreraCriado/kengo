@@ -9,7 +9,15 @@
 //
 // Requiere `brew install woff2` una vez (provee `woff2_compress`).
 
-import { readdirSync, readFileSync, statSync, writeFileSync, existsSync, renameSync, unlinkSync } from 'node:fs';
+import {
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+  existsSync,
+  renameSync,
+  unlinkSync,
+} from 'node:fs';
 import { dirname, join, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execSync, spawnSync } from 'node:child_process';
@@ -18,14 +26,25 @@ import { tmpdir } from 'node:os';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 const SRC_DIR = join(ROOT, 'apps/app/src');
-const FONT_PATH = join(ROOT, 'apps/app/src/assets/fonts/material-symbols-subset.woff2');
+const FONT_PATH = join(
+  ROOT,
+  'apps/app/src/assets/fonts/material-symbols-subset.woff2',
+);
 const ALLOWLIST_PATH = join(__dirname, 'icon-allowlist.txt');
 const SNAPSHOT_PATH = join(__dirname, '.icon-snapshot.txt');
 
-const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+const UA =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
 const EXTENSIONS = new Set(['.html', '.ts']);
-const SKIP_DIRS = new Set(['node_modules', '.angular', '.nx', 'dist', 'coverage', '__snapshots__']);
+const SKIP_DIRS = new Set([
+  'node_modules',
+  '.angular',
+  '.nx',
+  'dist',
+  'coverage',
+  '__snapshots__',
+]);
 
 // Atributos/propiedades que reciben un nombre de icono Material en componentes UI2.
 // Mantener al día con los `input()` de icono de los componentes: un prop que
@@ -49,8 +68,14 @@ function makePatterns() {
   const propAlt = ICON_PROPS.join('|');
   return [
     // Ligadura directa: <span class="material-symbols-outlined">task_alt</span>
-    new RegExp(`class\\s*=\\s*"[^"]*material-symbols-outlined[^"]*"[^>]*>\\s*(${ICON_NAME})\\s*<`, 'g'),
-    new RegExp(`class\\s*=\\s*'[^']*material-symbols-outlined[^']*'[^>]*>\\s*(${ICON_NAME})\\s*<`, 'g'),
+    new RegExp(
+      `class\\s*=\\s*"[^"]*material-symbols-outlined[^"]*"[^>]*>\\s*(${ICON_NAME})\\s*<`,
+      'g',
+    ),
+    new RegExp(
+      `class\\s*=\\s*'[^']*material-symbols-outlined[^']*'[^>]*>\\s*(${ICON_NAME})\\s*<`,
+      'g',
+    ),
     // Atributo HTML estatico:  iconLeft="task_alt"
     new RegExp(`\\b(?:${propAlt})\\s*=\\s*"(${ICON_NAME})"`, 'g'),
     new RegExp(`\\b(?:${propAlt})\\s*=\\s*'(${ICON_NAME})'`, 'g'),
@@ -80,8 +105,14 @@ function makeIconFilePatterns() {
 // Captura el cuerpo del {{ ... }} para luego extraer cada literal snake_case con INNER_ICON_LITERAL.
 function makeLigatureInterpPatterns() {
   return [
-    new RegExp(`class\\s*=\\s*"[^"]*material-symbols-outlined[^"]*"[^>]*>\\s*\\{\\{([^}]+)\\}\\}\\s*<`, 'g'),
-    new RegExp(`class\\s*=\\s*'[^']*material-symbols-outlined[^']*'[^>]*>\\s*\\{\\{([^}]+)\\}\\}\\s*<`, 'g'),
+    new RegExp(
+      `class\\s*=\\s*"[^"]*material-symbols-outlined[^"]*"[^>]*>\\s*\\{\\{([^}]+)\\}\\}\\s*<`,
+      'g',
+    ),
+    new RegExp(
+      `class\\s*=\\s*'[^']*material-symbols-outlined[^']*'[^>]*>\\s*\\{\\{([^}]+)\\}\\}\\s*<`,
+      'g',
+    ),
   ];
 }
 
@@ -142,7 +173,8 @@ const ICON_MAPPER_SIGNATURE = new RegExp(
     /\bicon\s*=\s*(?:computed|signal|input)\b/.source,
     // Solo literales de objeto (`= {`): `readonly icon = computed(...)` debe
     // seguir cayendo en la alternativa anterior.
-    /\b(?:const|readonly)\s+[\w$]*(?:ICONOS?|ICONS?|[Ii]conos?|[Ii]cons?)[\w$]*\s*(?::[^=;]+)?=(?=\s*\{)/.source,
+    /\b(?:const|readonly)\s+[\w$]*(?:ICONOS?|ICONS?|[Ii]conos?|[Ii]cons?)[\w$]*\s*(?::[^=;]+)?=(?=\s*\{)/
+      .source,
   ].join('|'),
   'g',
 );
@@ -155,7 +187,10 @@ const ICON_MAPPER_SIGNATURE = new RegExp(
 function readBalancedBody(content, fromIndex) {
   let i = fromIndex;
   while (i < content.length) {
-    if (/\s/.test(content[i])) { i++; continue; }
+    if (/\s/.test(content[i])) {
+      i++;
+      continue;
+    }
     // Salta parametros de tipo genericos: <T>, <string>, <Map<K, V>>.
     if (content[i] === '<') {
       let depth = 1;
@@ -182,8 +217,14 @@ function readBalancedBody(content, fromIndex) {
       const quote = ch;
       i++;
       while (i < content.length) {
-        if (content[i] === '\\') { i += 2; continue; }
-        if (content[i] === quote) { i++; break; }
+        if (content[i] === '\\') {
+          i += 2;
+          continue;
+        }
+        if (content[i] === quote) {
+          i++;
+          break;
+        }
         if (quote === '`' && content[i] === '$' && content[i + 1] === '{') {
           i += 2;
           let d = 1;
@@ -246,7 +287,10 @@ function extractIconMapperRegions(content) {
         if (ch === '(') depth++;
         else if (ch === ')') {
           depth--;
-          if (depth === 0) { after++; break; }
+          if (depth === 0) {
+            after++;
+            break;
+          }
         }
       }
       // Salta la anotacion de retorno (`: string`, `: 'a' | 'b'`, etc.) hasta el '{'.
@@ -256,7 +300,10 @@ function extractIconMapperRegions(content) {
       while (after < limit) {
         const ch = content[after];
         if (ch === '{') break;
-        if (ch === ';' || ch === '=') { after = -1; break; }
+        if (ch === ';' || ch === '=') {
+          after = -1;
+          break;
+        }
         after++;
       }
       if (after >= 0 && after < limit && content[after] === '{') {
@@ -281,7 +328,11 @@ function walk(dir, files = []) {
     if (SKIP_DIRS.has(entry)) continue;
     const full = join(dir, entry);
     let st;
-    try { st = statSync(full); } catch { continue; }
+    try {
+      st = statSync(full);
+    } catch {
+      continue;
+    }
     if (st.isDirectory()) walk(full, files);
     else {
       const dot = entry.lastIndexOf('.');
@@ -301,15 +352,20 @@ function isIconRelatedFile(path) {
     name.includes('icon-map') ||
     name.includes('icon-config') ||
     name.endsWith('format-helpers.ts') ||
-    /\b(icon|status|estado|tipo|sentiment|kpi|activity|urgencia|visibilidad|rol)[\w-]*\.(ts|html)$/.test(name)
+    /\b(icon|status|estado|tipo|sentiment|kpi|activity|urgencia|visibilidad|rol)[\w-]*\.(ts|html)$/.test(
+      name,
+    )
   );
 }
 
 function extractIconsFromFile(path) {
   const found = new Set();
   let content;
-  try { content = readFileSync(path, 'utf8'); }
-  catch { return found; }
+  try {
+    content = readFileSync(path, 'utf8');
+  } catch {
+    return found;
+  }
 
   for (const re of STANDARD_PATTERNS) {
     re.lastIndex = 0;
@@ -365,31 +421,126 @@ function extractIconsFromFile(path) {
 
 // Falsos positivos comunes que cazan los regex amplios pero no son iconos.
 const STOPLIST = new Set([
-  'true', 'false', 'null', 'undefined', 'void', 'never', 'unknown', 'any',
-  'string', 'number', 'boolean', 'object', 'array', 'function',
-  'self', 'this', 'super', 'new', 'class', 'const', 'let', 'var',
-  'on', 'off', 'yes', 'no', 'ok', 'cancel_outlined',
-  'pacientes', 'paciente', 'plan', 'planes', 'rutina', 'rutinas',
-  'sesion', 'sesiones', 'ejercicio', 'ejercicios', 'fisio', 'admin',
-  'es', 'en', 'eu', 'ca', 'gl',
-  'completado', 'parcial', 'fallido', 'descanso', 'sin_plan', 'activo', 'inactivo',
-  'small', 'medium', 'large', 'xs', 'sm', 'md', 'lg', 'xl',
-  'primary', 'secondary', 'success', 'danger', 'warning_color',
-  'left', 'right', 'center', 'top', 'bottom',
-  'horizontal', 'vertical',
-  'border', 'box', 'flex', 'grid', 'block', // 'block' SI es un icono Material — se reañade vía allowlist si hace falta
-  'log', 'warn', 'info_log',
-  'get', 'set', 'has', 'add', // 'add' SI es icono — reañadido vía allowlist
-  'login', 'logout_ok',
+  'true',
+  'false',
+  'null',
+  'undefined',
+  'void',
+  'never',
+  'unknown',
+  'any',
+  'string',
+  'number',
+  'boolean',
+  'object',
+  'array',
+  'function',
+  'self',
+  'this',
+  'super',
+  'new',
+  'class',
+  'const',
+  'let',
+  'var',
+  'on',
+  'off',
+  'yes',
+  'no',
+  'ok',
+  'cancel_outlined',
+  'pacientes',
+  'paciente',
+  'plan',
+  'planes',
+  'rutina',
+  'rutinas',
+  'sesion',
+  'sesiones',
+  'ejercicio',
+  'ejercicios',
+  'fisio',
+  'admin',
+  'es',
+  'en',
+  'eu',
+  'ca',
+  'gl',
+  'completado',
+  'parcial',
+  'fallido',
+  'descanso',
+  'sin_plan',
+  'activo',
+  'inactivo',
+  'small',
+  'medium',
+  'large',
+  'xs',
+  'sm',
+  'md',
+  'lg',
+  'xl',
+  'primary',
+  'secondary',
+  'success',
+  'danger',
+  'warning_color',
+  'left',
+  'right',
+  'center',
+  'top',
+  'bottom',
+  'horizontal',
+  'vertical',
+  'border',
+  'box',
+  'flex',
+  'grid',
+  'block', // 'block' SI es un icono Material — se reañade vía allowlist si hace falta
+  'log',
+  'warn',
+  'info_log',
+  'get',
+  'set',
+  'has',
+  'add', // 'add' SI es icono — reañadido vía allowlist
+  'login',
+  'logout_ok',
 ]);
 
 // Iconos del subset oficial que sí deben pasar incluso si chocan con palabras comunes.
 // Se aplican DESPUES del stoplist para revertir falsos descartes.
 const FORCE_KEEP = new Set([
-  'add', 'block', 'check', 'cancel', 'close', 'delete', 'done', 'edit',
-  'home', 'info', 'lock', 'logout', 'login', 'mail', 'menu', 'more_horiz',
-  'more_vert', 'person', 'phone', 'play', 'print', 'public', 'refresh',
-  'search', 'send', 'share', 'star', 'tune', 'warning',
+  'add',
+  'block',
+  'check',
+  'cancel',
+  'close',
+  'delete',
+  'done',
+  'edit',
+  'home',
+  'info',
+  'lock',
+  'logout',
+  'login',
+  'mail',
+  'menu',
+  'more_horiz',
+  'more_vert',
+  'person',
+  'phone',
+  'play',
+  'print',
+  'public',
+  'refresh',
+  'search',
+  'send',
+  'share',
+  'star',
+  'tune',
+  'warning',
 ]);
 
 function loadAllowlist() {
@@ -410,7 +561,7 @@ function loadSnapshot() {
     readFileSync(SNAPSHOT_PATH, 'utf8')
       .split(/\r?\n/)
       .map((s) => s.trim())
-      .filter(Boolean)
+      .filter(Boolean),
   );
 }
 
@@ -441,14 +592,17 @@ async function fetchFontUrl(iconNames) {
   const css = await res.text();
   const m = css.match(/url\((https?:[^)]+)\)\s+format\(['"]woff2['"]\)/);
   if (!m) {
-    throw new Error(`No se encontro URL WOFF2 en el CSS devuelto:\n${css.slice(0, 400)}`);
+    throw new Error(
+      `No se encontro URL WOFF2 en el CSS devuelto:\n${css.slice(0, 400)}`,
+    );
   }
   return m[1];
 }
 
 async function downloadFont(url) {
   const res = await fetch(url, { headers: { 'User-Agent': UA } });
-  if (!res.ok) throw new Error(`Descarga del WOFF2 fallo (${res.status}): ${url}`);
+  if (!res.ok)
+    throw new Error(`Descarga del WOFF2 fallo (${res.status}): ${url}`);
   return Buffer.from(await res.arrayBuffer());
 }
 
@@ -488,9 +642,12 @@ async function main() {
 
   const prev = loadSnapshot();
   const { added, removed } = diffSets(prev, scanned);
-  if (added.length) console.log(`  + ${added.length} nuevos:`, added.join(', '));
-  if (removed.length) console.log(`  - ${removed.length} eliminados:`, removed.join(', '));
-  if (!added.length && !removed.length && prev.size > 0) console.log('  (sin cambios respecto al snapshot)');
+  if (added.length)
+    console.log(`  + ${added.length} nuevos:`, added.join(', '));
+  if (removed.length)
+    console.log(`  - ${removed.length} eliminados:`, removed.join(', '));
+  if (!added.length && !removed.length && prev.size > 0)
+    console.log('  (sin cambios respecto al snapshot)');
 
   ensureWoff2Compress();
 
@@ -503,12 +660,16 @@ async function main() {
   console.log(`  ${bytesHuman(buf.length)} descargados`);
 
   writeFileSync(FONT_PATH, buf);
-  console.log(`> Escrito ${relative(ROOT, FONT_PATH)} (${bytesHuman(buf.length)})`);
+  console.log(
+    `> Escrito ${relative(ROOT, FONT_PATH)} (${bytesHuman(buf.length)})`,
+  );
 
   writeFileSync(SNAPSHOT_PATH, finalList.join('\n') + '\n');
   console.log(`> Snapshot actualizado: ${relative(ROOT, SNAPSHOT_PATH)}`);
 
-  console.log('\nListo. Verifica visualmente las paginas afectadas y commitea los cambios.');
+  console.log(
+    '\nListo. Verifica visualmente las paginas afectadas y commitea los cambios.',
+  );
 }
 
 main().catch((err) => {

@@ -41,8 +41,16 @@ describe("normalizeClinicId", () => {
     const borrada = await crearClinica(t);
     await t.run(async (ctx) => ctx.db.delete(borrada._id));
 
-    for (const orgId of ["", "org_123", "clinica-de-prueba", clinica.ownerUserId!, borrada._id]) {
-      const r = await t.query(internal.billing.internal.normalizeClinicId, { orgId });
+    for (const orgId of [
+      "",
+      "org_123",
+      "clinica-de-prueba",
+      clinica.ownerUserId!,
+      borrada._id,
+    ]) {
+      const r = await t.query(internal.billing.internal.normalizeClinicId, {
+        orgId,
+      });
       expect(r, orgId).toBeNull();
     }
   });
@@ -134,8 +142,14 @@ describe("reclamo de eventos", () => {
 
   it("una segunda entrega concurrente no lo procesa", async () => {
     const t = crearT();
-    const a = await t.mutation(internal.billing.internal.claimWebhookEvent, args);
-    const b = await t.mutation(internal.billing.internal.claimWebhookEvent, args);
+    const a = await t.mutation(
+      internal.billing.internal.claimWebhookEvent,
+      args,
+    );
+    const b = await t.mutation(
+      internal.billing.internal.claimWebhookEvent,
+      args,
+    );
     expect(a).toEqual({ skip: false });
     expect(b).toEqual({ skip: false, enCurso: true });
   });
@@ -146,7 +160,10 @@ describe("reclamo de eventos", () => {
     await t.mutation(internal.billing.internal.markWebhookEventProcessed, {
       eventId: args.eventId,
     });
-    const r = await t.mutation(internal.billing.internal.claimWebhookEvent, args);
+    const r = await t.mutation(
+      internal.billing.internal.claimWebhookEvent,
+      args,
+    );
     expect(r).toEqual({ skip: true });
   });
 
@@ -156,7 +173,10 @@ describe("reclamo de eventos", () => {
     await t.mutation(internal.billing.internal.releaseWebhookEvent, {
       eventId: args.eventId,
     });
-    const r = await t.mutation(internal.billing.internal.claimWebhookEvent, args);
+    const r = await t.mutation(
+      internal.billing.internal.claimWebhookEvent,
+      args,
+    );
     expect(r).toEqual({ skip: false });
   });
 
@@ -164,7 +184,10 @@ describe("reclamo de eventos", () => {
     const t = crearT();
     await t.mutation(internal.billing.internal.claimWebhookEvent, args);
     vi.setSystemTime(T0 + 6 * 60 * 1000);
-    const r = await t.mutation(internal.billing.internal.claimWebhookEvent, args);
+    const r = await t.mutation(
+      internal.billing.internal.claimWebhookEvent,
+      args,
+    );
     expect(r).toEqual({ skip: false });
   });
 
@@ -173,7 +196,10 @@ describe("reclamo de eventos", () => {
     await t.run(async (ctx) => {
       await ctx.db.insert("stripeWebhookEvents", { ...args });
     });
-    const r = await t.mutation(internal.billing.internal.claimWebhookEvent, args);
+    const r = await t.mutation(
+      internal.billing.internal.claimWebhookEvent,
+      args,
+    );
     expect(r).toEqual({ skip: false });
   });
 });
@@ -200,7 +226,10 @@ describe("purgeOldWebhookEvents", () => {
     });
     vi.setSystemTime(T0 + 91 * DIA);
 
-    const r = await t.mutation(internal.billing.internal.purgeOldWebhookEvents, {});
+    const r = await t.mutation(
+      internal.billing.internal.purgeOldWebhookEvents,
+      {},
+    );
     expect(r).toEqual({ borrados: 1 });
     const quedan = await t.run(async (ctx) =>
       ctx.db.query("stripeWebhookEvents").collect(),

@@ -40,11 +40,17 @@
       @if (!todosCompletados()) {
         <ui2-card [padding]="10" class="incomplete-hint">
           <div class="hint-row">
-            <span class="material-symbols-outlined hint-icon" aria-hidden="true">info</span>
+            <span class="material-symbols-outlined hint-icon" aria-hidden="true"
+              >info</span
+            >
             @if (modoDetallado()) {
-              <span class="hint-text">Completa la escala de dolor de todos los ejercicios</span>
+              <span class="hint-text"
+                >Completa la escala de dolor de todos los ejercicios</span
+              >
             } @else {
-              <span class="hint-text">Indica cómo te sentiste durante la sesión</span>
+              <span class="hint-text"
+                >Indica cómo te sentiste durante la sesión</span
+              >
             }
           </div>
         </ui2-card>

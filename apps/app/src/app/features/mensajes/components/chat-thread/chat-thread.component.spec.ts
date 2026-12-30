@@ -4,7 +4,11 @@ import { ChatThreadComponent } from './chat-thread.component';
 import { MensajesService } from '../../data-access/mensajes.service';
 import type { ThreadItem } from '../../data-access/models/message.model';
 
-function mensajes(desde: number, hasta: number, senderId = 'otro'): ThreadItem[] {
+function mensajes(
+  desde: number,
+  hasta: number,
+  senderId = 'otro',
+): ThreadItem[] {
   const items: ThreadItem[] = [];
   for (let i = desde; i < hasta; i++) {
     items.push({

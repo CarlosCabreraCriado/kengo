@@ -90,7 +90,10 @@ describe("createCommentAlert", () => {
       exerciseExecutionId: e.ej1,
       texto: "Me molesta",
     };
-    const id1 = await t.mutation(internal.alerts.internal.createCommentAlert, args);
+    const id1 = await t.mutation(
+      internal.alerts.internal.createCommentAlert,
+      args,
+    );
     const id2 = await t.mutation(internal.alerts.internal.createCommentAlert, {
       ...args,
       texto: "Otro texto",
@@ -168,14 +171,27 @@ describe("createDolorAltoAlert", () => {
       sessionId: e.sesion1,
       texto: "Nota",
     });
-    const args = { pacienteId: e.pacienteId, sessionId: e.sesion1, dolorEscala: 9 };
-    const id1 = await t.mutation(internal.alerts.internal.createDolorAltoAlert, args);
-    const id2 = await t.mutation(internal.alerts.internal.createDolorAltoAlert, args);
+    const args = {
+      pacienteId: e.pacienteId,
+      sessionId: e.sesion1,
+      dolorEscala: 9,
+    };
+    const id1 = await t.mutation(
+      internal.alerts.internal.createDolorAltoAlert,
+      args,
+    );
+    const id2 = await t.mutation(
+      internal.alerts.internal.createDolorAltoAlert,
+      args,
+    );
     expect(id2).toBe(id1);
-    const id3 = await t.mutation(internal.alerts.internal.createDolorAltoAlert, {
-      ...args,
-      sessionId: e.sesion2,
-    });
+    const id3 = await t.mutation(
+      internal.alerts.internal.createDolorAltoAlert,
+      {
+        ...args,
+        sessionId: e.sesion2,
+      },
+    );
     expect(id3).not.toBe(id1);
 
     const lista = await todas(t);

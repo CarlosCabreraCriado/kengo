@@ -11,15 +11,21 @@
 
       <div class="tf-meta">
         <h3 class="tf-name">{{ nombre() }}</h3>
-        <ui2-pill variant="soft" icon="medical_services">Fisioterapeuta</ui2-pill>
+        <ui2-pill variant="soft" icon="medical_services"
+          >Fisioterapeuta</ui2-pill
+        >
       </div>
 
-      <ui2-pill variant="primary" icon="favorite" class="tf-badge">Mi fisio</ui2-pill>
+      <ui2-pill variant="primary" icon="favorite" class="tf-badge"
+        >Mi fisio</ui2-pill
+      >
     </header>
 
     @if (numeroColegiado()) {
       <p class="tf-colegiado">
-        <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+        <span class="material-symbols-outlined" aria-hidden="true"
+          >verified</span
+        >
         Col. {{ numeroColegiado() }}
       </p>
     }

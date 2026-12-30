@@ -130,7 +130,9 @@ async function alerta(
 async function escenario(t: T) {
   const clinicaA = await crearClinica(t);
   const clinicaB = await crearClinica(t);
-  const admin = (await t.run(async (ctx) => ctx.db.get(clinicaA.ownerUserId!)))!;
+  const admin = (await t.run(async (ctx) =>
+    ctx.db.get(clinicaA.ownerUserId!),
+  ))!;
 
   const fisio = await crearUsuario(t, { firstName: "Fisio" });
   await crearMembresia(t, fisio, clinicaA, "fisio");
@@ -139,7 +141,10 @@ async function escenario(t: T) {
   const p1 = await crearUsuario(t, { firstName: "Ana", lastName: "Uno" });
   const p2 = await crearUsuario(t, { firstName: "Bea", lastName: "Dos" });
   const p3 = await crearUsuario(t, { firstName: "Carla", lastName: "Tres" });
-  const sinPlan = await crearUsuario(t, { firstName: "Dani", lastName: "Cuatro" });
+  const sinPlan = await crearUsuario(t, {
+    firstName: "Dani",
+    lastName: "Cuatro",
+  });
   for (const p of [p1, p2, p3, sinPlan]) {
     await crearMembresia(t, p, clinicaA, "paciente");
   }
@@ -176,26 +181,58 @@ async function escenario(t: T) {
   await sesion(t, p3._id, clinicaA._id, "2026-12-15"); // no asignado
   await sesion(t, p1._id, clinicaB._id, "2026-12-15"); // otra clínica
 
-  await snapshot(t, p1._id, clinicaA, "7d", { adherencia: 80, dolorPromedio: 3, riskScore: 20 });
-  await snapshot(t, p2._id, clinicaA, "7d", { adherencia: 60, dolorPromedio: 5, riskScore: 50 });
-  await snapshot(t, p3._id, clinicaA, "7d", { adherencia: 40, dolorPromedio: 7, riskScore: 70 });
+  await snapshot(t, p1._id, clinicaA, "7d", {
+    adherencia: 80,
+    dolorPromedio: 3,
+    riskScore: 20,
+  });
+  await snapshot(t, p2._id, clinicaA, "7d", {
+    adherencia: 60,
+    dolorPromedio: 5,
+    riskScore: 50,
+  });
+  await snapshot(t, p3._id, clinicaA, "7d", {
+    adherencia: 40,
+    dolorPromedio: 7,
+    riskScore: 70,
+  });
   await snapshot(t, sinPlan._id, clinicaA, "7d", { riskScore: 90 });
   await snapshot(t, p1._id, clinicaB, "7d", { adherencia: 10, riskScore: 95 });
 
-  const a1 = await alerta(t, p1._id, clinicaA._id, { fecha: "2026-12-10T10:00:00.000Z" });
+  const a1 = await alerta(t, p1._id, clinicaA._id, {
+    fecha: "2026-12-10T10:00:00.000Z",
+  });
   const a2 = await alerta(t, p2._id, clinicaA._id, {
     tipo: "dolor_alto",
     severidad: "alta",
     fecha: "2026-12-11T10:00:00.000Z",
   });
-  const a3 = await alerta(t, p3._id, clinicaA._id, { fecha: "2026-12-12T10:00:00.000Z" });
+  const a3 = await alerta(t, p3._id, clinicaA._id, {
+    fecha: "2026-12-12T10:00:00.000Z",
+  });
   const aRev = await alerta(t, p1._id, clinicaA._id, {
     estado: "revisada",
     fecha: "2026-12-13T10:00:00.000Z",
   });
-  const aB = await alerta(t, p1._id, clinicaB._id, { fecha: "2026-12-14T10:00:00.000Z" });
+  const aB = await alerta(t, p1._id, clinicaB._id, {
+    fecha: "2026-12-14T10:00:00.000Z",
+  });
 
-  return { clinicaA, clinicaB, admin, fisio, p1, p2, p3, sinPlan, a1, a2, a3, aRev, aB };
+  return {
+    clinicaA,
+    clinicaB,
+    admin,
+    fisio,
+    p1,
+    p2,
+    p3,
+    sinPlan,
+    a1,
+    a2,
+    a3,
+    aRev,
+    aB,
+  };
 }
 
 describe("dashboard.planesPorVencer", () => {
@@ -233,7 +270,9 @@ describe("dashboard.getActividadDiariaClinica", () => {
       api.dashboard.queries.getActividadDiariaClinica,
       { clinicId: e.clinicaA._id },
     );
-    const porFecha = Object.fromEntries(res.days.map((d) => [d.fecha, d.sesiones]));
+    const porFecha = Object.fromEntries(
+      res.days.map((d) => [d.fecha, d.sesiones]),
+    );
     expect(porFecha["2026-12-15"]).toBe(1);
     expect(porFecha["2026-12-14"]).toBe(2);
     expect(porFecha["2026-12-13"]).toBe(0);
@@ -270,31 +309,40 @@ describe("snapshots.getPatientMetrics", () => {
     const t = crearT();
     const e = await escenario(t);
     const admin = comoUsuario(t, e.admin);
-    const porRiesgo = await admin.query(api.snapshots.queries.getPatientMetrics, {
-      clinicId: e.clinicaA._id,
-      ventana: "7d",
-    });
+    const porRiesgo = await admin.query(
+      api.snapshots.queries.getPatientMetrics,
+      {
+        clinicId: e.clinicaA._id,
+        ventana: "7d",
+      },
+    );
     expect(porRiesgo.map((s) => s.pacienteId)).toEqual([
       e.sinPlan._id,
       e.p3._id,
       e.p2._id,
       e.p1._id,
     ]);
-    const porAdherencia = await admin.query(api.snapshots.queries.getPatientMetrics, {
-      clinicId: e.clinicaA._id,
-      ventana: "7d",
-      ordenarPor: "adherencia",
-    });
+    const porAdherencia = await admin.query(
+      api.snapshots.queries.getPatientMetrics,
+      {
+        clinicId: e.clinicaA._id,
+        ventana: "7d",
+        ordenarPor: "adherencia",
+      },
+    );
     expect(porAdherencia.map((s) => s.pacienteId)).toEqual([
       e.p3._id,
       e.p2._id,
       e.p1._id,
     ]);
-    const limitados = await admin.query(api.snapshots.queries.getPatientMetrics, {
-      clinicId: e.clinicaA._id,
-      ventana: "7d",
-      limit: 2,
-    });
+    const limitados = await admin.query(
+      api.snapshots.queries.getPatientMetrics,
+      {
+        clinicId: e.clinicaA._id,
+        ventana: "7d",
+        limit: 2,
+      },
+    );
     expect(limitados).toHaveLength(2);
   });
 
@@ -302,21 +350,27 @@ describe("snapshots.getPatientMetrics", () => {
     const t = crearT();
     const e = await escenario(t);
     const fisio = comoUsuario(t, e.fisio);
-    const porRiesgo = await fisio.query(api.snapshots.queries.getPatientMetrics, {
-      clinicId: e.clinicaA._id,
-      ventana: "7d",
-    });
+    const porRiesgo = await fisio.query(
+      api.snapshots.queries.getPatientMetrics,
+      {
+        clinicId: e.clinicaA._id,
+        ventana: "7d",
+      },
+    );
     expect(porRiesgo.map((s) => s.pacienteId)).toEqual([
       e.sinPlan._id,
       e.p2._id,
       e.p1._id,
     ]);
-    const porAdherencia = await fisio.query(api.snapshots.queries.getPatientMetrics, {
-      clinicId: e.clinicaA._id,
-      ventana: "7d",
-      ordenarPor: "adherencia",
-      limit: 1,
-    });
+    const porAdherencia = await fisio.query(
+      api.snapshots.queries.getPatientMetrics,
+      {
+        clinicId: e.clinicaA._id,
+        ventana: "7d",
+        ordenarPor: "adherencia",
+        limit: 1,
+      },
+    );
     expect(porAdherencia.map((s) => s.pacienteId)).toEqual([e.p2._id]);
   });
 });
@@ -373,7 +427,10 @@ describe("alerts.listForCurrentFisio", () => {
 
     const fisio = await comoUsuario(t, e.fisio).query(
       api.alerts.queries.listForCurrentFisio,
-      { paginationOpts: { numItems: 1, cursor: null }, clinicId: e.clinicaA._id },
+      {
+        paginationOpts: { numItems: 1, cursor: null },
+        clinicId: e.clinicaA._id,
+      },
     );
     expect(fisio.page.map((a) => a._id)).toEqual([e.a2]);
 
@@ -401,6 +458,8 @@ describe("alerts.listByPaciente", () => {
       api.alerts.queries.listByPaciente,
       { pacienteId: e.p1._id, estado: "pendiente" },
     );
-    expect(pendientes.items.map((a) => a._id).sort()).toEqual([e.a1, e.aB].sort());
+    expect(pendientes.items.map((a) => a._id).sort()).toEqual(
+      [e.a1, e.aB].sort(),
+    );
   });
 });

@@ -37,12 +37,18 @@ export interface PdHeroMeta {
     <header class="pd-hero" [class.pd-hero--mobile]="isMobile()">
       @if (!isMobile()) {
         <div class="pd-hero__back">
-          <ui2-back-button (clicked)="volver.emit()" ariaLabel="Volver a pacientes" />
+          <ui2-back-button
+            (clicked)="volver.emit()"
+            ariaLabel="Volver a pacientes"
+          />
           <span class="pd-hero__crumb">Mis pacientes</span>
         </div>
       } @else {
         <div class="pd-hero__nav">
-          <ui2-back-button (clicked)="volver.emit()" ariaLabel="Volver a pacientes" />
+          <ui2-back-button
+            (clicked)="volver.emit()"
+            ariaLabel="Volver a pacientes"
+          />
           <div class="pd-hero__nav-actions">
             @if (!esPerfilPropio()) {
               <button
@@ -51,7 +57,9 @@ export interface PdHeroMeta {
                 aria-label="Gestionar acceso"
                 (click)="gestionarAcceso.emit()"
               >
-                <span class="material-symbols-outlined" aria-hidden="true">key</span>
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >key</span
+                >
               </button>
             }
             <button
@@ -62,9 +70,15 @@ export interface PdHeroMeta {
               (click)="toggleMenu($event)"
               (blur)="closeMenu()"
             >
-              <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >more_horiz</span
+              >
               @if (menuOpen()) {
-                <ul class="pd-hero__menu" role="menu" (mousedown)="$event.preventDefault()">
+                <ul
+                  class="pd-hero__menu"
+                  role="menu"
+                  (mousedown)="$event.preventDefault()"
+                >
                   @if (puedeEditar()) {
                     <li
                       role="menuitem"
@@ -72,7 +86,9 @@ export interface PdHeroMeta {
                       (click)="editarPaciente.emit(); closeMenu()"
                       (keyup.enter)="editarPaciente.emit(); closeMenu()"
                     >
-                      <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                      <span class="material-symbols-outlined" aria-hidden="true"
+                        >edit</span
+                      >
                       Editar paciente
                     </li>
                   }
@@ -84,7 +100,9 @@ export interface PdHeroMeta {
                       (click)="eliminarPaciente.emit(); closeMenu()"
                       (keyup.enter)="eliminarPaciente.emit(); closeMenu()"
                     >
-                      <span class="material-symbols-outlined" aria-hidden="true">person_remove</span>
+                      <span class="material-symbols-outlined" aria-hidden="true"
+                        >person_remove</span
+                      >
                       Eliminar paciente
                     </li>
                   }
@@ -125,10 +143,14 @@ export interface PdHeroMeta {
               </ui2-pill>
             }
             @if (meta()?.clinica) {
-              <ui2-pill variant="soft" size="sm" icon="apartment">{{ meta()!.clinica }}</ui2-pill>
+              <ui2-pill variant="soft" size="sm" icon="apartment">{{
+                meta()!.clinica
+              }}</ui2-pill>
             }
             @if (meta()?.fisio) {
-              <ui2-pill variant="neutral" size="sm" icon="person">{{ meta()!.fisio }}</ui2-pill>
+              <ui2-pill variant="neutral" size="sm" icon="person">{{
+                meta()!.fisio
+              }}</ui2-pill>
             }
             @if (paciente()?.email) {
               <ui2-pill
@@ -151,7 +173,8 @@ export interface PdHeroMeta {
                 size="md"
                 iconLeft="swap_horiz"
                 (clicked)="activarModoPaciente.emit()"
-              >Activar modo paciente</ui2-button>
+                >Activar modo paciente</ui2-button
+              >
             } @else {
               <ui2-button
                 variant="secondary"
@@ -159,14 +182,16 @@ export interface PdHeroMeta {
                 iconLeft="chat"
                 [loading]="enviandoMensaje()"
                 (clicked)="enviarMensaje.emit()"
-              >Mensaje</ui2-button>
+                >Mensaje</ui2-button
+              >
             }
             <ui2-button
               variant="primary"
               size="md"
               iconLeft="add"
               (clicked)="crearPlan.emit()"
-            >Nuevo plan</ui2-button>
+              >Nuevo plan</ui2-button
+            >
             @if (!esPerfilPropio()) {
               <button
                 type="button"
@@ -174,7 +199,9 @@ export interface PdHeroMeta {
                 aria-label="Gestionar acceso"
                 (click)="gestionarAcceso.emit()"
               >
-                <span class="material-symbols-outlined" aria-hidden="true">key</span>
+                <span class="material-symbols-outlined" aria-hidden="true"
+                  >key</span
+                >
               </button>
             }
             <button
@@ -185,9 +212,15 @@ export interface PdHeroMeta {
               (click)="toggleMenu($event)"
               (blur)="closeMenu()"
             >
-              <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >more_horiz</span
+              >
               @if (menuOpen()) {
-                <ul class="pd-hero__menu" role="menu" (mousedown)="$event.preventDefault()">
+                <ul
+                  class="pd-hero__menu"
+                  role="menu"
+                  (mousedown)="$event.preventDefault()"
+                >
                   @if (puedeEditar()) {
                     <li
                       role="menuitem"
@@ -195,7 +228,9 @@ export interface PdHeroMeta {
                       (click)="editarPaciente.emit(); closeMenu()"
                       (keyup.enter)="editarPaciente.emit(); closeMenu()"
                     >
-                      <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                      <span class="material-symbols-outlined" aria-hidden="true"
+                        >edit</span
+                      >
                       Editar paciente
                     </li>
                   }
@@ -207,7 +242,9 @@ export interface PdHeroMeta {
                       (click)="eliminarPaciente.emit(); closeMenu()"
                       (keyup.enter)="eliminarPaciente.emit(); closeMenu()"
                     >
-                      <span class="material-symbols-outlined" aria-hidden="true">person_remove</span>
+                      <span class="material-symbols-outlined" aria-hidden="true"
+                        >person_remove</span
+                      >
                       Eliminar paciente
                     </li>
                   }
@@ -226,7 +263,8 @@ export interface PdHeroMeta {
             iconLeft="add"
             [fullWidth]="true"
             (clicked)="crearPlan.emit()"
-          >Nuevo plan</ui2-button>
+            >Nuevo plan</ui2-button
+          >
           @if (esPerfilPropio()) {
             <ui2-button
               variant="secondary"
@@ -234,7 +272,8 @@ export interface PdHeroMeta {
               iconLeft="swap_horiz"
               [fullWidth]="true"
               (clicked)="activarModoPaciente.emit()"
-            >Activar modo paciente</ui2-button>
+              >Activar modo paciente</ui2-button
+            >
           } @else {
             <ui2-button
               variant="secondary"
@@ -243,7 +282,8 @@ export interface PdHeroMeta {
               [fullWidth]="true"
               [loading]="enviandoMensaje()"
               (clicked)="enviarMensaje.emit()"
-            >Mensaje</ui2-button>
+              >Mensaje</ui2-button
+            >
           }
         </div>
       }
@@ -251,7 +291,9 @@ export interface PdHeroMeta {
   `,
   styles: [
     `
-      :host { display: block; }
+      :host {
+        display: block;
+      }
       .pd-hero {
         position: relative;
         padding: 24px;
@@ -264,7 +306,10 @@ export interface PdHeroMeta {
         border: 1px solid rgba(var(--kengo-primary-rgb), 0.15);
         box-shadow: var(--shadow-card);
       }
-      .pd-hero--mobile { padding: 18px 16px; border-radius: 20px; }
+      .pd-hero--mobile {
+        padding: 18px 16px;
+        border-radius: 20px;
+      }
       .pd-hero__back {
         display: flex;
         align-items: center;
@@ -296,10 +341,16 @@ export interface PdHeroMeta {
         -webkit-backdrop-filter: blur(12px) saturate(180%);
         box-shadow: var(--shadow-card);
         cursor: pointer;
-        transition: background 0.15s, transform 0.1s;
+        transition:
+          background 0.15s,
+          transform 0.1s;
       }
-      .pd-hero__nav-action:hover { background: rgba(255, 255, 255, 0.85); }
-      .pd-hero__nav-action:active { transform: translateY(1px); }
+      .pd-hero__nav-action:hover {
+        background: rgba(255, 255, 255, 0.85);
+      }
+      .pd-hero__nav-action:active {
+        transform: translateY(1px);
+      }
       .pd-hero__nav-action .material-symbols-outlined {
         font-size: 22px;
         color: var(--ink-700);
@@ -318,7 +369,10 @@ export interface PdHeroMeta {
         gap: 14px;
         align-items: center;
       }
-      .pd-hero__info { flex: 1; min-width: 0; }
+      .pd-hero__info {
+        flex: 1;
+        min-width: 0;
+      }
       .pd-hero__overline {
         font-size: 11px;
         font-weight: 700;
@@ -336,7 +390,10 @@ export interface PdHeroMeta {
         text-transform: uppercase;
         margin: 6px 0 10px;
       }
-      .pd-hero--mobile .pd-hero__name { font-size: 22px; margin: 4px 0 8px; }
+      .pd-hero--mobile .pd-hero__name {
+        font-size: 22px;
+        margin: 4px 0 8px;
+      }
       .pd-hero__pills {
         display: flex;
         flex-wrap: wrap;
@@ -344,7 +401,9 @@ export interface PdHeroMeta {
         min-width: 0;
         max-width: 100%;
       }
-      .pd-hero__pill--email { max-width: 100%; }
+      .pd-hero__pill--email {
+        max-width: 100%;
+      }
       .pd-hero__pill-text {
         min-width: 0;
         overflow: hidden;
@@ -374,8 +433,13 @@ export interface PdHeroMeta {
         display: grid;
         place-items: center;
       }
-      .pd-hero__more:hover { background: var(--cream-100); }
-      .pd-hero__more .material-symbols-outlined { font-size: 22px; color: var(--ink-700); }
+      .pd-hero__more:hover {
+        background: var(--cream-100);
+      }
+      .pd-hero__more .material-symbols-outlined {
+        font-size: 22px;
+        color: var(--ink-700);
+      }
       .pd-hero__menu {
         position: absolute;
         top: calc(100% + 6px);
@@ -401,14 +465,22 @@ export interface PdHeroMeta {
         color: var(--ink-900);
         cursor: pointer;
       }
-      .pd-hero__menu li:hover { background: rgba(0, 0, 0, 0.04); }
+      .pd-hero__menu li:hover {
+        background: rgba(0, 0, 0, 0.04);
+      }
       .pd-hero__menu .material-symbols-outlined {
         font-size: 18px;
         color: var(--ink-500);
       }
-      .pd-hero__menu-item--danger { color: var(--danger); }
-      .pd-hero__menu-item--danger:hover { background: rgba(239, 68, 68, 0.08); }
-      .pd-hero__menu-item--danger .material-symbols-outlined { color: var(--danger); }
+      .pd-hero__menu-item--danger {
+        color: var(--danger);
+      }
+      .pd-hero__menu-item--danger:hover {
+        background: rgba(239, 68, 68, 0.08);
+      }
+      .pd-hero__menu-item--danger .material-symbols-outlined {
+        color: var(--danger);
+      }
     `,
   ],
 })
@@ -435,7 +507,10 @@ export class PdHeroComponent {
 
   readonly menuOpen = signal(false);
 
-  readonly lastActivityPill = computed<{ variant: 'success' | 'warning' | 'danger'; label: string }>(() => {
+  readonly lastActivityPill = computed<{
+    variant: 'success' | 'warning' | 'danger';
+    label: string;
+  }>(() => {
     const d = this.lastActivityDays();
     if (d == null) {
       return { variant: 'warning', label: 'Sin actividad registrada' };

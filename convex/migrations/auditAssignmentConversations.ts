@@ -138,7 +138,10 @@ export const report = internalQuery({
     let hilosSinResponsable = 0;
 
     for (const conv of conversations) {
-      const responsableId = await getResponsable(conv.pacienteId, conv.clinicId);
+      const responsableId = await getResponsable(
+        conv.pacienteId,
+        conv.clinicId,
+      );
       if (responsableId === null) {
         // El paciente no tiene responsable en esa clínica: sale en el bloque 2.
         hilosSinResponsable++;
@@ -148,9 +151,7 @@ export const report = internalQuery({
 
       const mensajes = await ctx.db
         .query("messages")
-        .withIndex("by_conversationId", (q) =>
-          q.eq("conversationId", conv._id),
-        )
+        .withIndex("by_conversationId", (q) => q.eq("conversationId", conv._id))
         .collect();
 
       const [paciente, fisioHilo, responsable, clinica] = await Promise.all([
@@ -200,7 +201,9 @@ export const report = internalQuery({
       });
     }
 
-    hilosDesviados.sort((a, b) => (b.lastMessageAt ?? 0) - (a.lastMessageAt ?? 0));
+    hilosDesviados.sort(
+      (a, b) => (b.lastMessageAt ?? 0) - (a.lastMessageAt ?? 0),
+    );
 
     return {
       resumen: {

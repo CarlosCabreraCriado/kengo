@@ -14,7 +14,10 @@ export const listByClinic = query({
   },
   handler: async (ctx, args) => {
     const user = await getAuthenticatedUser(ctx);
-    await checkClinicPermission(ctx, user._id, args.clinicId, ["fisio", "admin"]);
+    await checkClinicPermission(ctx, user._id, args.clinicId, [
+      "fisio",
+      "admin",
+    ]);
 
     const codes = await ctx.db
       .query("accessCodes")

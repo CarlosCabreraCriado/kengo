@@ -184,8 +184,12 @@ export class EjercicioDetailComponent {
 
       // Si el valor no está en presets, mostrar "Otro"
       this.mostrarOtroSeries.set(!this.seriesPresets.includes(seriesDefault));
-      this.mostrarOtroRepeticiones.set(!this.repeticionesPresets.includes(repsDefault));
-      this.mostrarOtroDuracion.set(!this.duracionPresets.includes(duracionDefault));
+      this.mostrarOtroRepeticiones.set(
+        !this.repeticionesPresets.includes(repsDefault),
+      );
+      this.mostrarOtroDuracion.set(
+        !this.duracionPresets.includes(duracionDefault),
+      );
     }
   }
 

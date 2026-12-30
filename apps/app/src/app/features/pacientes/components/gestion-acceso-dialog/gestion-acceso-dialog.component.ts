@@ -67,7 +67,8 @@ interface TokenInfo {
   styleUrl: './gestion-acceso-dialog.component.css',
 })
 export class GestionAccesoDialogComponent implements OnInit {
-  @ViewChild('qrCanvas', { static: false }) qrCanvas!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('qrCanvas', { static: false })
+  qrCanvas!: ElementRef<HTMLCanvasElement>;
 
   private authService = inject(AuthService);
   private clinicaActiva = inject(ClinicaActivaService);
@@ -184,7 +185,9 @@ export class GestionAccesoDialogComponent implements OnInit {
       setTimeout(() => this.emailSent.set(false), 3000);
     } catch (err) {
       this.logger.error('Error enviando email:', err);
-      this.error.set((err as Error | null)?.message || 'Error al enviar el email');
+      this.error.set(
+        (err as Error | null)?.message || 'Error al enviar el email',
+      );
     } finally {
       this.isSendingEmail.set(false);
     }
@@ -206,7 +209,8 @@ export class GestionAccesoDialogComponent implements OnInit {
   async regenerarToken() {
     const confirmado = await this.dialogService.confirm({
       title: 'Regenerar token',
-      message: 'El token actual dejará de funcionar y se generará uno nuevo. El paciente necesitará el nuevo enlace o QR para acceder.',
+      message:
+        'El token actual dejará de funcionar y se generará uno nuevo. El paciente necesitará el nuevo enlace o QR para acceder.',
       confirmText: 'Regenerar',
       cancelText: 'Cancelar',
     });
@@ -232,7 +236,9 @@ export class GestionAccesoDialogComponent implements OnInit {
       await this.crearNuevoToken();
     } catch (err) {
       this.logger.error('Error regenerando token:', err);
-      this.error.set((err as Error | null)?.message || 'Error al regenerar el token');
+      this.error.set(
+        (err as Error | null)?.message || 'Error al regenerar el token',
+      );
     } finally {
       this.isRegenerating.set(false);
     }

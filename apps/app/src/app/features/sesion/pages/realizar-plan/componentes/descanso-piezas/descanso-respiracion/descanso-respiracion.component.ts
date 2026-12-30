@@ -34,14 +34,18 @@ export class DescansoRespiracionComponent implements OnInit {
 
   ngOnInit(): void {
     const intervalId = setInterval(() => {
-      this.breathPhase.update((phase) => (phase === 'inhale' ? 'exhale' : 'inhale'));
+      this.breathPhase.update((phase) =>
+        phase === 'inhale' ? 'exhale' : 'inhale',
+      );
     }, 4000);
 
     this.destroyRef.onDestroy(() => clearInterval(intervalId));
   }
 
   onTick(segundosRestantes: number): void {
-    this.isWarning.set(segundosRestantes <= this.umbralAdvertencia() && segundosRestantes > 0);
+    this.isWarning.set(
+      segundosRestantes <= this.umbralAdvertencia() && segundosRestantes > 0,
+    );
     this.tick.emit(segundosRestantes);
   }
 

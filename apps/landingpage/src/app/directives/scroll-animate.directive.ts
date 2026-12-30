@@ -37,11 +37,14 @@ export class ScrollAnimateDirective implements OnInit, OnDestroy {
               this.observer?.disconnect();
             }
           } else if (!this.animateOnce) {
-            this.renderer.removeClass(this.el.nativeElement, this.animationClass);
+            this.renderer.removeClass(
+              this.el.nativeElement,
+              this.animationClass,
+            );
           }
         });
       },
-      { threshold: this.threshold }
+      { threshold: this.threshold },
     );
 
     this.observer.observe(this.el.nativeElement);

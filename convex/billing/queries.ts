@@ -75,8 +75,7 @@ export const getMyClinicSubscription = query({
     const limiteFisios = billing?.limiteFisios ?? LIMITE_FISIOS_AUTOSERVICIO;
     // "Contactar con ventas" solo aplica al autoservicio: una clínica a medida
     // que agota sus plazas amplía el contrato, no cambia de plan.
-    const necesitaVentas =
-      !esAMedida && requiereContactoVentas(fisiosActuales);
+    const necesitaVentas = !esAMedida && requiereContactoVentas(fisiosActuales);
     // `null` = sin cap (variante ilimitada o enterprise). Ni `enterprise_pending`
     // ni un contrato a medida arrastran cap (paridad con el enforcement de
     // `checkCapacidadPacientes`).

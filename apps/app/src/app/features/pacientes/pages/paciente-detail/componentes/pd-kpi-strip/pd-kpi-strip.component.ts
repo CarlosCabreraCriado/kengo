@@ -35,7 +35,9 @@ export interface PdKpiVm {
             [color]="kpi.ringColor || 'var(--kengo-primary)'"
           >
             <span class="pd-kpi__ring-icon" aria-hidden="true">
-              <span class="material-symbols-outlined">{{ ringIcon(kpi.label) }}</span>
+              <span class="material-symbols-outlined">{{
+                ringIcon(kpi.label)
+              }}</span>
             </span>
           </ui2-progress-ring>
           <div class="pd-kpi__meta">
@@ -62,7 +64,9 @@ export interface PdKpiVm {
   `,
   styles: [
     `
-      :host { display: block; }
+      :host {
+        display: block;
+      }
       .pd-kpis {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));

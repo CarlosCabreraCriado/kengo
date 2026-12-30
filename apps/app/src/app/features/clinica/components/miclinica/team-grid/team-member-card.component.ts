@@ -1,11 +1,22 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  output,
+} from '@angular/core';
 import {
   Ui2AvatarComponent,
   Ui2AvatarGradient,
 } from '../../../../../shared/ui-v2';
 import { Usuario } from '../../../../../../types/global';
 
-const GRADIENTS: readonly Ui2AvatarGradient[] = ['coral', 'indigo', 'green', 'amber'] as const;
+const GRADIENTS: readonly Ui2AvatarGradient[] = [
+  'coral',
+  'indigo',
+  'green',
+  'amber',
+] as const;
 
 @Component({
   selector: 'app-mc-team-member-card',
@@ -28,7 +39,9 @@ export class MiClinicaTeamMemberCardComponent {
     return `${f.first_name ?? ''} ${f.last_name ?? ''}`.trim();
   });
 
-  readonly rol = computed(() => (this.esAdmin() ? 'Fisioterapeuta · Admin' : 'Fisioterapeuta'));
+  readonly rol = computed(() =>
+    this.esAdmin() ? 'Fisioterapeuta · Admin' : 'Fisioterapeuta',
+  );
 
   readonly gradient = computed<Ui2AvatarGradient>(
     () => GRADIENTS[this.index() % GRADIENTS.length]!,

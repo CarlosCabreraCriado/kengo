@@ -47,7 +47,9 @@ import {
   `,
   styles: [
     `
-      :host { display: block; }
+      :host {
+        display: block;
+      }
       .wbc-head {
         display: flex;
         align-items: flex-start;
@@ -55,7 +57,9 @@ import {
         gap: 12px;
         margin-bottom: 16px;
       }
-      .wbc-head__text { min-width: 0; }
+      .wbc-head__text {
+        min-width: 0;
+      }
       .wbc-overline {
         font-size: 11px;
         font-weight: 700;

@@ -76,12 +76,10 @@ export class EjerciciosService {
     value: computed(() => {
       const raw = this.categoriesQuery.value();
       if (!raw) return [] as Categoria[];
-      return raw.map(
-        (c: { _id: string; nombreCategoria: string }) => ({
-          id: mapId(c),
-          nombre: c.nombreCategoria,
-        }),
-      );
+      return raw.map((c: { _id: string; nombreCategoria: string }) => ({
+        id: mapId(c),
+        nombre: c.nombreCategoria,
+      }));
     }),
     isLoading: this.categoriesQuery.isLoading,
     error: this.categoriesQuery.error,
@@ -132,9 +130,7 @@ export class EjerciciosService {
     if (!ids.length) return [];
     const cats = this.categoriasRes.value();
     const idSet = new Set(ids);
-    return cats
-      .filter((c) => idSet.has(c.id))
-      .map((c) => c.nombre);
+    return cats.filter((c) => idSet.has(c.id)).map((c) => c.nombre);
   });
 
   // Búsqueda y filtros de categoría/favoritos van al factory; el sort se
@@ -173,9 +169,7 @@ export class EjerciciosService {
   private readonly sortedEjercicios = computed<Ejercicio[]>(() => {
     const list = [...this._list.filtered()];
     const dir = this.sort().startsWith('-') ? -1 : 1;
-    return list.sort(
-      (a, b) => dir * a.nombre.localeCompare(b.nombre),
-    );
+    return list.sort((a, b) => dir * a.nombre.localeCompare(b.nombre));
   });
 
   readonly ejercicios = computed(() => {

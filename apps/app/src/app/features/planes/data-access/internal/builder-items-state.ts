@@ -1,8 +1,5 @@
 import { computed, signal, WritableSignal } from '@angular/core';
-import {
-  Ejercicio,
-  EjercicioPlan,
-} from '../../../../../types/global';
+import { Ejercicio, EjercicioPlan } from '../../../../../types/global';
 import { DESCANSO_DEFECTO_SEG } from '@kengo/shared-models';
 
 /** Repeticiones cuando ni el llamador ni el catálogo las fijan. */
@@ -62,11 +59,11 @@ export class BuilderItemsState {
     // descanso son ortogonales y aplican a ambos.
     const repeticiones = esDuracion
       ? undefined
-      : options?.repeticiones ??
+      : (options?.repeticiones ??
         ejercicio.repeticionesDefecto ??
-        REPETICIONES_DEFECTO;
+        REPETICIONES_DEFECTO);
     const duracionSeg = esDuracion
-      ? options?.duracionSeg ?? ejercicio.duracionDefectoSeg ?? 30
+      ? (options?.duracionSeg ?? ejercicio.duracionDefectoSeg ?? 30)
       : undefined;
     const orden = this.items().length + 1;
 

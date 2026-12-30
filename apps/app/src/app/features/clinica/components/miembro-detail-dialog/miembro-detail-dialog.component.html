@@ -39,19 +39,35 @@
           <ul class="md-list">
             @if (m.email) {
               <li class="md-row">
-                <span class="md-row-icon material-symbols-outlined" aria-hidden="true">mail</span>
+                <span
+                  class="md-row-icon material-symbols-outlined"
+                  aria-hidden="true"
+                  >mail</span
+                >
                 <div class="md-row-text">
                   <span class="md-row-label">Email</span>
-                  <a class="md-row-value md-link" [href]="'mailto:' + m.email">{{ m.email }}</a>
+                  <a
+                    class="md-row-value md-link"
+                    [href]="'mailto:' + m.email"
+                    >{{ m.email }}</a
+                  >
                 </div>
               </li>
             }
             @if (m.telefono) {
               <li class="md-row">
-                <span class="md-row-icon material-symbols-outlined" aria-hidden="true">phone</span>
+                <span
+                  class="md-row-icon material-symbols-outlined"
+                  aria-hidden="true"
+                  >phone</span
+                >
                 <div class="md-row-text">
                   <span class="md-row-label">Teléfono</span>
-                  <a class="md-row-value md-link" [href]="'tel:' + m.telefono">{{ m.telefono }}</a>
+                  <a
+                    class="md-row-value md-link"
+                    [href]="'tel:' + m.telefono"
+                    >{{ m.telefono }}</a
+                  >
                 </div>
               </li>
             }
@@ -64,7 +80,11 @@
           <h4 class="md-section-title">Datos profesionales</h4>
           <ul class="md-list">
             <li class="md-row">
-              <span class="md-row-icon material-symbols-outlined" aria-hidden="true">verified</span>
+              <span
+                class="md-row-icon material-symbols-outlined"
+                aria-hidden="true"
+                >verified</span
+              >
               <div class="md-row-text">
                 <span class="md-row-label">Número de colegiado</span>
                 <span class="md-row-value">{{ m.numero_colegiado }}</span>
@@ -105,8 +125,8 @@
               <span class="md-permiso-label">Transferir propiedad</span>
               <p class="md-permiso-desc">
                 Pasará a ser el responsable de la suscripción: emails de
-                billing, método de pago y cancelación. Tú mantendrás tu rol
-                de administrador.
+                billing, método de pago y cancelación. Tú mantendrás tu rol de
+                administrador.
               </p>
             </div>
             <ui2-button
@@ -129,7 +149,8 @@
             <div class="md-danger-text">
               <span class="md-danger-label">Desvincular de la clínica</span>
               <p class="md-danger-desc">
-                Retira el acceso del fisioterapeuta. Perderá pacientes y conversaciones. Esta acción no se puede deshacer.
+                Retira el acceso del fisioterapeuta. Perderá pacientes y
+                conversaciones. Esta acción no se puede deshacer.
               </p>
             </div>
             <button
@@ -137,7 +158,9 @@
               class="md-danger-btn"
               (click)="onDesvincular()"
             >
-              <span class="material-symbols-outlined" aria-hidden="true">person_remove</span>
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >person_remove</span
+              >
               <span>Desvincular</span>
             </button>
           </div>

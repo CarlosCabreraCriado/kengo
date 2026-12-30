@@ -33,7 +33,10 @@
   border-radius: 18px;
   padding: 0;
   cursor: pointer;
-  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
 }
 
 .sr-row:hover {

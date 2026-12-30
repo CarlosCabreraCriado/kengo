@@ -2,7 +2,12 @@ import { Injectable, inject } from '@angular/core';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { PlatformService } from './platform.service';
 
-export type HapticPattern = 'light' | 'medium' | 'heavy' | 'success' | 'warning';
+export type HapticPattern =
+  | 'light'
+  | 'medium'
+  | 'heavy'
+  | 'success'
+  | 'warning';
 
 /**
  * Wrapper de feedback háptico/vibración. En native delega a `@capacitor/haptics`
@@ -74,11 +79,16 @@ export class HapticsService {
 
   private toVibrationPattern(pattern: HapticPattern): number {
     switch (pattern) {
-      case 'light': return 25;
-      case 'medium': return 50;
-      case 'heavy': return 100;
-      case 'success': return 30;
-      case 'warning': return 80;
+      case 'light':
+        return 25;
+      case 'medium':
+        return 50;
+      case 'heavy':
+        return 100;
+      case 'success':
+        return 30;
+      case 'warning':
+        return 80;
     }
   }
 }

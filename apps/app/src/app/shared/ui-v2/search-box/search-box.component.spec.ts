@@ -25,7 +25,8 @@ class HostSinFormControlComponent {
 function contarEscrituras(el: HTMLInputElement): () => number {
   const proto = Object.getPrototypeOf(el) as object;
   const desc = Object.getOwnPropertyDescriptor(proto, 'value');
-  if (!desc?.get || !desc.set) throw new Error('Descriptor de value no disponible');
+  if (!desc?.get || !desc.set)
+    throw new Error('Descriptor de value no disponible');
   let escrituras = 0;
   Object.defineProperty(el, 'value', {
     configurable: true,
@@ -77,7 +78,8 @@ describe('Ui2SearchBoxComponent (CVA)', () => {
       host.control.setValue('algo');
       fixture.detectChanges();
       expect(inputEl.value).toBe('algo');
-      const boton: HTMLButtonElement = fixture.nativeElement.querySelector('.ui2-search__clear');
+      const boton: HTMLButtonElement =
+        fixture.nativeElement.querySelector('.ui2-search__clear');
       boton.click();
       fixture.detectChanges();
       expect(inputEl.value).toBe('');
@@ -106,7 +108,8 @@ describe('Ui2SearchBoxComponent (CVA)', () => {
       fixture.detectChanges();
       expect(host.ultimo).toBe('rodilla');
 
-      const boton: HTMLButtonElement = fixture.nativeElement.querySelector('.ui2-search__clear');
+      const boton: HTMLButtonElement =
+        fixture.nativeElement.querySelector('.ui2-search__clear');
       boton.click();
       fixture.detectChanges();
       expect(inputEl.value).toBe('');

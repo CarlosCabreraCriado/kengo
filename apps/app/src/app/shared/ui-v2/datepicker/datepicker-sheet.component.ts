@@ -48,7 +48,10 @@ const pad2 = (n: number): string => (n < 10 ? `0${n}` : `${n}`);
   ],
   template: `
     <ui2-dialog-host variant="sheet">
-      <ui2-dialog-header title="Selecciona fecha" (closeClick)="cancelar()"></ui2-dialog-header>
+      <ui2-dialog-header
+        title="Selecciona fecha"
+        (closeClick)="cancelar()"
+      ></ui2-dialog-header>
 
       <ui2-dialog-content>
         <div class="dp-cal">
@@ -60,9 +63,13 @@ const pad2 = (n: number): string => (n < 10 ? `0${n}` : `${n}`);
               (click)="prevMonth()"
               aria-label="Mes anterior"
             >
-              <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >chevron_left</span
+              >
             </button>
-            <span class="dp-cal__month" aria-live="polite">{{ monthTitle() }}</span>
+            <span class="dp-cal__month" aria-live="polite">{{
+              monthTitle()
+            }}</span>
             <button
               type="button"
               class="dp-cal__nav-btn"
@@ -70,7 +77,9 @@ const pad2 = (n: number): string => (n < 10 ? `0${n}` : `${n}`);
               (click)="nextMonth()"
               aria-label="Mes siguiente"
             >
-              <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >chevron_right</span
+              >
             </button>
           </div>
 
@@ -96,7 +105,9 @@ const pad2 = (n: number): string => (n < 10 ? `0${n}` : `${n}`);
                     [attr.aria-current]="day.isToday ? 'date' : null"
                     [attr.aria-pressed]="day.isSelected"
                     (click)="seleccionar(day)"
-                  >{{ day.day }}</button>
+                  >
+                    {{ day.day }}
+                  </button>
                 }
               </div>
             }
@@ -105,104 +116,128 @@ const pad2 = (n: number): string => (n < 10 ? `0${n}` : `${n}`);
       </ui2-dialog-content>
     </ui2-dialog-host>
   `,
-  styles: [`
-    :host { display: block; }
-    /* max-width + centrado: evita que las celdas de día se agranden en sheets
+  styles: [
+    `
+      :host {
+        display: block;
+      }
+      /* max-width + centrado: evita que las celdas de día se agranden en sheets
        anchos (desktop, tablets), manteniendo un calendario legible. */
-    .dp-cal {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      width: 100%;
-      max-width: 340px;
-      margin: 0 auto;
-    }
+      .dp-cal {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+        max-width: 340px;
+        margin: 0 auto;
+      }
 
-    .dp-cal__nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .dp-cal__nav-btn {
-      display: inline-grid;
-      place-items: center;
-      width: 40px;
-      height: 40px;
-      border-radius: 9999px;
-      border: 0;
-      background: var(--cream-50);
-      color: var(--ink-700);
-      cursor: pointer;
-      transition: background 0.15s, transform 0.1s;
-    }
-    .dp-cal__nav-btn:hover:not(:disabled) { background: var(--cream-100); }
-    .dp-cal__nav-btn:active:not(:disabled) { transform: translateY(1px); }
-    .dp-cal__nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-    .dp-cal__nav-btn .material-symbols-outlined { font-size: 22px; }
-    .dp-cal__month {
-      flex: 1;
-      text-align: center;
-      font-family: KengoDisplay, Galvji, sans-serif;
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--ink-900);
-      letter-spacing: -0.2px;
-      text-transform: capitalize;
-    }
+      .dp-cal__nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .dp-cal__nav-btn {
+        display: inline-grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 9999px;
+        border: 0;
+        background: var(--cream-50);
+        color: var(--ink-700);
+        cursor: pointer;
+        transition:
+          background 0.15s,
+          transform 0.1s;
+      }
+      .dp-cal__nav-btn:hover:not(:disabled) {
+        background: var(--cream-100);
+      }
+      .dp-cal__nav-btn:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+      .dp-cal__nav-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+      .dp-cal__nav-btn .material-symbols-outlined {
+        font-size: 22px;
+      }
+      .dp-cal__month {
+        flex: 1;
+        text-align: center;
+        font-family: KengoDisplay, Galvji, sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--ink-900);
+        letter-spacing: -0.2px;
+        text-transform: capitalize;
+      }
 
-    .dp-cal__weekdays,
-    .dp-cal__week {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-    }
-    .dp-cal__weekday {
-      text-align: center;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      color: var(--ink-400);
-      text-transform: uppercase;
-    }
+      .dp-cal__weekdays,
+      .dp-cal__week {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+      }
+      .dp-cal__weekday {
+        text-align: center;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        color: var(--ink-400);
+        text-transform: uppercase;
+      }
 
-    .dp-cal__grid { display: flex; flex-direction: column; gap: 4px; }
+      .dp-cal__grid {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
 
-    .dp-cal__day {
-      aspect-ratio: 1;
-      display: inline-grid;
-      place-items: center;
-      width: 100%;
-      border: 1px solid transparent;
-      border-radius: 9999px;
-      background: transparent;
-      font-family: Galvji, sans-serif;
-      font-size: 14px;
-      color: var(--ink-900);
-      cursor: pointer;
-      transition: background 0.12s, color 0.12s, border-color 0.12s;
-    }
-    .dp-cal__day:hover:not(:disabled):not(.dp-cal__day--selected) {
-      background: var(--cream-100);
-    }
-    .dp-cal__day--muted { color: var(--ink-300); }
-    .dp-cal__day--today {
-      border-color: var(--kengo-primary);
-      font-weight: 700;
-    }
-    .dp-cal__day--selected {
-      background: var(--kengo-primary);
-      border-color: var(--kengo-primary);
-      color: white;
-      font-weight: 700;
-      box-shadow: var(--shadow-pill-coral);
-    }
-    .dp-cal__day:disabled {
-      color: var(--ink-300);
-      cursor: not-allowed;
-      opacity: 0.55;
-    }
-  `],
+      .dp-cal__day {
+        aspect-ratio: 1;
+        display: inline-grid;
+        place-items: center;
+        width: 100%;
+        border: 1px solid transparent;
+        border-radius: 9999px;
+        background: transparent;
+        font-family: Galvji, sans-serif;
+        font-size: 14px;
+        color: var(--ink-900);
+        cursor: pointer;
+        transition:
+          background 0.12s,
+          color 0.12s,
+          border-color 0.12s;
+      }
+      .dp-cal__day:hover:not(:disabled):not(.dp-cal__day--selected) {
+        background: var(--cream-100);
+      }
+      .dp-cal__day--muted {
+        color: var(--ink-300);
+      }
+      .dp-cal__day--today {
+        border-color: var(--kengo-primary);
+        font-weight: 700;
+      }
+      .dp-cal__day--selected {
+        background: var(--kengo-primary);
+        border-color: var(--kengo-primary);
+        color: white;
+        font-weight: 700;
+        box-shadow: var(--shadow-pill-coral);
+      }
+      .dp-cal__day:disabled {
+        color: var(--ink-300);
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+    `,
+  ],
 })
 export class Ui2DatepickerSheetComponent {
   private dialogRef = inject(DialogRef<string, Ui2DatepickerSheetComponent>);
@@ -217,7 +252,9 @@ export class Ui2DatepickerSheetComponent {
     monthOf(this.data.value ?? this.today),
   );
 
-  readonly monthTitle = computed(() => monthLabel(this.view().y, this.view().m));
+  readonly monthTitle = computed(() =>
+    monthLabel(this.view().y, this.view().m),
+  );
 
   readonly weeks = computed<Ui2DatepickerDay[][]>(() =>
     buildMonthGrid(this.view().y, this.view().m, {

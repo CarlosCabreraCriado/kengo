@@ -8,7 +8,11 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { ClinicaActivaService, SessionService, SubscriptionService } from '../../../../core';
+import {
+  ClinicaActivaService,
+  SessionService,
+  SubscriptionService,
+} from '../../../../core';
 import { PageLoaderService } from '../../../../core/services/page-loader.service';
 import { useResponsive } from '../../../../shared/composables/use-responsive';
 import { ChatClinicBlockComponent } from '../../components/chat-clinic-block/chat-clinic-block.component';
@@ -86,7 +90,8 @@ export class MensajesThreadPageComponent implements OnInit, OnDestroy {
    * con CTA para cambiar de clínica. La regla aplica tanto a fisios como
    * a pacientes multiclinica.
    */
-  protected readonly bloqueadoPorClinica = this.mensajes.isActiveConversationBlocked;
+  protected readonly bloqueadoPorClinica =
+    this.mensajes.isActiveConversationBlocked;
 
   /**
    * El fisio de este hilo no es mi responsable en esta clínica.
@@ -119,13 +124,15 @@ export class MensajesThreadPageComponent implements OnInit, OnDestroy {
    * modo paciente.
    */
   protected readonly puedeVerFicha = computed(
-    () => !!this.conversation()?.iAmFisio && this.session.puedeGestionarPacientes(),
+    () =>
+      !!this.conversation()?.iAmFisio && this.session.puedeGestionarPacientes(),
   );
 
   protected readonly placeholder = computed(() => {
     const conv = this.conversation();
     if (!conv) return 'Escribe un mensaje…';
-    const firstName = conv.participantName.split(' ')[0] ?? conv.participantName;
+    const firstName =
+      conv.participantName.split(' ')[0] ?? conv.participantName;
     return `Mensaje a ${firstName}…`;
   });
 

@@ -7,12 +7,7 @@ import { LoggerService } from '../../../core/services/logger.service';
 import { api } from '../../../../../../../convex/_generated/api';
 import type { Id } from '../../../../../../../convex/_generated/dataModel';
 
-import {
-  Usuario,
-  Clinica,
-  Puesto,
-  RolUsuario,
-} from '../../../../types/global';
+import { Usuario, Clinica, Puesto, RolUsuario } from '../../../../types/global';
 
 export interface MiembroEquipo extends Usuario {
   puesto: Puesto;
@@ -100,7 +95,10 @@ export class ClinicasService {
         const fisios = await this.fetchMiembrosClinica(clinic._id);
         result[clinic._id] = fisios;
       } catch (err) {
-        this.logger.warn(`Error cargando miembros de clinica ${clinic.nombre}:`, err);
+        this.logger.warn(
+          `Error cargando miembros de clinica ${clinic.nombre}:`,
+          err,
+        );
       }
     }
 
@@ -119,17 +117,19 @@ export class ClinicasService {
       const fisios = await this.fetchMiembrosClinica(clinic._id);
       this.fisiosCache.update((prev) => ({ ...prev, [clinicId]: fisios }));
     } catch (err) {
-      this.logger.warn(`Error recargando miembros de clinica ${clinic.nombre}:`, err);
+      this.logger.warn(
+        `Error recargando miembros de clinica ${clinic.nombre}:`,
+        err,
+      );
     }
   }
 
   private async fetchMiembrosClinica(
     clinicId: Id<'clinics'>,
   ): Promise<MiembroEquipo[]> {
-    const members = await this.convex.query(
-      api.clinics.queries.getMembers,
-      { clinicId },
-    );
+    const members = await this.convex.query(api.clinics.queries.getMembers, {
+      clinicId,
+    });
 
     return (members ?? [])
       .filter((m) => m.puesto === 'fisio' || m.puesto === 'admin')
@@ -173,9 +173,7 @@ export class ClinicasService {
   readonly puestoEnClinicaActiva = computed<Puesto | null>(() => {
     const id = this.selectedClinicaId();
     if (!id) return null;
-    const c = this.sessionService
-      .misclinicas()
-      .find((m) => m.clinicId === id);
+    const c = this.sessionService.misclinicas().find((m) => m.clinicId === id);
     return (c?.puesto as Puesto | null) ?? null;
   });
 

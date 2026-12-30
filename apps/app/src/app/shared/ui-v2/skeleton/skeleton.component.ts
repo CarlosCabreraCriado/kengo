@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from '@angular/core';
 
 export type Ui2SkeletonVariant = 'line' | 'circle' | 'block' | 'pill';
 
@@ -49,40 +54,51 @@ const DEFAULT_WIDTH: Record<Ui2SkeletonVariant, string> = {
       aria-hidden="true"
     ></span>
   `,
-  styles: [`
-    :host {
-      display: inline-block;
-      line-height: 0;
-    }
-    .ui2-skeleton {
-      display: inline-block;
-      background-color: var(--ink-100, rgba(0, 0, 0, 0.06));
-      background-image: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(255, 255, 255, 0.55) 50%,
-        transparent 100%
-      );
-      background-size: 200% 100%;
-      background-repeat: no-repeat;
-      background-position: -100% 0;
-      animation: ui2-skeleton-shimmer 1.4s ease-in-out infinite;
-    }
-    @keyframes ui2-skeleton-shimmer {
-      0% { background-position: -100% 0; }
-      100% { background-position: 200% 0; }
-    }
-    @media (prefers-reduced-motion: reduce) {
+  styles: [
+    `
+      :host {
+        display: inline-block;
+        line-height: 0;
+      }
       .ui2-skeleton {
-        animation: ui2-skeleton-pulse 1.6s ease-in-out infinite;
-        background-image: none;
+        display: inline-block;
+        background-color: var(--ink-100, rgba(0, 0, 0, 0.06));
+        background-image: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(255, 255, 255, 0.55) 50%,
+          transparent 100%
+        );
+        background-size: 200% 100%;
+        background-repeat: no-repeat;
+        background-position: -100% 0;
+        animation: ui2-skeleton-shimmer 1.4s ease-in-out infinite;
       }
-      @keyframes ui2-skeleton-pulse {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.6; }
+      @keyframes ui2-skeleton-shimmer {
+        0% {
+          background-position: -100% 0;
+        }
+        100% {
+          background-position: 200% 0;
+        }
       }
-    }
-  `],
+      @media (prefers-reduced-motion: reduce) {
+        .ui2-skeleton {
+          animation: ui2-skeleton-pulse 1.6s ease-in-out infinite;
+          background-image: none;
+        }
+        @keyframes ui2-skeleton-pulse {
+          0%,
+          100% {
+            opacity: 1;
+          }
+          50% {
+            opacity: 0.6;
+          }
+        }
+      }
+    `,
+  ],
 })
 export class Ui2SkeletonComponent {
   readonly variant = input<Ui2SkeletonVariant>('line');
@@ -90,7 +106,13 @@ export class Ui2SkeletonComponent {
   readonly height = input<string | null>(null);
   readonly radius = input<string | null>(null);
 
-  protected readonly resolvedWidth = computed(() => this.width() ?? DEFAULT_WIDTH[this.variant()]);
-  protected readonly resolvedHeight = computed(() => this.height() ?? DEFAULT_HEIGHT[this.variant()]);
-  protected readonly resolvedRadius = computed(() => this.radius() ?? DEFAULT_RADIUS[this.variant()]);
+  protected readonly resolvedWidth = computed(
+    () => this.width() ?? DEFAULT_WIDTH[this.variant()],
+  );
+  protected readonly resolvedHeight = computed(
+    () => this.height() ?? DEFAULT_HEIGHT[this.variant()],
+  );
+  protected readonly resolvedRadius = computed(
+    () => this.radius() ?? DEFAULT_RADIUS[this.variant()],
+  );
 }

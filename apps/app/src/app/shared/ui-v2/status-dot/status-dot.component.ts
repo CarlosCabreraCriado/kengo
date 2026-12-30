@@ -19,21 +19,25 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       <ng-content></ng-content>
     </span>
   `,
-  styles: [`
-    :host { display: inline-flex; }
-    .ui2-status-dot {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      font-weight: 700;
-      line-height: 1;
-    }
-    .ui2-status-dot__dot {
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-  `],
+  styles: [
+    `
+      :host {
+        display: inline-flex;
+      }
+      .ui2-status-dot {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .ui2-status-dot__dot {
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+    `,
+  ],
 })
 export class Ui2StatusDotComponent {
   readonly color = input<string>('var(--success)');

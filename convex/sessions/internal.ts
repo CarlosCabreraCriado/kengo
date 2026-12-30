@@ -9,10 +9,7 @@ import {
   sumExpectedByPlan,
 } from "../_helpers/expectedExercises";
 import { computeAggregatesFromExecutions } from "../_helpers/rollupComputation";
-import {
-  computeEstadoSesion,
-  DayCounts,
-} from "../_helpers/sessionCounting";
+import { computeEstadoSesion, DayCounts } from "../_helpers/sessionCounting";
 import { computeDayCountsForPatient } from "../_helpers/sessionCountingDb";
 import {
   DEFAULT_TZ,
@@ -44,7 +41,12 @@ export const openOrResume = internalMutation({
     clinicId: v.optional(v.id("clinics")),
   },
   handler: async (ctx, args): Promise<Id<"sessions">> => {
-    return await openOrResumeImpl(ctx, args.pacienteId, args.fecha, args.clinicId);
+    return await openOrResumeImpl(
+      ctx,
+      args.pacienteId,
+      args.fecha,
+      args.clinicId,
+    );
   },
 });
 

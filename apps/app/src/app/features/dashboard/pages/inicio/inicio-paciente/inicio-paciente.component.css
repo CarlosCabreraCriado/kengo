@@ -18,8 +18,12 @@
 /*  Visibilidad responsive                                     */
 /* ========================================================== */
 
-.ip-desktop-only { display: none; }
-.ip-mobile-only { display: block; }
+.ip-desktop-only {
+  display: none;
+}
+.ip-mobile-only {
+  display: block;
+}
 
 /* ========================================================== */
 /*  HERO mobile (estilos heredados del diseño actual)          */
@@ -195,9 +199,15 @@
   }
 
   /* Visibilidad responsive */
-  .ip-mobile-only { display: none !important; }
-  .ip-desktop-only { display: block; }
-  .ip-hero { display: none; }
+  .ip-mobile-only {
+    display: none !important;
+  }
+  .ip-desktop-only {
+    display: block;
+  }
+  .ip-hero {
+    display: none;
+  }
 
   /* Hero desktop */
   .ip-hero-web {
@@ -271,7 +281,11 @@
     font-size: 13px;
     font-weight: 700;
     color: white;
-    background: linear-gradient(135deg, var(--kengo-primary), var(--kengo-primary-dark));
+    background: linear-gradient(
+      135deg,
+      var(--kengo-primary),
+      var(--kengo-primary-dark)
+    );
     box-shadow: 0 8px 18px -5px rgba(var(--kengo-primary-rgb), 0.5);
     cursor: pointer;
     line-height: 1;

@@ -197,9 +197,7 @@ export class PlanBuilderComponent implements OnInit, OnDestroy {
   });
 
   saveDisabled = computed(
-    () =>
-      !this.canSubmit() ||
-      (this.isEditMode() && !this.svc.isDirty()),
+    () => !this.canSubmit() || (this.isEditMode() && !this.svc.isDirty()),
   );
 
   /**
@@ -260,7 +258,9 @@ export class PlanBuilderComponent implements OnInit, OnDestroy {
       this.syncFormFromService();
     } else {
       if (!this.svc.paciente() || this.svc.items().length === 0) {
-        this.toastService.warning('Selecciona un paciente y ejercicios primero');
+        this.toastService.warning(
+          'Selecciona un paciente y ejercicios primero',
+        );
         this.router.navigate(['/mis-pacientes']);
         return;
       }
@@ -346,8 +346,18 @@ export class PlanBuilderComponent implements OnInit, OnDestroy {
     const date = new Date(Date.UTC(y, m - 1, d, 12));
     const day = date.getUTCDate();
     const months = [
-      'ene', 'feb', 'mar', 'abr', 'may', 'jun',
-      'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
+      'ene',
+      'feb',
+      'mar',
+      'abr',
+      'may',
+      'jun',
+      'jul',
+      'ago',
+      'sep',
+      'oct',
+      'nov',
+      'dic',
     ];
     return `${day} ${months[date.getUTCMonth()]}`;
   }
@@ -372,8 +382,18 @@ export class PlanBuilderComponent implements OnInit, OnDestroy {
     const date = new Date(Date.UTC(y, m - 1, d, 12));
     const day = date.getUTCDate();
     const months = [
-      'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-      'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+      'enero',
+      'febrero',
+      'marzo',
+      'abril',
+      'mayo',
+      'junio',
+      'julio',
+      'agosto',
+      'septiembre',
+      'octubre',
+      'noviembre',
+      'diciembre',
     ];
     return `${day} de ${months[date.getUTCMonth()]} de ${date.getUTCFullYear()}`;
   }
@@ -482,9 +502,12 @@ export class PlanBuilderComponent implements OnInit, OnDestroy {
         }
         const mensaje = wasVersioned
           ? 'Nueva versión del plan creada'
-          : this.isEditMode() ? 'Plan actualizado' : 'Plan creado';
+          : this.isEditMode()
+            ? 'Plan actualizado'
+            : 'Plan creado';
         this.toastService.success(mensaje);
-        const action = this.isEditMode() || wasVersioned ? 'updated' : 'created';
+        const action =
+          this.isEditMode() || wasVersioned ? 'updated' : 'created';
         this.router.navigate(['/planes', planId], {
           queryParams: { action },
         });
@@ -509,9 +532,8 @@ export class PlanBuilderComponent implements OnInit, OnDestroy {
   }
 
   async guardarComoPlantilla() {
-    const { DialogoGuardarRutinaComponent } = await import(
-      '../../../rutinas/components/dialogo-guardar-rutina/dialogo-guardar-rutina.component'
-    );
+    const { DialogoGuardarRutinaComponent } =
+      await import('../../../rutinas/components/dialogo-guardar-rutina/dialogo-guardar-rutina.component');
 
     const dialogRef = this.dialog.open(DialogoGuardarRutinaComponent, {
       width: '400px',
@@ -521,7 +543,13 @@ export class PlanBuilderComponent implements OnInit, OnDestroy {
     dialogRef.closed
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(async (result: unknown) => {
-        const r = result as { nombre: string; descripcion: string; visibilidad: 'privado' | 'clinica' } | undefined;
+        const r = result as
+          | {
+              nombre: string;
+              descripcion: string;
+              visibilidad: 'privado' | 'clinica';
+            }
+          | undefined;
         if (r) {
           this.isSaving.set(true);
           try {
@@ -543,9 +571,8 @@ export class PlanBuilderComponent implements OnInit, OnDestroy {
   }
 
   async cargarPlantilla() {
-    const { SelectorRutinaComponent } = await import(
-      '../../../rutinas/components/selector-rutina/selector-rutina.component'
-    );
+    const { SelectorRutinaComponent } =
+      await import('../../../rutinas/components/selector-rutina/selector-rutina.component');
 
     const dialogRef = this.dialog.open(SelectorRutinaComponent, {
       width: '600px',

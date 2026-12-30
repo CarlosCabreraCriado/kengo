@@ -109,7 +109,9 @@ export function planHaContado(plan: PlanVigencia, today: string): boolean {
   // contó su primer día. Sin `fechaInicio` (legacy) se prueba el último día
   // pasado posible.
   if (plan.fechaInicio) {
-    return plan.fechaInicio < today && planCuentaEnFecha(plan, plan.fechaInicio);
+    return (
+      plan.fechaInicio < today && planCuentaEnFecha(plan, plan.fechaInicio)
+    );
   }
   let sonda = addDaysToYMD(today, -1);
   if (plan.fechaFin && plan.fechaFin < sonda) sonda = plan.fechaFin;
@@ -160,7 +162,6 @@ export async function pacienteTienePlanEnCurso(
     .collect();
   return planesActivos.some((p) => isPlanEnCurso(p, hoyMadrid));
 }
-
 
 /**
  * Variante de `pacienteTienePlanEnCurso` acotada a una clínica: un paciente

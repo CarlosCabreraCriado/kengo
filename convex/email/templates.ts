@@ -228,11 +228,12 @@ export interface LeadEmailData {
   preferenciaContacto: "telefono" | "whatsapp" | "email";
 }
 
-const PREFERENCIA_LABEL: Record<LeadEmailData["preferenciaContacto"], string> = {
-  telefono: "Llamada de teléfono",
-  whatsapp: "WhatsApp",
-  email: "Email",
-};
+const PREFERENCIA_LABEL: Record<LeadEmailData["preferenciaContacto"], string> =
+  {
+    telefono: "Llamada de teléfono",
+    whatsapp: "WhatsApp",
+    email: "Email",
+  };
 
 /**
  * Aviso interno de un lead del formulario «Te llamamos» de la landing.
@@ -696,7 +697,9 @@ function fechaLarga(ms: number | undefined): string {
 }
 
 function etiquetaTarjeta(t: { marca?: string; ultimos4?: string }): string {
-  const marca = t.marca ? t.marca.charAt(0).toUpperCase() + t.marca.slice(1) : "Tarjeta";
+  const marca = t.marca
+    ? t.marca.charAt(0).toUpperCase() + t.marca.slice(1)
+    : "Tarjeta";
   return t.ultimos4 ? `${marca} terminada en ${t.ultimos4}` : marca;
 }
 
@@ -781,11 +784,14 @@ export function ownershipTransferredPreviousOwnerTemplate(args: {
 }): string {
   let tarjeta: string;
   if (!args.teniaTarjeta) {
-    tarjeta = "No tenías ninguna tarjeta asociada a esta clínica, así que no hay nada más que hacer.";
+    tarjeta =
+      "No tenías ninguna tarjeta asociada a esta clínica, así que no hay nada más que hacer.";
   } else if (args.tarjetaRetirada) {
-    tarjeta = "Tu tarjeta se ha retirado de la suscripción: no se te cobrará nada más por esta clínica.";
+    tarjeta =
+      "Tu tarjeta se ha retirado de la suscripción: no se te cobrará nada más por esta clínica.";
   } else {
-    tarjeta = "Tu tarjeta sigue siendo el método de pago de la suscripción. Puedes retirarla cuando quieras desde <strong>Mi cuenta → Tarjetas aportadas a clínicas</strong>; avisaremos al nuevo propietario para que añada la suya.";
+    tarjeta =
+      "Tu tarjeta sigue siendo el método de pago de la suscripción. Puedes retirarla cuando quieras desde <strong>Mi cuenta → Tarjetas aportadas a clínicas</strong>; avisaremos al nuevo propietario para que añada la suya.";
   }
   const content = `
 <h2 style="margin: 0 0 20px 0; color: #1a1a1a; font-size: 24px; font-weight: 600;">

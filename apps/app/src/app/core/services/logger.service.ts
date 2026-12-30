@@ -33,7 +33,10 @@ export class LoggerService {
   error(...args: unknown[]): void {
     if (this.enabled) console.error(...args);
     const mensaje = args.find((a): a is string => typeof a === 'string');
-    capturarError(args.find((a) => a instanceof Error), mensaje);
+    capturarError(
+      args.find((a) => a instanceof Error),
+      mensaje,
+    );
   }
 
   info(...args: unknown[]): void {

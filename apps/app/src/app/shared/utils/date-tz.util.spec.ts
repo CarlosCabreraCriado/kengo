@@ -30,27 +30,27 @@ describe('date-tz.util', () => {
     });
 
     it('en CET (invierno, UTC+1) calcula el día Madrid correctamente', () => {
-      expect(getTodayYmd('Europe/Madrid', new Date('2026-01-12T22:30:00Z'))).toBe(
-        '2026-01-12',
-      );
-      expect(getTodayYmd('Europe/Madrid', new Date('2026-01-12T23:30:00Z'))).toBe(
-        '2026-01-13',
-      );
+      expect(
+        getTodayYmd('Europe/Madrid', new Date('2026-01-12T22:30:00Z')),
+      ).toBe('2026-01-12');
+      expect(
+        getTodayYmd('Europe/Madrid', new Date('2026-01-12T23:30:00Z')),
+      ).toBe('2026-01-13');
     });
 
     it('atraviesa los cambios CET↔CEST sin saltos', () => {
-      expect(getTodayYmd('Europe/Madrid', new Date('2026-03-29T01:00:00Z'))).toBe(
-        '2026-03-29',
-      );
-      expect(getTodayYmd('Europe/Madrid', new Date('2026-03-29T03:00:00Z'))).toBe(
-        '2026-03-29',
-      );
-      expect(getTodayYmd('Europe/Madrid', new Date('2026-10-25T00:30:00Z'))).toBe(
-        '2026-10-25',
-      );
-      expect(getTodayYmd('Europe/Madrid', new Date('2026-10-25T02:30:00Z'))).toBe(
-        '2026-10-25',
-      );
+      expect(
+        getTodayYmd('Europe/Madrid', new Date('2026-03-29T01:00:00Z')),
+      ).toBe('2026-03-29');
+      expect(
+        getTodayYmd('Europe/Madrid', new Date('2026-03-29T03:00:00Z')),
+      ).toBe('2026-03-29');
+      expect(
+        getTodayYmd('Europe/Madrid', new Date('2026-10-25T00:30:00Z')),
+      ).toBe('2026-10-25');
+      expect(
+        getTodayYmd('Europe/Madrid', new Date('2026-10-25T02:30:00Z')),
+      ).toBe('2026-10-25');
     });
 
     it('TZs extremas: LA y Kiritimati', () => {
@@ -70,13 +70,27 @@ describe('date-tz.util', () => {
     });
 
     it('cubre toda la semana en Madrid', () => {
-      expect(getDiaSemanaHoy('Europe/Madrid', new Date('2026-01-12T12:00:00Z'))).toBe('L');
-      expect(getDiaSemanaHoy('Europe/Madrid', new Date('2026-01-13T12:00:00Z'))).toBe('M');
-      expect(getDiaSemanaHoy('Europe/Madrid', new Date('2026-01-14T12:00:00Z'))).toBe('X');
-      expect(getDiaSemanaHoy('Europe/Madrid', new Date('2026-01-15T12:00:00Z'))).toBe('J');
-      expect(getDiaSemanaHoy('Europe/Madrid', new Date('2026-01-16T12:00:00Z'))).toBe('V');
-      expect(getDiaSemanaHoy('Europe/Madrid', new Date('2026-01-17T12:00:00Z'))).toBe('S');
-      expect(getDiaSemanaHoy('Europe/Madrid', new Date('2026-01-18T12:00:00Z'))).toBe('D');
+      expect(
+        getDiaSemanaHoy('Europe/Madrid', new Date('2026-01-12T12:00:00Z')),
+      ).toBe('L');
+      expect(
+        getDiaSemanaHoy('Europe/Madrid', new Date('2026-01-13T12:00:00Z')),
+      ).toBe('M');
+      expect(
+        getDiaSemanaHoy('Europe/Madrid', new Date('2026-01-14T12:00:00Z')),
+      ).toBe('X');
+      expect(
+        getDiaSemanaHoy('Europe/Madrid', new Date('2026-01-15T12:00:00Z')),
+      ).toBe('J');
+      expect(
+        getDiaSemanaHoy('Europe/Madrid', new Date('2026-01-16T12:00:00Z')),
+      ).toBe('V');
+      expect(
+        getDiaSemanaHoy('Europe/Madrid', new Date('2026-01-17T12:00:00Z')),
+      ).toBe('S');
+      expect(
+        getDiaSemanaHoy('Europe/Madrid', new Date('2026-01-18T12:00:00Z')),
+      ).toBe('D');
     });
   });
 
@@ -102,9 +116,9 @@ describe('date-tz.util', () => {
       const base = new Date('2026-05-03T12:00:00Z');
       expect(offsetTodayYmd('Europe/Madrid', -1, base)).toBe('2026-05-02');
       expect(offsetTodayYmd('Europe/Madrid', -7, base)).toBe('2026-04-26');
-      expect(offsetTodayYmd('Europe/Madrid', 7, new Date('2026-03-22T12:00:00Z'))).toBe(
-        '2026-03-29',
-      );
+      expect(
+        offsetTodayYmd('Europe/Madrid', 7, new Date('2026-03-22T12:00:00Z')),
+      ).toBe('2026-03-29');
     });
 
     it('respeta el día de la TZ en la franja crítica de medianoche', () => {
@@ -112,7 +126,9 @@ describe('date-tz.util', () => {
       const instante = new Date('2026-07-13T22:30:00Z');
       expect(offsetTodayYmd('Europe/Madrid', 0, instante)).toBe('2026-07-14');
       expect(offsetTodayYmd('Atlantic/Canary', 0, instante)).toBe('2026-07-13');
-      expect(offsetTodayYmd('Atlantic/Canary', -1, instante)).toBe('2026-07-12');
+      expect(offsetTodayYmd('Atlantic/Canary', -1, instante)).toBe(
+        '2026-07-12',
+      );
     });
   });
 
@@ -184,13 +200,17 @@ describe('date-tz.util', () => {
       const tz = getDeviceTz();
       expect(typeof tz).toBe('string');
       expect(tz.length).toBeGreaterThan(0);
-      expect(() => new Intl.DateTimeFormat('en-CA', { timeZone: tz })).not.toThrow();
+      expect(
+        () => new Intl.DateTimeFormat('en-CA', { timeZone: tz }),
+      ).not.toThrow();
     });
   });
 
   describe('patientTzOf', () => {
     it('usa la TZ del paciente cuando es válida', () => {
-      expect(patientTzOf({ timezone: 'Atlantic/Canary' })).toBe('Atlantic/Canary');
+      expect(patientTzOf({ timezone: 'Atlantic/Canary' })).toBe(
+        'Atlantic/Canary',
+      );
     });
 
     it('cae a Europe/Madrid ante ausencia o basura', () => {

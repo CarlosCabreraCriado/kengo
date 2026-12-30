@@ -18,7 +18,11 @@
           ariaLabel="Exportar plan a PDF"
           [iconOnly]="esMobile()"
           (clicked)="abrirOpcionesPdf()"
-        >@if (!esMobile()) {PDF}</ui2-button>
+        >
+          @if (!esMobile()) {
+            PDF
+          }
+        </ui2-button>
         @if (sessionService.puedeEditarRecursos()) {
           <ui2-button
             variant="secondary"
@@ -28,7 +32,11 @@
             [iconOnly]="esMobile()"
             [disabled]="totalEjercicios() === 0"
             (clicked)="copiarPlan()"
-          >@if (!esMobile()) {Copiar}</ui2-button>
+          >
+            @if (!esMobile()) {
+              Copiar
+            }
+          </ui2-button>
         }
         @if (sessionService.puedeEditarRecursos() && !esModificado()) {
           <ui2-button
@@ -36,13 +44,15 @@
             iconLeft="edit"
             size="sm"
             (clicked)="editarPlan()"
-          >Editar plan</ui2-button>
+            >Editar plan</ui2-button
+          >
           <ui2-button
             variant="danger"
             iconLeft="delete"
             size="sm"
             (clicked)="eliminarPlan()"
-          >Eliminar</ui2-button>
+            >Eliminar</ui2-button
+          >
         }
       </div>
     }
@@ -63,7 +73,9 @@
               <div class="pd-success__text">
                 <h2 class="pd-success__title">Versión histórica</h2>
                 <p class="pd-success__sub">
-                  Este plan fue reemplazado por una versión más reciente. Se conserva para mantener la trazabilidad de las sesiones realizadas.
+                  Este plan fue reemplazado por una versión más reciente. Se
+                  conserva para mantener la trazabilidad de las sesiones
+                  realizadas.
                 </p>
                 @if (planSucesorId()) {
                   <div class="pd-success__cta">
@@ -72,7 +84,8 @@
                       iconLeft="arrow_forward"
                       size="sm"
                       (clicked)="irAVersionActual()"
-                    >Ver versión actual</ui2-button>
+                      >Ver versión actual</ui2-button
+                    >
                   </div>
                 } @else {
                   <p class="pd-success__sub">
@@ -123,7 +136,9 @@
             icon="fitness_center"
             label="Ejercicios"
             [value]="totalEjercicios()"
-            [delta]="diasPorSemana() > 0 ? diasPorSemana() + ' días/semana' : null"
+            [delta]="
+              diasPorSemana() > 0 ? diasPorSemana() + ' días/semana' : null
+            "
             deltaColor="var(--ink-500)"
           ></ui2-kpi-card>
           @if (adherencia() !== null) {
@@ -147,24 +162,38 @@
               <ui2-card [padding]="14">
                 <div class="pd-patient">
                   <ui2-avatar
-                    [name]="(pac.first_name || '') + ' ' + (pac.last_name || '')"
+                    [name]="
+                      (pac.first_name || '') + ' ' + (pac.last_name || '')
+                    "
                     [src]="avatarUrl(pac.avatar)"
                     size="lg"
                     gradient="coral"
                   ></ui2-avatar>
                   <div class="pd-patient__info">
                     <ui2-section-label>Paciente</ui2-section-label>
-                    <h3 class="pd-patient__name">{{ pac.first_name }} {{ pac.last_name }}</h3>
+                    <h3 class="pd-patient__name">
+                      {{ pac.first_name }} {{ pac.last_name }}
+                    </h3>
                     @if (pac.email) {
                       <p class="pd-patient__email">{{ pac.email }}</p>
                     }
                     @if (adherenciaLabel() || dolorPromedio() !== null) {
                       <div class="pd-patient__pills">
                         @if (adherenciaLabel(); as al) {
-                          <ui2-pill variant="success" size="sm" icon="local_fire_department">{{ al }}</ui2-pill>
+                          <ui2-pill
+                            variant="success"
+                            size="sm"
+                            icon="local_fire_department"
+                            >{{ al }}</ui2-pill
+                          >
                         }
                         @if (dolorPromedio() !== null) {
-                          <ui2-pill variant="custom" size="sm" icon="mood_bad" [color]="dolorColor()">
+                          <ui2-pill
+                            variant="custom"
+                            size="sm"
+                            icon="mood_bad"
+                            [color]="dolorColor()"
+                          >
                             Dolor {{ dolorPromedio() }}/10
                           </ui2-pill>
                         }
@@ -179,7 +208,8 @@
                       size="sm"
                       iconLeft="person"
                       (clicked)="verPerfilPaciente()"
-                    >Ver ficha</ui2-button>
+                      >Ver ficha</ui2-button
+                    >
                   </div>
                 }
               </ui2-card>
@@ -222,12 +252,17 @@
                         [fullWidth]="true"
                         [disabled]="transicionDeshabilitada(destino)"
                         (clicked)="cambiarEstado(destino)"
-                      >Marcar como {{ estadoLabel(destino) }}</ui2-button>
+                        >Marcar como {{ estadoLabel(destino) }}</ui2-button
+                      >
                     }
                   </div>
-                  @if (transicionDeshabilitada('activo') && transicionesDisponibles().includes('activo')) {
+                  @if (
+                    transicionDeshabilitada('activo') &&
+                    transicionesDisponibles().includes('activo')
+                  ) {
                     <p class="pd-estado__hint">
-                      Para activar el plan necesita fecha de inicio y una fecha de fin no anterior a hoy.
+                      Para activar el plan necesita fecha de inicio y una fecha
+                      de fin no anterior a hoy.
                     </p>
                   }
                 }
@@ -242,7 +277,9 @@
             <ui2-section-label>Rutina de ejercicios</ui2-section-label>
             @if (totalEjercicios() > 0) {
               <span class="pd-list__count">
-                {{ totalEjercicios() }} ejercicio{{ totalEjercicios() === 1 ? '' : 's' }}
+                {{ totalEjercicios() }} ejercicio{{
+                  totalEjercicios() === 1 ? '' : 's'
+                }}
               </span>
             }
           </header>
@@ -274,7 +311,11 @@
                           [alt]="item.ejercicio.nombre"
                         />
                       } @else {
-                        <span class="material-symbols-outlined" aria-hidden="true">fitness_center</span>
+                        <span
+                          class="material-symbols-outlined"
+                          aria-hidden="true"
+                          >fitness_center</span
+                        >
                       }
                     </div>
                     <div class="pd-ex__body">
@@ -284,37 +325,61 @@
                           {{ item.series || 3 }} × {{ item.repeticiones || 12 }}
                         </ui2-pill>
                         @if (item.descansoSeg) {
-                          <ui2-pill variant="soft" size="sm" icon="timer">{{ item.descansoSeg }}s</ui2-pill>
+                          <ui2-pill variant="soft" size="sm" icon="timer"
+                            >{{ item.descansoSeg }}s</ui2-pill
+                          >
                         }
                       </div>
                       @if (item.diasSemana && item.diasSemana.length > 0) {
-                        <app-plan-week-dots [dias]="item.diasSemana"></app-plan-week-dots>
+                        <app-plan-week-dots
+                          [dias]="item.diasSemana"
+                        ></app-plan-week-dots>
                       }
                       @if (item.instruccionesPaciente) {
                         <p class="pd-ex__notes">
-                          <span class="material-symbols-outlined" aria-hidden="true">info</span>
+                          <span
+                            class="material-symbols-outlined"
+                            aria-hidden="true"
+                            >info</span
+                          >
                           <span>{{ item.instruccionesPaciente }}</span>
                         </p>
                       }
-                      @if (item.notasFisio && sessionService.puedeEditarRecursos()) {
+                      @if (
+                        item.notasFisio && sessionService.puedeEditarRecursos()
+                      ) {
                         <p class="pd-ex__notes pd-ex__notes--private">
-                          <span class="material-symbols-outlined" aria-hidden="true">lock</span>
-                          <span><strong>Solo fisio:</strong> {{ item.notasFisio }}</span>
+                          <span
+                            class="material-symbols-outlined"
+                            aria-hidden="true"
+                            >lock</span
+                          >
+                          <span
+                            ><strong>Solo fisio:</strong>
+                            {{ item.notasFisio }}</span
+                          >
                         </p>
                       }
                     </div>
                     <div class="pd-ex__dose">
                       <div class="pd-dose">
                         <span class="pd-dose__label">Series</span>
-                        <span class="pd-dose__value">{{ item.series || 3 }}</span>
+                        <span class="pd-dose__value">{{
+                          item.series || 3
+                        }}</span>
                       </div>
                       <div class="pd-dose">
                         <span class="pd-dose__label">Reps</span>
-                        <span class="pd-dose__value">{{ item.repeticiones || 12 }}</span>
+                        <span class="pd-dose__value">{{
+                          item.repeticiones || 12
+                        }}</span>
                       </div>
                       <div class="pd-dose">
                         <span class="pd-dose__label">Descanso</span>
-                        <span class="pd-dose__value">{{ item.descansoSeg || 0 }}<span class="pd-dose__unit">s</span></span>
+                        <span class="pd-dose__value"
+                          >{{ item.descansoSeg || 0
+                          }}<span class="pd-dose__unit">s</span></span
+                        >
                       </div>
                     </div>
                   </article>

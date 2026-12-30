@@ -113,9 +113,8 @@ export class EjerciciosListComponent implements OnInit, OnDestroy {
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent) {
     const target = event.target as HTMLElement;
-    const menuContainer = this.elementRef.nativeElement.querySelector(
-      '.el-cat-dropdown',
-    );
+    const menuContainer =
+      this.elementRef.nativeElement.querySelector('.el-cat-dropdown');
     if (menuContainer && !menuContainer.contains(target)) {
       this.menuAbierto.set(false);
     }
@@ -229,10 +228,7 @@ export class EjerciciosListComponent implements OnInit, OnDestroy {
   }
 
   // Opcional: helper usado en [selected]
-  isCatSelected(
-    id: string,
-    categoriaSignal: Signal<string[]>,
-  ): boolean {
+  isCatSelected(id: string, categoriaSignal: Signal<string[]>): boolean {
     const arr = categoriaSignal() || [];
     return Array.isArray(arr) && arr.includes(id);
   }
@@ -251,10 +247,7 @@ export class EjerciciosListComponent implements OnInit, OnDestroy {
   }
 
   limpiarCategorias() {
-    this.formularioFiltros.patchValue(
-      { categories: [] },
-      { emitEvent: false },
-    );
+    this.formularioFiltros.patchValue({ categories: [] }, { emitEvent: false });
 
     this.ejerciciosService.limpiarCategorias();
   }
@@ -329,7 +322,9 @@ export class EjerciciosListComponent implements OnInit, OnDestroy {
     const boton = event.currentTarget as HTMLElement | null;
     const media = boton
       ?.closest('a')
-      ?.querySelector<HTMLElement>('.el-card-vineta__media, .el-card-lista__media');
+      ?.querySelector<HTMLElement>(
+        '.el-card-vineta__media, .el-card-lista__media',
+      );
 
     this.anadiendo.set(true);
     try {

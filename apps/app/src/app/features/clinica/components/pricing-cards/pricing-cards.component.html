@@ -12,14 +12,17 @@
 
       <div class="pricing-card__badge-row">
         @if (esPlanActual(view)) {
-          <ui2-pill variant="success" size="sm" icon="check">Plan actual</ui2-pill>
+          <ui2-pill variant="success" size="sm" icon="check"
+            >Plan actual</ui2-pill
+          >
         } @else if (mostrarBadgePopular(view)) {
           <ui2-pill
             variant="primary"
             size="sm"
             icon="auto_awesome"
             class="pricing-card__pill-popular"
-          >Más popular</ui2-pill>
+            >Más popular</ui2-pill
+          >
         }
       </div>
 
@@ -30,7 +33,9 @@
 
       <div class="pricing-card__price">
         <span class="pricing-card__currency">€</span>
-        <span class="pricing-card__amount">{{ view.precioDestacadoEur | number:'1.0-0' }}</span>
+        <span class="pricing-card__amount">{{
+          view.precioDestacadoEur | number: '1.0-0'
+        }}</span>
         <span class="pricing-card__period">/mes</span>
         <span class="pricing-card__tax">+ impuestos</span>
       </div>
@@ -40,7 +45,9 @@
         @if (view.chipDetalle) {
           <span class="pricing-card__alt-detail">{{ view.chipDetalle }}</span>
         }
-        <span class="pricing-card__alt-val">{{ view.chipPrecioEur | number:'1.0-0' }} €/mes</span>
+        <span class="pricing-card__alt-val"
+          >{{ view.chipPrecioEur | number: '1.0-0' }} €/mes</span
+        >
       </div>
 
       <div class="pricing-card__hairline" aria-hidden="true"></div>
@@ -51,7 +58,8 @@
             <span
               class="material-symbols-outlined pricing-card__check"
               aria-hidden="true"
-            >check</span>
+              >check</span
+            >
             <span>{{ feat }}</span>
           </li>
         }
@@ -80,7 +88,8 @@
         size="md"
         iconRight="arrow_forward"
         (clicked)="onContactarVentas()"
-      >Contactar con ventas</ui2-button>
+        >Contactar con ventas</ui2-button
+      >
     </div>
   </div>
 </aside>

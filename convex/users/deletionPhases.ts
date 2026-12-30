@@ -117,8 +117,14 @@ const PASOS: Record<
   async clinicas(ctx, d, max) {
     const [clinicId, ...resto] = d.clinicasAPurgar;
     if (!clinicId) return { procesados: 0, terminado: true };
-    const paso = await purgarClinicaDelPropietario(ctx, clinicId, d.userId, max);
-    if (!paso.terminado) return { procesados: paso.procesados, terminado: false };
+    const paso = await purgarClinicaDelPropietario(
+      ctx,
+      clinicId,
+      d.userId,
+      max,
+    );
+    if (!paso.terminado)
+      return { procesados: paso.procesados, terminado: false };
     await ctx.db.patch(d._id, { clinicasAPurgar: resto });
     return { procesados: paso.procesados, terminado: resto.length === 0 };
   },
@@ -338,11 +344,14 @@ const PASOS: Record<
         id: userId,
       });
     }
-    if (comoPaciente.length === max) return { procesados: max, terminado: false };
+    if (comoPaciente.length === max)
+      return { procesados: max, terminado: false };
 
     const comoFisio = await ctx.db
       .query("patientMetricsSnapshot")
-      .withIndex("by_fisioId_ventana_adherencia", (q) => q.eq("fisioId", userId))
+      .withIndex("by_fisioId_ventana_adherencia", (q) =>
+        q.eq("fisioId", userId),
+      )
       .take(max);
     for (const s of comoFisio) {
       if (!(await ctx.db.get(s._id))) continue;
@@ -351,8 +360,9 @@ const PASOS: Record<
         await ctx.db.patch(s._id, { fisioId: owner });
         n++;
       } else {
-        n += (await _deletePatientSnapshotsForClinic(ctx, s.pacienteId, s.clinicId))
-          .deletedSnapshots;
+        n += (
+          await _deletePatientSnapshotsForClinic(ctx, s.pacienteId, s.clinicId)
+        ).deletedSnapshots;
       }
     }
     return { procesados: n, terminado: comoFisio.length < max };
@@ -371,7 +381,8 @@ const PASOS: Record<
       .query("physioAlerts")
       .withIndex("by_revisadaPor", (q) => q.eq("revisadaPor", userId))
       .take(max - n);
-    for (const a of revisadas) await ctx.db.patch(a._id, { revisadaPor: undefined });
+    for (const a of revisadas)
+      await ctx.db.patch(a._id, { revisadaPor: undefined });
     return hecho(n + revisadas.length, n + revisadas.length, max);
   },
 
@@ -596,7 +607,9 @@ export const resumeStalledDeletions = internalMutation({
       if (d.ultimoAvanceEn > limite) continue;
       if (d.reanudaciones >= MAX_REANUDACIONES) {
         const error = `sin avance tras ${MAX_REANUDACIONES} reanudaciones en la fase "${d.fase}"`;
-        console.error(`[deleteUser] borrado ${d._id} (user=${d.userId}): ${error}`);
+        console.error(
+          `[deleteUser] borrado ${d._id} (user=${d.userId}): ${error}`,
+        );
         await ctx.db.patch(d._id, { error });
         continue;
       }

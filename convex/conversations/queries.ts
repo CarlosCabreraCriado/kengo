@@ -24,9 +24,7 @@ export const listMyConversations = query({
         .collect(),
       ctx.db
         .query("conversations")
-        .withIndex("by_fisioId_lastMessageAt", (q) =>
-          q.eq("fisioId", me._id),
-        )
+        .withIndex("by_fisioId_lastMessageAt", (q) => q.eq("fisioId", me._id))
         .collect(),
       getMemberClinicIdSet(ctx, me._id),
     ]);

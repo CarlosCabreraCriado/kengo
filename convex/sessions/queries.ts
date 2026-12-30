@@ -88,9 +88,7 @@ export const listRecentByPaciente = query({
     const fetchSize = permitidas ? Math.max(limit * 5, 25) : limit;
     const rawSessions = await ctx.db
       .query("sessions")
-      .withIndex("by_pacienteId_fecha", (q) =>
-        q.eq("pacienteId", targetUserId),
-      )
+      .withIndex("by_pacienteId_fecha", (q) => q.eq("pacienteId", targetUserId))
       .order("desc")
       .take(fetchSize);
     const sessions = permitidas
@@ -106,7 +104,7 @@ export const listRecentByPaciente = query({
 
     return sessions.map((s) => {
       const firstPlanId = s.planIds?.[0];
-      const plan = firstPlanId ? plansMap.get(firstPlanId) ?? null : null;
+      const plan = firstPlanId ? (plansMap.get(firstPlanId) ?? null) : null;
       return {
         sessionId: s._id,
         fecha: s.fecha,
@@ -161,9 +159,7 @@ export const getLastActivityByPaciente = query({
     let leidas = 0;
     for await (const s of ctx.db
       .query("sessions")
-      .withIndex("by_pacienteId_fecha", (q) =>
-        q.eq("pacienteId", targetUserId),
-      )
+      .withIndex("by_pacienteId_fecha", (q) => q.eq("pacienteId", targetUserId))
       .order("desc")) {
       if (++leidas > LAST_ACTIVITY_MAX_READS) break;
       if (!clinicaPermitida(s.clinicId, permitidas)) continue;
@@ -200,13 +196,12 @@ export const getByPacienteAndDateWithExecutions = query({
       pacienteId: targetUserId,
       clinicId: targetClinicId,
       clinicIdsPermitidas: permitidas,
-    } =
-      await resolveAndAssertPacienteAndClinic(
-        ctx,
-        args.pacienteId,
-        args.clinicId,
-        user._id,
-      );
+    } = await resolveAndAssertPacienteAndClinic(
+      ctx,
+      args.pacienteId,
+      args.clinicId,
+      user._id,
+    );
 
     const rawSessions = await ctx.db
       .query("sessions")
@@ -267,7 +262,7 @@ export const getByPacienteAndDateWithExecutions = query({
       const expanded = filtered.map((e) => {
         const planExercise = planExercisesMap.get(e.planExerciseId) ?? null;
         const exercise = planExercise
-          ? exercisesMap.get(planExercise.exerciseId) ?? null
+          ? (exercisesMap.get(planExercise.exerciseId) ?? null)
           : null;
         const plan = plansMap.get(e.planId) ?? null;
         return {
@@ -357,13 +352,12 @@ export const getDayDetailByPaciente = query({
       pacienteId: targetUserId,
       clinicId: targetClinicId,
       clinicIdsPermitidas: permitidas,
-    } =
-      await resolveAndAssertPacienteAndClinic(
-        ctx,
-        args.pacienteId,
-        args.clinicId,
-        user._id,
-      );
+    } = await resolveAndAssertPacienteAndClinic(
+      ctx,
+      args.pacienteId,
+      args.clinicId,
+      user._id,
+    );
 
     const fecha = args.fecha;
     const diaSemana = getDiaSemana(fecha);
@@ -476,7 +470,7 @@ export const getDayDetailByPaciente = query({
           .map((pe) => {
             const exec = counts.matchedByExpected.get(pe._id) ?? null;
             const exercise = pe.exerciseId
-              ? exMap.get(pe.exerciseId) ?? null
+              ? (exMap.get(pe.exerciseId) ?? null)
               : null;
             return {
               planExerciseId: pe._id,
@@ -521,7 +515,7 @@ export const getDayDetailByPaciente = query({
     const extrasPlansMap = await batchGetMap(ctx, extrasPlanIds);
     const extrasDetalle = counts.extras.map((e) => {
       const pe = extrasPlanExerciseMap.get(e.planExerciseId) ?? null;
-      const exercise = e.exerciseId ? exMap.get(e.exerciseId) ?? null : null;
+      const exercise = e.exerciseId ? (exMap.get(e.exerciseId) ?? null) : null;
       const plan = extrasPlansMap.get(e.canonicalPlanId ?? e.planId) ?? null;
       return {
         executionId: e.executionId,
@@ -548,7 +542,9 @@ export const getDayDetailByPaciente = query({
       planes.length > 0,
     );
     const dolorPromedio =
-      dolorCount > 0 ? Math.round((dolorSum / dolorCount) * 10) / 10 : undefined;
+      dolorCount > 0
+        ? Math.round((dolorSum / dolorCount) * 10) / 10
+        : undefined;
 
     return {
       fecha,

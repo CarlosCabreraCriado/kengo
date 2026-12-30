@@ -66,7 +66,9 @@ type EstadoTemporizador =
         </div>
       </ui2-progress-ring>
 
-      @if (interactivo() && (estado() === 'corriendo' || estado() === 'pausado')) {
+      @if (
+        interactivo() && (estado() === 'corriendo' || estado() === 'pausado')
+      ) {
         <div class="timer-toggle">
           <ui2-button
             variant="secondary"
@@ -84,7 +86,9 @@ type EstadoTemporizador =
     </div>
   `,
   styles: `
-    :host { display: inline-flex; }
+    :host {
+      display: inline-flex;
+    }
     .timer-shell {
       position: relative;
       display: inline-flex;
@@ -94,7 +98,9 @@ type EstadoTemporizador =
       border-radius: 9999px;
       background: var(--cream-50);
       box-shadow: var(--shadow-card);
-      transition: box-shadow 0.3s ease, transform 0.3s ease;
+      transition:
+        box-shadow 0.3s ease,
+        transform 0.3s ease;
     }
 
     .timer-shell.warning {

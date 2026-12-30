@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
   /* Marca */
@@ -38,7 +38,7 @@ html {
 /* Fuente display de titulares (siempre en mayúsculas) */
 @font-face {
   font-family: KengoDisplay;
-  src: url(/fonts/SocialGothic-Bold.woff2) format("woff2");
+  src: url(/fonts/SocialGothic-Bold.woff2) format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -49,7 +49,7 @@ html {
    veía en la fuente de respaldo. Ficheros: subset "latin" de @fontsource/poppins. */
 @font-face {
   font-family: Poppins;
-  src: url(/fonts/poppins-400.woff2) format("woff2");
+  src: url(/fonts/poppins-400.woff2) format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -57,7 +57,7 @@ html {
 
 @font-face {
   font-family: Poppins;
-  src: url(/fonts/poppins-600.woff2) format("woff2");
+  src: url(/fonts/poppins-600.woff2) format('woff2');
   font-weight: 600;
   font-style: normal;
   font-display: swap;
@@ -65,7 +65,7 @@ html {
 
 @font-face {
   font-family: Poppins;
-  src: url(/fonts/poppins-700.woff2) format("woff2");
+  src: url(/fonts/poppins-700.woff2) format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -113,7 +113,7 @@ body {
 
 body {
   margin: 0;
-  font-family: Poppins, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: Poppins, 'Helvetica Neue', Helvetica, Arial, sans-serif;
   background: var(--color-cream);
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
@@ -121,7 +121,7 @@ body {
 
 /* Utilidad de titulares display: KengoDisplay en mayúsculas */
 .font-display {
-  font-family: "KengoDisplay", "Arial Narrow", sans-serif;
+  font-family: 'KengoDisplay', 'Arial Narrow', sans-serif;
   font-weight: 700;
   text-transform: uppercase;
   line-height: 1;
@@ -168,7 +168,7 @@ img {
   gap: 10px;
 }
 .eyebrow::before {
-  content: "";
+  content: '';
   width: 26px;
   height: 2px;
   background: var(--color-primary);
@@ -270,7 +270,7 @@ picture {
   color: var(--color-ink-700);
 }
 .ticks li::before {
-  content: "";
+  content: '';
   flex: none;
   width: 18px;
   height: 18px;
@@ -305,7 +305,9 @@ picture {
 .scroll-reveal {
   opacity: 0;
   transform: translateY(24px);
-  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .scroll-reveal.is-visible {
@@ -316,7 +318,9 @@ picture {
 .scroll-reveal-scale {
   opacity: 0;
   transform: scale(0.92);
-  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .scroll-reveal-scale.is-visible {
@@ -328,21 +332,49 @@ picture {
 .scroll-reveal-stagger > * {
   opacity: 0;
   transform: translateY(16px);
-  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.scroll-reveal-stagger.is-visible > *:nth-child(1) { opacity: 1; transform: translateY(0); transition-delay: 0s; }
-.scroll-reveal-stagger.is-visible > *:nth-child(2) { opacity: 1; transform: translateY(0); transition-delay: 0.1s; }
-.scroll-reveal-stagger.is-visible > *:nth-child(3) { opacity: 1; transform: translateY(0); transition-delay: 0.2s; }
-.scroll-reveal-stagger.is-visible > *:nth-child(4) { opacity: 1; transform: translateY(0); transition-delay: 0.3s; }
-.scroll-reveal-stagger.is-visible > *:nth-child(5) { opacity: 1; transform: translateY(0); transition-delay: 0.4s; }
-.scroll-reveal-stagger.is-visible > *:nth-child(6) { opacity: 1; transform: translateY(0); transition-delay: 0.5s; }
+.scroll-reveal-stagger.is-visible > *:nth-child(1) {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0s;
+}
+.scroll-reveal-stagger.is-visible > *:nth-child(2) {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.1s;
+}
+.scroll-reveal-stagger.is-visible > *:nth-child(3) {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.2s;
+}
+.scroll-reveal-stagger.is-visible > *:nth-child(4) {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.3s;
+}
+.scroll-reveal-stagger.is-visible > *:nth-child(5) {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.4s;
+}
+.scroll-reveal-stagger.is-visible > *:nth-child(6) {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.5s;
+}
 
 /* Horizontal slide variants */
 .scroll-reveal-left {
   opacity: 0;
   transform: translateX(-24px);
-  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .scroll-reveal-left.is-visible {
@@ -353,7 +385,9 @@ picture {
 .scroll-reveal-right {
   opacity: 0;
   transform: translateX(24px);
-  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .scroll-reveal-right.is-visible {
@@ -366,7 +400,6 @@ picture {
    ============================================ */
 
 @media (prefers-reduced-motion: reduce) {
-
   .scroll-reveal,
   .scroll-reveal-scale,
   .scroll-reveal-left,

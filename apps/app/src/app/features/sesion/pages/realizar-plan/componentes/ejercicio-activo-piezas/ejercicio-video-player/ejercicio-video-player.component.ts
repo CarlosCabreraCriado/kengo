@@ -28,7 +28,8 @@ export class EjercicioVideoPlayerComponent {
   readonly videoReproduciendo = signal(true);
   readonly showPlayIndicator = signal(false);
 
-  private readonly videoPlayer = viewChild<ElementRef<HTMLVideoElement>>('videoPlayer');
+  private readonly videoPlayer =
+    viewChild<ElementRef<HTMLVideoElement>>('videoPlayer');
 
   @HostListener('click')
   toggle(): void {

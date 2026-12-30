@@ -63,7 +63,11 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
     navigateAndOpenDrawer: jasmine.Spy;
     getPacienteById: jasmine.Spy;
   };
-  let dialogService: { openSheet: jasmine.Spy; confirm: jasmine.Spy; openForm: jasmine.Spy };
+  let dialogService: {
+    openSheet: jasmine.Spy;
+    confirm: jasmine.Spy;
+    openForm: jasmine.Spy;
+  };
   let cdkDialog: { open: jasmine.Spy };
   let toast: { success: jasmine.Spy; error: jasmine.Spy; warning: jasmine.Spy };
   let planes: {
@@ -78,21 +82,33 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
     puedeGestionarPacientes: ReturnType<typeof signal<boolean>>;
   };
 
-  async function crear(opts: {
-    plan?: PlanCompleto;
-    queryParams?: Record<string, string>;
-    editMode?: boolean;
-    puedeEditar?: boolean;
-    conActividad?: boolean;
-    updateEstadoResult?: string | null;
-  } = {}): Promise<void> {
+  async function crear(
+    opts: {
+      plan?: PlanCompleto;
+      queryParams?: Record<string, string>;
+      editMode?: boolean;
+      puedeEditar?: boolean;
+      conActividad?: boolean;
+      updateEstadoResult?: string | null;
+    } = {},
+  ): Promise<void> {
     planes = {
-      getPlanById: jasmine.createSpy().and.resolveTo(opts.plan ?? planDePrueba()),
-      checkPlanHasActivity: jasmine.createSpy().and.resolveTo(opts.conActividad ?? false),
+      getPlanById: jasmine
+        .createSpy()
+        .and.resolveTo(opts.plan ?? planDePrueba()),
+      checkPlanHasActivity: jasmine
+        .createSpy()
+        .and.resolveTo(opts.conActividad ?? false),
       updateEstado: jasmine
         .createSpy()
-        .and.resolveTo(opts.updateEstadoResult === undefined ? 'plan1' : opts.updateEstadoResult),
-      removePlan: jasmine.createSpy().and.resolveTo({ softDeleted: opts.conActividad ?? false }),
+        .and.resolveTo(
+          opts.updateEstadoResult === undefined
+            ? 'plan1'
+            : opts.updateEstadoResult,
+        ),
+      removePlan: jasmine
+        .createSpy()
+        .and.resolveTo({ softDeleted: opts.conActividad ?? false }),
     };
     builder = {
       isEditMode: signal(opts.editMode ?? false),
@@ -103,10 +119,14 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
         .and.returnValue({ cargados: 1, omitidos: 0 }),
       countItemsFor: jasmine.createSpy('countItemsFor').and.returnValue(0),
       navigateAndOpenDrawer: jasmine.createSpy('navigateAndOpenDrawer'),
-      getPacienteById: jasmine.createSpy('getPacienteById').and.resolveTo(PACIENTE),
+      getPacienteById: jasmine
+        .createSpy('getPacienteById')
+        .and.resolveTo(PACIENTE),
     };
     dialogService = {
-      openSheet: jasmine.createSpy('openSheet').and.returnValue({ closed: of('mismo') }),
+      openSheet: jasmine
+        .createSpy('openSheet')
+        .and.returnValue({ closed: of('mismo') }),
       confirm: jasmine.createSpy('confirm').and.resolveTo(true),
       openForm: jasmine.createSpy('openForm'),
     };
@@ -129,7 +149,10 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            snapshot: { params: { id: 'plan1' }, queryParams: opts.queryParams ?? {} },
+            snapshot: {
+              params: { id: 'plan1' },
+              queryParams: opts.queryParams ?? {},
+            },
           },
         },
         { provide: PlanesService, useValue: planes },
@@ -137,9 +160,10 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
         {
           provide: CumplimientoService,
           useValue: {
-            getCumplimiento: jasmine
-              .createSpy()
-              .and.resolveTo({ resumen: { diasProgramados: 0, adherenciaReal: 0 }, dias: [] }),
+            getCumplimiento: jasmine.createSpy().and.resolveTo({
+              resumen: { diasProgramados: 0, adherenciaReal: 0 },
+              dias: [],
+            }),
           },
         },
         { provide: SessionService, useValue: session },
@@ -148,9 +172,15 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
         { provide: ToastService, useValue: toast },
         {
           provide: PageLoaderService,
-          useValue: { register: jasmine.createSpy(), unregister: jasmine.createSpy() },
+          useValue: {
+            register: jasmine.createSpy(),
+            unregister: jasmine.createSpy(),
+          },
         },
-        { provide: LoggerService, useValue: { warn: jasmine.createSpy(), error: jasmine.createSpy() } },
+        {
+          provide: LoggerService,
+          useValue: { warn: jasmine.createSpy(), error: jasmine.createSpy() },
+        },
       ],
     }).compileComponents();
 
@@ -185,7 +215,9 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
 
   describe('botón Copiar', () => {
     it('se muestra al fisio incluso en un plan histórico (modificado)', async () => {
-      await crear({ plan: planDePrueba({ estado: 'modificado', planSucesor: 'plan2' }) });
+      await crear({
+        plan: planDePrueba({ estado: 'modificado', planSucesor: 'plan2' }),
+      });
       expect(botonCopiar()).not.toBeNull();
     });
 
@@ -219,7 +251,10 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
       await fixture.componentInstance.copiarPlan();
 
       expect(cdkDialog.open).toHaveBeenCalled();
-      expect(builder.loadFromPlan).toHaveBeenCalledWith(jasmine.anything(), otra);
+      expect(builder.loadFromPlan).toHaveBeenCalledWith(
+        jasmine.anything(),
+        otra,
+      );
       expect(builder.navigateAndOpenDrawer).toHaveBeenCalled();
     });
 
@@ -258,10 +293,15 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
   describe('eliminarPlan', () => {
     it('en una v2 avisa de que se elimina el plan completo (no se reactiva la v1)', async () => {
       await crear({
-        plan: planDePrueba({ version: 2, planAnterior: 'plan0' } as Partial<PlanCompleto>),
+        plan: planDePrueba({
+          version: 2,
+          planAnterior: 'plan0',
+        } as Partial<PlanCompleto>),
         conActividad: true,
       });
-      const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+      const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(
+        true,
+      );
 
       await fixture.componentInstance.eliminarPlan();
 
@@ -269,7 +309,9 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
       expect(message).toContain('plan completo');
       expect(message).not.toContain('volverá a estar disponible');
       expect(planes.removePlan).toHaveBeenCalledWith('plan1');
-      expect(toast.success).toHaveBeenCalledWith('Plan cancelado y conservado en el historial');
+      expect(toast.success).toHaveBeenCalledWith(
+        'Plan cancelado y conservado en el historial',
+      );
       expect(navigate).not.toHaveBeenCalledWith(['/planes', 'plan0']);
     });
   });
@@ -290,12 +332,16 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
         plan: planDePrueba({ estado: 'cancelado', fechaFin: '2099-12-31' }),
         updateEstadoResult: 'plan2',
       });
-      const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+      const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(
+        true,
+      );
 
       await fixture.componentInstance.cambiarEstado('activo');
 
       expect(navigate).toHaveBeenCalledWith(['/planes', 'plan2']);
-      expect(toast.success).toHaveBeenCalledWith('Plan reactivado como nueva versión desde hoy');
+      expect(toast.success).toHaveBeenCalledWith(
+        'Plan reactivado como nueva versión desde hoy',
+      );
     });
 
     it('si falla muestra error y no cambia el estado local', async () => {

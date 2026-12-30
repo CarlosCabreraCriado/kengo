@@ -20,11 +20,20 @@ import { ScrollAnimateDirective } from '../../directives/scroll-animate.directiv
           </p>
           <ul class="ticks">
             <li>Altas de fisios y pacientes con un código de 8 caracteres</li>
-            <li>Adherencia y actividad de todo el centro, por fisio y por paciente</li>
-            <li>Rutinas compartidas: el protocolo que funciona, disponible para todos</li>
-            <li>Varias clínicas bajo un mismo usuario, cada una con su marca</li>
+            <li>
+              Adherencia y actividad de todo el centro, por fisio y por paciente
+            </li>
+            <li>
+              Rutinas compartidas: el protocolo que funciona, disponible para
+              todos
+            </li>
+            <li>
+              Varias clínicas bajo un mismo usuario, cada una con su marca
+            </li>
           </ul>
-          <a routerLink="/" fragment="precios" class="btn btn-ghost see-prices">Ver precios por clínica</a>
+          <a routerLink="/" fragment="precios" class="btn btn-ghost see-prices"
+            >Ver precios por clínica</a
+          >
           <div class="swatches">
             <span class="swatch" style="background:#e0704f"></span>
             <span class="swatch" style="background:#5d8a5f"></span>

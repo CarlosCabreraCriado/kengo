@@ -1,9 +1,5 @@
 <div class="ae-page">
-  <ui2-big-title
-    overline="Tu progreso"
-    title="Estadísticas"
-  >
-  </ui2-big-title>
+  <ui2-big-title overline="Tu progreso" title="Estadísticas"> </ui2-big-title>
   <p class="ae-hero-sub">{{ subtituloHero() }}</p>
 
   <ui2-section [padding]="'0 20px 14px'">
@@ -74,15 +70,22 @@
               <div>
                 <div class="ae-pain__overline">Nivel de dolor</div>
                 <div class="ae-pain__title">
-                  @if (dolorInicial() !== null && dolorActual() !== null && dolorInicial()! > dolorActual()!) {
-                    DE {{ dolorInicial() }} A {{ dolorActual() }} <span class="ae-pain__arrow">↓</span>
+                  @if (
+                    dolorInicial() !== null &&
+                    dolorActual() !== null &&
+                    dolorInicial()! > dolorActual()!
+                  ) {
+                    DE {{ dolorInicial() }} A {{ dolorActual() }}
+                    <span class="ae-pain__arrow">↓</span>
                   } @else if (dolorActual() !== null) {
                     {{ dolorActual() }}/10
                   } @else {
                     —
                   }
                 </div>
-                <div class="ae-pain__sub">Escala 0-10 · {{ periodoLabel().toLowerCase() }}</div>
+                <div class="ae-pain__sub">
+                  Escala 0-10 · {{ periodoLabel().toLowerCase() }}
+                </div>
               </div>
               <ui2-icon-badge
                 icon="favorite"
@@ -91,15 +94,19 @@
                 [radius]="22"
               ></ui2-icon-badge>
             </div>
-            <svg
-              #painSvg
-              [attr.viewBox]="painViewBox()"
-              class="ae-pain__svg"
-            >
+            <svg #painSvg [attr.viewBox]="painViewBox()" class="ae-pain__svg">
               <defs>
                 <linearGradient id="painGrad" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stop-color="var(--kengo-primary)" stop-opacity="0.3" />
-                  <stop offset="100%" stop-color="var(--kengo-primary)" stop-opacity="0" />
+                  <stop
+                    offset="0%"
+                    stop-color="var(--kengo-primary)"
+                    stop-opacity="0.3"
+                  />
+                  <stop
+                    offset="100%"
+                    stop-color="var(--kengo-primary)"
+                    stop-opacity="0"
+                  />
                 </linearGradient>
               </defs>
               <polyline [attr.points]="painArea()" fill="url(#painGrad)" />
@@ -130,7 +137,9 @@
                     font-weight="700"
                     fill="rgba(60, 60, 60, 0.6)"
                     font-family="Galvji, sans-serif"
-                  >{{ p.d }}</text>
+                  >
+                    {{ p.d }}
+                  </text>
                 </g>
               }
             </svg>
@@ -140,16 +149,10 @@
     }
 
     @if (history().length > 0) {
-      <ui2-section
-        label="Historial reciente"
-        [padding]="'6px 20px 14px'"
-      >
+      <ui2-section label="Historial reciente" [padding]="'6px 20px 14px'">
         <ui2-card [padding]="0">
           @for (h of history(); track h.day; let i = $index) {
-            <div
-              class="ae-hist"
-              [class.ae-hist--bordered]="i > 0"
-            >
+            <div class="ae-hist" [class.ae-hist--bordered]="i > 0">
               <span
                 class="ae-hist__badge"
                 [class.ae-hist__badge--rest]="h.rest"
@@ -159,7 +162,11 @@
                 @if (h.rest) {
                   —
                 } @else if (h.pct === 100) {
-                  <span class="material-symbols-outlined ae-hist__check" aria-hidden="true">check</span>
+                  <span
+                    class="material-symbols-outlined ae-hist__check"
+                    aria-hidden="true"
+                    >check</span
+                  >
                 } @else {
                   {{ h.pct }}%
                 }
@@ -173,7 +180,9 @@
                 @if (h.pain !== null) {
                   <span class="ae-hist__pain">
                     <ui2-status-dot [color]="painDotColor(h.pain)">
-                      <span class="ae-hist__pain-text">Dolor {{ h.pain }}/10</span>
+                      <span class="ae-hist__pain-text"
+                        >Dolor {{ h.pain }}/10</span
+                      >
                     </ui2-status-dot>
                   </span>
                 }

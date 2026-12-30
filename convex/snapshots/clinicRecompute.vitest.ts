@@ -68,7 +68,11 @@ async function estado(t: T, clinicId: Id<"clinics">) {
       .query("clinicMetricsSnapshot")
       .withIndex("by_clinicId_ventana", (q) => q.eq("clinicId", clinicId))
       .collect();
-    return { programados: programados.length, marcas: marcas.length, snapshots };
+    return {
+      programados: programados.length,
+      marcas: marcas.length,
+      snapshots,
+    };
   });
 }
 
@@ -77,7 +81,8 @@ describe("recálculo de la clínica al cerrar sesiones", () => {
     const t = crearT();
     const clinic = await crearClinica(t);
     const sesiones: Id<"sessions">[] = [];
-    for (let i = 0; i < 3; i++) sesiones.push(await sesionAbierta(t, clinic._id));
+    for (let i = 0; i < 3; i++)
+      sesiones.push(await sesionAbierta(t, clinic._id));
     await t.run(async (ctx) => {
       await ctx.db.insert("physioAlerts", {
         clinicId: clinic._id,
@@ -103,7 +108,11 @@ describe("recálculo de la clínica al cerrar sesiones", () => {
     const despues = await estado(t, clinic._id);
     expect(despues.marcas).toBe(0);
     expect(despues.programados).toBe(0);
-    expect(despues.snapshots.map((s) => s.ventana).sort()).toEqual(["15d", "30d", "7d"]);
+    expect(despues.snapshots.map((s) => s.ventana).sort()).toEqual([
+      "15d",
+      "30d",
+      "7d",
+    ]);
     for (const snap of despues.snapshots) {
       expect(snap.alertasPendientes).toBe(1);
       expect(snap.sesionesUltimos7d).toBe(3);

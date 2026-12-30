@@ -52,7 +52,10 @@ test("missingDatesInRange: excluye las fechas presentes", () => {
 });
 
 test("missingDatesInRange: desde > hasta → vacío (rango en el futuro)", () => {
-  assert.deepEqual(missingDatesInRange("2026-08-24", "2026-08-23", new Set()), []);
+  assert.deepEqual(
+    missingDatesInRange("2026-08-24", "2026-08-23", new Set()),
+    [],
+  );
 });
 
 test("buildVirtualDailyRollup: plan con ejercicios esperados → fallido", () => {

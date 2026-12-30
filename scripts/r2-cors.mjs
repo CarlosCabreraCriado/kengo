@@ -13,7 +13,8 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID ?? '3b01d142b4509398b975fd082ebc9fda';
+const ACCOUNT_ID =
+  process.env.CLOUDFLARE_ACCOUNT_ID ?? '3b01d142b4509398b975fd082ebc9fda';
 const BUCKET = process.env.R2_BUCKET ?? 'kengo-assets';
 const TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const show = process.argv.includes('--show');
@@ -24,13 +25,19 @@ if (!TOKEN) {
 }
 
 const url = `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/r2/buckets/${BUCKET}/cors`;
-const headers = { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' };
+const headers = {
+  Authorization: `Bearer ${TOKEN}`,
+  'Content-Type': 'application/json',
+};
 
 async function call(method, body) {
   const res = await fetch(url, { method, headers, body });
   const json = await res.json();
   if (!json.success) {
-    console.error(`Cloudflare API ${method} ${url} → ${res.status}`, JSON.stringify(json.errors, null, 2));
+    console.error(
+      `Cloudflare API ${method} ${url} → ${res.status}`,
+      JSON.stringify(json.errors, null, 2),
+    );
     process.exit(1);
   }
   return json.result;

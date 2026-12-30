@@ -85,7 +85,10 @@ describe('PlanesService — eliminar plan y actividad', () => {
 
     it('mapea un borrado físico', async () => {
       const service = setup();
-      convexStub.mutation.and.resolveTo({ softDeleted: false, predecesorRestaurado: null });
+      convexStub.mutation.and.resolveTo({
+        softDeleted: false,
+        predecesorRestaurado: null,
+      });
 
       expect(await service.removePlan('kx7v1')).toEqual({ softDeleted: false });
     });
