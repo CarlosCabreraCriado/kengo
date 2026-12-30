@@ -27,6 +27,7 @@ import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, map } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { useResponsive } from '../../../../shared';
+import { useOnceTrue } from '../../../../shared/composables/use-once-true';
 import {
   Ui2ButtonComponent,
   Ui2EmptyStateComponent,
@@ -35,7 +36,7 @@ import {
   Ui2SectionComponent,
   Ui2SegmentedComponent,
   Ui2SegmentedOption,
-  Ui2SpinnerComponent,
+  Ui2SkeletonComponent,
 } from '../../../../shared/ui-v2';
 
 type Vista = 'vineta' | 'lista';
@@ -54,7 +55,7 @@ type Vista = 'vineta' | 'lista';
     Ui2SearchBoxComponent,
     Ui2SectionComponent,
     Ui2SegmentedComponent,
-    Ui2SpinnerComponent,
+    Ui2SkeletonComponent,
   ],
   templateUrl: './ejercicios-list.component.html',
   styleUrl: './ejercicios-list.component.css',
@@ -72,10 +73,22 @@ export class EjerciciosListComponent implements OnInit, OnDestroy {
   private carritoLayout = inject(CarritoLayoutService);
   private readonly PAGE_LOADER_KEY = 'ejercicios-list';
 
-  /** Datos críticos: lista de ejercicios resuelta. */
-  readonly pageReady = computed(
-    () => !this.ejerciciosService.listaEjerciciosRes.isLoading(),
-  );
+  readonly loading = this.ejerciciosService.listaEjerciciosRes.isLoading;
+  readonly error = this.ejerciciosService.listaEjerciciosRes.error;
+
+  /**
+   * El indicador de página completa es solo para la primera carga. Al cambiar
+   * de filtro o de página se ve relleno en la lista y el resto sigue en pie.
+   */
+  readonly pageReady = useOnceTrue(() => !this.loading());
+
+  /** Tantos huecos como tarjetas se esperan, para no perder la posición. */
+  readonly huecos = computed(() => {
+    const porPagina = this.ejerciciosService.pageSize();
+    const quedan = this.total() - (this.page() - 1) * porPagina;
+    const n = this.total() === 0 ? 6 : Math.min(quedan, porPagina);
+    return Array.from({ length: n }, (_, i) => i);
+  });
 
   public vista = signal<Vista>('lista');
 
@@ -128,8 +141,8 @@ export class EjerciciosListComponent implements OnInit, OnDestroy {
     this.menuAbierto.set(false);
   }
 
-  public readonly ejercicios = computed<Ejercicio[]>(
-    () => this.ejerciciosService.listaEjerciciosRes.value().data,
+  public readonly ejercicios = computed<Ejercicio[]>(() =>
+    this.ejerciciosService.listaEjerciciosRes.value(),
   );
 
   public categoriasSeleccionadas = computed(() => {
@@ -151,7 +164,7 @@ export class EjerciciosListComponent implements OnInit, OnDestroy {
   });
 
   constructor() {
-    // Suscribe el catálogo completo mientras esta pantalla esté montada.
+    // Pide la página visible del catálogo mientras esta pantalla esté montada.
     this.ejerciciosService.usarCatalogo();
 
     // Búsqueda con debounce (mejor UX)
@@ -159,7 +172,7 @@ export class EjerciciosListComponent implements OnInit, OnDestroy {
       .valueChanges!.pipe(
         map((v) => (v ?? '').trim()),
         distinctUntilChanged(),
-        debounceTime(500),
+        debounceTime(300),
         takeUntilDestroyed(),
       )
       .subscribe((v) => this.ejerciciosService.setBusqueda(v));
@@ -181,9 +194,7 @@ export class EjerciciosListComponent implements OnInit, OnDestroy {
     // Categorías
     this.formularioFiltros.controls.categories
       .valueChanges!.pipe(distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe((v) => {
-        this.ejerciciosService.idsCategoriasSeleccionadas.set(v ?? []);
-      });
+      .subscribe((v) => this.ejerciciosService.setCategorias(v ?? []));
   }
 
   ngOnInit() {
@@ -203,14 +214,6 @@ export class EjerciciosListComponent implements OnInit, OnDestroy {
     return this.ejerciciosService.getAssetUrl(String(id));
   }
 
-  get loading() {
-    return this.ejerciciosService.listaEjerciciosRes.isLoading();
-  }
-
-  get error() {
-    return this.ejerciciosService.listaEjerciciosRes.error();
-  }
-
   setVista(value: string) {
     if (value === 'vineta' || value === 'lista') {
       this.vista.set(value);
@@ -221,10 +224,6 @@ export class EjerciciosListComponent implements OnInit, OnDestroy {
     if (value === 'rutinas') {
       this.router.navigate(['/rutinas']);
     }
-  }
-
-  onBuscar(term: string) {
-    this.formularioFiltros.controls.busqueda.setValue(term ?? '');
   }
 
   // Opcional: helper usado en [selected]
@@ -242,14 +241,8 @@ export class EjerciciosListComponent implements OnInit, OnDestroy {
     this.formularioFiltros.controls.categories.setValue(updated);
   }
 
-  toggleCategoria(id: string) {
-    this.ejerciciosService.toggleCategoria(id);
-  }
-
   limpiarCategorias() {
-    this.formularioFiltros.patchValue({ categories: [] }, { emitEvent: false });
-
-    this.ejerciciosService.limpiarCategorias();
+    this.formularioFiltros.controls.categories.setValue([]);
   }
 
   borrarFiltros() {

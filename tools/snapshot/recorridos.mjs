@@ -223,6 +223,23 @@ export const RECORRIDOS = [
         await r.ir(`/ejercicios/${r.datos.ejercicioId}`);
         await r.foto('04-detalle');
       });
+      // Cada filtro es una petición: la foto espera a su respuesta.
+      await r.paso('filtros', async () => {
+        await r.ir('/ejercicios');
+        await r.clic('button', /Siguiente/);
+        await r.foto('05-pagina-2', { completa: false });
+        await r.clic('button', /Categorías/);
+        await visible(
+          r.p.locator('.el-cat-option', { hasText: 'Hombro' }),
+        ).click();
+        await r.clic('button', /Aplicar/);
+        await r.foto('06-categoria', { completa: false });
+      });
+      await r.paso('favoritos', async () => {
+        await r.ir('/ejercicios');
+        await r.clic('button', /Solo favoritos/);
+        await r.foto('07-favoritos', { completa: false });
+      });
     },
   },
   {

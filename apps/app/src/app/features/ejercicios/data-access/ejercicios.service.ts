@@ -4,6 +4,7 @@ import {
   computed,
   effect,
   inject,
+  linkedSignal,
   signal,
   type WritableSignal,
 } from '@angular/core';
@@ -16,20 +17,16 @@ import { ConvexService } from '../../../core/convex/convex.service';
 import { SessionService } from '../../../core/auth/services/session.service';
 import { LoggerService } from '../../../core/services/logger.service';
 import { mapId } from '../../../shared/utils/convex-mappers';
-import { createFilteredList } from '../../../shared/data-access/create-filtered-list';
 import { api } from '../../../../../../../convex/_generated/api';
 import type { Id } from '../../../../../../../convex/_generated/dataModel';
 
 import { Ejercicio, Categoria } from '../../../../types/global';
 
 type EjercicioConvex = FunctionReturnType<
-  typeof api.exercises.queries.listExercises
->[number];
+  typeof api.exercises.queries.listExercisesPage
+>['ejercicios'][number];
 
-export interface PaginaEjercicios {
-  data: Ejercicio[];
-  meta: { total_count?: number; filter_count?: number };
-}
+export type OrdenEjercicios = 'nombre' | '-nombre';
 
 @Injectable({ providedIn: 'root' })
 export class EjerciciosService {
@@ -37,9 +34,11 @@ export class EjerciciosService {
   private sessionService = inject(SessionService);
   private logger = inject(LoggerService);
 
-  // --- Filtros específicos del dominio (los signals base vienen del factory) ---
+  // --- Filtros: son los argumentos de la petición ---
+  readonly busqueda = signal('');
   readonly idsCategoriasSeleccionadas: WritableSignal<string[]> = signal([]);
-  readonly sort: WritableSignal<string> = signal('nombre');
+  readonly sort = signal<OrdenEjercicios>('nombre');
+  readonly pageSize = signal(24);
 
   // --- Favoritos (Convex IDs) ---
   readonly idsFavoritos: WritableSignal<Set<string>> = signal(new Set());
@@ -88,26 +87,35 @@ export class EjerciciosService {
     },
   };
 
-  // ========= Convex: Suscripción a TODOS los ejercicios =========
-  // El catálogo completo (~580 ejercicios, ~370 KB; D5 del plan `rendimiento`)
-  // solo se mantiene suscrito mientras alguna pantalla del catálogo lo usa
-  // (`usarCatalogo`). Al salir se conserva un margen para que ir de la lista
-  // al detalle y volver no lo descargue otra vez.
+  // ========= Convex: página visible del catálogo =========
+  // El servidor filtra, ordena y pagina (D9 del plan `rendimiento`): cada
+  // cambio de filtro o de página es una petición nueva de unos 13 KB. Solo se
+  // mantiene suscrita mientras la lista está montada (`usarCatalogo`); al salir
+  // se conserva un margen para que volver del detalle sea inmediato.
   private static readonly MARGEN_BAJA_MS = 60_000;
   private readonly pantallasCatalogo = signal(0);
 
-  private readonly allExercisesQuery = this.convex.watchQuery(
-    api.exercises.queries.listExercises,
+  private readonly paginaPedida = signal(1);
+
+  private readonly paginaQuery = this.convex.watchQuery(
+    api.exercises.queries.listExercisesPage,
     () => {
       if (!this.sessionService.usuario()?.id) return 'skip' as const;
       if (this.pantallasCatalogo() === 0) return 'skip' as const;
-      return {};
+      return {
+        search: this.busqueda() || undefined,
+        categoryIds: this.idsCategoriasSeleccionadas() as Id<'categories'>[],
+        soloFavoritos: this.soloFavoritos(),
+        sort: this.sort(),
+        page: this.paginaPedida(),
+        pageSize: this.pageSize(),
+      };
     },
   );
 
   /**
-   * Mantiene suscrito el catálogo completo mientras viva el componente que
-   * llama (en su contexto de inyección o pasando su `DestroyRef`).
+   * Mantiene suscrita la página visible mientras viva el componente que llama
+   * (en su contexto de inyección o pasando su `DestroyRef`).
    */
   usarCatalogo(destroyRef: DestroyRef = inject(DestroyRef)): void {
     this.pantallasCatalogo.update((n) => n + 1);
@@ -119,87 +127,47 @@ export class EjerciciosService {
     });
   }
 
-  private readonly allEjercicios = computed<Ejercicio[]>(() => {
-    const raw = this.allExercisesQuery.value();
-    if (!raw) return [];
-    return raw.map((e) => this.mapConvexToEjercicio(e));
-  });
+  readonly ejercicios = computed<Ejercicio[]>(() =>
+    (this.paginaQuery.value()?.ejercicios ?? []).map((e) =>
+      this.mapConvexToEjercicio(e),
+    ),
+  );
 
-  private readonly selectedCategoryNames = computed<string[]>(() => {
-    const ids = this.idsCategoriasSeleccionadas();
-    if (!ids.length) return [];
-    const cats = this.categoriasRes.value();
-    const idSet = new Set(ids);
-    return cats.filter((c) => idSet.has(c.id)).map((c) => c.nombre);
-  });
-
-  // Búsqueda y filtros de categoría/favoritos van al factory; el sort se
-  // aplica encima de `filtered()` (no es un filtro, es un orden) y la
-  // paginación se hace manual sobre el resultado ordenado.
-  private readonly _list = createFilteredList<Ejercicio>({
-    source: this.allEjercicios,
-    defaultPageSize: 24,
-    searchPredicate: (e, q) => e.nombre.toLowerCase().includes(q),
-    applyDomainFilters: (items) => {
-      let list = items;
-
-      const catNames = this.selectedCategoryNames();
-      if (catNames.length > 0) {
-        const nameSet = new Set(catNames);
-        list = list.filter((e) =>
-          e.categoria.some((cn: string) => nameSet.has(cn)),
-        );
-      }
-
-      if (this.soloFavoritos()) {
-        const favIds = this.idsFavoritos();
-        list = favIds.size > 0 ? list.filter((e) => favIds.has(e.id)) : [];
-      }
-
-      return list;
-    },
-  });
-
-  readonly busqueda = this._list.busqueda;
-  readonly page = this._list.page;
-  readonly pageSize = this._list.pageSize;
-  readonly total = this._list.total;
-  readonly totalPages = this._list.totalPages;
-
-  private readonly sortedEjercicios = computed<Ejercicio[]>(() => {
-    const list = [...this._list.filtered()];
-    const dir = this.sort().startsWith('-') ? -1 : 1;
-    return list.sort((a, b) => dir * a.nombre.localeCompare(b.nombre));
-  });
-
-  readonly ejercicios = computed(() => {
-    const all = this.sortedEjercicios();
-    const start = (this.page() - 1) * this.pageSize();
-    return all.slice(start, start + this.pageSize());
-  });
+  /** Mientras llega una página nueva conserva el último total conocido. */
+  readonly total = linkedSignal<number | undefined, number>({
+    source: () => this.paginaQuery.value()?.total,
+    computation: (total, previo) => total ?? previo?.value ?? 0,
+  }).asReadonly();
+  readonly totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.total() / this.pageSize())),
+  );
+  /** Si la lista encoge, el servidor devuelve la última página que exista. */
+  readonly page = computed(() =>
+    Math.min(this.paginaPedida(), this.totalPages()),
+  );
 
   readonly hasActiveFilters = computed(
     () =>
-      !!this.busqueda().trim() ||
+      !!this.busqueda() ||
       this.idsCategoriasSeleccionadas().length > 0 ||
       this.soloFavoritos(),
   );
 
   readonly listaEjerciciosRes = {
-    value: computed(() => ({
-      data: this.ejercicios(),
-      meta: { filter_count: this.total() },
-    })),
-    isLoading: this.allExercisesQuery.isLoading,
-    error: this.allExercisesQuery.error,
-    reload: () => {
-      // No-op: la suscripción de Convex se actualiza sola.
-    },
+    value: this.ejercicios,
+    // Sin datos ni error también es cargar: la petición aún no ha salido.
+    isLoading: computed(
+      () =>
+        this.paginaQuery.isLoading() ||
+        (!this.paginaQuery.value() && !this.paginaQuery.error()),
+    ),
+    error: this.paginaQuery.error,
   };
 
-  // ========= Cache y detalle =========
+  // ========= Detalle =========
+  /** Solo lo encuentra si está en la página cargada. */
   findInCacheById(id: string): Ejercicio | undefined {
-    return this.allEjercicios().find((e) => e.id === id);
+    return this.ejercicios().find((e) => e.id === id);
   }
 
   getEjercicioById$(id: string): Observable<Ejercicio> {
@@ -227,44 +195,36 @@ export class EjerciciosService {
   }
 
   // ========= Acciones (mutadores de filtro) =========
+  // Todos vuelven a la primera página: la actual puede no existir ya.
   setBusqueda(v: string) {
-    this._list.setBusqueda(v);
+    this.busqueda.set(v.trim());
+    this.paginaPedida.set(1);
   }
 
-  toggleCategoria(id: string) {
-    const set = new Set(this.idsCategoriasSeleccionadas());
-    if (set.has(id)) {
-      set.delete(id);
-    } else {
-      set.add(id);
-    }
-    this.idsCategoriasSeleccionadas.set([...set]);
-    this._list.resetPage();
-  }
-
-  limpiarCategorias() {
-    this.idsCategoriasSeleccionadas.set([]);
-    this._list.resetPage();
+  setCategorias(ids: string[]) {
+    this.idsCategoriasSeleccionadas.set(ids);
+    this.paginaPedida.set(1);
   }
 
   clearFilters() {
-    this._list.busqueda.set('');
+    this.busqueda.set('');
     this.idsCategoriasSeleccionadas.set([]);
     this.soloFavoritos.set(false);
-    this._list.resetPage();
+    this.paginaPedida.set(1);
   }
 
-  setSort(s: 'nombre' | '-nombre') {
+  setSort(s: OrdenEjercicios) {
     this.sort.set(s);
-    this._list.resetPage();
+    this.paginaPedida.set(1);
   }
 
   setPageSize(n: number) {
-    this._list.setPageSize(n);
+    this.pageSize.set(n);
+    this.paginaPedida.set(1);
   }
 
   goToPage(p: number) {
-    this._list.goToPage(p);
+    this.paginaPedida.set(Math.min(Math.max(1, p), this.totalPages()));
   }
 
   // ========= Helper de assets (Cloudflare R2 vía assetUrl) =========
@@ -318,7 +278,7 @@ export class EjerciciosService {
 
   toggleSoloFavoritos(): void {
     this.soloFavoritos.update((v) => !v);
-    this._list.resetPage();
+    this.paginaPedida.set(1);
   }
 
   // ========= Mapper Convex → Ejercicio (dominio Angular) =========

@@ -3,7 +3,6 @@ import {
   Component,
   DestroyRef,
   computed,
-  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -110,9 +109,6 @@ export class EjercicioDetailComponent {
   });
 
   constructor() {
-    // Suscribe el catálogo completo mientras esta pantalla esté montada.
-    this.ejerciciosService.usarCatalogo();
-
     this.route.paramMap
       .pipe(
         map((pm) => pm.get('id')),
@@ -124,18 +120,6 @@ export class EjercicioDetailComponent {
         this.id.set(idParam ?? null);
         this.cargar();
       });
-
-    // Re-hidratar desde cache si esta disponible
-    effect(() => {
-      const id = this.id();
-      if (!id) return;
-      const cached = this.ejerciciosService.findInCacheById(id);
-      if (cached && !this.ejercicio()) {
-        this.ejercicio.set(cached);
-        this.loading.set(false);
-        this.error.set(null);
-      }
-    });
   }
 
   private cargar() {

@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { query, type QueryCtx } from "../_generated/server";
-import type { Doc } from "../_generated/dataModel";
+import type { Doc, Id } from "../_generated/dataModel";
 import { getAuthenticatedUser } from "../_helpers/permissions";
 import { categoriasPorEjercicio } from "./categorias";
 
@@ -47,6 +47,115 @@ export const listCategories = query({
   },
 });
 
+/** Tope de ejercicios por página de `listExercisesPage`. */
+const MAX_PAGE_SIZE = 48;
+
+/**
+ * Ejercicios que cumplen los filtros por relación (categorías y favoritos), sin
+ * mirar aún el nombre ni si están archivados. Con filtros se leen solo los que
+ * tocan, por índice; sin ellos, el catálogo entero.
+ */
+async function candidatos(
+  ctx: QueryCtx,
+  categoryIds: Id<"categories">[],
+  favoritosDe: Id<"users"> | null,
+): Promise<Doc<"exercises">[]> {
+  const conjuntos: Set<Id<"exercises">>[] = [];
+
+  if (categoryIds.length > 0) {
+    const relaciones = await Promise.all(
+      [...new Set(categoryIds)].map((categoryId) =>
+        ctx.db
+          .query("exerciseCategories")
+          .withIndex("by_categoryId", (q) => q.eq("categoryId", categoryId))
+          .collect(),
+      ),
+    );
+    conjuntos.push(new Set(relaciones.flat().map((r) => r.exerciseId)));
+  }
+  if (favoritosDe) {
+    const favoritos = await ctx.db
+      .query("exerciseFavorites")
+      .withIndex("by_userId", (q) => q.eq("userId", favoritosDe))
+      .collect();
+    conjuntos.push(new Set(favoritos.map((f) => f.exerciseId)));
+  }
+
+  const [primero, ...resto] = conjuntos;
+  if (!primero) return await ctx.db.query("exercises").collect();
+  const ids = [...primero].filter((id) => resto.every((c) => c.has(id)));
+  const ejercicios = await Promise.all(ids.map((id) => ctx.db.get(id)));
+  return ejercicios.filter((e) => e !== null);
+}
+
+/**
+ * Una página del catálogo ya filtrada y ordenada (D9 del plan `rendimiento`):
+ * unos 13 KB frente a los 376 KB de `listExercises`, que se conserva para las
+ * apps instaladas.
+ *
+ * - `search`: parte del nombre, sin distinguir mayúsculas.
+ * - `categoryIds`: basta con que tenga una de ellas.
+ * - `page` empieza en 1; si se pasa de la última, devuelve la última.
+ */
+export const listExercisesPage = query({
+  args: {
+    search: v.optional(v.string()),
+    categoryIds: v.optional(v.array(v.id("categories"))),
+    soloFavoritos: v.optional(v.boolean()),
+    sort: v.optional(v.union(v.literal("nombre"), v.literal("-nombre"))),
+    page: v.number(),
+    pageSize: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const user = await getAuthenticatedUser(ctx);
+    const texto = args.search?.trim().toLowerCase() ?? "";
+    const sentido = args.sort === "-nombre" ? -1 : 1;
+
+    const encontrados = (
+      await candidatos(
+        ctx,
+        args.categoryIds ?? [],
+        args.soloFavoritos ? user._id : null,
+      )
+    )
+      .filter(
+        (e) =>
+          e.archivado !== true &&
+          e.nombreEjercicio.toLowerCase().includes(texto),
+      )
+      .sort(
+        (a, b) =>
+          sentido * a.nombreEjercicio.localeCompare(b.nombreEjercicio, "es"),
+      );
+
+    const porPagina = Math.min(
+      Math.max(1, Math.floor(args.pageSize)),
+      MAX_PAGE_SIZE,
+    );
+    const ultima = Math.max(1, Math.ceil(encontrados.length / porPagina));
+    const pagina = Math.min(Math.max(1, Math.floor(args.page)), ultima);
+    const visibles = encontrados.slice(
+      (pagina - 1) * porPagina,
+      pagina * porPagina,
+    );
+    const categorias = await categoriasPorEjercicio(
+      ctx,
+      visibles.map((e) => e._id),
+    );
+    return {
+      ejercicios: visibles.map((e) => ({
+        ...e,
+        categorias: categorias.get(e._id) ?? [],
+      })),
+      total: encontrados.length,
+    };
+  },
+});
+
+/**
+ * Catálogo completo. La app web usa `listExercisesPage`; esta la siguen
+ * llamando las apps de iOS y Android ya instaladas.
+ */
 export const listExercises = query({
   args: {
     search: v.optional(v.string()),

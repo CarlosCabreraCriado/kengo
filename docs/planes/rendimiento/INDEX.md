@@ -64,10 +64,11 @@ ausentes, JavaScript inicial del cliente y código de migración ya aplicado. **
 | D2  | Orden respecto a la release  | ✅ Resuelta    | Tercero de tres planes encadenados: `seguridad` → `prelanzamiento` → `rendimiento` — usuario 2026-12-14           |
 | D3  | Convenciones y autonomía     | ✅ Resuelta    | Las mismas de los otros dos planes: `master`, `/commit` con `(SXX)`, push por sesión, deploy de Convex por Claude, QA manual al final, planes de sesión automáticos, QA autónomo sin escribir datos reales — usuario 2026-12-14 |
 | D4  | Tamaño de página del chat    | ✅ Resuelta    | 50 mensajes por página — usuario 2026-12-14                                                                       |
-| D5  | Catálogo de ejercicios       | ✅ Resuelta    | Carga completa en cliente: 579 visibles (602 con archivados), 22 categorías, ~368 KB en `listExercises`; suscrita solo con una pantalla del catálogo montada — usuario 2026-12-14 (medida con `exercises/inspeccion:medirCatalogo`) |
+| D5  | Catálogo de ejercicios       | ✅ Superada    | La sustituye D9. Carga completa en cliente: 579 visibles (602 con archivados), 22 categorías, ~368 KB en `listExercises`; suscrita solo con una pantalla del catálogo montada — usuario 2026-12-14 (medida con `exercises/inspeccion:medirCatalogo`) |
 | D6  | Presupuesto del bundle       | ✅ Resuelta | Inicial con aviso a 950 KB y error a 1 MB, sobre la medida de 900 KB — usuario 2026-12-14 |
 | D7  | Orígenes `localhost` en producción | ✅ Resuelta | Se mantienen `localhost:4200/4210` en los orígenes de confianza de Better-Auth y en el CORS, porque `/verify` y el QA autónomo corren la app local contra producción — usuario 2026-12-14 |
 | D8  | Paginación de alertas del fisio | ✅ Resuelta | `alerts.listForCurrentFisio` respeta `paginationOpts.numItems` (50 en el cliente, máx. 200): lista y badge quedan en las 50 pendientes más recientes — usuario 2026-12-14 |
+| D9  | Catálogo paginado en servidor | ✅ Resuelta | Sustituye a D5: `exercises.listExercisesPage` filtra, ordena y pagina en Convex, y cada cambio de filtro es una petición nueva (~13 KB por página frente a ~376 KB); `listExercises` se conserva para las apps ya instaladas — usuario 2026-12-30 (hallazgo 1 de `docs/snapshots/2026-12-30-base.md`) |
 
 Estados: `✅ Resuelta` · `⬜ Abierta` · `⬜ Por defecto` (propuesta pendiente de confirmar en la sesión que la aplica)
 · `✅ Superada` (indicar «La sustituye Dn»). Toda resolución termina con quién y cuándo (`— usuario 2026-10-05`,
