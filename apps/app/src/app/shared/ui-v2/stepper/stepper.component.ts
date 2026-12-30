@@ -8,7 +8,6 @@ import {
   ElementRef,
   EventEmitter,
   Input,
-  NgZone,
   OnChanges,
   OnDestroy,
   Output,
@@ -103,7 +102,7 @@ export class Ui2StepComponent {
         >
           <!-- $index estable: proyección de <ng-content>, el orden es la propia identidad del step -->
           @for (
-            step of steps;
+            step of steps();
             track $index;
             let i = $index;
             let isLast = $last
@@ -386,24 +385,23 @@ export class Ui2StepperComponent
     previousIndex: number;
   }>();
 
-  steps: Ui2StepComponent[] = [];
+  readonly steps = signal<Ui2StepComponent[]>([]);
 
   readonly canScrollStart = signal(false);
   readonly canScrollEnd = signal(false);
   readonly showHints = computed(() => this.orientation === 'horizontal');
 
-  private readonly zone = inject(NgZone);
   private resizeObserver?: ResizeObserver;
   private readonly scrollHandler = () => this.updateScrollHints();
   private readonly destroyRef = inject(DestroyRef);
 
   ngAfterContentInit(): void {
-    this.steps = this.stepsQuery.toArray();
+    this.steps.set(this.stepsQuery.toArray());
     this.refreshSteps();
     this.stepsQuery.changes
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
-        this.steps = this.stepsQuery.toArray();
+        this.steps.set(this.stepsQuery.toArray());
         this.refreshSteps();
         // Tras añadir/quitar pasos el ancho del header cambia.
         this.scheduleHintUpdate();
@@ -414,15 +412,11 @@ export class Ui2StepperComponent
     const el = this.headerEl?.nativeElement;
     if (!el || !this.showHints()) return;
 
-    this.zone.runOutsideAngular(() => {
-      el.addEventListener('scroll', this.scrollHandler, { passive: true });
-      if (typeof ResizeObserver !== 'undefined') {
-        this.resizeObserver = new ResizeObserver(() =>
-          this.updateScrollHints(),
-        );
-        this.resizeObserver.observe(el);
-      }
-    });
+    el.addEventListener('scroll', this.scrollHandler, { passive: true });
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => this.updateScrollHints());
+      this.resizeObserver.observe(el);
+    }
     this.scheduleHintUpdate();
   }
 
@@ -430,7 +424,7 @@ export class Ui2StepperComponent
   // (que bindea la expresión directamente) pero no el signal `isActive` de
   // cada `<ui2-step>`, dejando el contenido fijo en el paso inicial.
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['selectedIndex'] && this.steps.length > 0) {
+    if (changes['selectedIndex'] && this.steps().length > 0) {
       this.refreshSteps();
     }
   }
@@ -478,7 +472,11 @@ export class Ui2StepperComponent
   }
 
   goToStep(index: number): void {
-    if (index < 0 || index >= this.steps.length || index === this.selectedIndex)
+    if (
+      index < 0 ||
+      index >= this.steps().length ||
+      index === this.selectedIndex
+    )
       return;
     const previousIndex = this.selectedIndex;
     this.selectedIndex = index;
@@ -498,12 +496,12 @@ export class Ui2StepperComponent
     this.goToStep(this.selectedIndex - 1);
   }
   reset(): void {
-    this.steps.forEach((s) => (s.completed = false));
+    this.steps().forEach((s) => (s.completed = false));
     this.goToStep(0);
   }
 
   private refreshSteps(): void {
-    this.steps.forEach((step, i) =>
+    this.steps().forEach((step, i) =>
       step.isActive.set(i === this.selectedIndex),
     );
   }

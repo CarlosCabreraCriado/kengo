@@ -1,4 +1,4 @@
-import { inject, Injectable, NgZone } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { App as CapacitorApp } from '@capacitor/app';
@@ -28,7 +28,6 @@ export interface BackHandler {
 @Injectable({ providedIn: 'root' })
 export class BackButtonService {
   private readonly platform = inject(PlatformService);
-  private readonly ngZone = inject(NgZone);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
   private readonly dialogService = inject(DialogService);
@@ -51,9 +50,7 @@ export class BackButtonService {
   init(): void {
     if (!this.platform.isAndroid()) return;
 
-    void CapacitorApp.addListener('backButton', () => {
-      this.ngZone.run(() => this.onBack());
-    });
+    void CapacitorApp.addListener('backButton', () => this.onBack());
   }
 
   /** Registro LIFO para overlays fuera de DialogService. */

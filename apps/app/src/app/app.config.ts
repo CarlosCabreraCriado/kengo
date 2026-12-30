@@ -4,7 +4,7 @@ import {
   inject,
   isDevMode,
   provideAppInitializer,
-  provideZoneChangeDetection,
+  provideZonelessChangeDetection,
 } from '@angular/core';
 import {
   provideRouter,
@@ -35,9 +35,9 @@ import { SentryErrorHandler } from './core/telemetry/sentry';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    // Agrupa en un solo ciclo de detección los eventos que llegan en el mismo
-    // frame (p. ej. el click y el touchend de un mismo gesto en móvil).
-    provideZoneChangeDetection({ eventCoalescing: true }),
+    // Sin zone.js: la vista se repinta cuando cambia un signal que lee. El estado
+    // que no viva en un signal no refresca la pantalla.
+    provideZonelessChangeDetection(),
     provideRouter(routes, withPreloading(SessionPreloadStrategy)),
     provideHttpClient(withFetch()),
     // Errores no capturados → Sentry (no-op sin DSN). Ver core/telemetry/sentry.ts.

@@ -14,7 +14,7 @@
         "outputPath": "dist/apps/app",
         "index": "apps/app/src/index.html",
         "browser": "apps/app/src/main.ts",
-        "polyfills": ["zone.js"],
+        "polyfills": [],
         "tsConfig": "apps/app/tsconfig.app.json",
         "inlineStyleLanguage": "css",
         "assets": [
@@ -34,8 +34,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "950kb",
-              "maximumError": "1mb"
+              "maximumWarning": "900kb",
+              "maximumError": "950kb"
             },
             {
               "type": "anyComponentStyle",
@@ -63,8 +63,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "950kb",
-              "maximumError": "1mb"
+              "maximumWarning": "900kb",
+              "maximumError": "950kb"
             },
             {
               "type": "anyComponentStyle",

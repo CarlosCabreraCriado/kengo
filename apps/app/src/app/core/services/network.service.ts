@@ -1,4 +1,4 @@
-import { inject, Injectable, NgZone, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { Network } from '@capacitor/network';
 import { LoggerService } from './logger.service';
 import { PlatformService } from './platform.service';
@@ -14,7 +14,6 @@ import { PlatformService } from './platform.service';
 @Injectable({ providedIn: 'root' })
 export class NetworkService {
   private readonly platform = inject(PlatformService);
-  private readonly ngZone = inject(NgZone);
   private readonly logger = inject(LoggerService);
 
   private readonly _online = signal<boolean>(true);
@@ -42,10 +41,8 @@ export class NetworkService {
       .catch((err) => this.logger.warn('[Network] getStatus falló:', err));
 
     void Network.addListener('networkStatusChange', (status) => {
-      this.ngZone.run(() => {
-        this._online.set(status.connected);
-        this._connectionType.set(status.connectionType);
-      });
+      this._online.set(status.connected);
+      this._connectionType.set(status.connectionType);
     });
   }
 

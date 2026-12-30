@@ -1,4 +1,4 @@
-import { inject, Injectable, NgZone, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { App as CapacitorApp } from '@capacitor/app';
 import { AuthService } from '../auth/services/auth.service';
 import { AssetHostService } from './asset-host.service';
@@ -23,7 +23,6 @@ import { TimezoneService } from './timezone.service';
 @Injectable({ providedIn: 'root' })
 export class AppLifecycleService {
   private readonly platform = inject(PlatformService);
-  private readonly ngZone = inject(NgZone);
   private readonly logger = inject(LoggerService);
   private readonly authService = inject(AuthService);
   private readonly sessionService = inject(SessionService);
@@ -51,9 +50,7 @@ export class AppLifecycleService {
       this.lastPause = Date.now();
     });
 
-    void CapacitorApp.addListener('resume', () => {
-      this.ngZone.run(() => this.onResume());
-    });
+    void CapacitorApp.addListener('resume', () => this.onResume());
   }
 
   private onResume(): void {

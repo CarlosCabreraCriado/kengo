@@ -1,4 +1,4 @@
-import { Injectable, NgZone, inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {
   RouteReuseStrategy,
   ActivatedRouteSnapshot,
@@ -59,28 +59,21 @@ export class CustomRouteReuseStrategy implements RouteReuseStrategy {
     // registrado en ScrollContainerService. Los eventos scroll no burbujean,
     // pero sí se capturan a nivel de documento con capture:true.
     //
-    // Fuera de la zona de Angular: el handler solo guarda un número en un Map
-    // y no cambia nada que se pinte. Dentro de la zona, cada evento de scroll
-    // (hasta 120/s en pantallas de 120 Hz) disparaba la detección de cambios
-    // de toda la app, y AppComponent no es OnPush.
+    // El handler solo guarda un número en un Map y no toca ningún signal, así
+    // que no repinta nada aunque llegue 120 veces por segundo.
     if (typeof document !== 'undefined') {
-      inject(NgZone).runOutsideAngular(() => {
-        document.addEventListener(
-          'scroll',
-          () => {
-            if (
-              this.currentRoute &&
-              this.routesToCache.has(this.currentRoute)
-            ) {
-              this.scrollPositions.set(
-                this.currentRoute,
-                this.scrollContainer.scrollTop,
-              );
-            }
-          },
-          { capture: true, passive: true },
-        );
-      });
+      document.addEventListener(
+        'scroll',
+        () => {
+          if (this.currentRoute && this.routesToCache.has(this.currentRoute)) {
+            this.scrollPositions.set(
+              this.currentRoute,
+              this.scrollContainer.scrollTop,
+            );
+          }
+        },
+        { capture: true, passive: true },
+      );
     }
   }
 

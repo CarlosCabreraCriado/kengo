@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  NgZone,
   OnInit,
   computed,
   effect,
@@ -105,7 +104,6 @@ export class AppComponent implements OnInit {
   private router = inject(Router);
   private authService = inject(AuthService);
   private destroyRef = inject(DestroyRef);
-  private ngZone = inject(NgZone);
   private platform = inject(PlatformService);
   private orientationLock = inject(OrientationLockService);
   // KeyboardService es referenciado para forzar la creación del servicio en
@@ -407,8 +405,7 @@ export class AppComponent implements OnInit {
     this.webviewCompat.avisarSiDesactualizada();
 
     // Deep links: `kengo://magic?t=...`, `https://kengoapp.com/...`,
-    // `kengo://billing/return?status=...`. Los listeners de Capacitor corren
-    // fuera de NgZone — hay que entrar para que el Router dispare CD.
+    // `kengo://billing/return?status=...`.
     // Dedup del retorno de billing (B-4): el interstitial dispara el deep link
     // automáticamente y además deja un enlace manual de fallback; si ambos
     // llegan, `appUrlOpen` correría dos veces (doble toast). Ignoramos un 2º
@@ -417,43 +414,41 @@ export class AppComponent implements OnInit {
     let ultimoBillingReturnMs = 0;
 
     CapacitorApp.addListener('appUrlOpen', (event) => {
-      this.ngZone.run(() => {
-        try {
-          const parsed = new URL(event.url);
-          // Para esquemas custom (`kengo://billing/return`) el host NO forma
-          // parte de `pathname`; `normalizeAppUrlPath` lo recompone para que
-          // la comparación con las rutas Angular funcione (ver deep-link.util).
-          const path = normalizeAppUrlPath(event.url);
-          if (!path || path === '/') return;
+      try {
+        const parsed = new URL(event.url);
+        // Para esquemas custom (`kengo://billing/return`) el host NO forma
+        // parte de `pathname`; `normalizeAppUrlPath` lo recompone para que
+        // la comparación con las rutas Angular funcione (ver deep-link.util).
+        const path = normalizeAppUrlPath(event.url);
+        if (!path || path === '/') return;
 
-          // Retorno desde Stripe Checkout / Customer Portal (browser modal
-          // abierto vía ExternalBrowserService.redirect): cerramos el browser
-          // y navegamos al panel de suscripción sin pasar por la URL real
-          // /billing/return (no es una ruta Angular, solo un canal de señal).
-          // El watchQuery de SubscriptionService recogerá el cambio cuando el
-          // webhook de Stripe lo propague (delay típico 1-3 s).
-          if (path.startsWith('/billing/return')) {
-            const ahora = Date.now();
-            if (ahora - ultimoBillingReturnMs < 5000) return;
-            ultimoBillingReturnMs = ahora;
-            void this.externalBrowser.close();
-            const status = parsed.searchParams.get('status');
-            if (status === 'success') {
-              // En trial la tarjeta no activa nada todavía; el panel de
-              // suscripción explica cuándo se cobra.
-              this.toast.success('Método de pago guardado.');
-            } else if (status === 'cancel') {
-              this.toast.info('Has cancelado el pago.');
-            }
-            this.router.navigateByUrl('/mi-clinica/suscripcion');
-            return;
+        // Retorno desde Stripe Checkout / Customer Portal (browser modal
+        // abierto vía ExternalBrowserService.redirect): cerramos el browser
+        // y navegamos al panel de suscripción sin pasar por la URL real
+        // /billing/return (no es una ruta Angular, solo un canal de señal).
+        // El watchQuery de SubscriptionService recogerá el cambio cuando el
+        // webhook de Stripe lo propague (delay típico 1-3 s).
+        if (path.startsWith('/billing/return')) {
+          const ahora = Date.now();
+          if (ahora - ultimoBillingReturnMs < 5000) return;
+          ultimoBillingReturnMs = ahora;
+          void this.externalBrowser.close();
+          const status = parsed.searchParams.get('status');
+          if (status === 'success') {
+            // En trial la tarjeta no activa nada todavía; el panel de
+            // suscripción explica cuándo se cobra.
+            this.toast.success('Método de pago guardado.');
+          } else if (status === 'cancel') {
+            this.toast.info('Has cancelado el pago.');
           }
-
-          this.router.navigateByUrl(path);
-        } catch (err) {
-          this.logger.warn('[appUrlOpen] URL inválida:', event.url, err);
+          this.router.navigateByUrl('/mi-clinica/suscripcion');
+          return;
         }
-      });
+
+        this.router.navigateByUrl(path);
+      } catch (err) {
+        this.logger.warn('[appUrlOpen] URL inválida:', event.url, err);
+      }
     });
 
     // Status bar en iOS: la app vive sobre cream-50 (fondo claro). En el

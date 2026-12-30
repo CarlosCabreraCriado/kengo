@@ -1,4 +1,4 @@
-import { Injectable, NgZone, effect, inject, signal } from '@angular/core';
+import { Injectable, effect, inject, signal } from '@angular/core';
 import { Keyboard } from '@capacitor/keyboard';
 
 import { PlatformService } from './platform.service';
@@ -23,7 +23,6 @@ import { PlatformService } from './platform.service';
 @Injectable({ providedIn: 'root' })
 export class KeyboardService {
   private platform = inject(PlatformService);
-  private ngZone = inject(NgZone);
 
   private readonly _height = signal<number>(0);
   private readonly _isVisible = signal<boolean>(false);
@@ -88,18 +87,14 @@ export class KeyboardService {
       ({ keyboardHeight }) => {
         // Hardware keyboard en iPad emite alturas residuales (~ accessory bar).
         if (keyboardHeight < 100) return;
-        this.ngZone.run(() => {
-          this._height.set(keyboardHeight);
-          this._isVisible.set(true);
-        });
+        this._height.set(keyboardHeight);
+        this._isVisible.set(true);
       },
     );
 
     await Keyboard.addListener(hideEvent as 'keyboardWillHide', () => {
-      this.ngZone.run(() => {
-        this._height.set(0);
-        this._isVisible.set(false);
-      });
+      this._height.set(0);
+      this._isVisible.set(false);
     });
   }
 }

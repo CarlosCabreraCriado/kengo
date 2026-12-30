@@ -7,6 +7,8 @@ Reglas específicas para la app Angular 22. El CLAUDE.md raíz cubre el monorepo
 - **Standalone components** siempre (`standalone: true`).
 - **Signals** para estado reactivo. Evitar `BehaviorSubject` salvo cuando se necesita un Observable verdadero.
 - **`ChangeDetectionStrategy.OnPush`** en cada componente nuevo.
+- **Sin `zone.js`**: la pantalla solo se repinta si cambia un signal (o un `input`) que lee la plantilla. El estado que lee una plantilla vive en signals, sobre todo si cambia en un temporizador, un listener nativo o una promesa. Nada de `NgZone`, y si una pantalla no se actualiza se arregla con un signal, no con `detectChanges()`.
+- **Animaciones** de entrada y salida con `animate.enter` / `animate.leave` y clases CSS que respeten `prefers-reduced-motion` (ejemplo: `realizar-plan.animaciones.css`). `@angular/animations` está retirado. `animate.leave` solo en lo que se cierra por sí mismo: al destruir un componente, Angular espera a las salidas de dentro y retiene la pantalla.
 - **`input()` / `output()`** functions (Angular 17+) para nuevas APIs en lugar de `@Input/@Output` decorators cuando sea posible.
 - **`@if / @for / @switch`** (control flow). No usar `*ngIf`, `*ngFor`, `*ngSwitch`.
 - **Reactive Forms** (`FormBuilder`, `FormGroup`). No template-driven forms para formularios serios.
@@ -170,7 +172,7 @@ Importa desde `@kengo/shared-models` para tipos compartidos del monorepo. Para u
 
 Vitest a través de `@angular/build:unit-test`, con `describe`, `it`, `expect` y `vi` globales. Por defecto corren en jsdom (`pnpm run test`), que no calcula layout: una spec que mida scroll, tamaños o posiciones se llama `*.browser.spec.ts` y corre en Chromium (`pnpm run test:navegador`).
 
-- Tiempo simulado con `vi.useFakeTimers()` dentro del test que lo necesita, nunca con `fakeAsync` (depende de `zone.js`). `src/test-setup.ts` devuelve el reloj y los `vi.spyOn` a su estado tras cada test.
+- Tiempo simulado con `vi.useFakeTimers()` dentro del test que lo necesita, nunca con `fakeAsync` (necesita `zone.js`). `src/test-setup.ts` devuelve el reloj y los `vi.spyOn` a su estado tras cada test.
 - Para comparar objetos, `toStrictEqual`: `toEqual` da por iguales `{ a: undefined }` y `{}`.
 
 ## Splash screen nativo

@@ -6,7 +6,6 @@ import {
   untracked,
   DestroyRef,
   InjectionToken,
-  NgZone,
   Injector,
   computed,
   type Signal,
@@ -99,7 +98,6 @@ const WAIT_FOR_AUTH_DEFAULT_MS = 8000;
 @Injectable({ providedIn: 'root' })
 export class ConvexService {
   private client = inject(CONVEX_CLIENT);
-  private ngZone = inject(NgZone);
   private destroyRef = inject(DestroyRef);
   private injector = inject(Injector);
 
@@ -130,10 +128,8 @@ export class ConvexService {
 
   constructor() {
     const unsubscribeState = this.client.subscribeToConnectionState((state) => {
-      this.ngZone.run(() => {
-        this.isConnected.set(state.isWebSocketConnected);
-        if (state.hasEverConnected) this.hasEverConnected.set(true);
-      });
+      this.isConnected.set(state.isWebSocketConnected);
+      if (state.hasEverConnected) this.hasEverConnected.set(true);
     });
     this.destroyRef.onDestroy(unsubscribeState);
   }
@@ -162,7 +158,7 @@ export class ConvexService {
         return firstResult.ok ? firstResult.token : null;
       }
       const result = await this.refreshTokenWithRetry(tokenFn);
-      this.ngZone.run(() => this.applyAuthResult(result));
+      this.applyAuthResult(result);
       return result.ok ? result.token : null;
     });
 
@@ -371,20 +367,16 @@ export class ConvexService {
           currentUnsubscribe = subscribe(
             currentArgs,
             (result: Value) => {
-              this.ngZone.run(() => {
-                value.set(result);
-                isLoading.set(false);
-                error.set(null);
-              });
+              value.set(result);
+              isLoading.set(false);
+              error.set(null);
             },
             // M-9: propagar el error de la query. Antes no se pasaba callback y
             // la señal `error` nunca se poblaba → spinner infinito y la rama de
             // error de los componentes quedaba muerta.
             (err: Error) => {
-              this.ngZone.run(() => {
-                error.set(err);
-                isLoading.set(false);
-              });
+              error.set(err);
+              isLoading.set(false);
             },
           );
         });
