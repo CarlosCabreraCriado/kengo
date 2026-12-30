@@ -1,0 +1,2699 @@
+{
+  "nombre": "2026-12-30-correcciones",
+  "fecha": "2026-12-30",
+  "commit": "bcb216cd",
+  "cambiosSinCommit": false,
+  "equipo": "Apple M4 Pro · Node v24.16.0",
+  "builds": {
+    "app": {
+      "inicialJs": {
+        "archivos": 1,
+        "kb": 806.5,
+        "gzip": 229.9,
+        "brotli": 193.4
+      },
+      "inicialCss": {
+        "archivos": 1,
+        "kb": 58.2,
+        "gzip": 10.6,
+        "brotli": 9
+      },
+      "todoJs": {
+        "archivos": 125,
+        "kb": 2831.5,
+        "gzip": 846.1,
+        "brotli": 730.4
+      },
+      "mayores": [
+        {
+          "nombre": "chunk",
+          "kb": 444.6,
+          "gzip": 148.3,
+          "brotli": 125
+        },
+        {
+          "nombre": "chunk",
+          "kb": 145.5,
+          "gzip": 31.3,
+          "brotli": 26.9
+        },
+        {
+          "nombre": "ngsw-worker.js",
+          "kb": 82.7,
+          "gzip": 18.7,
+          "brotli": 15.9
+        },
+        {
+          "nombre": "chunk",
+          "kb": 75.7,
+          "gzip": 19.6,
+          "brotli": 17.4
+        },
+        {
+          "nombre": "chunk",
+          "kb": 72.3,
+          "gzip": 20.7,
+          "brotli": 16.9
+        },
+        {
+          "nombre": "chunk",
+          "kb": 58.2,
+          "gzip": 13.2,
+          "brotli": 11.5
+        },
+        {
+          "nombre": "chunk",
+          "kb": 56.3,
+          "gzip": 15.4,
+          "brotli": 13.1
+        },
+        {
+          "nombre": "chunk",
+          "kb": 56.3,
+          "gzip": 15,
+          "brotli": 13.4
+        }
+      ],
+      "recursos": {
+        "sin extensión": {
+          "archivos": 1,
+          "kb": 1
+        },
+        "json": {
+          "archivos": 2,
+          "kb": 16
+        },
+        "woff2": {
+          "archivos": 6,
+          "kb": 176
+        },
+        "svg": {
+          "archivos": 2,
+          "kb": 4
+        },
+        "webp": {
+          "archivos": 8,
+          "kb": 65
+        },
+        "html": {
+          "archivos": 3,
+          "kb": 22
+        },
+        "js": {
+          "archivos": 125,
+          "kb": 2831
+        },
+        "ico": {
+          "archivos": 1,
+          "kb": 15
+        },
+        "png": {
+          "archivos": 5,
+          "kb": 230
+        },
+        "webmanifest": {
+          "archivos": 1,
+          "kb": 1
+        },
+        "txt": {
+          "archivos": 1,
+          "kb": 0
+        },
+        "css": {
+          "archivos": 1,
+          "kb": 58
+        }
+      }
+    },
+    "landing": {
+      "inicialJs": {
+        "archivos": 1,
+        "kb": 315.1,
+        "gzip": 99,
+        "brotli": 86.5
+      },
+      "inicialCss": {
+        "archivos": 1,
+        "kb": 45.8,
+        "gzip": 8.6,
+        "brotli": 7.4
+      },
+      "todoJs": {
+        "archivos": 20,
+        "kb": 543.5,
+        "gzip": 172.3,
+        "brotli": 149.3
+      },
+      "mayores": [
+        {
+          "nombre": "chunk",
+          "kb": 73.2,
+          "gzip": 21,
+          "brotli": 17.2
+        },
+        {
+          "nombre": "chunk",
+          "kb": 48.3,
+          "gzip": 11.6,
+          "brotli": 10.4
+        },
+        {
+          "nombre": "chunk",
+          "kb": 31.5,
+          "gzip": 9.8,
+          "brotli": 8.6
+        },
+        {
+          "nombre": "chunk",
+          "kb": 16.7,
+          "gzip": 6,
+          "brotli": 5.1
+        },
+        {
+          "nombre": "chunk",
+          "kb": 7.2,
+          "gzip": 2.8,
+          "brotli": 2.4
+        },
+        {
+          "nombre": "chunk",
+          "kb": 7,
+          "gzip": 3,
+          "brotli": 2.6
+        },
+        {
+          "nombre": "chunk",
+          "kb": 6.5,
+          "gzip": 2.6,
+          "brotli": 2.2
+        },
+        {
+          "nombre": "chunk",
+          "kb": 6.3,
+          "gzip": 2.3,
+          "brotli": 2.1
+        }
+      ],
+      "recursos": {
+        "png": {
+          "archivos": 9,
+          "kb": 1737
+        },
+        "svg": {
+          "archivos": 4,
+          "kb": 6
+        },
+        "jpg": {
+          "archivos": 1,
+          "kb": 70
+        },
+        "avif": {
+          "archivos": 25,
+          "kb": 1028
+        },
+        "webp": {
+          "archivos": 25,
+          "kb": 1814
+        },
+        "js": {
+          "archivos": 20,
+          "kb": 543
+        },
+        "html": {
+          "archivos": 9,
+          "kb": 402
+        },
+        "ico": {
+          "archivos": 1,
+          "kb": 15
+        },
+        "txt": {
+          "archivos": 2,
+          "kb": 6
+        },
+        "woff2": {
+          "archivos": 4,
+          "kb": 31
+        },
+        "xml": {
+          "archivos": 1,
+          "kb": 1
+        },
+        "css": {
+          "archivos": 1,
+          "kb": 46
+        }
+      }
+    }
+  },
+  "local": {
+    "urls": {
+      "app": "http://localhost:4210",
+      "web": "http://localhost:4300"
+    },
+    "chromium": "148.0.7778.96",
+    "limites": {
+      "movil": {
+        "latencia": 150,
+        "bajadaKbps": 1600,
+        "subidaKbps": 750,
+        "cpu": 4
+      },
+      "escritorio": null
+    },
+    "cargaEquipo": 5.2,
+    "cargas": {
+      "movil": {
+        "login": {
+          "muestras": 5,
+          "ttfb": 2,
+          "fcp": 2784,
+          "lcp": 2956,
+          "lcpElemento": "a.auth-form__link.auth-form__link--center",
+          "listo": 2467,
+          "listoRango": [
+            2464,
+            2471
+          ],
+          "cls": 0,
+          "clsMediana": 0,
+          "saltos": [],
+          "bloqueo": 101,
+          "peticiones": 15,
+          "kb": {
+            "total": 308,
+            "html": 5,
+            "fuentes": 67,
+            "css": 9,
+            "js": 227
+          },
+          "heapMb": 4.7,
+          "nodos": 203,
+          "convex": {
+            "consultas": 0,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 0,
+            "latencia": 0,
+            "espera": 0,
+            "detalle": []
+          }
+        },
+        "fisio · inicio": {
+          "muestras": 5,
+          "ttfb": 2,
+          "fcp": 2472,
+          "lcp": 3468,
+          "lcpElemento": "div.ui2-list-row__subtitle",
+          "listo": 3453,
+          "listoRango": [
+            3422,
+            3590
+          ],
+          "cls": 0,
+          "clsMediana": 0,
+          "saltos": [],
+          "bloqueo": 149,
+          "peticiones": 23,
+          "kb": {
+            "total": 366,
+            "html": 5,
+            "fuentes": 102,
+            "css": 9,
+            "js": 241,
+            "otros": 3,
+            "imagenes": 6
+          },
+          "heapMb": 5.8,
+          "nodos": 673,
+          "convex": {
+            "consultas": 12,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 38.3,
+            "latencia": 138,
+            "espera": 1063,
+            "detalle": [
+              {
+                "udf": "users/queries:me",
+                "ms": 103,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:myClinicsList",
+                "ms": 109,
+                "kb": 0.6
+              },
+              {
+                "udf": "alerts/queries:listForCurrentFisio",
+                "ms": 178,
+                "kb": 4.7
+              },
+              {
+                "udf": "conversations/queries:listMyConversations",
+                "ms": 230,
+                "kb": 1.4
+              },
+              {
+                "udf": "billing/queries:getMyClinicSubscription",
+                "ms": 230,
+                "kb": 1
+              },
+              {
+                "udf": "clinics/queries:getMembers",
+                "ms": 366,
+                "kb": 10
+              },
+              {
+                "udf": "routines/queries:list",
+                "ms": 141,
+                "kb": 1.9
+              },
+              {
+                "udf": "plans/queries:listByFisio",
+                "ms": 400,
+                "kb": 16.6
+              },
+              {
+                "udf": "snapshots/queries:getClinicMetrics",
+                "ms": 118,
+                "kb": 0.3
+              },
+              {
+                "udf": "dashboard/queries:planesPorVencer",
+                "ms": 120,
+                "kb": 0
+              },
+              {
+                "udf": "users/queries:listPatientsByClinic",
+                "ms": 120,
+                "kb": 0.4
+              },
+              {
+                "udf": "dashboard/queries:getActividadDiariaClinica",
+                "ms": 119,
+                "kb": 0.7
+              }
+            ]
+          }
+        },
+        "fisio · inicio (2.ª visita)": {
+          "muestras": 5,
+          "ttfb": 1,
+          "fcp": 392,
+          "lcp": 1136,
+          "lcpElemento": "div.ui2-list-row__subtitle",
+          "listo": 1181,
+          "listoRango": [
+            1154,
+            1204
+          ],
+          "cls": 0,
+          "clsMediana": 0,
+          "saltos": [],
+          "bloqueo": 107,
+          "peticiones": 23,
+          "kb": {
+            "total": 3,
+            "html": 0,
+            "fuentes": 0,
+            "js": 0,
+            "css": 0,
+            "imagenes": 0,
+            "otros": 3
+          },
+          "heapMb": 5.7,
+          "nodos": 673,
+          "convex": {
+            "consultas": 12,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 38.3,
+            "latencia": 265,
+            "espera": 501,
+            "detalle": [
+              {
+                "udf": "users/queries:me",
+                "ms": 266,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:myClinicsList",
+                "ms": 266,
+                "kb": 0.6
+              },
+              {
+                "udf": "alerts/queries:listForCurrentFisio",
+                "ms": 266,
+                "kb": 4.7
+              },
+              {
+                "udf": "conversations/queries:listMyConversations",
+                "ms": 266,
+                "kb": 1.4
+              },
+              {
+                "udf": "billing/queries:getMyClinicSubscription",
+                "ms": 266,
+                "kb": 1
+              },
+              {
+                "udf": "routines/queries:list",
+                "ms": 266,
+                "kb": 1.9
+              },
+              {
+                "udf": "plans/queries:listByFisio",
+                "ms": 266,
+                "kb": 16.6
+              },
+              {
+                "udf": "clinics/queries:getMembers",
+                "ms": 168,
+                "kb": 10
+              },
+              {
+                "udf": "snapshots/queries:getClinicMetrics",
+                "ms": 130,
+                "kb": 0.3
+              },
+              {
+                "udf": "dashboard/queries:planesPorVencer",
+                "ms": 175,
+                "kb": 0
+              },
+              {
+                "udf": "users/queries:listPatientsByClinic",
+                "ms": 174,
+                "kb": 0.4
+              },
+              {
+                "udf": "dashboard/queries:getActividadDiariaClinica",
+                "ms": 174,
+                "kb": 0.7
+              }
+            ]
+          }
+        },
+        "fisio · pacientes": {
+          "muestras": 5,
+          "ttfb": 2,
+          "fcp": 2484,
+          "lcp": 3592,
+          "lcpElemento": "p.pl-self-card__subtitle",
+          "listo": 3903,
+          "listoRango": [
+            3845,
+            3949
+          ],
+          "cls": 0.036,
+          "clsMediana": 0.034,
+          "saltos": [
+            "button.pl-card"
+          ],
+          "bloqueo": 98,
+          "peticiones": 30,
+          "kb": {
+            "total": 399,
+            "html": 5,
+            "fuentes": 102,
+            "css": 9,
+            "js": 275,
+            "otros": 3,
+            "imagenes": 6
+          },
+          "heapMb": 6.1,
+          "nodos": 1258,
+          "convex": {
+            "consultas": 13,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 56,
+            "latencia": 170,
+            "espera": 1563,
+            "detalle": [
+              {
+                "udf": "users/queries:me",
+                "ms": 115,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:myClinicsList",
+                "ms": 113,
+                "kb": 0.6
+              },
+              {
+                "udf": "alerts/queries:listForCurrentFisio",
+                "ms": 168,
+                "kb": 4.7
+              },
+              {
+                "udf": "conversations/queries:listMyConversations",
+                "ms": 235,
+                "kb": 1.4
+              },
+              {
+                "udf": "billing/queries:getMyClinicSubscription",
+                "ms": 235,
+                "kb": 1
+              },
+              {
+                "udf": "clinics/queries:getMembers",
+                "ms": 308,
+                "kb": 10
+              },
+              {
+                "udf": "routines/queries:list",
+                "ms": 150,
+                "kb": 1.9
+              },
+              {
+                "udf": "plans/queries:listByFisio",
+                "ms": 219,
+                "kb": 16.6
+              },
+              {
+                "udf": "plans/queries:listEnCursoPacientesInClinics",
+                "ms": 170,
+                "kb": 0.1
+              },
+              {
+                "udf": "users/queries:listPatientsByClinic",
+                "ms": 171,
+                "kb": 7.5
+              },
+              {
+                "udf": "assignments/queries:listByClinic",
+                "ms": 166,
+                "kb": 10.4
+              },
+              {
+                "udf": "me/queries:myManagedClinics",
+                "ms": 178,
+                "kb": 0
+              },
+              {
+                "udf": "snapshots/queries:getPatientMetrics",
+                "ms": 113,
+                "kb": 1.1
+              }
+            ]
+          }
+        },
+        "fisio · ficha de paciente": {
+          "muestras": 5,
+          "ttfb": 2,
+          "fcp": 2472,
+          "lcp": 3848,
+          "lcpElemento": "h1.pd-hero__name",
+          "listo": 4045,
+          "listoRango": [
+            3907,
+            4134
+          ],
+          "cls": 0,
+          "clsMediana": 0,
+          "saltos": [],
+          "bloqueo": 99,
+          "peticiones": 32,
+          "kb": {
+            "total": 407,
+            "html": 5,
+            "fuentes": 102,
+            "css": 9,
+            "js": 283,
+            "otros": 3,
+            "imagenes": 6
+          },
+          "heapMb": 6.1,
+          "nodos": 637,
+          "convex": {
+            "consultas": 17,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 77.3,
+            "latencia": 251,
+            "espera": 1662,
+            "detalle": [
+              {
+                "udf": "users/queries:me",
+                "ms": 115,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:myClinicsList",
+                "ms": 113,
+                "kb": 0.6
+              },
+              {
+                "udf": "alerts/queries:listForCurrentFisio",
+                "ms": 177,
+                "kb": 4.7
+              },
+              {
+                "udf": "conversations/queries:listMyConversations",
+                "ms": 251,
+                "kb": 1.4
+              },
+              {
+                "udf": "billing/queries:getMyClinicSubscription",
+                "ms": 251,
+                "kb": 1
+              },
+              {
+                "udf": "clinics/queries:getMembers",
+                "ms": 320,
+                "kb": 10
+              },
+              {
+                "udf": "routines/queries:list",
+                "ms": 119,
+                "kb": 1.9
+              },
+              {
+                "udf": "plans/queries:listByFisio",
+                "ms": 209,
+                "kb": 16.6
+              },
+              {
+                "udf": "users/queries:getById",
+                "ms": 112,
+                "kb": 0.4
+              },
+              {
+                "udf": "plans/queries:listByPaciente",
+                "ms": 301,
+                "kb": 3.7
+              },
+              {
+                "udf": "alerts/queries:listByPaciente",
+                "ms": 301,
+                "kb": 9.1
+              },
+              {
+                "udf": "rollups/queries:getDailyByPaciente",
+                "ms": 301,
+                "kb": 7.8
+              },
+              {
+                "udf": "rollups/queries:getDailyByPaciente",
+                "ms": 330,
+                "kb": 4
+              },
+              {
+                "udf": "sessions/queries:getLastActivityByPaciente",
+                "ms": 330,
+                "kb": 0.1
+              },
+              {
+                "udf": "snapshots/queries:getPatientMetricsByPaciente",
+                "ms": 330,
+                "kb": 0.4
+              },
+              {
+                "udf": "assignments/queries:getFisioResponsable",
+                "ms": 330,
+                "kb": 0.3
+              },
+              {
+                "udf": "executions/queries:listByPacienteInRange",
+                "ms": 193,
+                "kb": 14.6
+              }
+            ]
+          }
+        },
+        "fisio · ejercicios": {
+          "muestras": 5,
+          "ttfb": 2,
+          "fcp": 2484,
+          "lcp": 3840,
+          "lcpElemento": "img",
+          "listo": 3889,
+          "listoRango": [
+            3866,
+            4184
+          ],
+          "cls": 0,
+          "clsMediana": 0,
+          "saltos": [],
+          "bloqueo": 97,
+          "peticiones": 32,
+          "kb": {
+            "total": 399,
+            "html": 5,
+            "fuentes": 102,
+            "css": 9,
+            "js": 272,
+            "otros": 3,
+            "imagenes": 9
+          },
+          "heapMb": 6.2,
+          "nodos": 1148,
+          "convex": {
+            "consultas": 11,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 54.8,
+            "latencia": 185,
+            "espera": 1333,
+            "detalle": [
+              {
+                "udf": "users/queries:me",
+                "ms": 123,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:myClinicsList",
+                "ms": 115,
+                "kb": 0.6
+              },
+              {
+                "udf": "alerts/queries:listForCurrentFisio",
+                "ms": 166,
+                "kb": 4.7
+              },
+              {
+                "udf": "conversations/queries:listMyConversations",
+                "ms": 233,
+                "kb": 1.4
+              },
+              {
+                "udf": "billing/queries:getMyClinicSubscription",
+                "ms": 233,
+                "kb": 1
+              },
+              {
+                "udf": "clinics/queries:getMembers",
+                "ms": 306,
+                "kb": 10
+              },
+              {
+                "udf": "routines/queries:list",
+                "ms": 136,
+                "kb": 1.9
+              },
+              {
+                "udf": "plans/queries:listByFisio",
+                "ms": 212,
+                "kb": 16.6
+              },
+              {
+                "udf": "exercises/queries:listFavorites",
+                "ms": 105,
+                "kb": 0.1
+              },
+              {
+                "udf": "exercises/queries:listCategories",
+                "ms": 236,
+                "kb": 3.4
+              },
+              {
+                "udf": "exercises/queries:listExercisesPage",
+                "ms": 235,
+                "kb": 14.3
+              }
+            ]
+          }
+        },
+        "fisio · plan": {
+          "muestras": 5,
+          "ttfb": 2,
+          "fcp": 2464,
+          "lcp": 3620,
+          "lcpElemento": "h1.ui2-big-title__title",
+          "listo": 3824,
+          "listoRango": [
+            3759,
+            3842
+          ],
+          "cls": 0.009,
+          "clsMediana": 0.009,
+          "saltos": [],
+          "bloqueo": 100,
+          "peticiones": 34,
+          "kb": {
+            "total": 406,
+            "html": 5,
+            "fuentes": 102,
+            "css": 9,
+            "js": 276,
+            "otros": 3,
+            "imagenes": 11
+          },
+          "heapMb": 6.1,
+          "nodos": 1061,
+          "convex": {
+            "consultas": 10,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 49.6,
+            "latencia": 174,
+            "espera": 1488,
+            "detalle": [
+              {
+                "udf": "users/queries:me",
+                "ms": 123,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:myClinicsList",
+                "ms": 112,
+                "kb": 0.6
+              },
+              {
+                "udf": "alerts/queries:listForCurrentFisio",
+                "ms": 154,
+                "kb": 4.7
+              },
+              {
+                "udf": "conversations/queries:listMyConversations",
+                "ms": 213,
+                "kb": 1.4
+              },
+              {
+                "udf": "billing/queries:getMyClinicSubscription",
+                "ms": 214,
+                "kb": 1
+              },
+              {
+                "udf": "clinics/queries:getMembers",
+                "ms": 309,
+                "kb": 10
+              },
+              {
+                "udf": "routines/queries:list",
+                "ms": 143,
+                "kb": 1.9
+              },
+              {
+                "udf": "plans/queries:listByFisio",
+                "ms": 212,
+                "kb": 16.6
+              },
+              {
+                "udf": "plans/queries:getById",
+                "ms": 138,
+                "kb": 4.2
+              },
+              {
+                "udf": "rollups/queries:getDailyByPaciente",
+                "ms": 176,
+                "kb": 8.3
+              }
+            ]
+          }
+        },
+        "fisio · mensajes": {
+          "muestras": 5,
+          "ttfb": 2,
+          "fcp": 2464,
+          "lcp": 3372,
+          "lcpElemento": "span.row__preview",
+          "listo": 3249,
+          "listoRango": [
+            3200,
+            3255
+          ],
+          "cls": 0,
+          "clsMediana": 0,
+          "saltos": [],
+          "bloqueo": 96,
+          "peticiones": 19,
+          "kb": {
+            "total": 361,
+            "html": 5,
+            "fuentes": 102,
+            "css": 9,
+            "js": 236,
+            "otros": 3,
+            "imagenes": 6
+          },
+          "heapMb": 5.3,
+          "nodos": 399,
+          "convex": {
+            "consultas": 8,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 37,
+            "latencia": 168,
+            "espera": 933,
+            "detalle": [
+              {
+                "udf": "users/queries:me",
+                "ms": 119,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:myClinicsList",
+                "ms": 111,
+                "kb": 0.6
+              },
+              {
+                "udf": "alerts/queries:listForCurrentFisio",
+                "ms": 169,
+                "kb": 4.7
+              },
+              {
+                "udf": "conversations/queries:listMyConversations",
+                "ms": 230,
+                "kb": 1.4
+              },
+              {
+                "udf": "billing/queries:getMyClinicSubscription",
+                "ms": 229,
+                "kb": 1
+              },
+              {
+                "udf": "clinics/queries:getMembers",
+                "ms": 359,
+                "kb": 10
+              },
+              {
+                "udf": "routines/queries:list",
+                "ms": 140,
+                "kb": 1.9
+              },
+              {
+                "udf": "plans/queries:listByFisio",
+                "ms": 400,
+                "kb": 16.6
+              }
+            ]
+          }
+        },
+        "paciente · inicio": {
+          "muestras": 5,
+          "ttfb": 2,
+          "fcp": 2460,
+          "lcp": 3808,
+          "lcpElemento": "img.ui2-ex-card__img",
+          "listo": 3717,
+          "listoRango": [
+            3674,
+            3796
+          ],
+          "cls": 0.003,
+          "clsMediana": 0,
+          "saltos": [],
+          "bloqueo": 126,
+          "peticiones": 26,
+          "kb": {
+            "total": 374,
+            "html": 5,
+            "fuentes": 102,
+            "css": 9,
+            "js": 250,
+            "otros": 3,
+            "imagenes": 6
+          },
+          "heapMb": 5.7,
+          "nodos": 588,
+          "convex": {
+            "consultas": 15,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 44.8,
+            "latencia": 297,
+            "espera": 1249,
+            "detalle": [
+              {
+                "udf": "users/queries:me",
+                "ms": 109,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:myClinicsList",
+                "ms": 104,
+                "kb": 0.6
+              },
+              {
+                "udf": "conversations/queries:listMyConversations",
+                "ms": 119,
+                "kb": 1.4
+              },
+              {
+                "udf": "clinics/queries:getMembers",
+                "ms": 232,
+                "kb": 10
+              },
+              {
+                "udf": "plans/queries:listByFisio",
+                "ms": 210,
+                "kb": 16.6
+              },
+              {
+                "udf": "plans/queries:getActiveForPatientToday",
+                "ms": 216,
+                "kb": 0
+              },
+              {
+                "udf": "executions/queries:listByPacienteAndDate",
+                "ms": 306,
+                "kb": 0
+              },
+              {
+                "udf": "sessions/queries:getDayDetailByPaciente",
+                "ms": 305,
+                "kb": 0.1
+              },
+              {
+                "udf": "assignments/queries:getFisioResponsable",
+                "ms": 300,
+                "kb": 0.4
+              },
+              {
+                "udf": "rollups/queries:getDailyByPaciente",
+                "ms": 297,
+                "kb": 0
+              },
+              {
+                "udf": "rollups/queries:getDailyByPaciente",
+                "ms": 297,
+                "kb": 0
+              },
+              {
+                "udf": "rollups/queries:getWeeklyByPaciente",
+                "ms": 297,
+                "kb": 9.8
+              },
+              {
+                "udf": "rollups/queries:getMonthlyByPaciente",
+                "ms": 297,
+                "kb": 3.8
+              },
+              {
+                "udf": "sessions/queries:listRecentByPaciente",
+                "ms": 297,
+                "kb": 1.3
+              },
+              {
+                "udf": "plans/queries:getNextSessionForPatient",
+                "ms": 297,
+                "kb": 0
+              }
+            ]
+          }
+        },
+        "paciente · inicio (2.ª visita)": {
+          "muestras": 5,
+          "ttfb": 2,
+          "fcp": 384,
+          "lcp": 1160,
+          "lcpElemento": "img.ui2-ex-card__img",
+          "listo": 1325,
+          "listoRango": [
+            1296,
+            1402
+          ],
+          "cls": 0.002,
+          "clsMediana": 0,
+          "saltos": [],
+          "bloqueo": 103,
+          "peticiones": 30,
+          "kb": {
+            "total": 3,
+            "html": 0,
+            "fuentes": 0,
+            "js": 0,
+            "css": 0,
+            "imagenes": 0,
+            "otros": 3
+          },
+          "heapMb": 5.7,
+          "nodos": 588,
+          "convex": {
+            "consultas": 15,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 44.8,
+            "latencia": 293,
+            "espera": 518,
+            "detalle": [
+              {
+                "udf": "users/queries:me",
+                "ms": 138,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:myClinicsList",
+                "ms": 138,
+                "kb": 0.6
+              },
+              {
+                "udf": "conversations/queries:listMyConversations",
+                "ms": 138,
+                "kb": 1.4
+              },
+              {
+                "udf": "clinics/queries:getMembers",
+                "ms": 181,
+                "kb": 10
+              },
+              {
+                "udf": "plans/queries:listByFisio",
+                "ms": 227,
+                "kb": 16.6
+              },
+              {
+                "udf": "plans/queries:getActiveForPatientToday",
+                "ms": 314,
+                "kb": 0
+              },
+              {
+                "udf": "executions/queries:listByPacienteAndDate",
+                "ms": 313,
+                "kb": 0
+              },
+              {
+                "udf": "sessions/queries:getDayDetailByPaciente",
+                "ms": 312,
+                "kb": 0.1
+              },
+              {
+                "udf": "assignments/queries:getFisioResponsable",
+                "ms": 308,
+                "kb": 0.4
+              },
+              {
+                "udf": "rollups/queries:getDailyByPaciente",
+                "ms": 306,
+                "kb": 0
+              },
+              {
+                "udf": "rollups/queries:getDailyByPaciente",
+                "ms": 306,
+                "kb": 0
+              },
+              {
+                "udf": "rollups/queries:getWeeklyByPaciente",
+                "ms": 306,
+                "kb": 9.8
+              },
+              {
+                "udf": "rollups/queries:getMonthlyByPaciente",
+                "ms": 306,
+                "kb": 3.8
+              },
+              {
+                "udf": "sessions/queries:listRecentByPaciente",
+                "ms": 305,
+                "kb": 1.3
+              },
+              {
+                "udf": "plans/queries:getNextSessionForPatient",
+                "ms": 305,
+                "kb": 0
+              }
+            ]
+          }
+        },
+        "paciente · hoy": {
+          "muestras": 5,
+          "ttfb": 2,
+          "fcp": 2476,
+          "lcp": 3376,
+          "lcpElemento": "h1.ui2-big-title__title",
+          "listo": 3571,
+          "listoRango": [
+            3539,
+            3580
+          ],
+          "cls": 0,
+          "clsMediana": 0,
+          "saltos": [],
+          "bloqueo": 91,
+          "peticiones": 32,
+          "kb": {
+            "total": 397,
+            "html": 5,
+            "fuentes": 102,
+            "css": 9,
+            "js": 266,
+            "otros": 3,
+            "imagenes": 13
+          },
+          "heapMb": 5.4,
+          "nodos": 463,
+          "convex": {
+            "consultas": 8,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 29.4,
+            "latencia": 219,
+            "espera": 1031,
+            "detalle": [
+              {
+                "udf": "users/queries:me",
+                "ms": 110,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:myClinicsList",
+                "ms": 111,
+                "kb": 0.6
+              },
+              {
+                "udf": "conversations/queries:listMyConversations",
+                "ms": 124,
+                "kb": 1.4
+              },
+              {
+                "udf": "clinics/queries:getMembers",
+                "ms": 223,
+                "kb": 10
+              },
+              {
+                "udf": "plans/queries:listByFisio",
+                "ms": 217,
+                "kb": 16.6
+              },
+              {
+                "udf": "plans/queries:getActiveForPatientToday",
+                "ms": 222,
+                "kb": 0
+              },
+              {
+                "udf": "executions/queries:listByPacienteAndDate",
+                "ms": 222,
+                "kb": 0
+              },
+              {
+                "udf": "plans/queries:getActiveAndFuture",
+                "ms": 223,
+                "kb": 0
+              }
+            ]
+          }
+        },
+        "paciente · sesión": {
+          "muestras": 5,
+          "ttfb": 2,
+          "fcp": 3552,
+          "lcp": 3556,
+          "lcpElemento": "h1.header-title",
+          "listo": 3751,
+          "listoRango": [
+            3735,
+            3784
+          ],
+          "cls": 0.004,
+          "clsMediana": 0,
+          "saltos": [],
+          "bloqueo": 94,
+          "peticiones": 28,
+          "kb": {
+            "total": 381,
+            "html": 5,
+            "fuentes": 102,
+            "css": 9,
+            "js": 253,
+            "otros": 3,
+            "imagenes": 10
+          },
+          "heapMb": 5.1,
+          "nodos": 383,
+          "convex": {
+            "consultas": 7,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 37.9,
+            "latencia": 164,
+            "espera": 1362,
+            "detalle": [
+              {
+                "udf": "users/queries:me",
+                "ms": 111,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:myClinicsList",
+                "ms": 109,
+                "kb": 0.6
+              },
+              {
+                "udf": "clinics/queries:getMembers",
+                "ms": 165,
+                "kb": 10
+              },
+              {
+                "udf": "plans/queries:listByFisio",
+                "ms": 190,
+                "kb": 16.6
+              },
+              {
+                "udf": "plans/queries:listByPaciente",
+                "ms": 291,
+                "kb": 7.1
+              },
+              {
+                "udf": "plans/queries:getById",
+                "ms": 169,
+                "kb": 2.9
+              },
+              {
+                "udf": "sessions/queries:getByPacienteAndDateWithExecutions",
+                "ms": 116,
+                "kb": 0
+              }
+            ]
+          }
+        },
+        "web · portada": {
+          "muestras": 5,
+          "ttfb": 3,
+          "fcp": 404,
+          "lcp": 672,
+          "lcpElemento": "img.mock",
+          "listo": 1572,
+          "listoRango": [
+            1569,
+            1575
+          ],
+          "cls": 0,
+          "clsMediana": 0,
+          "saltos": [],
+          "bloqueo": 31,
+          "peticiones": 14,
+          "kb": {
+            "total": 243,
+            "html": 21,
+            "fuentes": 32,
+            "imagenes": 69,
+            "css": 8,
+            "js": 113
+          },
+          "heapMb": 3.7,
+          "nodos": 1070,
+          "convex": {
+            "consultas": 0,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 0,
+            "latencia": 0,
+            "espera": 0,
+            "detalle": []
+          }
+        }
+      },
+      "escritorio": {
+        "login": {
+          "muestras": 5,
+          "ttfb": 2,
+          "fcp": 260,
+          "lcp": 260,
+          "lcpElemento": "h1.ui2-big-title__title",
+          "listo": 377,
+          "listoRango": [
+            376,
+            381
+          ],
+          "cls": 0,
+          "clsMediana": 0,
+          "saltos": [],
+          "bloqueo": 0,
+          "peticiones": 18,
+          "kb": {
+            "total": 371,
+            "html": 5,
+            "fuentes": 102,
+            "js": 254,
+            "css": 9,
+            "imagenes": 1
+          },
+          "heapMb": 4.7,
+          "nodos": 203,
+          "convex": {
+            "consultas": 0,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 0,
+            "latencia": 0,
+            "espera": 0,
+            "detalle": []
+          }
+        },
+        "fisio · inicio": {
+          "muestras": 5,
+          "ttfb": 2,
+          "fcp": 592,
+          "lcp": 840,
+          "lcpElemento": "img.ui2-clinic__bg",
+          "listo": 851,
+          "listoRango": [
+            829,
+            871
+          ],
+          "cls": 0.001,
+          "clsMediana": 0.001,
+          "saltos": [],
+          "bloqueo": 0,
+          "peticiones": 26,
+          "kb": {
+            "total": 405,
+            "html": 5,
+            "fuentes": 102,
+            "js": 241,
+            "css": 9,
+            "otros": 3,
+            "imagenes": 45
+          },
+          "heapMb": 5.8,
+          "nodos": 764,
+          "convex": {
+            "consultas": 12,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 38.3,
+            "latencia": 98,
+            "espera": 327,
+            "detalle": [
+              {
+                "udf": "users/queries:me",
+                "ms": 100,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:myClinicsList",
+                "ms": 96,
+                "kb": 0.6
+              },
+              {
+                "udf": "alerts/queries:listForCurrentFisio",
+                "ms": 97,
+                "kb": 4.7
+              },
+              {
+                "udf": "conversations/queries:listMyConversations",
+                "ms": 98,
+                "kb": 1.4
+              },
+              {
+                "udf": "billing/queries:getMyClinicSubscription",
+                "ms": 98,
+                "kb": 1
+              },
+              {
+                "udf": "routines/queries:list",
+                "ms": 98,
+                "kb": 1.9
+              },
+              {
+                "udf": "plans/queries:listByFisio",
+                "ms": 99,
+                "kb": 16.6
+              },
+              {
+                "udf": "snapshots/queries:getClinicMetrics",
+                "ms": 97,
+                "kb": 0.3
+              },
+              {
+                "udf": "dashboard/queries:planesPorVencer",
+                "ms": 126,
+                "kb": 0
+              },
+              {
+                "udf": "users/queries:listPatientsByClinic",
+                "ms": 182,
+                "kb": 0.4
+              },
+              {
+                "udf": "dashboard/queries:getActividadDiariaClinica",
+                "ms": 182,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:getMembers",
+                "ms": 126,
+                "kb": 10
+              }
+            ]
+          }
+        },
+        "fisio · inicio (2.ª visita)": {
+          "muestras": 5,
+          "ttfb": 1,
+          "fcp": 76,
+          "lcp": 576,
+          "lcpElemento": "img.ui2-clinic__bg",
+          "listo": 687,
+          "listoRango": [
+            636,
+            737
+          ],
+          "cls": 0,
+          "clsMediana": 0,
+          "saltos": [],
+          "bloqueo": 0,
+          "peticiones": 24,
+          "kb": {
+            "total": 3,
+            "html": 0,
+            "fuentes": 0,
+            "js": 0,
+            "css": 0,
+            "imagenes": 1,
+            "otros": 3
+          },
+          "heapMb": 5.8,
+          "nodos": 764,
+          "convex": {
+            "consultas": 12,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 38.3,
+            "latencia": 103,
+            "espera": 219,
+            "detalle": [
+              {
+                "udf": "users/queries:me",
+                "ms": 103,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:myClinicsList",
+                "ms": 103,
+                "kb": 0.6
+              },
+              {
+                "udf": "alerts/queries:listForCurrentFisio",
+                "ms": 103,
+                "kb": 4.7
+              },
+              {
+                "udf": "conversations/queries:listMyConversations",
+                "ms": 103,
+                "kb": 1.4
+              },
+              {
+                "udf": "billing/queries:getMyClinicSubscription",
+                "ms": 103,
+                "kb": 1
+              },
+              {
+                "udf": "routines/queries:list",
+                "ms": 103,
+                "kb": 1.9
+              },
+              {
+                "udf": "plans/queries:listByFisio",
+                "ms": 103,
+                "kb": 16.6
+              },
+              {
+                "udf": "clinics/queries:getMembers",
+                "ms": 97,
+                "kb": 10
+              },
+              {
+                "udf": "snapshots/queries:getClinicMetrics",
+                "ms": 95,
+                "kb": 0.3
+              },
+              {
+                "udf": "dashboard/queries:planesPorVencer",
+                "ms": 95,
+                "kb": 0
+              },
+              {
+                "udf": "users/queries:listPatientsByClinic",
+                "ms": 96,
+                "kb": 0.4
+              },
+              {
+                "udf": "dashboard/queries:getActividadDiariaClinica",
+                "ms": 96,
+                "kb": 0.7
+              }
+            ]
+          }
+        },
+        "fisio · pacientes": {
+          "muestras": 5,
+          "ttfb": 2,
+          "fcp": 596,
+          "lcp": 608,
+          "lcpElemento": "img.ui2-sidebar__clinic-bg",
+          "listo": 991,
+          "listoRango": [
+            961,
+            1019
+          ],
+          "cls": 0.024,
+          "clsMediana": 0.024,
+          "saltos": [
+            "button.pl-card"
+          ],
+          "bloqueo": 0,
+          "peticiones": 32,
+          "kb": {
+            "total": 423,
+            "html": 5,
+            "fuentes": 102,
+            "js": 275,
+            "css": 9,
+            "otros": 3,
+            "imagenes": 30
+          },
+          "heapMb": 6.2,
+          "nodos": 1357,
+          "convex": {
+            "consultas": 13,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 56,
+            "latencia": 98,
+            "espera": 485,
+            "detalle": [
+              {
+                "udf": "users/queries:me",
+                "ms": 94,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:myClinicsList",
+                "ms": 93,
+                "kb": 0.6
+              },
+              {
+                "udf": "alerts/queries:listForCurrentFisio",
+                "ms": 94,
+                "kb": 4.7
+              },
+              {
+                "udf": "conversations/queries:listMyConversations",
+                "ms": 95,
+                "kb": 1.4
+              },
+              {
+                "udf": "billing/queries:getMyClinicSubscription",
+                "ms": 94,
+                "kb": 1
+              },
+              {
+                "udf": "routines/queries:list",
+                "ms": 93,
+                "kb": 1.9
+              },
+              {
+                "udf": "plans/queries:listByFisio",
+                "ms": 97,
+                "kb": 16.6
+              },
+              {
+                "udf": "plans/queries:listEnCursoPacientesInClinics",
+                "ms": 151,
+                "kb": 0.1
+              },
+              {
+                "udf": "users/queries:listPatientsByClinic",
+                "ms": 156,
+                "kb": 7.5
+              },
+              {
+                "udf": "clinics/queries:getMembers",
+                "ms": 101,
+                "kb": 10
+              },
+              {
+                "udf": "assignments/queries:listByClinic",
+                "ms": 94,
+                "kb": 10.4
+              },
+              {
+                "udf": "me/queries:myManagedClinics",
+                "ms": 96,
+                "kb": 0
+              },
+              {
+                "udf": "snapshots/queries:getPatientMetrics",
+                "ms": 93,
+                "kb": 1.1
+              }
+            ]
+          }
+        },
+        "fisio · ficha de paciente": {
+          "muestras": 5,
+          "ttfb": 2,
+          "fcp": 580,
+          "lcp": 588,
+          "lcpElemento": "img.ui2-sidebar__clinic-bg",
+          "listo": 1026,
+          "listoRango": [
+            974,
+            1063
+          ],
+          "cls": 0,
+          "clsMediana": 0,
+          "saltos": [],
+          "bloqueo": 0,
+          "peticiones": 38,
+          "kb": {
+            "total": 441,
+            "html": 5,
+            "fuentes": 102,
+            "js": 293,
+            "css": 9,
+            "otros": 3,
+            "imagenes": 30
+          },
+          "heapMb": 6.6,
+          "nodos": 1331,
+          "convex": {
+            "consultas": 17,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 77.3,
+            "latencia": 99,
+            "espera": 418,
+            "detalle": [
+              {
+                "udf": "users/queries:me",
+                "ms": 95,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:myClinicsList",
+                "ms": 95,
+                "kb": 0.6
+              },
+              {
+                "udf": "alerts/queries:listForCurrentFisio",
+                "ms": 95,
+                "kb": 4.7
+              },
+              {
+                "udf": "conversations/queries:listMyConversations",
+                "ms": 97,
+                "kb": 1.4
+              },
+              {
+                "udf": "billing/queries:getMyClinicSubscription",
+                "ms": 97,
+                "kb": 1
+              },
+              {
+                "udf": "routines/queries:list",
+                "ms": 96,
+                "kb": 1.9
+              },
+              {
+                "udf": "plans/queries:listByFisio",
+                "ms": 96,
+                "kb": 16.6
+              },
+              {
+                "udf": "users/queries:getById",
+                "ms": 95,
+                "kb": 0.4
+              },
+              {
+                "udf": "plans/queries:listByPaciente",
+                "ms": 96,
+                "kb": 3.7
+              },
+              {
+                "udf": "alerts/queries:listByPaciente",
+                "ms": 98,
+                "kb": 9.1
+              },
+              {
+                "udf": "rollups/queries:getDailyByPaciente",
+                "ms": 174,
+                "kb": 7.8
+              },
+              {
+                "udf": "rollups/queries:getDailyByPaciente",
+                "ms": 174,
+                "kb": 4
+              },
+              {
+                "udf": "sessions/queries:getLastActivityByPaciente",
+                "ms": 174,
+                "kb": 0.1
+              },
+              {
+                "udf": "snapshots/queries:getPatientMetricsByPaciente",
+                "ms": 174,
+                "kb": 0.4
+              },
+              {
+                "udf": "assignments/queries:getFisioResponsable",
+                "ms": 174,
+                "kb": 0.3
+              },
+              {
+                "udf": "clinics/queries:getMembers",
+                "ms": 119,
+                "kb": 10
+              },
+              {
+                "udf": "executions/queries:listByPacienteInRange",
+                "ms": 96,
+                "kb": 14.6
+              }
+            ]
+          }
+        },
+        "fisio · ejercicios": {
+          "muestras": 5,
+          "ttfb": 2,
+          "fcp": 592,
+          "lcp": 608,
+          "lcpElemento": "img.ui2-sidebar__clinic-bg",
+          "listo": 929,
+          "listoRango": [
+            912,
+            995
+          ],
+          "cls": 0,
+          "clsMediana": 0,
+          "saltos": [],
+          "bloqueo": 0,
+          "peticiones": 56,
+          "kb": {
+            "total": 461,
+            "html": 5,
+            "fuentes": 102,
+            "js": 272,
+            "css": 9,
+            "otros": 3,
+            "imagenes": 70
+          },
+          "heapMb": 6.4,
+          "nodos": 1241,
+          "convex": {
+            "consultas": 11,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 54.8,
+            "latencia": 98,
+            "espera": 298,
+            "detalle": [
+              {
+                "udf": "users/queries:me",
+                "ms": 95,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:myClinicsList",
+                "ms": 95,
+                "kb": 0.6
+              },
+              {
+                "udf": "alerts/queries:listForCurrentFisio",
+                "ms": 96,
+                "kb": 4.7
+              },
+              {
+                "udf": "conversations/queries:listMyConversations",
+                "ms": 97,
+                "kb": 1.4
+              },
+              {
+                "udf": "billing/queries:getMyClinicSubscription",
+                "ms": 97,
+                "kb": 1
+              },
+              {
+                "udf": "exercises/queries:listFavorites",
+                "ms": 96,
+                "kb": 0.1
+              },
+              {
+                "udf": "exercises/queries:listCategories",
+                "ms": 101,
+                "kb": 3.4
+              },
+              {
+                "udf": "exercises/queries:listExercisesPage",
+                "ms": 101,
+                "kb": 14.3
+              },
+              {
+                "udf": "routines/queries:list",
+                "ms": 109,
+                "kb": 1.9
+              },
+              {
+                "udf": "plans/queries:listByFisio",
+                "ms": 108,
+                "kb": 16.6
+              },
+              {
+                "udf": "clinics/queries:getMembers",
+                "ms": 100,
+                "kb": 10
+              }
+            ]
+          }
+        },
+        "fisio · plan": {
+          "muestras": 5,
+          "ttfb": 2,
+          "fcp": 584,
+          "lcp": 596,
+          "lcpElemento": "img.ui2-sidebar__clinic-bg",
+          "listo": 932,
+          "listoRango": [
+            924,
+            973
+          ],
+          "cls": 0.003,
+          "clsMediana": 0.003,
+          "saltos": [],
+          "bloqueo": 0,
+          "peticiones": 38,
+          "kb": {
+            "total": 432,
+            "html": 5,
+            "fuentes": 102,
+            "js": 276,
+            "css": 9,
+            "otros": 3,
+            "imagenes": 37
+          },
+          "heapMb": 6.2,
+          "nodos": 1156,
+          "convex": {
+            "consultas": 10,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 49.6,
+            "latencia": 98,
+            "espera": 378,
+            "detalle": [
+              {
+                "udf": "users/queries:me",
+                "ms": 101,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:myClinicsList",
+                "ms": 100,
+                "kb": 0.6
+              },
+              {
+                "udf": "alerts/queries:listForCurrentFisio",
+                "ms": 101,
+                "kb": 4.7
+              },
+              {
+                "udf": "conversations/queries:listMyConversations",
+                "ms": 102,
+                "kb": 1.4
+              },
+              {
+                "udf": "billing/queries:getMyClinicSubscription",
+                "ms": 102,
+                "kb": 1
+              },
+              {
+                "udf": "routines/queries:list",
+                "ms": 101,
+                "kb": 1.9
+              },
+              {
+                "udf": "plans/queries:listByFisio",
+                "ms": 101,
+                "kb": 16.6
+              },
+              {
+                "udf": "plans/queries:getById",
+                "ms": 104,
+                "kb": 4.2
+              },
+              {
+                "udf": "clinics/queries:getMembers",
+                "ms": 102,
+                "kb": 10
+              },
+              {
+                "udf": "rollups/queries:getDailyByPaciente",
+                "ms": 101,
+                "kb": 8.3
+              }
+            ]
+          }
+        },
+        "fisio · mensajes": {
+          "muestras": 5,
+          "ttfb": 2,
+          "fcp": 600,
+          "lcp": 616,
+          "lcpElemento": "img.ui2-sidebar__clinic-bg",
+          "listo": 919,
+          "listoRango": [
+            910,
+            982
+          ],
+          "cls": 0,
+          "clsMediana": 0,
+          "saltos": [],
+          "bloqueo": 0,
+          "peticiones": 25,
+          "kb": {
+            "total": 388,
+            "html": 5,
+            "fuentes": 102,
+            "js": 240,
+            "css": 9,
+            "otros": 3,
+            "imagenes": 30
+          },
+          "heapMb": 5.5,
+          "nodos": 507,
+          "convex": {
+            "consultas": 8,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 37,
+            "latencia": 97,
+            "espera": 296,
+            "detalle": [
+              {
+                "udf": "users/queries:me",
+                "ms": 98,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:myClinicsList",
+                "ms": 96,
+                "kb": 0.6
+              },
+              {
+                "udf": "alerts/queries:listForCurrentFisio",
+                "ms": 98,
+                "kb": 4.7
+              },
+              {
+                "udf": "conversations/queries:listMyConversations",
+                "ms": 99,
+                "kb": 1.4
+              },
+              {
+                "udf": "billing/queries:getMyClinicSubscription",
+                "ms": 98,
+                "kb": 1
+              },
+              {
+                "udf": "routines/queries:list",
+                "ms": 98,
+                "kb": 1.9
+              },
+              {
+                "udf": "plans/queries:listByFisio",
+                "ms": 98,
+                "kb": 16.6
+              },
+              {
+                "udf": "clinics/queries:getMembers",
+                "ms": 98,
+                "kb": 10
+              }
+            ]
+          }
+        },
+        "paciente · inicio": {
+          "muestras": 5,
+          "ttfb": 2,
+          "fcp": 576,
+          "lcp": 768,
+          "lcpElemento": "img.ui2-clinic__bg",
+          "listo": 932,
+          "listoRango": [
+            912,
+            946
+          ],
+          "cls": 0,
+          "clsMediana": 0,
+          "saltos": [],
+          "bloqueo": 0,
+          "peticiones": 33,
+          "kb": {
+            "total": 430,
+            "html": 5,
+            "fuentes": 102,
+            "js": 250,
+            "css": 9,
+            "otros": 3,
+            "imagenes": 61
+          },
+          "heapMb": 5.8,
+          "nodos": 655,
+          "convex": {
+            "consultas": 15,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 44.8,
+            "latencia": 104,
+            "espera": 304,
+            "detalle": [
+              {
+                "udf": "users/queries:me",
+                "ms": 103,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:myClinicsList",
+                "ms": 100,
+                "kb": 0.6
+              },
+              {
+                "udf": "conversations/queries:listMyConversations",
+                "ms": 99,
+                "kb": 1.4
+              },
+              {
+                "udf": "plans/queries:listByFisio",
+                "ms": 101,
+                "kb": 16.6
+              },
+              {
+                "udf": "plans/queries:getActiveForPatientToday",
+                "ms": 101,
+                "kb": 0
+              },
+              {
+                "udf": "executions/queries:listByPacienteAndDate",
+                "ms": 101,
+                "kb": 0
+              },
+              {
+                "udf": "sessions/queries:getDayDetailByPaciente",
+                "ms": 108,
+                "kb": 0.1
+              },
+              {
+                "udf": "assignments/queries:getFisioResponsable",
+                "ms": 108,
+                "kb": 0.4
+              },
+              {
+                "udf": "rollups/queries:getDailyByPaciente",
+                "ms": 107,
+                "kb": 0
+              },
+              {
+                "udf": "rollups/queries:getDailyByPaciente",
+                "ms": 107,
+                "kb": 0
+              },
+              {
+                "udf": "rollups/queries:getWeeklyByPaciente",
+                "ms": 107,
+                "kb": 9.8
+              },
+              {
+                "udf": "rollups/queries:getMonthlyByPaciente",
+                "ms": 107,
+                "kb": 3.8
+              },
+              {
+                "udf": "sessions/queries:listRecentByPaciente",
+                "ms": 107,
+                "kb": 1.3
+              },
+              {
+                "udf": "plans/queries:getNextSessionForPatient",
+                "ms": 107,
+                "kb": 0
+              },
+              {
+                "udf": "clinics/queries:getMembers",
+                "ms": 101,
+                "kb": 10
+              }
+            ]
+          }
+        },
+        "paciente · inicio (2.ª visita)": {
+          "muestras": 5,
+          "ttfb": 1,
+          "fcp": 68,
+          "lcp": 576,
+          "lcpElemento": "img.ui2-clinic__bg",
+          "listo": 794,
+          "listoRango": [
+            686,
+            849
+          ],
+          "cls": 0,
+          "clsMediana": 0,
+          "saltos": [],
+          "bloqueo": 0,
+          "peticiones": 31,
+          "kb": {
+            "total": 4,
+            "html": 0,
+            "fuentes": 0,
+            "js": 0,
+            "css": 0,
+            "imagenes": 1,
+            "otros": 3
+          },
+          "heapMb": 5.7,
+          "nodos": 655,
+          "convex": {
+            "consultas": 15,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 44.8,
+            "latencia": 147,
+            "espera": 273,
+            "detalle": [
+              {
+                "udf": "users/queries:me",
+                "ms": 104,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:myClinicsList",
+                "ms": 104,
+                "kb": 0.6
+              },
+              {
+                "udf": "conversations/queries:listMyConversations",
+                "ms": 104,
+                "kb": 1.4
+              },
+              {
+                "udf": "clinics/queries:getMembers",
+                "ms": 103,
+                "kb": 10
+              },
+              {
+                "udf": "plans/queries:listByFisio",
+                "ms": 103,
+                "kb": 16.6
+              },
+              {
+                "udf": "plans/queries:getActiveForPatientToday",
+                "ms": 121,
+                "kb": 0
+              },
+              {
+                "udf": "executions/queries:listByPacienteAndDate",
+                "ms": 150,
+                "kb": 0
+              },
+              {
+                "udf": "sessions/queries:getDayDetailByPaciente",
+                "ms": 150,
+                "kb": 0.1
+              },
+              {
+                "udf": "assignments/queries:getFisioResponsable",
+                "ms": 150,
+                "kb": 0.4
+              },
+              {
+                "udf": "rollups/queries:getDailyByPaciente",
+                "ms": 148,
+                "kb": 0
+              },
+              {
+                "udf": "rollups/queries:getDailyByPaciente",
+                "ms": 148,
+                "kb": 0
+              },
+              {
+                "udf": "rollups/queries:getWeeklyByPaciente",
+                "ms": 148,
+                "kb": 9.8
+              },
+              {
+                "udf": "rollups/queries:getMonthlyByPaciente",
+                "ms": 148,
+                "kb": 3.8
+              },
+              {
+                "udf": "sessions/queries:listRecentByPaciente",
+                "ms": 148,
+                "kb": 1.3
+              },
+              {
+                "udf": "plans/queries:getNextSessionForPatient",
+                "ms": 148,
+                "kb": 0
+              }
+            ]
+          }
+        },
+        "paciente · hoy": {
+          "muestras": 5,
+          "ttfb": 2,
+          "fcp": 576,
+          "lcp": 588,
+          "lcpElemento": "img.ui2-sidebar__clinic-bg",
+          "listo": 927,
+          "listoRango": [
+            897,
+            967
+          ],
+          "cls": 0,
+          "clsMediana": 0,
+          "saltos": [],
+          "bloqueo": 0,
+          "peticiones": 34,
+          "kb": {
+            "total": 419,
+            "html": 5,
+            "fuentes": 102,
+            "js": 266,
+            "css": 9,
+            "otros": 3,
+            "imagenes": 34
+          },
+          "heapMb": 5.5,
+          "nodos": 538,
+          "convex": {
+            "consultas": 8,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 29.4,
+            "latencia": 100,
+            "espera": 301,
+            "detalle": [
+              {
+                "udf": "users/queries:me",
+                "ms": 100,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:myClinicsList",
+                "ms": 99,
+                "kb": 0.6
+              },
+              {
+                "udf": "conversations/queries:listMyConversations",
+                "ms": 99,
+                "kb": 1.4
+              },
+              {
+                "udf": "plans/queries:listByFisio",
+                "ms": 101,
+                "kb": 16.6
+              },
+              {
+                "udf": "plans/queries:getActiveForPatientToday",
+                "ms": 117,
+                "kb": 0
+              },
+              {
+                "udf": "executions/queries:listByPacienteAndDate",
+                "ms": 117,
+                "kb": 0
+              },
+              {
+                "udf": "plans/queries:getActiveAndFuture",
+                "ms": 117,
+                "kb": 0
+              },
+              {
+                "udf": "clinics/queries:getMembers",
+                "ms": 101,
+                "kb": 10
+              }
+            ]
+          }
+        },
+        "paciente · sesión": {
+          "muestras": 5,
+          "ttfb": 2,
+          "fcp": 600,
+          "lcp": 772,
+          "lcpElemento": "h1.header-title",
+          "listo": 1013,
+          "listoRango": [
+            972,
+            1023
+          ],
+          "cls": 0.012,
+          "clsMediana": 0.012,
+          "saltos": [],
+          "bloqueo": 0,
+          "peticiones": 28,
+          "kb": {
+            "total": 377,
+            "html": 5,
+            "fuentes": 102,
+            "js": 253,
+            "css": 9,
+            "otros": 3,
+            "imagenes": 6
+          },
+          "heapMb": 5,
+          "nodos": 383,
+          "convex": {
+            "consultas": 7,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 37.9,
+            "latencia": 97,
+            "espera": 411,
+            "detalle": [
+              {
+                "udf": "users/queries:me",
+                "ms": 105,
+                "kb": 0.7
+              },
+              {
+                "udf": "clinics/queries:myClinicsList",
+                "ms": 105,
+                "kb": 0.6
+              },
+              {
+                "udf": "plans/queries:listByFisio",
+                "ms": 105,
+                "kb": 16.6
+              },
+              {
+                "udf": "plans/queries:listByPaciente",
+                "ms": 104,
+                "kb": 7.1
+              },
+              {
+                "udf": "clinics/queries:getMembers",
+                "ms": 106,
+                "kb": 10
+              },
+              {
+                "udf": "plans/queries:getById",
+                "ms": 103,
+                "kb": 2.9
+              },
+              {
+                "udf": "sessions/queries:getByPacienteAndDateWithExecutions",
+                "ms": 103,
+                "kb": 0
+              }
+            ]
+          }
+        },
+        "web · portada": {
+          "muestras": 5,
+          "ttfb": 3,
+          "fcp": 60,
+          "lcp": 60,
+          "lcpElemento": "img.mock",
+          "listo": 36,
+          "listoRango": [
+            35,
+            38
+          ],
+          "cls": 0,
+          "clsMediana": 0,
+          "saltos": [],
+          "bloqueo": 0,
+          "peticiones": 17,
+          "kb": {
+            "total": 306,
+            "html": 21,
+            "fuentes": 32,
+            "imagenes": 133,
+            "js": 113,
+            "css": 8
+          },
+          "heapMb": 3.6,
+          "nodos": 1072,
+          "convex": {
+            "consultas": 0,
+            "repetidas": [],
+            "fallidas": [],
+            "kb": 0,
+            "latencia": 0,
+            "espera": 0,
+            "detalle": []
+          }
+        }
+      }
+    },
+    "navegacion": {
+      "movil": {
+        "inicio → pacientes": {
+          "listo": 1090,
+          "respuesta": 24,
+          "bloqueo": 0,
+          "consultas": 5
+        },
+        "pacientes → ejercicios": {
+          "listo": 864,
+          "respuesta": 16,
+          "bloqueo": 0,
+          "consultas": 3
+        },
+        "ejercicios → clínica": {
+          "listo": 747,
+          "respuesta": 0,
+          "bloqueo": 0,
+          "consultas": 0
+        },
+        "clínica → inicio": {
+          "listo": 332,
+          "respuesta": 32,
+          "bloqueo": 0,
+          "consultas": 0
+        },
+        "inicio → pacientes (2.ª vez)": {
+          "listo": 338,
+          "respuesta": 32,
+          "bloqueo": 0,
+          "consultas": 0
+        }
+      },
+      "escritorio": {
+        "inicio → pacientes": {
+          "listo": 348,
+          "respuesta": 16,
+          "bloqueo": 0,
+          "consultas": 5
+        },
+        "pacientes → ejercicios": {
+          "listo": 380,
+          "respuesta": 24,
+          "bloqueo": 0,
+          "consultas": 3
+        },
+        "ejercicios → clínica": {
+          "listo": 282,
+          "respuesta": 16,
+          "bloqueo": 0,
+          "consultas": 0
+        },
+        "clínica → inicio": {
+          "listo": 309,
+          "respuesta": 24,
+          "bloqueo": 0,
+          "consultas": 0
+        },
+        "inicio → pacientes (2.ª vez)": {
+          "listo": 309,
+          "respuesta": 24,
+          "bloqueo": 0,
+          "consultas": 0
+        }
+      }
+    },
+    "fallos": []
+  },
+  "lighthouse": {
+    "escritorio": {
+      "login": {
+        "rendimiento": 100,
+        "accesibilidad": 94,
+        "practicas": 96,
+        "seo": 100,
+        "fcp": 146,
+        "lcp": 290,
+        "tbt": 0,
+        "cls": 0,
+        "indiceVelocidad": 149,
+        "equipo": 2925,
+        "avisos": [
+          "errors-in-console",
+          "unsized-images",
+          "valid-source-maps",
+          "meta-viewport",
+          "unused-javascript",
+          "llms-txt",
+          "cache-insight",
+          "network-dependency-tree-insight"
+        ]
+      },
+      "portada": {
+        "rendimiento": 100,
+        "accesibilidad": 97,
+        "practicas": 100,
+        "seo": 100,
+        "fcp": 51,
+        "lcp": 51,
+        "tbt": 0,
+        "cls": 0,
+        "indiceVelocidad": 51,
+        "equipo": 2925,
+        "avisos": [
+          "unsized-images",
+          "color-contrast",
+          "unused-javascript",
+          "llms-txt",
+          "ard-schema",
+          "image-delivery-insight",
+          "network-dependency-tree-insight"
+        ]
+      }
+    },
+    "movil": {
+      "login": {
+        "rendimiento": 68,
+        "accesibilidad": 94,
+        "practicas": 96,
+        "seo": 100,
+        "fcp": 5394,
+        "lcp": 5595,
+        "tbt": 0,
+        "cls": 0,
+        "indiceVelocidad": 4060,
+        "equipo": 2921,
+        "avisos": [
+          "first-contentful-paint",
+          "largest-contentful-paint",
+          "speed-index",
+          "errors-in-console",
+          "interactive",
+          "unsized-images",
+          "valid-source-maps",
+          "meta-viewport",
+          "unused-javascript",
+          "llms-txt",
+          "cache-insight",
+          "lcp-breakdown-insight",
+          "network-dependency-tree-insight"
+        ]
+      },
+      "portada": {
+        "rendimiento": 100,
+        "accesibilidad": 97,
+        "practicas": 100,
+        "seo": 100,
+        "fcp": 818,
+        "lcp": 1530,
+        "tbt": 8,
+        "cls": 0.021,
+        "indiceVelocidad": 962,
+        "equipo": 2909,
+        "avisos": [
+          "unsized-images",
+          "color-contrast",
+          "unused-javascript",
+          "llms-txt",
+          "ard-schema",
+          "image-delivery-insight",
+          "network-dependency-tree-insight"
+        ]
+      }
+    }
+  }
+}
