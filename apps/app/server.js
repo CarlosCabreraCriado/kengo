@@ -51,13 +51,13 @@ app.use('/.well-known', (req, res) => {
 app.use(compression());
 
 // Política de caché de los estáticos, según si el nombre cambia con el contenido:
-// - Con hash (`main-5AXYYP6X.js`): inmutables, un año.
+// - Con hash (`main-5AXYYP6X.js`, `chunk-65LWG5r_.js`): inmutables, un año.
 // - Los que deciden qué versión de la app se carga: se revalidan siempre. Con
 //   caché larga, un navegador se quedaría clavado en la versión antigua y no
 //   vería ningún despliegue posterior.
 // - El resto (iconos, fuentes, portadas) puede cambiar conservando el nombre,
 //   como `material-symbols-subset.woff2`: un día y después ETag.
-const HASHED_FILE = /-[A-Z0-9]{8}\.(js|css)$/;
+const HASHED_FILE = /-[A-Za-z0-9_-]{8}\.(js|css)$/;
 const REVALIDATED_FILES = new Set([
   'ngsw.json',
   'ngsw-worker.js',
