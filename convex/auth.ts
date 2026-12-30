@@ -221,6 +221,15 @@ export const createAuthOptions = (ctx: GenericCtx<DataModel>) =>
       "https://localhost",
     ],
     database: authComponent.adapter(ctx),
+    advanced: {
+      ipAddress: {
+        // `x-real-ip` la pone el edge de Railway (ver `ipCliente` en http.ts).
+        // Con el `x-forwarded-for` por defecto, desde la 1.6 Better-Auth
+        // descarta la cabecera si trae varias IP y, sin IP, el límite de
+        // peticiones es uno solo para todos los usuarios.
+        ipAddressHeaders: ["x-real-ip"],
+      },
+    },
     // TTL de la sesión (cookie + fila en betterAuth_sessions). Los valores son
     // explícitos en lugar de aceptar los defaults de Better-Auth para
     // documentar nuestra elección y reducir la ventana de divergencia entre
