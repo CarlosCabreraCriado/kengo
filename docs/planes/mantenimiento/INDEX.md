@@ -1,0 +1,129 @@
+# Mantenimiento: dependencias, entorno, calidad y entrega · Índice de sesiones
+
+Plan en **7 sesiones**, abierto el 2026-12-30 tras una auditoría del repositorio y las decisiones del usuario.
+Objetivo: framework con soporte, avisos de seguridad que afectan a producción corregidos o justificados, web servida
+comprimida y un CI que impida volver a este punto. No repite el trabajo de [`../rendimiento/`](../rendimiento/INDEX.md)
+(consultas de Convex y bundle).
+**Este archivo es la ÚNICA memoria entre sesiones**: cada sesión lo paga al arrancar, así que solo contiene lo
+vigente. Se actualiza solo según las reglas del final.
+
+- Detalle de cada sesión: [`sesiones/`](sesiones/).
+- Lo ya resuelto (pendientes marcados, detalle de desviaciones): `historial.md`, cuando exista. No se lee al arrancar.
+- Para avanzar: `/planes:sesion mantenimiento` (con el slug: `rendimiento` sigue activo). Las sesiones de un mismo
+  bloque comparten conversación; cada bloque empieza en una nueva.
+- Referencias vivas: `docs/CONVEX_RAILWAY_MEMORIA.md`, `docs/CHECKLIST_ENVIO_STORES.md`,
+  `docs/planes/seguridad/arquitectura.md`.
+
+## Contexto mínimo (fijo, no crece)
+
+- **Estado de partida** (HEAD `18b6897a`, 2026-12-30): Angular 20.3.26 (sin soporte desde el 2026-11-28), Nx 21.6,
+  TypeScript 5.8, Capacitor 8.4.0, better-auth 1.5.3. `pnpm audit`: 428 avisos, 95 con `--prod` (7 críticos). El CI
+  (`.github/workflows/tests.yml`) solo prueba Convex. ESLint: 88 errores en `apps/` y `libs/`; `convex/` no se linta
+  (serían 65). Tres motores de test: Karma (224), Vitest (206) y Jest (5). Bundle inicial de la app: 899 KB en 31
+  archivos, servido sin comprimir (~254 KB con brotli). En verde: tipos de los 6 proyectos, todos los tests y
+  `check:perf`; OnPush en 167/167 componentes.
+- **Invariantes heredados**: los de `seguridad`, `prelanzamiento` y `rendimiento`. En especial: las apps instaladas
+  no se actualizan solas, `firebase` se queda en la raíz (peer dep), pnpm 11 con `nodeLinker: isolated` y los
+  comandos de Convex desde la raíz.
+- **Fuera de alcance**: Capacitor 9, Stripe 23, Firebase 13, ESLint 10, better-auth 1.7, pnpm 12,
+  `noUncheckedIndexedAccess` (215 errores) y las consultas de Convex.
+
+## Ejecución
+
+- **Rama**: `master`, con `git push` al terminar en verde (despliega app, landing y media en Railway). Excepción:
+  S04 va en `chore/angular-22` y **no** se fusiona hasta que el usuario haga su QA (D6); su estado en este INDEX se
+  actualiza con commits solo de docs en `master`, nunca en la rama. Una sesión = mínimo un commit, con el código y este
+  INDEX juntos.
+- **Commit**: `/commit`: `<tipo>(<scope>): <descripción en español> (SXX)`. Trailers de atribución: no.
+- **Verificación de cada sesión**: tipos de los 6 `tsconfig` (`apps/app` y `apps/landingpage`, cada uno `app` y
+  `spec`; `convex/tsconfig.json` y `convex/tsconfig.vitest.json`), lint, tests de app, landing y Convex,
+  `pnpm run check:perf` y `pnpm run build` con presupuestos. Desde S02 todo eso es `pnpm run check`. Las
+  comprobaciones independientes se lanzan en paralelo; Karma se puede partir con
+  `--include='apps/app/src/app/{core,features,shared}/**/*.spec.ts'`. Ninguna sesión se completa con errores nuevos.
+- **Dependencias**: todo cambio va con su `pnpm-lock.yaml`. Se quitan de una en una, comprobando build, lint y tests.
+- **Codegen / deploy**: el de Convex lo lanza Claude con `pnpm run convex:deploy` desde la raíz, con los tests en
+  verde (D4). Si el control automático lo bloquea: **no se hace push**, la sesión sigue `🔄 En curso` y el deploy pasa
+  a «⏳ Pendiente del usuario» con `→` a la sesión siguiente. **Nunca** `convex codegen` ni `convex dev`: despliegan a
+  producción (manda esto sobre lo que diga `CLAUDE.md`).
+- **Lecturas obligatorias en cada sesión**: ninguna además de los `CLAUDE.md`.
+- **Qué manda en cada ámbito**: el doc de sesión, en el alcance; este INDEX, en las decisiones; `CLAUDE.md`, en
+  arquitectura y reglas de código.
+- **Invariantes del plan**: no se silencia una regla de lint ni se sube un presupuesto para pasar en verde; el número
+  de tests no baja; un aviso de `pnpm audit` solo se ignora con su motivo escrito al lado.
+- **Gates**: S03 no sube better-auth hasta que el usuario haya lanzado la migración de D11. S04 para y pregunta si se
+  rompe el soporte de Chrome 99 (Huawei). S06 confirma D10 con la medida real.
+- **Lo lanza el usuario**: migraciones y exportaciones de Convex, Archive y AAB, cambios en los paneles de Railway y GitHub, merge de S04 y QA en dispositivo.
+- **QA manual**: al final del plan.
+- **QA autónomo**: sí, solo lectura: tests en memoria y la app en local con la skill `/verify` y Playwright limitado a navegación y lectura.
+- **Planes de sesión**: aceptar automáticamente.
+- **Idioma de los docs**: español.
+
+## Decisiones
+
+| # | Tema | Estado | Resolución (1 línea) |
+| --- | --- | --- | --- |
+| D1 | Angular | ✅ Resuelta | Hasta la 22 pasando por la 21, un commit verificado por major — usuario 2026-12-30 |
+| D2 | Capacitor | ✅ Resuelta | Parche dentro de la 8.x antes del Archive de 1.2.3 (10) — usuario 2026-12-30 |
+| D3 | Ejecución | ✅ Resuelta | Plan multisesión — usuario 2026-12-30 |
+| D4 | Deploy de Convex | ✅ Resuelta | Lo lanza Claude con los tests en verde — usuario 2026-12-30 |
+| D5 | better-auth | ✅ Resuelta | 1.6.x (≥ 1.6.35) con `@convex-dev/better-auth` 0.12.x; no la 1.7, que migra el esquema de cuentas — usuario 2026-12-30 |
+| D6 | Rama de los majors | ✅ Resuelta | S04 en `chore/angular-22`; el merge lo hace el usuario tras su QA — usuario 2026-12-30 |
+| D7 | Nx | ✅ Resuelta | Se queda con `nx`, `@nx/angular` y `@nx/eslint` a la misma versión; fuera `@nx/workspace`, `js`, `web`, `jest` y `eslint-plugin` como dependencias directas — usuario 2026-12-30 |
+| D8 | Formato | ✅ Resuelta | `singleQuote: true`, con comillas dobles en `convex/**`; un commit solo de formato en `.git-blame-ignore-revs` — usuario 2026-12-30 |
+| D9 | Motor de tests | ✅ Resuelta | Vitest como único motor — usuario 2026-12-30 |
+| D10 | Zoneless | ⬜ Por defecto | Sí; se confirma en S06 con la medida real |
+| D11 | Efecto de better-auth 1.6 | ✅ Resuelta | Antes de subirlo, marcar como verificados en better-auth a quienes ya demostraron su email en Kengo; la migración la lanza el usuario, primero en simulación — usuario 2026-12-30 |
+
+Estados: `✅ Resuelta` · `⬜ Abierta` · `⬜ Por defecto` (propuesta pendiente de confirmar en la sesión que la aplica)
+· `✅ Superada` (indicar «La sustituye Dn»). Toda resolución termina con quién y cuándo. Las filas solo se añaden;
+nunca se reescribe una resuelta: se supera con otra.
+
+## Estado de sesiones
+
+| # | Sesión | Bloque | Depende de | Estado | Notas |
+| --- | --- | --- | --- | --- | --- |
+| S01 | [Parches, entrega web y Capacitor](sesiones/S01-parches-entrega-capacitor.md) | A | — | ⬜ Pendiente | |
+| S02 | [Lint, formato y CI](sesiones/S02-lint-formato-ci.md) | A | S01 | ⬜ Pendiente | |
+| S03 | [better-auth 1.6](sesiones/S03-better-auth.md) | — | S02 | ⬜ Pendiente | |
+| S04 | [Angular 22, TypeScript 6 y Nx 24](sesiones/S04-angular-22.md) | — | S03 | ⬜ Pendiente | |
+| S05 | [Karma a Vitest](sesiones/S05-karma-a-vitest.md) | B | S04 | ⬜ Pendiente | |
+| S06 | [Zoneless y fin de @angular/animations](sesiones/S06-zoneless-animaciones.md) | B | S05 | ⬜ Pendiente | |
+| S07 | [Cierre del plan](sesiones/S07-cierre.md) | — | S01–S06 | ⬜ Pendiente | |
+
+Estados: `⬜ Pendiente` · `🔄 En curso · YYYY-MM-DD` (se marca AL EMPEZAR) · `✅ Completada · YYYY-MM-DD` ·
+`⬜ Sin fecha` (aplazada fuera de la ruta crítica).
+
+**Bloque**: las sesiones contiguas con la misma letra se ejecutan en una misma conversación; al cambiar de letra,
+conversación nueva. `—`: la sesión va sola.
+
+**Ruta crítica**: S01 → S02 → S03 → S04 → S05 → S06 → S07. Prerrequisito transversal: el merge de S04 antes de S05.
+
+**Parada digna: fin de S03.** Producción queda parcheada, comprimida y vigilada por el CI. Se pierde: soporte de
+Angular, un solo motor de tests y zoneless.
+
+## ⏳ Pendiente del usuario
+
+- [ ] **Urgente, no espera al plan**: el redeploy semanal de Convex falla desde el 2026-10-25 con `Invalid RAILWAY_TOKEN` (10 domingos), y es lo que libera la memoria del backend. Crear un token de proyecto en Railway, guardarlo como secreto `RAILWAY_TOKEN` en GitHub y lanzar a mano el workflow «Redeploy semanal Convex Backend»
+- [ ] Usar en local el Node del proyecto (24.16.0, ya instalado; ahora se usa el 26.10.0): `nvm use` en la raíz, y `nvm alias default 24.16.0` para dejarlo fijo
+- [ ] No hacer el Archive ni el AAB de 1.2.3 (10) hasta que se cierre S01; después, hacerlos **desde la etiqueta `nativo-1.2.3-10`** (`cap:sync` compila lo que haya en el árbol de trabajo) siguiendo `docs/CHECKLIST_ENVIO_STORES.md` §2 y §3 (D2)
+- [ ] Exportar los datos de Convex: `pnpm exec convex export --path backups/kengo-prod-pre-better-auth-1.6.zip` desde la raíz (`backups/` está ignorada por git). Volver a desplegar no recupera contraseñas ni sesiones borradas → S03
+- [ ] Recomendable antes de S03: fijar en Railway una imagen reciente de `convex-backend` y `convex-dashboard`, ambas con el mismo tag (la actual es de abril de 2026); condiciona subir el paquete `convex`
+
+## Reglas de actualización de este INDEX
+
+Al cerrar una sesión se tocan ÚNICAMENTE:
+
+- Su fila: `✅ Completada · YYYY-MM-DD`.
+- Notas: vacía si se siguió el plan. Si hubo desviaciones, una frase telegráfica por cada una (160 caracteres como
+  mucho), con un máximo de 3. El detalle, si hace falta, va a `historial.md` bajo `## SXX`.
+- Las filas de «Decisiones» que la sesión resuelva o abra.
+- La lista «⏳ Pendiente del usuario»: añadir lo que deja pendiente (con `→ SYY` si bloquea la siguiente y `QA:` si es
+  una prueba manual). Lo resuelto se mueve a `historial.md` como `- [x] …`, igual que los `QA:` que la sesión verificó
+  sola.
+
+Si una desviación afecta a una sesión FUTURA, se edita el doc de esa sesión en el punto mínimo.
+
+`historial.md` es de solo añadir: `## Pendientes resueltos` y un `## SXX` por sesión que necesite detallar una
+desviación. Ninguna sesión lo lee al arrancar.
+
+Prohibido: código, diffs, listas de archivos, secciones nuevas, changelogs o recuentos de progreso (git ya lo cuenta).

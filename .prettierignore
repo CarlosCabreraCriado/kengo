@@ -4,3 +4,5 @@
 /.nx/cache
 /.nx/workspace-data
 .angular
+# Tablas sin alinear a propósito (se cargan en cada sesión)
+docs/planes/**/INDEX.md
