@@ -51,7 +51,11 @@ La imagen es de abril de 2026. En el servicio → Settings → Source, fijar un 
 
 > **Org renombrada (2026-10-16):** Convex pasó su org de GitHub de `get-convex` a `convex`. Las imágenes viven ahora en `ghcr.io/convex/convex-backend` y `ghcr.io/convex/convex-dashboard`; la ruta antigua `ghcr.io/get-convex/…` da 403 y ghcr no redirige. El 2026-10-18 eso hizo fallar el redeploy semanal en `CREATE_CONTAINER` (_"We were unable to connect to the registry for this image"_) sin caída, porque Railway mantuvo vivo el despliegue anterior. Pero el workflow solo miraba `/version` y salió verde. Corregido: ambos servicios en la ruta nueva (backend con el mismo digest `sha256:d715e9ec…`, el dashboard sí avanzó a la `latest` actual) y el workflow ahora exige que el despliegue nuevo llegue a `SUCCESS`, con 3 reintentos.
 
-### 3. Reinicio periódico programado (recomendado)
+> **Imagen en uso (2026-12-30):** backend `ghcr.io/convex/convex-backend:latest`, digest `sha256:3556a7d15dfd…`; dashboard, también `:latest`. Siguen sin fijar: el reinicio semanal puede cambiar de versión. El tag se elige a la par que el paquete `convex` (ver `docs/planes/mantenimiento/arquitectura.md`).
+
+### 3. Reinicio periódico programado (hecho)
+
+> `.github/workflows/redeploy-convex.yml`, domingos 05:30 UTC. **Falló diez domingos seguidos, del 2026-10-25 al 2026-12-27**, por un `RAILWAY_TOKEN` inválido, sin que nadie lo viera. Token renovado y reinicio en verde el 2026-12-30; desde entonces, un fallo abre una issue en GitHub.
 
 Mientras existan el crecimiento del ejecutor Node por-deploy y la fragmentación por churn de isolates (bugs upstream, no de Kengo), un **redeploy semanal o quincenal** mantiene la RAM a raya. Opciones: cron local/CI que ejecute `railway redeploy --service "Convex Backend"`, o restart manual tras tandas de deploys.
 

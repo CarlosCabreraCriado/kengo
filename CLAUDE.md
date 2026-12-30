@@ -68,6 +68,11 @@ Reference: docs/planes/seguridad/arquitectura.md
 El borrado de cuenta (y la purga de la clínica del propietario único) avanza por lotes en segundo plano (`accountDeletions` + `runPhase`), reconsultando por índice lo que le queda, y el cron `resume-stalled-account-deletions` reanuda lo estancado; los crons nocturnos siguen el mismo patrón. Todo borrado de datos clínicos pasa por el `internalMutation` con triggers de `_helpers/mutationWithTriggers` para no descuadrar los agregados, y `consents` / `clinicOwnershipAudit` no se borran nunca. En iOS, la AASA se despliega y se verifica (`curl -i`, body) antes de firmar un build con otro team; la versión vive en cuatro sitios (`package.json`, environments, pbxproj y `build.gradle`).
 Reference: docs/planes/prelanzamiento/arquitectura.md
 
+## Mantenimiento de dependencias
+
+Parches cada mes y majors de uno en uno en rama aparte; `pnpm audit --prod` no pasa de 8 avisos y uno solo se ignora en `auditConfig` con su motivo al lado. No se silencian reglas de lint ni se suben presupuestos para pasar en verde. **Antes de activar un login social, better-auth tiene que estar en la 1.7**: en la 1.6 permite robar cuentas.
+Reference: docs/planes/mantenimiento/arquitectura.md
+
 ## Subdirectory Instructions
 
 `apps/app/CLAUDE.md` contains Angular-specific coding standards (signals, OnPush, accessibility, component patterns). It loads automatically when working in that directory.

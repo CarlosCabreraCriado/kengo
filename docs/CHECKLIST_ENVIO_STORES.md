@@ -7,6 +7,9 @@ fija el orden y lo que no se puede saltar.
 > **1.2.3 (10) no se publica** (decisión del 2026-12-30): la sustituye la 1.3.0 (11). El Archive y el AAB se hacen
 > desde su etiqueta: `git switch --detach nativo-1.3.0-11 && pnpm install --frozen-lockfile` (después,
 > `git switch master`).
+>
+> **Aplazado** (decisión del 2026-12-30, D14): antes se harán más mejoras. Si `master` ha avanzado al publicar, subir la
+> versión o el build, crear una etiqueta nueva y poner aquí ese número; `nativo-1.3.0-11` no se mueve.
 
 ## 0. Antes de compilar (ya hecho)
 

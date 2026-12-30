@@ -75,6 +75,7 @@ vigente. Se actualiza solo según las reglas del final.
 | D11 | Efecto de better-auth 1.6 | ✅ Resuelta | Antes de subirlo, marcar como verificados en better-auth a quienes ya demostraron su email en Kengo; la migración la lanza el usuario, primero en simulación — usuario 2026-12-30 |
 | D12 | Release nativa | ✅ Resuelta | 1.2.3 (10) no se publica: tras las optimizaciones sale directamente una versión nueva, preparada y etiquetada en S06; Capacitor sigue en la 8.x — usuario 2026-12-30 |
 | D13 | Número de la release nativa | ✅ Resuelta | 1.3.0 (11) — usuario 2026-12-30 |
+| D14 | Publicación en las tiendas | ✅ Resuelta | Se aplaza: antes se harán más mejoras en el proyecto; el plan se cierra sin ella — usuario 2026-12-30 |
 
 Estados: `✅ Resuelta` · `⬜ Abierta` · `⬜ Por defecto` (propuesta pendiente de confirmar en la sesión que la aplica)
 · `✅ Superada` (indicar «La sustituye Dn»). Toda resolución termina con quién y cuándo. Las filas solo se añaden;
@@ -90,7 +91,7 @@ nunca se reescribe una resuelta: se supera con otra.
 | S04 | [Angular 22, TypeScript 6 y Nx 24](sesiones/S04-angular-22.md) | — | S03 | ✅ Completada · 2026-12-30 | Bundle inicial: app 899 → 926 KB (comprimida, de 233 a 218); landing 353 → 371 KB. Presupuestos sin tocar. Nx 24 no enseña la salida de builds y tests: usar `--output-style=static`. `nx migrate` hace commits propios si lo lanza un agente (`CLAUDE.md`). Al tocar `vitest`, pnpm puede duplicar `better-auth` y meter avisos críticos en `pnpm audit --prod`: debe seguir en 8. |
 | S05 | [Karma a Vitest](sesiones/S05-karma-a-vitest.md) | B | S04 | ✅ Completada · 2026-12-30 | Las specs que miden layout son `*.browser.spec.ts` y corren en Chromium (`pnpm run test:navegador`): S06 prueba las dos configuraciones. `jsdom` se queda en la 27: Vitest 4 falla con la 28 o posterior al crear URLs de `Blob`. |
 | S06 | [Zoneless y fin de @angular/animations](sesiones/S06-zoneless-animaciones.md) | B | S05 | ✅ Completada · 2026-12-30 | D10: bundle inicial 925,6 → 887,0 KB (gzip 257 → 245); 40 latidos del WebSocket pasan de 41 repintados a 1. Toques, scroll y cuenta atrás, igual. Presupuesto inicial de la app: 900 KB (aviso) y 950 KB (error). Sin zona, el service worker se registra al arrancar y no a los 30 s; sigue arrancando sin red. |
-| S07 | [Cierre del plan](sesiones/S07-cierre.md) | — | S01–S06 | ⬜ Pendiente | |
+| S07 | [Cierre del plan](sesiones/S07-cierre.md) | — | S01–S06 | ✅ Completada · 2026-12-30 | Publicación nativa aplazada (D14). Corregida la caché de los chunks, rota desde S04: solo 4 de 122 archivos con hash la tenían de un año. |
 
 Estados: `⬜ Pendiente` · `🔄 En curso · YYYY-MM-DD` (se marca AL EMPEZAR) · `✅ Completada · YYYY-MM-DD` ·
 `⬜ Sin fecha` (aplazada fuera de la ruta crítica).
@@ -105,13 +106,13 @@ Angular, un solo motor de tests y zoneless.
 
 ## ⏳ Pendiente del usuario
 
-- [ ] Usar en local el Node del proyecto (24.16.0, ya instalado; ahora se usa el 26.10.0): `nvm use` en la raíz, y `nvm alias default 24.16.0` para dejarlo fijo
-- [ ] Recomendable: fijar en Railway una imagen reciente de `convex-backend` y `convex-dashboard`, ambas con el mismo tag (el backend ya usa la del 2026-12-21, por `:latest` con actualización automática; fijarla evita que cambie sola)
-- [ ] QA: con el build nativo nuevo (D12) instalado en iOS y Android, probar cámara y galería, notificación push, teclado en formularios, enlace mágico e invitación desde el correo y hoja de compartir (S01)
-- [ ] QA: con la app publicada hoy en las tiendas (cliente 1.5.3), sin actualizarla: login, una sesión que ya estuviera abierta sigue entrando, y un paciente con contraseña y email verificado entra por su QR y después su contraseña sigue valiendo (S03)
-- [ ] QA: con el siguiente build nativo, arranque en una WebView antigua (Huawei sin servicios de Google) (S04)
-- [ ] Archive de iOS y AAB de Android de la 1.3.0 (11) desde su etiqueta (`git switch --detach nativo-1.3.0-11 && pnpm install --frozen-lockfile && pnpm run cap:sync`), siguiendo `docs/CHECKLIST_ENVIO_STORES.md` §2 y §3, e instalar los dos builds en un iPhone y un Android (S06) → S07
-- [ ] QA: con la 1.3.0 instalada en iOS y Android, una sesión de ejercicios completa (transiciones, temporizador en segundo plano, feedback y pantalla final), push con la app abierta, botón atrás de Android y teclado (S06)
+- [ ] Seguimiento, al publicar la próxima versión nativa (D14): versión o build nuevos en sus cuatro sitios, `pnpm run cap:sync`, etiqueta `nativo-<versión>-<build>` y, desde ella, Archive y AAB con `docs/CHECKLIST_ENVIO_STORES.md` (S06)
+- [ ] QA (seguimiento: al instalar la próxima versión nativa): en iOS y Android, cámara y galería, notificación push, teclado en formularios, enlace mágico e invitación desde el correo y hoja de compartir (S01)
+- [ ] QA (seguimiento: al instalar la próxima versión nativa): arranque en una WebView antigua (Huawei sin servicios de Google) (S04)
+- [ ] QA (seguimiento: al instalar la próxima versión nativa): en iOS y Android, una sesión de ejercicios completa (transiciones, temporizador en segundo plano, feedback y pantalla final), push con la app abierta, botón atrás de Android y teclado (S06)
+- [ ] Seguimiento 2027-01-30: primera revisión mensual de parches (política en `arquitectura.md`) y fijar en Railway `convex-backend` y `convex-dashboard` con el mismo tag; hoy usan `:latest`, que puede cambiar de versión en el reinicio semanal
+- [ ] Seguimiento 2027-01-30: usar en local el Node del proyecto (24.16.0; por defecto sigue el 26.10.0): `nvm alias default 24.16.0`
+- [ ] Seguimiento 2027-03-31: valorar better-auth 1.7, Capacitor 9 y ESLint 10 (S07)
 
 ## Reglas de actualización de este INDEX
 

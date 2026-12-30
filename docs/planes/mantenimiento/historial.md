@@ -20,6 +20,8 @@
 - [x] QA: sin `zone.js`, once pantallas del fisio en móvil (inicio, pacientes, ficha, ejercicios, detalle, rutinas, mensajes, hilo, clínica, perfil y diálogo legal), aviso de sin conexión y datos de Convex que se pintan solos, con Angular buscando cada segundo enlaces desfasados; también en Chromium 99 — verificado por Claude (Playwright, solo lectura, con toda escritura a Convex bloqueada) (S06)
 - [x] QA: con el puente de Android simulado, teclado, enlace profundo, botón atrás (volver, cerrar diálogo y minimizar), pérdida de red, notificación con la app abierta y vuelta de segundo plano, en Chromium actual y en el 99 — verificado por Claude (Playwright; falta el dispositivo) (S06)
 - [x] QA: las animaciones de la sesión son las de antes (mismos elementos, duraciones, curvas y sentido) y no hay ninguna con `prefers-reduced-motion`; recorte de imagen y giro; asistente de registro — verificado por Claude (Playwright con la sesión montada suelta y un Convex falso, para no escribir en producción) (S06)
+- [x] QA: con la app publicada en las tiendas (cliente 1.5.3), sin actualizarla: login, sesión que ya estaba abierta y paciente con contraseña y email verificado que entra por su QR y la conserva — probado por el usuario, comunicado el 2026-12-30 (S03)
+- [x] QA: caché de los 137 archivos web del build de la app: 122 con hash, un año e `immutable`; HTML, manifest, `ngsw.json` y workers, siempre revalidados — verificado por Claude (`server.js` en local, petición a cada archivo) (S07)
 
 ## S01
 
@@ -74,3 +76,9 @@
 - **Lockfile**: `pnpm remove` dejaba resueltos `zone.js` y `@angular/animations` como peers opcionales; se limpió a mano y se validó con `--frozen-lockfile`.
 - **Previo, no es de la sesión**: en el registro, el primer clic en «Siguiente» justo después de escribir el email se pierde, porque el formulario sube 22 px al salir del campo. Mismo origen que el de los términos (S04).
 - **Previo, no es de la sesión**: en Android, el botón atrás no minimiza la app desde el inicio: `rutasRaiz` de `back-button.service.ts` tiene `/inicio`, pero la ruta real es `/inicio/fisio` y navega hacia atrás.
+
+## S07
+
+- **Caché de los chunks**: `HASHED_FILE` de `apps/app/server.js` solo aceptaba hashes en mayúsculas, los de Angular 20. Los de la 22 llevan minúsculas, `-` y `_`, y desde S04 118 de 122 archivos salían con un día de caché (recuento sobre el build de S06). Ninguna prueba anterior miraba esas cabeceras.
+- **Cifras**: se volvió a medir `18b6897a` en una copia aparte para el antes y después de `arquitectura.md`. Los «177 → 52 KB» de S01 cuentan solo los archivos enlazados en el HTML; con todo lo que descarga el login son 1.316 → 438 KB.
+- **`nativo-1.3.0-11`**: ese código compila en iOS y Android y no se ha subido a ninguna tienda.
