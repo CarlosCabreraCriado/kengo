@@ -14,8 +14,8 @@
  *   await comoUsuario(t, fisio).query(api.users.queries.getById, { userId });
  *
  * Límites conocidos:
- *   - `convex-test` está clavado a 0.0.54: las versiones posteriores exigen
- *     `convex >= 1.43` y el proyecto usa 1.40.
+ *   - `convex-test` va clavado: cada versión exige una `convex` mínima (la 0.0.76,
+ *     1.46). Subir los dos a la vez.
  *   - Las rutas HTTP se prueban con `t.fetch`; las que dependen de servicios
  *     externos (Resend, Stripe, R2) no tienen sus claves en el entorno de test.
  */
