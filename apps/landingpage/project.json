@@ -83,11 +83,15 @@
       "executor": "@nx/eslint:lint"
     },
     "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "executor": "nx:run-commands",
+      "inputs": [
+        "default",
+        "{workspaceRoot}/convex/billing/**",
+        "{workspaceRoot}/convex/contact/**",
+        "{workspaceRoot}/vitest.landingpage.config.ts"
+      ],
       "options": {
-        "jestConfig": "apps/landingpage/jest.config.ts",
-        "tsConfig": "apps/landingpage/tsconfig.spec.json"
+        "command": "vitest run --config vitest.landingpage.config.ts"
       }
     }
   }
