@@ -1,8 +1,14 @@
 <div class="info-panel" [class.minimized]="videoExpandido()">
   <!-- Panel handle -->
-  <div class="panel-handle" (click)="togglePanel.emit()">
-    <div class="handle-bar"></div>
-  </div>
+  <button
+    type="button"
+    class="panel-handle"
+    [attr.aria-expanded]="!videoExpandido()"
+    [attr.aria-label]="videoExpandido() ? 'Mostrar los datos del ejercicio' : 'Ampliar el vídeo'"
+    (click)="togglePanel.emit()"
+  >
+    <span class="handle-bar"></span>
+  </button>
 
   <!--
     El contenido se oculta con CSS (no con @if) al ampliar el vídeo: así el

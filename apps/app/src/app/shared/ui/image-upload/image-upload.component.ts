@@ -465,50 +465,6 @@ export class ImageUploadComponent implements OnInit, OnDestroy {
   cancelar() {
     this.dialogRef.close(null);
   }
-
-  private async base64ToFile(
-    base64: string,
-    filename: string,
-    format: 'png' | 'jpeg' | 'webp',
-    quality: number,
-  ): Promise<File> {
-    // Convertimos base64 a Blob manteniendo el mime
-    const res = await fetch(base64);
-    let blob = await res.blob();
-
-    // (Opcional) Fuerza recomprimir con el formato/calidad deseados
-    blob = await this.reencodeBlob(blob, `image/${format}`, quality);
-
-    return new File([blob], filename, { type: `image/${format}` });
-  }
-
-  /** Re-encode para asegurar mime/calidad (canvas) */
-  private reencodeBlob(
-    blob: Blob,
-    mime: string,
-    quality: number,
-  ): Promise<Blob> {
-    return new Promise((resolve) => {
-      const img = new Image();
-      const url = URL.createObjectURL(blob);
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d')!;
-        canvas.width = img.width;
-        canvas.height = img.height;
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        canvas.toBlob(
-          (b) => {
-            URL.revokeObjectURL(url);
-            resolve(b ?? blob);
-          },
-          mime,
-          quality,
-        );
-      };
-      img.src = url;
-    });
-  }
 }
 
 async function dataUrlToFile(dataUrl: string, filename: string): Promise<File> {

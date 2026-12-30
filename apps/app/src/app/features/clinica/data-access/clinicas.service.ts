@@ -89,13 +89,6 @@ export class ClinicasService {
   // ========= Fisios por clinica =========
   private fisiosCache = signal<FisiosPorClinica>({});
 
-  private fisiosLoader = effect(() => {
-    const clinicas = this.misClinicasQuery.value();
-    if (clinicas && clinicas.length > 0) {
-      this.cargarFisiosTodasClinicas();
-    }
-  });
-
   private async cargarFisiosTodasClinicas(): Promise<void> {
     const clinicas = this.misClinicasQuery.value();
     if (!clinicas || clinicas.length === 0) return;
@@ -199,42 +192,51 @@ export class ClinicasService {
     return 'paciente';
   });
 
-  // Sincroniza el id activo con las membresías reales:
-  //   - autoseleccion cuando hay exactamente una clínica.
-  //   - limpieza cuando el id persistido ya no aparece (p.ej. tras salir de
-  //     la clínica desde otro dispositivo).
-  //   - heurística "rol profesional único": si hay >1 clínicas pero el
-  //     usuario solo es fisio/admin en una, se autoselecciona esa.
-  private readonly sincronizadorClinicaActiva = effect(() => {
-    const ids = this.idsClinicasCargadas();
-    if (ids.length === 0) {
-      // Aún no se ha cargado o no tiene clínicas: no tocar el id persistido
-      // hasta confirmar (puede ser un estado transitorio antes de la query).
-      return;
-    }
-    const actual = this.selectedClinicaId();
-
-    if (ids.length === 1) {
-      if (actual !== ids[0]) {
-        this.setSelectedClinicaId(ids[0]!);
+  constructor() {
+    effect(() => {
+      const clinicas = this.misClinicasQuery.value();
+      if (clinicas && clinicas.length > 0) {
+        this.cargarFisiosTodasClinicas();
       }
-      return;
-    }
+    });
 
-    if (actual && ids.includes(actual)) return;
-
-    if (actual && !ids.includes(actual)) {
-      this.setSelectedClinicaId(null);
-    }
-
-    const profesionales = this.sessionService
-      .misclinicas()
-      .filter((m) => m.puesto === 'fisio' || m.puesto === 'admin');
-    if (profesionales.length === 1) {
-      const candidato = profesionales[0]!.clinicId;
-      if (ids.includes(candidato)) {
-        this.setSelectedClinicaId(candidato);
+    // Sincroniza el id activo con las membresías reales:
+    //   - autoseleccion cuando hay exactamente una clínica.
+    //   - limpieza cuando el id persistido ya no aparece (p.ej. tras salir de
+    //     la clínica desde otro dispositivo).
+    //   - heurística "rol profesional único": si hay >1 clínicas pero el
+    //     usuario solo es fisio/admin en una, se autoselecciona esa.
+    effect(() => {
+      const ids = this.idsClinicasCargadas();
+      if (ids.length === 0) {
+        // Aún no se ha cargado o no tiene clínicas: no tocar el id persistido
+        // hasta confirmar (puede ser un estado transitorio antes de la query).
+        return;
       }
-    }
-  });
+      const actual = this.selectedClinicaId();
+
+      if (ids.length === 1) {
+        if (actual !== ids[0]) {
+          this.setSelectedClinicaId(ids[0]!);
+        }
+        return;
+      }
+
+      if (actual && ids.includes(actual)) return;
+
+      if (actual && !ids.includes(actual)) {
+        this.setSelectedClinicaId(null);
+      }
+
+      const profesionales = this.sessionService
+        .misclinicas()
+        .filter((m) => m.puesto === 'fisio' || m.puesto === 'admin');
+      if (profesionales.length === 1) {
+        const candidato = profesionales[0]!.clinicId;
+        if (ids.includes(candidato)) {
+          this.setSelectedClinicaId(candidato);
+        }
+      }
+    });
+  }
 }

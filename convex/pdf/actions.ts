@@ -6,19 +6,6 @@ import { internal } from "../_generated/api";
 import { Id } from "../_generated/dataModel";
 import { buildPdfBuffer, EjercicioPdf, PlanPdfData } from "./render";
 
-interface PdfGenerationResult {
-  storageId: Id<"_storage">;
-  url: string | null;
-  filename: string;
-  data: Awaited<
-    ReturnType<
-      typeof internal.pdf.internal.getPlanDataForPdf extends any
-        ? any
-        : any
-    >
-  >;
-}
-
 /** Margen para que el cliente descargue el PDF antes de borrarlo. */
 const MS_BORRADO_DESCARGA = 10 * 60 * 1000;
 
@@ -66,7 +53,7 @@ async function generatePlanPdfInternal(
   const storageId = await ctx.storage.store(blob);
   const url = await ctx.storage.getUrl(storageId);
 
-  const lastNameSafe = data.paciente.last_name.replace(/[^\w\-]/g, "_");
+  const lastNameSafe = data.paciente.last_name.replace(/[^\w-]/g, "_");
   const filename = `plan_${data.plan.id}_${lastNameSafe}.pdf`;
 
   return {

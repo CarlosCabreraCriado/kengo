@@ -182,9 +182,9 @@ export class GestionAccesoDialogComponent implements OnInit {
       );
       this.emailSent.set(true);
       setTimeout(() => this.emailSent.set(false), 3000);
-    } catch (err: any) {
+    } catch (err) {
       this.logger.error('Error enviando email:', err);
-      this.error.set(err?.message || 'Error al enviar el email');
+      this.error.set((err as Error | null)?.message || 'Error al enviar el email');
     } finally {
       this.isSendingEmail.set(false);
     }
@@ -230,9 +230,9 @@ export class GestionAccesoDialogComponent implements OnInit {
       }
 
       await this.crearNuevoToken();
-    } catch (err: any) {
+    } catch (err) {
       this.logger.error('Error regenerando token:', err);
-      this.error.set(err?.message || 'Error al regenerar el token');
+      this.error.set((err as Error | null)?.message || 'Error al regenerar el token');
     } finally {
       this.isRegenerating.set(false);
     }

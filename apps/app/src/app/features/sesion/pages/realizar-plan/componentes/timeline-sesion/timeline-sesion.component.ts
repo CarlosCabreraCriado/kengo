@@ -47,7 +47,14 @@ interface EjercicioTimeline {
     @if (mode() === 'drawer') {
       <!-- Modo drawer (móvil) -->
       @if (isOpen()) {
-        <div class="drawer-backdrop" (click)="closed.emit()"></div>
+        <!-- Solo para el puntero: con teclado se cierra con el botón «Cerrar». -->
+        <button
+          type="button"
+          class="drawer-backdrop"
+          tabindex="-1"
+          aria-hidden="true"
+          (click)="closed.emit()"
+        ></button>
         <aside class="drawer-sheet">
           <div class="timeline-drawer">
             <!-- Handle bar -->
@@ -132,7 +139,8 @@ interface EjercicioTimeline {
         }
 
         <!-- Timeline node -->
-        <div
+        <button
+          type="button"
           class="timeline-node"
           [class.completado]="item.estado === 'completado'"
           [class.activo]="item.estado === 'activo'"
@@ -141,32 +149,32 @@ interface EjercicioTimeline {
         >
           <!-- Línea conectora superior -->
           @if (item.index > 0) {
-            <div
+            <span
               class="connector-line top"
               [class.filled]="item.estado !== 'pendiente'"
-            ></div>
+            ></span>
           }
 
           <!-- Nodo circular -->
-          <div class="node-circle">
+          <span class="node-circle">
             @if (item.estado === 'completado') {
               <span class="material-symbols-outlined icon-check" aria-hidden="true">check</span>
             } @else {
               <span class="node-number">{{ item.index + 1 }}</span>
             }
-          </div>
+          </span>
 
           <!-- Línea conectora inferior -->
           @if (item.index < ejerciciosConEstado().length - 1) {
-            <div
+            <span
               class="connector-line bottom"
               [class.filled]="item.estado === 'completado'"
-            ></div>
+            ></span>
           }
 
           <!-- Card del ejercicio -->
-          <div class="exercise-card">
-            <div class="exercise-thumb">
+          <span class="exercise-card">
+            <span class="exercise-thumb">
               @if (item.portadaUrl) {
                 <img
                   [ngSrc]="item.portadaUrl"
@@ -178,15 +186,15 @@ interface EjercicioTimeline {
                   loading="lazy"
                 />
               } @else {
-                <div class="exercise-thumb-placeholder">
+                <span class="exercise-thumb-placeholder">
                   <span class="material-symbols-outlined" aria-hidden="true"
                     >fitness_center</span
                   >
-                </div>
+                </span>
               }
-            </div>
+            </span>
 
-            <div class="exercise-info">
+            <span class="exercise-info">
               <span class="exercise-name">{{
                 item.ejercicio.ejercicio.nombre
               }}</span>
@@ -209,14 +217,14 @@ interface EjercicioTimeline {
                   <ui2-pill variant="primary" size="sm">En curso</ui2-pill>
                 </span>
               }
-            </div>
+            </span>
 
             <!-- Botón play preview -->
-            <div class="preview-btn">
+            <span class="preview-btn">
               <span class="material-symbols-outlined" aria-hidden="true">play_circle</span>
-            </div>
-          </div>
-        </div>
+            </span>
+          </span>
+        </button>
       }
 
       <div class="bottom-spacer"></div>
@@ -229,6 +237,8 @@ interface EjercicioTimeline {
     .drawer-backdrop {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100%;
       background: rgba(0, 0, 0, 0.45);
       z-index: 90;
       animation: fadeBackdrop 0.2s ease-out;
@@ -454,7 +464,9 @@ interface EjercicioTimeline {
       position: relative;
       display: flex;
       align-items: center;
+      width: 100%;
       padding: 6px 20px 6px 52px;
+      text-align: left;
       min-height: 72px;
       cursor: pointer;
       transition: background 0.15s;

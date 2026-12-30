@@ -100,7 +100,7 @@ export class NotificacionesService {
     this.overrides.update((o) => ({ ...o, [n.id]: true }));
     try {
       await this.convex.mutation(api.alerts.mutations.markAsRead, {
-        alertId: n.id as any,
+        alertId: n.id as Id<'physioAlerts'>,
       });
     } catch (err) {
       this.logger.error('Error al marcar notificación como revisada:', err);

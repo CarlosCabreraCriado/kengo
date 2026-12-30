@@ -104,21 +104,12 @@ export class AppComponent implements OnInit {
   private keyboard = inject(KeyboardService);
   private backButton = inject(BackButtonService);
   private appLifecycle = inject(AppLifecycleService);
-  // Cola persistente de la sesión de ejercicios: se instancia al arrancar
-  // para drenar lo que quedó sin enviar en la ejecución anterior.
-  private sesionCola = inject(SesionColaService);
   private externalBrowser = inject(ExternalBrowserService);
   private pushNotifications = inject(PushNotificationService);
-  // Referenciado para forzar su creación en el bootstrap: arranca la
-  // suscripción reactiva que mantiene el badge del icono sincronizado con el
-  // total de no leídos (solo iOS; inerte en el resto). No se usa desde el
-  // template.
-  private badgeSync = inject(BadgeSyncService);
   private toast = inject(ToastService);
   private dialogService = inject(DialogService);
   public sessionService = inject(SessionService);
   public convexService = inject(ConvexService);
-  private themeService = inject(ThemeService); // Inicia gestión dinámica de colores
   private clinicasService = inject(ClinicasService);
   // Visibilidad de la pestaña del carrito: el shell reserva un carril derecho en
   // el <main> de desktop fisio cuando está visible (ver app.component.css).
@@ -256,6 +247,17 @@ export class AppComponent implements OnInit {
   ];
 
   constructor() {
+    // Cola persistente de la sesión de ejercicios: se instancia al arrancar
+    // para drenar lo que quedó sin enviar en la ejecución anterior.
+    inject(SesionColaService);
+    // Referenciado para forzar su creación en el bootstrap: arranca la
+    // suscripción reactiva que mantiene el badge del icono sincronizado con el
+    // total de no leídos (solo iOS; inerte en el resto). No se usa desde el
+    // template.
+    inject(BadgeSyncService);
+    // Inicia la gestión dinámica de colores.
+    inject(ThemeService);
+
     if (typeof window !== 'undefined') {
       const mq = window.matchMedia('(min-width: 768px)');
       const handler = (e: MediaQueryListEvent) => this.esDesktop.set(e.matches);

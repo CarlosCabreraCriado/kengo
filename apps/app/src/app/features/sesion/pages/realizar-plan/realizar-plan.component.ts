@@ -151,8 +151,16 @@ import { slideAnimation, fadeAnimation } from './realizar-plan.animations';
       }
 
       @if (mostrarConfirmacionSalida()) {
-        <div class="rp-overlay rp-overlay--confirm" (click)="cancelarSalida()" @fade>
-          <div class="rp-state rp-state--confirm" (click)="$event.stopPropagation()">
+        <div class="rp-overlay rp-overlay--confirm" @fade>
+          <!-- Solo para el puntero: con teclado, «Continuar sesión» hace lo mismo. -->
+          <button
+            type="button"
+            class="rp-overlay__backdrop"
+            tabindex="-1"
+            aria-hidden="true"
+            (click)="cancelarSalida()"
+          ></button>
+          <div class="rp-state rp-state--confirm">
             <ui2-icon-badge icon="warning" color="var(--warning)" [size]="64" [radius]="20" />
             <div class="rp-state__text">
               <h2 class="rp-state__title">Salir de la sesión</h2>
@@ -221,6 +229,13 @@ import { slideAnimation, fadeAnimation } from './realizar-plan.animations';
       z-index: 200;
       background: rgba(0, 0, 0, 0.45);
     }
+    .rp-overlay__backdrop {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: default;
+    }
     .rp-overlay__hint {
       font-family: Galvji, sans-serif;
       font-size: 14px;
@@ -239,7 +254,10 @@ import { slideAnimation, fadeAnimation } from './realizar-plan.animations';
       box-shadow: var(--shadow-card-strong);
       text-align: center;
     }
-    .rp-state--confirm { max-width: 340px; }
+    .rp-state--confirm {
+      position: relative;
+      max-width: 340px;
+    }
     .rp-state__title {
       margin: 0;
       font-family: KengoDisplay, Galvji, sans-serif;

@@ -37,14 +37,14 @@ export async function assertConversationParticipant(
  * membresías, así que el coste es marginal.
  */
 export async function getMemberClinicIdSet(
-  ctx: any,
+  ctx: QueryCtx,
   userId: Id<"users">,
 ): Promise<Set<Id<"clinics">>> {
   const memberships = await ctx.db
     .query("clinicMemberships")
-    .withIndex("by_userId", (q: any) => q.eq("userId", userId))
+    .withIndex("by_userId", (q) => q.eq("userId", userId))
     .collect();
-  return new Set<Id<"clinics">>(memberships.map((m: any) => m.clinicId));
+  return new Set<Id<"clinics">>(memberships.map((m) => m.clinicId));
 }
 
 /**
@@ -65,19 +65,19 @@ export async function getMemberClinicIdSet(
  * Solo lee la BD, por lo que sirve tanto en contexto de query como de mutation.
  */
 export async function computeUnreadBadgeForUser(
-  ctx: any,
+  ctx: QueryCtx,
   userId: Id<"users">,
 ): Promise<number> {
   const [asPaciente, asFisio, memberClinics] = await Promise.all([
     ctx.db
       .query("conversations")
-      .withIndex("by_pacienteId_lastMessageAt", (q: any) =>
+      .withIndex("by_pacienteId_lastMessageAt", (q) =>
         q.eq("pacienteId", userId),
       )
       .collect(),
     ctx.db
       .query("conversations")
-      .withIndex("by_fisioId_lastMessageAt", (q: any) =>
+      .withIndex("by_fisioId_lastMessageAt", (q) =>
         q.eq("fisioId", userId),
       )
       .collect(),

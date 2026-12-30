@@ -43,7 +43,9 @@
 
 .panel-handle {
   display: flex;
+  flex-shrink: 0;
   justify-content: center;
+  width: 100%;
   padding: 12px;
   cursor: pointer;
 }

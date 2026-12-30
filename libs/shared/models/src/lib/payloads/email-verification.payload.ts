@@ -7,9 +7,7 @@
  * Payload para solicitar un código de verificación
  * No requiere body ya que el email se obtiene del usuario autenticado
  */
-export interface EnviarVerificacionPayload {
-  // No requiere campos - el email se obtiene de la sesión
-}
+export type EnviarVerificacionPayload = Record<string, never>;
 
 /**
  * Payload para verificar el email con el código

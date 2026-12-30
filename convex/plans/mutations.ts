@@ -48,7 +48,7 @@ import { _syncPatientActiveStateInClinic } from "../snapshots/internal";
 // (visible para el paciente). Idempotencia: el cliente decide su deep-link
 // vía `data.type = "new_plan"`.
 async function schedulePushNuevoPlan(
-  ctx: any,
+  ctx: MutationCtx,
   pacienteId: Id<"users">,
   planId: Id<"plans">,
   titulo: string,
@@ -137,10 +137,10 @@ async function insertPlanExercises(
   }
 }
 
-async function deletePlanExercises(ctx: any, planId: any) {
+async function deletePlanExercises(ctx: MutationCtx, planId: Id<"plans">) {
   const exercises = await ctx.db
     .query("planExercises")
-    .withIndex("by_planId", (q: any) => q.eq("planId", planId))
+    .withIndex("by_planId", (q) => q.eq("planId", planId))
     .collect();
 
   for (const ex of exercises) {
@@ -296,10 +296,10 @@ export const updateEstado = mutation({
   },
 });
 
-async function planHasActivity(ctx: any, planId: any): Promise<boolean> {
+async function planHasActivity(ctx: MutationCtx, planId: Id<"plans">): Promise<boolean> {
   const anyExecution = await ctx.db
     .query("exerciseExecutions")
-    .withIndex("by_planId", (q: any) => q.eq("planId", planId))
+    .withIndex("by_planId", (q) => q.eq("planId", planId))
     .first();
   return anyExecution !== null;
 }

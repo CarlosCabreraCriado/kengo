@@ -23,8 +23,10 @@ import { PlanesService } from './planes.service';
 import { ConvexService } from '../../../core/convex/convex.service';
 import { LoggerService } from '../../../core/services/logger.service';
 import { api } from '../../../../../../../convex/_generated/api';
+import type { Id } from '../../../../../../../convex/_generated/dataModel';
 import { getDeviceTz, getTodayYmd } from '../../../shared/utils/date-tz.util';
 import {
+  DiaSemana,
   Usuario,
   ID,
   Ejercicio,
@@ -148,7 +150,7 @@ export class PlanBuilderService implements SessionResettable {
   });
 
   readonly drawerOpen = this.itemsState.drawerOpen;
-  private saveTimer: any = null; // debounce: simple setTimeout
+  private saveTimer: ReturnType<typeof setTimeout> | undefined; // debounce: simple setTimeout
   private lastUserIdSeen: string | null = null;
   /** `undefined` = el effect aún no ha corrido (primer valor, no es un cambio). */
   private lastClinicIdSeen: string | null | undefined = undefined;
@@ -160,13 +162,11 @@ export class PlanBuilderService implements SessionResettable {
         const p = this.paciente();
         const f = this.fisioId();
         // Tracking de signals que disparan el save
-        const _ = [
-          this.titulo(),
-          this.descripcion(),
-          this.fechaInicio(),
-          this.fechaFin(),
-          ...this.items(),
-        ];
+        this.titulo();
+        this.descripcion();
+        this.fechaInicio();
+        this.fechaFin();
+        this.items();
 
         if (!p || !f) return;
         this.scheduleSave(350);
@@ -212,7 +212,7 @@ export class PlanBuilderService implements SessionResettable {
     // el modo a paciente en el mismo tick y dejar `fisioId()` a null.
     if (this.saveTimer) {
       clearTimeout(this.saveTimer);
-      this.saveTimer = null;
+      this.saveTimer = undefined;
       const userId = this.sessionService.usuario()?.id;
       if (userId) {
         this.saveToStorage({ fisioId: userId, clinicId: previousClinicId });
@@ -341,7 +341,7 @@ export class PlanBuilderService implements SessionResettable {
 
   async getPacienteById(id: string): Promise<Usuario | null> {
     const data = await this.convex.query(api.users.queries.getById, {
-      userId: id as any,
+      userId: id as Id<'users'>,
     });
     if (!data) return null;
     return this.sessionService.transformarUsuarioConvex(data);
@@ -386,7 +386,7 @@ export class PlanBuilderService implements SessionResettable {
     // antes del clear podría volver a persistir estado obsoleto.
     if (this.saveTimer) {
       clearTimeout(this.saveTimer);
-      this.saveTimer = null;
+      this.saveTimer = undefined;
     }
 
     // Limpiar Storage:
@@ -464,7 +464,7 @@ export class PlanBuilderService implements SessionResettable {
       repeticiones?: number;
       duracionSeg?: number;
       descansoSeg?: number;
-      diasSemana?: string[];
+      diasSemana?: DiaSemana[];
       instruccionesPaciente?: string;
       notasFisio?: string;
       media_personalizada?: string | null;
@@ -486,19 +486,19 @@ export class PlanBuilderService implements SessionResettable {
       const planId = await this.convex.mutation(api.plans.mutations.create, {
         titulo: payload.titulo,
         descripcion: payload.descripcion ?? '',
-        pacienteId: pacienteConvexId as any,
-        clinicId: clinicaActivaId as any,
+        pacienteId: pacienteConvexId as Id<'users'>,
+        clinicId: clinicaActivaId as Id<'clinics'>,
         fechaInicio: payload.fechaInicio ?? undefined,
         fechaFin: payload.fechaFin ?? undefined,
         ejercicios: payload.items.map((item) => ({
-          exerciseId: item.ejercicio as any,
+          exerciseId: item.ejercicio as Id<'exercises'>,
           sort: item.sort,
           tipo: item.tipo,
           series: item.series,
           repeticiones: item.repeticiones,
           duracionSeg: item.duracionSeg,
           descansoSeg: item.descansoSeg,
-          diasSemana: item.diasSemana as any,
+          diasSemana: item.diasSemana,
           instruccionesPaciente: item.instruccionesPaciente,
           notasFisio: item.notasFisio,
         })),
@@ -587,7 +587,7 @@ export class PlanBuilderService implements SessionResettable {
       );
 
       // Versionado: guardar versión y comprobar actividad
-      this.currentVersion.set((plan as any).version ?? 1);
+      this.currentVersion.set(plan.version ?? 1);
       await this.checkPlanHasActivity(planId);
 
       // Capture snapshot for dirty tracking
@@ -613,7 +613,7 @@ export class PlanBuilderService implements SessionResettable {
 
     try {
       const planIdVigente = await this.convex.mutation(api.plans.mutations.update, {
-        planId: id as any,
+        planId: id as Id<'plans'>,
         titulo: this.titulo() || 'Plan sin título',
         descripcion: this.descripcion() || '',
         fechaInicio: this.fechaInicio() ?? undefined,
@@ -626,7 +626,7 @@ export class PlanBuilderService implements SessionResettable {
           repeticiones: item.repeticiones,
           duracionSeg: item.duracionSeg,
           descansoSeg: item.descansoSeg,
-          diasSemana: item.diasSemana as any,
+          diasSemana: item.diasSemana,
           instruccionesPaciente: item.instruccionesPaciente,
           notasFisio: item.notasFisio,
         })),
@@ -658,7 +658,7 @@ export class PlanBuilderService implements SessionResettable {
     try {
       const hasData = await this.convex.query(
         api.plans.queries.checkPlanHasActivity,
-        { planId: planId as any },
+        { planId: planId as Id<'plans'> },
       );
 
       this.hasActivity.set(hasData);
@@ -691,7 +691,7 @@ export class PlanBuilderService implements SessionResettable {
         fechaInicioForm && fechaInicioForm > hoy ? fechaInicioForm : undefined;
 
       const newPlanId = await this.convex.mutation(api.plans.mutations.version, {
-        oldPlanId: oldPlanId as any,
+        oldPlanId: oldPlanId as Id<'plans'>,
         titulo: this.titulo() || 'Plan sin título',
         descripcion: this.descripcion() || '',
         fechaInicio: fechaInicioExplicita,
@@ -704,7 +704,7 @@ export class PlanBuilderService implements SessionResettable {
           repeticiones: item.repeticiones,
           duracionSeg: item.duracionSeg,
           descansoSeg: item.descansoSeg,
-          diasSemana: item.diasSemana as any,
+          diasSemana: item.diasSemana,
           instruccionesPaciente: item.instruccionesPaciente,
           notasFisio: item.notasFisio,
         })),
@@ -823,7 +823,7 @@ export class PlanBuilderService implements SessionResettable {
     // Cancelar cualquier escritura pendiente del estado anterior.
     if (this.saveTimer) {
       clearTimeout(this.saveTimer);
-      this.saveTimer = null;
+      this.saveTimer = undefined;
     }
 
     // Salir del modo edición: la copia es un plan nuevo, no una versión.
@@ -913,7 +913,7 @@ export class PlanBuilderService implements SessionResettable {
   resetForNewPlan() {
     if (this.saveTimer) {
       clearTimeout(this.saveTimer);
-      this.saveTimer = null;
+      this.saveTimer = undefined;
     }
     this.planId.set(null);
     this.itemsState.clear();
@@ -961,7 +961,7 @@ export class PlanBuilderService implements SessionResettable {
   resetSessionState(): void {
     if (this.saveTimer) {
       clearTimeout(this.saveTimer);
-      this.saveTimer = null;
+      this.saveTimer = undefined;
     }
     this.purgeAllPlanBuilderStorage();
     this.resetAll();
@@ -984,8 +984,8 @@ export class PlanBuilderService implements SessionResettable {
   // HELPERS DE RESOLUCIÓN DE IDs
   // ============================================
 
-  private resolveExerciseIdFromItem(item: EjercicioPlan): any {
-    return item.ejercicio.id;
+  private resolveExerciseIdFromItem(item: EjercicioPlan): Id<'exercises'> {
+    return item.ejercicio.id as Id<'exercises'>;
   }
 
   private resolvePatientConvexId(patientId: string): string | undefined {

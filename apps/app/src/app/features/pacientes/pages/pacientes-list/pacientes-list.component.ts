@@ -19,7 +19,6 @@ import { Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged, map } from 'rxjs/operators';
 import { assetUrl } from '../../../../core/utils/asset-url';
 
-import { AuthService } from '../../../../core/auth/services/auth.service';
 import { ConvexService } from '../../../../core/convex/convex.service';
 import { PageLoaderService } from '../../../../core/services/page-loader.service';
 import { api } from '../../../../../../../../convex/_generated/api';
@@ -92,7 +91,6 @@ export class PacientesListComponent implements OnInit, OnDestroy {
   private dialogService = inject(DialogService);
   private router = inject(Router);
   public planBuilderService = inject(PlanBuilderService);
-  private authService = inject(AuthService);
   private asignacionesService = inject(AsignacionesService);
   private metricasService = inject(MetricasPacientesService);
   private clinicasService = inject(ClinicasService);

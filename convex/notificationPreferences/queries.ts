@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { query, internalQuery } from "../_generated/server";
+import { query, internalQuery, type QueryCtx } from "../_generated/server";
 import { getAuthenticatedUser } from "../_helpers/permissions";
 import { Id } from "../_generated/dataModel";
 
@@ -16,12 +16,12 @@ export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
 };
 
 async function readPreferences(
-  ctx: { db: any },
+  ctx: QueryCtx,
   userId: Id<"users">,
 ): Promise<NotificationPreferences> {
   const row = await ctx.db
     .query("notificationPreferences")
-    .withIndex("by_userId", (q: any) => q.eq("userId", userId))
+    .withIndex("by_userId", (q) => q.eq("userId", userId))
     .unique();
   if (!row) return DEFAULT_NOTIFICATION_PREFERENCES;
   return {

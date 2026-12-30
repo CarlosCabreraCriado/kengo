@@ -28,7 +28,7 @@ export const tipoEjercicio = v.union(
  * Solo para args: el schema sigue siendo `v.optional(...)`, por lo que el
  * valor DEBE pasar por `sanearEjercicioPrescrito` antes de cualquier insert.
  */
-const opcionalONulo = <T extends Validator<any, "required", any>>(validator: T) =>
+const opcionalONulo = <T extends Validator<unknown, "required", string>>(validator: T) =>
   v.optional(v.union(validator, v.null()));
 
 /**

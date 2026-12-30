@@ -18,6 +18,7 @@ import { ConvexService } from '../../../../core/convex/convex.service';
 import { esErrorYaGestionado } from '../../../../core/billing/subscription-gate.service';
 import { LoggerService } from '../../../../core/services/logger.service';
 import { api } from '../../../../../../../../convex/_generated/api';
+import type { Id } from '../../../../../../../../convex/_generated/dataModel';
 
 import {
   Usuario,
@@ -197,7 +198,7 @@ export class AsignacionResponsableComponent {
   private async cargarPacientes(clinicaId: string): Promise<Usuario[]> {
     const result = await this.convex.query(
       api.users.queries.listPatientsByClinic,
-      { clinicId: clinicaId as any, limit: 500 },
+      { clinicId: clinicaId as Id<'clinics'>, limit: 500 },
     );
     return (result?.results ?? []).map((u) =>
       this.sessionService.transformarUsuarioConvex(u),

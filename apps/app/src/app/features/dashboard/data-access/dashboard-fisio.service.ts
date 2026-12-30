@@ -57,7 +57,7 @@ export class DashboardFisioService {
       if (!usuario?.id || !this.sessionService.enModoFisio()) return 'skip' as const;
       const id = this.clinicaActiva.selectedClinicaId();
       if (!id) return 'skip' as const;
-      return { clinicId: id as any, ventana: '15d' as const };
+      return { clinicId: id as Id<'clinics'>, ventana: '15d' as const };
     },
   );
 

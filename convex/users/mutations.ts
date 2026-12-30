@@ -12,10 +12,7 @@ import {
   tieneGestion,
 } from "../_helpers/permissions";
 import { assertCanAccessPaciente } from "../_helpers/authorization";
-import {
-  assertCapacidadPacientes,
-  assertCapacidadFisios,
-} from "../_helpers/capacity";
+import { assertCapacidadPacientes } from "../_helpers/capacity";
 import { getManagedClinicIds } from "../_helpers/patientAccess";
 import { mutation as mutationWithTriggers } from "../_helpers/mutationWithTriggers";
 import { cascadeRemovePatient } from "../_helpers/patientCascade";

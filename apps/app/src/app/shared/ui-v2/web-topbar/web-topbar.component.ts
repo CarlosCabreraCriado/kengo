@@ -353,7 +353,7 @@ export class Ui2WebTopbarComponent {
 
   readonly eyebrow = signal<string>(this.formatEyebrow(new Date()));
 
-  private readonly _clockTimer = (() => {
+  constructor() {
     const tick = () => this.eyebrow.set(this.formatEyebrow(new Date()));
     const now = new Date();
     const msToNextMinute = (60 - now.getSeconds()) * 1000 - now.getMilliseconds();
@@ -368,9 +368,7 @@ export class Ui2WebTopbarComponent {
       clearTimeout(timeoutId);
       if (intervalId !== undefined) clearInterval(intervalId);
     });
-
-    return null;
-  })();
+  }
 
   private formatEyebrow(now: Date): string {
     const weekday = WEEKDAYS[now.getDay()];

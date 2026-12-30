@@ -6,6 +6,7 @@ import {
   type Signal,
   type WritableSignal,
 } from '@angular/core';
+import type { FunctionReturnType } from 'convex/server';
 import { assetUrl } from '../../../core/utils/asset-url';
 import { ConvexService } from '../../../core/convex/convex.service';
 import { LoggerService } from '../../../core/services/logger.service';
@@ -17,6 +18,7 @@ import {
   type FilteredList,
 } from '../../../shared/data-access/create-filtered-list';
 import { api } from '../../../../../../../convex/_generated/api';
+import type { Id } from '../../../../../../../convex/_generated/dataModel';
 import {
   describirErrorRutina,
   errorRutinaLocal,
@@ -30,7 +32,12 @@ import {
   CreateRutinaPayload,
   VisibilidadRutina,
   Ejercicio,
+  Usuario,
 } from '../../../../types/global';
+
+type RutinaConvex = NonNullable<
+  FunctionReturnType<typeof api.routines.queries.getById>
+>;
 
 type FiltroVisibilidad = 'todas' | 'privadas' | 'clinica';
 
@@ -88,10 +95,10 @@ export class RutinasService {
   );
 
   private readonly rawRutinas: Signal<Rutina[]> = computed<Rutina[]>(() => {
-    const raw: unknown = this.routinesQuery.value();
+    const raw = this.routinesQuery.value();
     if (!raw) return [];
 
-    return (raw as any[]).map((r) => ({
+    return raw.map((r) => ({
       ...mapConvexBase(r),
       nombre: r.nombre,
       descripcion: r.descripcion,
@@ -117,7 +124,9 @@ export class RutinasService {
     value: this._list.items,
     isLoading: this.routinesQuery.isLoading,
     error: this.routinesQuery.error,
-    reload: () => {},
+    reload: () => {
+      // No-op: la suscripción de Convex se actualiza sola.
+    },
   };
 
   readonly rutinas = this._list.items;
@@ -146,7 +155,7 @@ export class RutinasService {
     try {
       const raw = await this.convex.query(
         api.routines.queries.getById,
-        { routineId: id as any },
+        { routineId: id as Id<'routines'> },
       );
       if (!raw) return { status: 'error' };
       return { status: 'ok', rutina: this.mapConvexToRutinaCompleta(raw) };
@@ -165,14 +174,14 @@ export class RutinasService {
   ): Promise<GuardarRutinaResult> {
     try {
       const ejercicios = payload.ejercicios.map((item, idx) => ({
-        exerciseId: item.ejercicio as any,
+        exerciseId: item.ejercicio as Id<'exercises'>,
         sort: item.sort ?? idx + 1,
         tipo: item.tipo,
         series: item.series,
         repeticiones: item.repeticiones,
         duracionSeg: item.duracionSeg,
         descansoSeg: item.descansoSeg,
-        diasSemana: item.diasSemana as any,
+        diasSemana: item.diasSemana,
         instruccionesPaciente: item.instruccionesPaciente,
         notasFisio: item.notasFisio,
       }));
@@ -224,7 +233,7 @@ export class RutinasService {
   ): Promise<GuardarRutinaResult> {
     try {
       await this.convex.mutation(api.routines.mutations.update, {
-        routineId: id as any,
+        routineId: id as Id<'routines'>,
         nombre: payload.nombre,
         descripcion: payload.descripcion,
         visibilidad: payload.visibilidad as 'privado' | 'clinica' | undefined,
@@ -265,14 +274,14 @@ export class RutinasService {
   ): Promise<GuardarRutinaResult> {
     try {
       const ejercicios = payload.ejercicios.map((item, idx) => ({
-        exerciseId: item.ejercicio as any,
+        exerciseId: item.ejercicio as Id<'exercises'>,
         sort: item.sort ?? idx + 1,
         tipo: item.tipo,
         series: item.series,
         repeticiones: item.repeticiones,
         duracionSeg: item.duracionSeg,
         descansoSeg: item.descansoSeg,
-        diasSemana: item.diasSemana as any,
+        diasSemana: item.diasSemana,
         instruccionesPaciente: item.instruccionesPaciente,
         notasFisio: item.notasFisio,
       }));
@@ -283,7 +292,7 @@ export class RutinasService {
           : undefined;
 
       await this.convex.mutation(api.routines.mutations.update, {
-        routineId: id as any,
+        routineId: id as Id<'routines'>,
         nombre: payload.nombre,
         descripcion: payload.descripcion,
         visibilidad: payload.visibilidad as 'privado' | 'clinica',
@@ -300,7 +309,7 @@ export class RutinasService {
   async deleteRutina(id: string): Promise<GuardarRutinaResult> {
     try {
       await this.convex.mutation(api.routines.mutations.remove, {
-        routineId: id as any,
+        routineId: id as Id<'routines'>,
       });
       return { status: 'ok', id };
     } catch (error) {
@@ -315,7 +324,7 @@ export class RutinasService {
   ): Promise<GuardarRutinaResult> {
     try {
       const newId = await this.convex.mutation(api.routines.mutations.duplicate, {
-        routineId: id as any,
+        routineId: id as Id<'routines'>,
         nuevoNombre,
       });
       return { status: 'ok', id: newId as string };
@@ -325,7 +334,7 @@ export class RutinasService {
     }
   }
 
-  private mapConvexToRutinaCompleta(raw: any): RutinaCompleta {
+  private mapConvexToRutinaCompleta(raw: RutinaConvex): RutinaCompleta {
     const autor = raw.autor;
 
     return {
@@ -347,14 +356,17 @@ export class RutinasService {
             esFisio: true,
             esPaciente: false,
           }
-        : ({} as any),
-      ejercicios: (raw.ejercicios || []).map((re: any) =>
+        : ({} as Usuario),
+      ejercicios: (raw.ejercicios || []).map((re) =>
         this.mapConvexToEjercicioRutina(re, raw._id),
       ),
     };
   }
 
-  private mapConvexToEjercicioRutina(re: any, rutinaId: string): EjercicioRutina {
+  private mapConvexToEjercicioRutina(
+    re: RutinaConvex['ejercicios'][number],
+    rutinaId: string,
+  ): EjercicioRutina {
     const ej = re.ejercicio;
     return {
       id: mapId(re),

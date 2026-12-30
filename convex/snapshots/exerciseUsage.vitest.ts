@@ -123,10 +123,17 @@ async function recorrer(t: T, tamLote?: number, cursorInicial?: string) {
   return lotes;
 }
 
+/** Copia de `fila` sin las claves indicadas. */
+function omitir<F extends object, K extends keyof F>(fila: F, ...claves: K[]): Omit<F, K> {
+  const copia = { ...fila };
+  for (const clave of claves) delete copia[clave];
+  return copia;
+}
+
 async function rollups(t: T) {
   const filas = await t.run(async (ctx) => ctx.db.query("exerciseUsageRollup").collect());
   return filas
-    .map(({ _id, _creationTime, actualizadoEn, ...resto }) => resto)
+    .map((fila) => omitir(fila, "_id", "_creationTime", "actualizadoEn"))
     .sort((a, b) => `${a.clinicId}${a.exerciseId}`.localeCompare(`${b.clinicId}${b.exerciseId}`));
 }
 
@@ -165,14 +172,14 @@ describe("recomputeExerciseUsage", () => {
     await clinicaConEjecuciones(tUnaPasada, GRANDE);
     await clinicaConEjecuciones(tUnaPasada, [{ paciente: 0, ejercicio: 1, completado: true, dolor: 6 }]);
     await recorrer(tUnaPasada);
-    const esperado = (await rollups(tUnaPasada)).map(({ clinicId, exerciseId, ...n }) => n);
+    const esperado = (await rollups(tUnaPasada)).map((fila) => omitir(fila, "clinicId", "exerciseId"));
 
     const t = crearT();
     await clinicaConEjecuciones(t, GRANDE);
     await clinicaConEjecuciones(t, [{ paciente: 0, ejercicio: 1, completado: true, dolor: 6 }]);
     const lotes = await recorrer(t, 2);
     expect(lotes).toBeGreaterThan(2);
-    const obtenido = (await rollups(t)).map(({ clinicId, exerciseId, ...n }) => n);
+    const obtenido = (await rollups(t)).map((fila) => omitir(fila, "clinicId", "exerciseId"));
     expect(obtenido).toEqual(esperado);
 
     await recorrer(t, 2);

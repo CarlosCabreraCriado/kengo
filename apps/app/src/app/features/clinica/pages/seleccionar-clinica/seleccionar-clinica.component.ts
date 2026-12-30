@@ -312,15 +312,17 @@ export class SeleccionarClinicaComponent {
     }));
   });
 
-  // Si llegamos aquí pero ya hay una clínica activa válida (race / navegación
-  // directa), redirigir al destino sin obligar a re-elegir.
-  private readonly autoNavega = effect(() => {
-    const id = this.clinicaActiva.selectedClinicaId();
-    const ids = this.opciones().map((o) => o.clinicId);
-    if (id && ids.includes(id) && ids.length > 0) {
-      this.continuar();
-    }
-  });
+  constructor() {
+    // Si llegamos aquí pero ya hay una clínica activa válida (race / navegación
+    // directa), redirigir al destino sin obligar a re-elegir.
+    effect(() => {
+      const id = this.clinicaActiva.selectedClinicaId();
+      const ids = this.opciones().map((o) => o.clinicId);
+      if (id && ids.includes(id) && ids.length > 0) {
+        this.continuar();
+      }
+    });
+  }
 
   protected puestoLabel(p: string): string {
     if (p === 'admin') return 'Administrador';

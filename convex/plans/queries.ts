@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { query } from "../_generated/server";
+import { query, type QueryCtx } from "../_generated/server";
 import { Doc, Id } from "../_generated/dataModel";
 import {
   esPaciente,
@@ -21,14 +21,14 @@ import {
 } from "../_helpers/expectedExercises";
 import { isPlanEnCurso, planHaContado } from "../_helpers/planStatus";
 
-function fullName(user: any): string {
+function fullName(user: Doc<"users"> | undefined): string {
   if (!user) return "";
   return `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim();
 }
 
 // Adjunta `pacienteNombre`/`fisioNombre` derivados al vuelo. Sustituye a la
 // denormalización previa en schema.
-async function attachUserNames(ctx: any, plans: any[]) {
+async function attachUserNames(ctx: QueryCtx, plans: Doc<"plans">[]) {
   const userIds = [
     ...plans.map((p) => p.pacienteId),
     ...plans.map((p) => p.fisioId),
@@ -50,10 +50,10 @@ async function attachUserNames(ctx: any, plans: any[]) {
 // último eslabón válido de un plan eliminado y se puede consultar. El cliente
 // lo usa para no ofrecer "Ver versión más reciente" hacia un plan borrado.
 async function loadSucesorExiste(
-  ctx: any,
-  plans: any[],
+  ctx: QueryCtx,
+  plans: Doc<"plans">[],
 ): Promise<Map<Id<"plans">, boolean>> {
-  const sucesorIds = plans.map((p) => p.planSucesor).filter(Boolean);
+  const sucesorIds = plans.map((p) => p.planSucesor).filter((id) => id != null);
   const sucesores = sucesorIds.length
     ? await batchGetMap<"plans">(ctx, sucesorIds)
     : new Map<Id<"plans">, Doc<"plans">>();
@@ -67,19 +67,19 @@ async function loadSucesorExiste(
 
 // Carga los planExercises de cada plan + el catálogo de exercises asociado
 // en lote, evitando el patrón N+1 anterior (1 query por plan + 1 por ejercicio).
-async function enrichPlans(ctx: any, plans: any[]) {
+async function enrichPlans(ctx: QueryCtx, plans: Doc<"plans">[]) {
   const allPlanExercises = await Promise.all(
     plans.map((p) =>
       ctx.db
         .query("planExercises")
-        .withIndex("by_planId_sort", (q: any) => q.eq("planId", p._id))
+        .withIndex("by_planId_sort", (q) => q.eq("planId", p._id))
         .collect(),
     ),
   );
 
   const exerciseIds = allPlanExercises
     .flat()
-    .map((pe: any) => pe.exerciseId)
+    .map((pe) => pe.exerciseId)
     .filter(Boolean);
   const userIds = [
     ...plans.map((p) => p.pacienteId),
@@ -92,7 +92,7 @@ async function enrichPlans(ctx: any, plans: any[]) {
   ]);
 
   return plans.map((plan, i) => {
-    const ejercicios = (allPlanExercises[i] ?? []).map((pe: any) => {
+    const ejercicios = (allPlanExercises[i] ?? []).map((pe) => {
       const exercise = pe.exerciseId
         ? exercisesMap.get(pe.exerciseId) ?? null
         : null;
@@ -122,21 +122,21 @@ async function enrichPlans(ctx: any, plans: any[]) {
   });
 }
 
-async function enrichPlan(ctx: any, plan: any) {
+async function enrichPlan(ctx: QueryCtx, plan: Doc<"plans">) {
   const [enriched] = await enrichPlans(ctx, [plan]);
   return enriched;
 }
 
-async function loadPlanExercises(ctx: any, planId: any) {
+async function loadPlanExercises(ctx: QueryCtx, planId: Id<"plans">) {
   const exercises = await ctx.db
     .query("planExercises")
-    .withIndex("by_planId_sort", (q: any) => q.eq("planId", planId))
+    .withIndex("by_planId_sort", (q) => q.eq("planId", planId))
     .collect();
   const exerciseIds = exercises
-    .map((pe: any) => pe.exerciseId)
+    .map((pe) => pe.exerciseId)
     .filter(Boolean);
   const exercisesMap = await batchGetMap<"exercises">(ctx, exerciseIds);
-  return exercises.map((pe: any) => {
+  return exercises.map((pe) => {
     const exercise = pe.exerciseId
       ? exercisesMap.get(pe.exerciseId) ?? null
       : null;

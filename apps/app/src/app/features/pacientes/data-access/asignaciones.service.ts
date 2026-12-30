@@ -14,7 +14,7 @@ export class AsignacionesService {
 
   listarAsignaciones(clinicaId: string): Observable<AsignacionResponsable[]> {
     return from(
-      this.convex.query(api.assignments.queries.listByClinic, { clinicId: clinicaId as any }),
+      this.convex.query(api.assignments.queries.listByClinic, { clinicId: clinicaId as Id<'clinics'> }),
     ).pipe(
       map((assignments) =>
         (assignments ?? []).map((a): AsignacionResponsable => ({
@@ -66,8 +66,8 @@ export class AsignacionesService {
   getFisioResponsable(pacienteId: string, clinicaId: string): Observable<AsignacionResponsable | null> {
     return from(
       this.convex.query(api.assignments.queries.getFisioResponsable, {
-        pacienteId: pacienteId as any,
-        clinicId: clinicaId as any,
+        pacienteId: pacienteId as Id<'users'>,
+        clinicId: clinicaId as Id<'clinics'>,
       }),
     ).pipe(
       map((result) => {
@@ -109,9 +109,9 @@ export class AsignacionesService {
   ): Promise<void> {
     try {
       await this.convex.mutation(api.assignments.mutations.assign, {
-        pacienteId: pacienteId as any,
-        fisioId: fisioId as any,
-        clinicId: clinicaId as any,
+        pacienteId: pacienteId as Id<'users'>,
+        fisioId: fisioId as Id<'users'>,
+        clinicId: clinicaId as Id<'clinics'>,
       });
     } catch (err) {
       this.logger.warn('[AutoAsignacion] Error auto-asignando:', err);

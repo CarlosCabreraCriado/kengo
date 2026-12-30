@@ -76,6 +76,35 @@ function esTimeout(err: unknown): boolean {
   return err instanceof Error && err.message.startsWith('[Timeout ');
 }
 
+/**
+ * Forma mínima del usuario que devuelven las queries de Convex. No todas lo
+ * enriquecen igual, así que solo `_id` está garantizado.
+ */
+export interface UsuarioConvex {
+  _id: string;
+  externalId?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  email?: string | null;
+  emailVerified?: boolean | null;
+  avatar?: string | null;
+  telefono?: string | null;
+  direccion?: string | null;
+  postal?: string | null;
+  detalle?: {
+    dni?: string | null;
+    telefono?: string | null;
+    direccion?: string | null;
+    postal?: string | null;
+  } | null;
+  clinicas?: { clinicId?: string | null; puesto?: string | null }[] | null;
+  esFisio?: boolean;
+  esPaciente?: boolean;
+  numeroColegiado?: string | null;
+  timezone?: string | null;
+  esEquipo?: boolean | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class SessionService {
   private readonly USER_CACHE_KEY = 'kengo:user-cache:v1';
@@ -105,27 +134,6 @@ export class SessionService {
     if (!id) return clinicas.some((c) => c.puesto === 'fisio' || c.puesto === 'admin');
     const m = clinicas.find((c) => c.clinicId === id);
     return m?.puesto === 'fisio' || m?.puesto === 'admin';
-  });
-
-  /**
-   * Effect que mantiene `_rolUsuario` consistente con `puedeAlternarModo`:
-   * cuando el puesto activo no permite fisio, fuerza la preferencia a
-   * `'paciente'`. Se ejecuta al cargar el usuario, al cambiar de clínica
-   * activa o al actualizar membresías; nunca con el usuario sin cargar.
-   */
-  private readonly sincronizadorModo = effect(() => {
-    // Sin usuario (arranque sin caché, logout) `puedeAlternarModo` es false
-    // sin significar nada: forzar aquí 'paciente' borraba el modo guardado
-    // de un fisio antes de que su usuario llegara a cargarse.
-    if (!this._usuario()) return;
-    if (!this.puedeAlternarModo() && this._rolUsuario() !== 'paciente') {
-      this._rolUsuario.set('paciente');
-      try {
-        localStorage.removeItem(MODO_STORAGE_KEY);
-      } catch {
-        /* ignore */
-      }
-    }
   });
 
   /**
@@ -209,6 +217,25 @@ export class SessionService {
   private rootInjector = inject(Injector);
 
   constructor() {
+    // Effect que mantiene `_rolUsuario` consistente con `puedeAlternarModo`:
+    // cuando el puesto activo no permite fisio, fuerza la preferencia a
+    // `'paciente'`. Se ejecuta al cargar el usuario, al cambiar de clínica
+    // activa o al actualizar membresías; nunca con el usuario sin cargar.
+    effect(() => {
+      // Sin usuario (arranque sin caché, logout) `puedeAlternarModo` es false
+      // sin significar nada: forzar aquí 'paciente' borraba el modo guardado
+      // de un fisio antes de que su usuario llegara a cargarse.
+      if (!this._usuario()) return;
+      if (!this.puedeAlternarModo() && this._rolUsuario() !== 'paciente') {
+        this._rolUsuario.set('paciente');
+        try {
+          localStorage.removeItem(MODO_STORAGE_KEY);
+        } catch {
+          /* ignore */
+        }
+      }
+    });
+
     // Hidratación rápida desde localStorage para acelerar `sesionInicializada`
     // en cold start con sesión válida. Solo aplica si:
     //   1) Better-Auth indica que hay sesión guardada (cookie/token).
@@ -478,10 +505,9 @@ export class SessionService {
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  transformarUsuarioConvex(u: any): Usuario {
+  transformarUsuarioConvex(u: UsuarioConvex): Usuario {
     const clinicas =
-      u.clinicas?.map((c: any) => ({
+      u.clinicas?.map((c) => ({
         clinicId: c.clinicId ?? '',
         puesto: (c.puesto ?? null) as Puesto | null,
       })) || [];

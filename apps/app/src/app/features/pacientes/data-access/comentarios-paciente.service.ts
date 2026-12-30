@@ -70,7 +70,7 @@ export class ComentariosPacienteService {
 
   async marcarRevisada(notificacionId: string): Promise<void> {
     await this.convex.mutation(api.alerts.mutations.markAsRead, {
-      alertId: notificacionId as any,
+      alertId: notificacionId as Id<'physioAlerts'>,
     });
   }
 

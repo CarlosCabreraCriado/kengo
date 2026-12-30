@@ -223,13 +223,6 @@ export class PerfilComponent implements OnInit, OnDestroy {
   readonly subiendoAvatar = signal(false);
   readonly previewUrl = signal<string | null>(null);
 
-  private cleanupPreview = effect(() => {
-    const url = this.previewUrl();
-    return () => {
-      if (url) URL.revokeObjectURL(url);
-    };
-  });
-
   public formularioUsuario = this.fb.group({
     first_name: ['', [Validators.required]],
     last_name: ['', [Validators.required]],
@@ -257,6 +250,14 @@ export class PerfilComponent implements OnInit, OnDestroy {
     confirmPassword: ['', [Validators.required]],
   });
 
+  constructor() {
+    // Libera la vista previa anterior al elegir otra foto y al salir.
+    effect((onCleanup) => {
+      const url = this.previewUrl();
+      if (url) onCleanup(() => URL.revokeObjectURL(url));
+    });
+  }
+
   ngOnInit() {
     this.pageLoader.register(this.PAGE_LOADER_KEY, this.pageReady);
     this.formularioUsuario.valueChanges
@@ -271,8 +272,6 @@ export class PerfilComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.pageLoader.unregister(this.PAGE_LOADER_KEY);
-    const url = this.previewUrl();
-    if (url) URL.revokeObjectURL(url);
   }
 
   // === MÉTODOS DE DATOS PERSONALES ===

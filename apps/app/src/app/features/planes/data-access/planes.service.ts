@@ -5,6 +5,7 @@ import {
   signal,
   type WritableSignal,
 } from '@angular/core';
+import type { FunctionReturnType } from 'convex/server';
 import { assetUrl } from '../../../core/utils/asset-url';
 import { SessionService } from '../../../core/auth/services/session.service';
 import { ClinicaActivaService } from '../../../core/auth/services/clinica-activa.service';
@@ -24,6 +25,10 @@ import {
   PlanCompleto,
   EstadoPlan,
 } from '../../../../types/global';
+
+type PlanConvex = FunctionReturnType<
+  typeof api.plans.queries.listByFisio
+>[number];
 
 type FiltroEstado = 'todos' | EstadoPlan;
 
@@ -49,7 +54,7 @@ export class PlanesService {
       if (!this.sessionService.usuario()?.id) return 'skip' as const;
       const estado = this.filtroEstado();
       return {
-        estado: estado === 'todos' ? undefined : (estado as any),
+        estado: estado === 'todos' ? undefined : estado,
       };
     },
   );
@@ -57,7 +62,7 @@ export class PlanesService {
   private readonly rawPlanes = computed<Plan[]>(() => {
     const raw = this.plansQuery.value();
     if (!raw) return [];
-    return (raw as any[]).map((r) => this.mapConvexToPlan(r));
+    return raw.map((r) => this.mapConvexToPlan(r));
   });
 
   private readonly _list = createFilteredList<Plan>({
@@ -89,7 +94,9 @@ export class PlanesService {
     value: this._list.items,
     isLoading: this.plansQuery.isLoading,
     error: this.plansQuery.error,
-    reload: () => {},
+    reload: () => {
+      // No-op: la suscripción de Convex se actualiza sola.
+    },
   };
 
   readonly planes = this._list.items;
@@ -129,7 +136,7 @@ export class PlanesService {
   async getPlanById(id: string): Promise<PlanCompleto | null> {
     try {
       const raw = await this.convex.query(api.plans.queries.getById, {
-        planId: id as any,
+        planId: id as Id<'plans'>,
       });
       if (!raw) return null;
       return mapConvexToPlanCompleto(raw);
@@ -194,7 +201,7 @@ export class PlanesService {
         api.plans.queries.getActiveForPatientToday,
         { pacienteId, clinicId: this.activeClinicArg() },
       );
-      return ((raw as any[]) || []).map((p) => mapConvexToPlanCompleto(p));
+      return (raw ?? []).map((p) => mapConvexToPlanCompleto(p));
     } catch (error) {
       this.logger.error('Error al obtener planes activos:', error);
       return [];
@@ -209,7 +216,7 @@ export class PlanesService {
         pacienteId,
         clinicId: this.activeClinicArg(),
       });
-      return ((raw as any[]) || []).map((p) => mapConvexToPlanCompleto(p));
+      return (raw ?? []).map((p) => mapConvexToPlanCompleto(p));
     } catch (error) {
       this.logger.error('Error al obtener planes activos y futuros:', error);
       return [];
@@ -222,7 +229,7 @@ export class PlanesService {
         pacienteId,
         clinicId: this.activeClinicArg(),
       });
-      return ((raw as any[]) || [])
+      return (raw ?? [])
         .filter((p) => p.estado !== 'cancelado' && p.estado !== 'modificado')
         .map((p) => this.mapConvexToPlan(p));
     } catch (error) {
@@ -240,7 +247,7 @@ export class PlanesService {
 
   // ========= Mappers Convex → Domain =========
 
-  private mapConvexToPlan(r: any): Plan {
+  private mapConvexToPlan(r: PlanConvex): Plan {
     return {
       ...mapConvexBase(r),
       paciente: mapConvexToUsuarioBasico(r.pacienteId, r.pacienteNombre),

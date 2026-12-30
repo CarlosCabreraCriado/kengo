@@ -4,7 +4,7 @@ import { SessionService } from '../../../core/auth/services/session.service';
 import { ClinicaActivaService } from '../../../core/auth/services/clinica-activa.service';
 import { ConvexService } from '../../../core/convex/convex.service';
 import { StorageService, UploadPrefix } from '../../../core/services/storage.service';
-import { ClinicasService } from './clinicas.service';
+import { mensajeDeError } from '../../../shared/utils/error-message';
 import { api } from '../../../../../../../convex/_generated/api';
 import type { Id } from '../../../../../../../convex/_generated/dataModel';
 import type {
@@ -30,7 +30,6 @@ export class ClinicaGestionService {
   private clinicaActiva = inject(ClinicaActivaService);
   private convex = inject(ConvexService);
   private storage = inject(StorageService);
-  private clinicasService = inject(ClinicasService);
 
   // Estado de carga
   readonly loading = signal(false);
@@ -65,8 +64,8 @@ export class ClinicaGestionService {
         tipo: result.tipo,
         promovido: result.promovido === true,
       };
-    } catch (err: any) {
-      const errorMsg = err?.data?.message || err?.message || 'Error al vincular con la clínica';
+    } catch (err) {
+      const errorMsg = mensajeDeError(err, 'Error al vincular con la clínica');
       this.error.set(errorMsg);
       return { success: false, error: errorMsg };
     } finally {
@@ -111,8 +110,8 @@ export class ClinicaGestionService {
       this.sessionService.setRolUsuario('fisio');
 
       return { success: true };
-    } catch (err: any) {
-      const errorMsg = err?.data?.message || err?.message || 'Error al crear la clínica';
+    } catch (err) {
+      const errorMsg = mensajeDeError(err, 'Error al crear la clínica');
       this.error.set(errorMsg);
       return { success: false, error: errorMsg };
     } finally {
@@ -161,8 +160,8 @@ export class ClinicaGestionService {
       // (clinics.update lo programa vía scheduler), dentro del flujo admin ya
       // autorizado. El frontend ya no borra objetos de R2 directamente.
       return { success: true };
-    } catch (err: any) {
-      const errorMsg = err?.data?.message || err?.message || 'Error al actualizar la clínica';
+    } catch (err) {
+      const errorMsg = mensajeDeError(err, 'Error al actualizar la clínica');
       this.error.set(errorMsg);
       return { success: false, error: errorMsg };
     } finally {
@@ -199,9 +198,9 @@ export class ClinicaGestionService {
         codigo: result.codigo,
         emailEnviado: result.emailEnviado,
       };
-    } catch (err: any) {
-      const errorMsg = err?.data?.message || err?.message || 'Error al generar código';
-      const errorCode: string | undefined = err?.data?.code;
+    } catch (err) {
+      const errorMsg = mensajeDeError(err, 'Error al generar código');
+      const errorCode = (err as { data?: { code?: string } } | null)?.data?.code;
       this.error.set(errorMsg);
       return { success: false, error: errorMsg, errorCode };
     } finally {
@@ -244,7 +243,7 @@ export class ClinicaGestionService {
   /**
    * Desactiva un código de acceso
    */
-  async desactivarCodigo(codigoId: string, clinicaId: string): Promise<{ success: boolean }> {
+  async desactivarCodigo(codigoId: string): Promise<{ success: boolean }> {
     this.loading.set(true);
     this.error.set(null);
 
@@ -255,8 +254,8 @@ export class ClinicaGestionService {
         { codeId: codigoId as unknown as Id<'accessCodes'> },
       );
       return { success: true };
-    } catch (err: any) {
-      const errorMsg = err?.data?.message || err?.message || 'Error al desactivar código';
+    } catch (err) {
+      const errorMsg = mensajeDeError(err, 'Error al desactivar código');
       this.error.set(errorMsg);
       return { success: false };
     } finally {
@@ -267,7 +266,7 @@ export class ClinicaGestionService {
   /**
    * Reactiva un código de acceso
    */
-  async reactivarCodigo(codigoId: string, clinicaId: string): Promise<{ success: boolean }> {
+  async reactivarCodigo(codigoId: string): Promise<{ success: boolean }> {
     this.loading.set(true);
     this.error.set(null);
 
@@ -277,8 +276,8 @@ export class ClinicaGestionService {
         { codeId: codigoId as unknown as Id<'accessCodes'> },
       );
       return { success: true };
-    } catch (err: any) {
-      const errorMsg = err?.data?.message || err?.message || 'Error al reactivar código';
+    } catch (err) {
+      const errorMsg = mensajeDeError(err, 'Error al reactivar código');
       this.error.set(errorMsg);
       return { success: false };
     } finally {

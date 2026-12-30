@@ -1,0 +1,6 @@
+{
+  /* Solo para ESLint (`eslint.config.js`): todo `convex/`, tests incluidos. */
+  "extends": "./tsconfig.json",
+  "include": ["./**/*"],
+  "exclude": ["./_generated", "./convex", "./node_modules"]
+}

@@ -83,8 +83,9 @@
       <!-- Formulario de email -->
       @if (mostrarEmailForm()) {
         <div class="email-form">
-          <label class="text-sm font-medium text-gray-700">Email del destinatario</label>
+          <label for="pdf-email-destino" class="text-sm font-medium text-gray-700">Email del destinatario</label>
           <input
+            id="pdf-email-destino"
             type="email"
             class="email-input"
             placeholder="ejemplo@email.com"

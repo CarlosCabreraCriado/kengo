@@ -1,6 +1,6 @@
 import { v } from "convex/values";
-import { query } from "../_generated/server";
-import type { Doc, Id } from "../_generated/dataModel";
+import { query, type QueryCtx } from "../_generated/server";
+import type { Doc } from "../_generated/dataModel";
 import { getAuthenticatedUser } from "../_helpers/permissions";
 import { categoriasPorEjercicio } from "./categorias";
 
@@ -10,7 +10,7 @@ import { categoriasPorEjercicio } from "./categorias";
  * `listExercises`: para uno o pocos ejercicios, `categoriasPorEjercicio`.
  */
 async function enrichWithCategories(
-  ctx: { db: { query: any; get: any } },
+  ctx: QueryCtx,
   exercises: Doc<"exercises">[],
 ) {
   if (exercises.length === 0) return [];

@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { mutation } from "../_generated/server";
+import { mutation, type QueryCtx } from "../_generated/server";
 import { internal } from "../_generated/api";
 import { Id } from "../_generated/dataModel";
 import {
@@ -19,14 +19,14 @@ const MAX_MESSAGE_LENGTH = 4000;
 const PREVIEW_LENGTH = 200;
 
 async function findExistingConversation(
-  ctx: any,
+  ctx: QueryCtx,
   pacienteId: Id<"users">,
   fisioId: Id<"users">,
   clinicId: Id<"clinics">,
 ) {
   return await ctx.db
     .query("conversations")
-    .withIndex("by_paciente_fisio_clinic", (q: any) =>
+    .withIndex("by_paciente_fisio_clinic", (q) =>
       q
         .eq("pacienteId", pacienteId)
         .eq("fisioId", fisioId)

@@ -4,6 +4,21 @@ const tseslint = require("typescript-eslint");
 const angular = require("angular-eslint");
 
 module.exports = tseslint.config(
+  { ignores: ["convex/**/_generated/**"] },
+  {
+    // Backend. Con información de tipos para detectar promesas sin esperar;
+    // `convex/tsconfig.eslint.json` incluye también los tests, que el
+    // tsconfig de despliegue excluye.
+    files: ["convex/**/*.ts"],
+    extends: [eslint.configs.recommended, ...tseslint.configs.recommended],
+    languageOptions: {
+      parserOptions: {
+        project: "./convex/tsconfig.eslint.json",
+        tsconfigRootDir: __dirname,
+      },
+    },
+    rules: { "@typescript-eslint/no-floating-promises": "error" },
+  },
   {
     files: ["apps/**/*.ts", "libs/**/*.ts"],
     extends: [

@@ -62,9 +62,6 @@ export class EjercicioDetailComponent {
   private destroyRef = inject(DestroyRef);
   private logger = inject(LoggerService);
 
-  // Suscribe el catálogo completo mientras esta pantalla esté montada.
-  private readonly _catalogo = this.ejerciciosService.usarCatalogo();
-
   // Estado del ejercicio
   id = signal<string | null>(null);
   ejercicio = signal<Ejercicio | null>(null);
@@ -113,6 +110,9 @@ export class EjercicioDetailComponent {
   });
 
   constructor() {
+    // Suscribe el catálogo completo mientras esta pantalla esté montada.
+    this.ejerciciosService.usarCatalogo();
+
     this.route.paramMap
       .pipe(
         map((pm) => pm.get('id')),

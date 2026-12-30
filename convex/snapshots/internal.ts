@@ -1,7 +1,6 @@
 import { v } from "convex/values";
 import {
   internalMutation,
-  internalQuery,
   MutationCtx,
   QueryCtx,
 } from "../_generated/server";

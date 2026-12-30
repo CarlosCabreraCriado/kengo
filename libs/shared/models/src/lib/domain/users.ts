@@ -35,7 +35,7 @@ export interface Usuario {
   id: UUID;
   /** ID de Convex (_id) — disponible cuando el usuario se cargó desde Convex */
   convexId?: string;
-  avatar: string;
+  avatar: string | null;
   first_name: string;
   last_name: string;
   email: string;

@@ -1,6 +1,5 @@
 import { v } from "convex/values";
 import { query, internalQuery } from "../_generated/server";
-import { Id } from "../_generated/dataModel";
 import { getAuthenticatedUser } from "../_helpers/permissions";
 import {
   assertCanAccessPaciente,

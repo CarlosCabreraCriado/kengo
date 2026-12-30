@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { query } from "../_generated/server";
+import { query, type QueryCtx } from "../_generated/server";
 import { Doc, Id } from "../_generated/dataModel";
 import {
   getAuthenticatedUser,
@@ -71,20 +71,20 @@ export const listByUser = query({
 // ─────────────────────────────────────────────────────────────────────────────
 
 async function userIsMemberOfClinic(
-  ctx: any,
+  ctx: QueryCtx,
   userId: Id<"users">,
   clinicId: Id<"clinics">,
 ): Promise<Doc<"clinicMemberships"> | null> {
   return await ctx.db
     .query("clinicMemberships")
-    .withIndex("by_userId_clinicId", (q: any) =>
+    .withIndex("by_userId_clinicId", (q) =>
       q.eq("userId", userId).eq("clinicId", clinicId),
     )
     .unique();
 }
 
 async function resolvePacienteClinic(
-  ctx: any,
+  ctx: QueryCtx,
   requesterId: Id<"users">,
   pacienteId: Id<"users">,
 ): Promise<Id<"clinics"> | null> {
@@ -94,25 +94,25 @@ async function resolvePacienteClinic(
   if (requesterId === pacienteId) {
     const own = await ctx.db
       .query("clinicMemberships")
-      .withIndex("by_userId", (q: any) => q.eq("userId", requesterId))
+      .withIndex("by_userId", (q) => q.eq("userId", requesterId))
       .collect();
-    return own.find((m: any) => membershipEsPaciente(m))?.clinicId ?? null;
+    return own.find((m) => membershipEsPaciente(m))?.clinicId ?? null;
   }
 
   // Fisio/admin accediendo a un paciente: primera clínica donde el
   // solicitante tiene gestión y el paciente es miembro como paciente.
   const myMemberships = await ctx.db
     .query("clinicMemberships")
-    .withIndex("by_userId", (q: any) => q.eq("userId", requesterId))
+    .withIndex("by_userId", (q) => q.eq("userId", requesterId))
     .collect();
   const myManagedClinicIds = myMemberships
-    .filter((m: any) => tieneGestion(m.puesto))
-    .map((m: any) => m.clinicId as Id<"clinics">);
+    .filter((m) => tieneGestion(m.puesto))
+    .map((m) => m.clinicId);
 
   for (const clinicId of myManagedClinicIds) {
     const pacienteEnClinica = await ctx.db
       .query("clinicMemberships")
-      .withIndex("by_userId_clinicId", (q: any) =>
+      .withIndex("by_userId_clinicId", (q) =>
         q.eq("userId", pacienteId).eq("clinicId", clinicId),
       )
       .unique();
@@ -130,7 +130,7 @@ type ResourceLookup = {
 };
 
 async function withClinicName(
-  ctx: any,
+  ctx: QueryCtx,
   clinicId: Id<"clinics"> | null,
   accesible: boolean,
 ): Promise<ResourceLookup> {

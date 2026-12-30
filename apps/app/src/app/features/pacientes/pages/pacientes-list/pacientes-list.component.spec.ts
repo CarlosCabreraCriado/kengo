@@ -6,7 +6,6 @@ import { PacientesListComponent } from './pacientes-list.component';
 import { SessionService } from '../../../../core/auth/services/session.service';
 import { ClinicaActivaService } from '../../../../core/auth/services/clinica-activa.service';
 import { SubscriptionService } from '../../../../core/billing/subscription.service';
-import { AuthService } from '../../../../core/auth/services/auth.service';
 import { ConvexService } from '../../../../core/convex/convex.service';
 import { PageLoaderService } from '../../../../core/services/page-loader.service';
 import { PlanBuilderService } from '../../../planes/data-access/plan-builder.service';
@@ -83,7 +82,6 @@ describe('PacientesListComponent — cargas HTTP (S04)', () => {
         },
         { provide: Router, useValue: { navigate: () => Promise.resolve(true) } },
         { provide: PlanBuilderService, useValue: {} },
-        { provide: AuthService, useValue: {} },
         { provide: ClinicasService, useValue: {} },
         { provide: DialogService, useValue: {} },
       ],

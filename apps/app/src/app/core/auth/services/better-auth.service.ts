@@ -201,7 +201,7 @@ export class BetterAuthService {
     const startedAt = new Date().toISOString();
     const t0 = performance.now();
 
-    const cookie = (this.authClient as any).getCookie?.();
+    const cookie = this.authClient.getCookie?.();
     if (!cookie) {
       this.recordTokenAttempt({
         startedAt,
@@ -346,7 +346,7 @@ export class BetterAuthService {
    */
   async verifyMagicLink(token: string): Promise<boolean> {
     try {
-      const res = await (this.authClient as any).$fetch(
+      const res = await this.authClient.$fetch(
         '/magic-link/verify',
         { query: { token } },
       );
@@ -367,7 +367,7 @@ export class BetterAuthService {
    */
   hasStoredSession(): boolean {
     try {
-      const cookie = (this.authClient as any).getCookie?.();
+      const cookie = this.authClient.getCookie?.();
       return !!cookie;
     } catch {
       return false;
@@ -451,9 +451,7 @@ export class BetterAuthService {
    */
   async impersonate(userId: string): Promise<{ ok: boolean; code?: string }> {
     try {
-      const result = await (
-        this.authClient as any
-      ).admin.impersonateUser({ userId });
+      const result = await this.authClient.admin.impersonateUser({ userId });
       if (result?.error) {
         this.logger.warn('Better-Auth impersonate error:', result.error);
         return { ok: false, code: result.error.code };
@@ -473,7 +471,7 @@ export class BetterAuthService {
    */
   async stopImpersonating(): Promise<{ ok: boolean }> {
     try {
-      await (this.authClient as any).admin.stopImpersonating();
+      await this.authClient.admin.stopImpersonating();
       // Persistir la cookie restaurada del técnico (native).
       await this.backupToNative();
       return { ok: true };

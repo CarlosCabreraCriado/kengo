@@ -11,14 +11,20 @@ import { rawAssetUrl, videoUrl } from '../../../core/utils/asset-url';
 
 import { Observable, from, of } from 'rxjs';
 import { map } from 'rxjs/operators';
+import type { FunctionReturnType } from 'convex/server';
 import { ConvexService } from '../../../core/convex/convex.service';
 import { SessionService } from '../../../core/auth/services/session.service';
 import { LoggerService } from '../../../core/services/logger.service';
 import { mapId } from '../../../shared/utils/convex-mappers';
 import { createFilteredList } from '../../../shared/data-access/create-filtered-list';
 import { api } from '../../../../../../../convex/_generated/api';
+import type { Id } from '../../../../../../../convex/_generated/dataModel';
 
 import { Ejercicio, Categoria } from '../../../../types/global';
+
+type EjercicioConvex = FunctionReturnType<
+  typeof api.exercises.queries.listExercises
+>[number];
 
 export interface PaginaEjercicios {
   data: Ejercicio[];
@@ -79,7 +85,9 @@ export class EjerciciosService {
     }),
     isLoading: this.categoriesQuery.isLoading,
     error: this.categoriesQuery.error,
-    reload: () => {},
+    reload: () => {
+      // No-op: la suscripción de Convex se actualiza sola.
+    },
   };
 
   // ========= Convex: Suscripción a TODOS los ejercicios =========
@@ -116,7 +124,7 @@ export class EjerciciosService {
   private readonly allEjercicios = computed<Ejercicio[]>(() => {
     const raw = this.allExercisesQuery.value();
     if (!raw) return [];
-    return raw.map((e: any) => this.mapConvexToEjercicio(e));
+    return raw.map((e) => this.mapConvexToEjercicio(e));
   });
 
   private readonly selectedCategoryNames = computed<string[]>(() => {
@@ -190,7 +198,9 @@ export class EjerciciosService {
     })),
     isLoading: this.allExercisesQuery.isLoading,
     error: this.allExercisesQuery.error,
-    reload: () => {},
+    reload: () => {
+      // No-op: la suscripción de Convex se actualiza sola.
+    },
   };
 
   // ========= Cache y detalle =========
@@ -204,13 +214,23 @@ export class EjerciciosService {
 
     return from(
       this.convex.query(api.exercises.queries.getExerciseById, {
-        exerciseId: id as any,
+        exerciseId: id as Id<'exercises'>,
       }),
-    ).pipe(map((raw: any) => this.mapConvexToEjercicio(raw)));
+    ).pipe(
+      map((raw) => {
+        if (!raw) throw new Error('Ejercicio no encontrado');
+        return this.mapConvexToEjercicio(raw);
+      }),
+    );
   }
 
-  reloadEjercicios() {}
-  reloadCategorias() {}
+  reloadEjercicios() {
+    // No-op: la suscripción de Convex se actualiza sola.
+  }
+
+  reloadCategorias() {
+    // No-op: la suscripción de Convex se actualiza sola.
+  }
 
   // ========= Acciones (mutadores de filtro) =========
   setBusqueda(v: string) {
@@ -264,10 +284,9 @@ export class EjerciciosService {
 
   // ========= Favoritos (Convex) =========
 
-  /**
-   * No-op: los favoritos se cargan automáticamente via watchQuery.
-   */
-  cargarFavoritos(): void {}
+  cargarFavoritos(): void {
+    // No-op: los favoritos se cargan automáticamente vía watchQuery.
+  }
 
   async toggleFavorito(idEjercicio: string): Promise<void> {
     this.favoritoEnProceso.set(idEjercicio);
@@ -283,7 +302,7 @@ export class EjerciciosService {
 
     try {
       await this.convex.mutation(api.exercises.mutations.toggleFavorite, {
-        exerciseId: idEjercicio as any,
+        exerciseId: idEjercicio as Id<'exercises'>,
       });
     } catch (error) {
       this.logger.error('Error toggling favorito:', error);
@@ -309,7 +328,7 @@ export class EjerciciosService {
   }
 
   // ========= Mapper Convex → Ejercicio (dominio Angular) =========
-  private mapConvexToEjercicio(raw: any): Ejercicio {
+  private mapConvexToEjercicio(raw: EjercicioConvex): Ejercicio {
     return {
       id: mapId(raw),
       nombre: raw.nombreEjercicio ?? '',

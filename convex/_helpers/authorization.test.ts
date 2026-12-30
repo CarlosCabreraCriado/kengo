@@ -152,7 +152,7 @@ async function load() {
   };
 }
 
-(async () => {
+void (async () => {
   const {
     assertCanAccessClinic,
     assertCanAccessPaciente,
