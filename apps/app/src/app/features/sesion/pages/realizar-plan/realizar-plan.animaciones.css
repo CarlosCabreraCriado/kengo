@@ -1,0 +1,118 @@
+/* Animaciones de la sesión guiada, para `animate.enter` / `animate.leave`.
+   Cada componente que las usa carga este fichero en sus `styleUrls`.
+
+   `animate.leave` solo donde el elemento se cierra él solo: al destruir su
+   componente, Angular espera a las salidas internas y retendría la pantalla. */
+
+.rp-anim-avanza {
+  animation: rp-avanza 300ms ease-out both;
+}
+
+.rp-anim-retrocede {
+  animation: rp-retrocede 300ms ease-out both;
+}
+
+.rp-anim-aparece {
+  animation: rp-aparece 200ms ease-out both;
+}
+
+.rp-anim-desaparece {
+  animation: rp-desaparece 150ms ease-in both;
+}
+
+.rp-anim-sube {
+  animation: rp-sube 400ms ease-out both;
+}
+
+.rp-anim-check {
+  animation: rp-check 400ms cubic-bezier(0.68, -0.55, 0.265, 1.55) both;
+}
+
+.rp-anim-celebra {
+  animation: rp-celebra 600ms cubic-bezier(0.68, -0.55, 0.265, 1.55) both;
+}
+
+@keyframes rp-avanza {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes rp-retrocede {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes rp-aparece {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes rp-desaparece {
+  to {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+}
+
+@keyframes rp-sube {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes rp-check {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes rp-celebra {
+  from {
+    transform: scale(0) rotate(-180deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rp-anim-avanza,
+  .rp-anim-retrocede,
+  .rp-anim-aparece,
+  .rp-anim-desaparece,
+  .rp-anim-sube,
+  .rp-anim-check,
+  .rp-anim-celebra {
+    animation: none;
+  }
+}

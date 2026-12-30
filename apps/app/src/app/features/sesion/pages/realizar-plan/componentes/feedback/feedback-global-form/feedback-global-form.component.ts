@@ -12,7 +12,6 @@ import {
   Ui2SectionLabelComponent,
   Ui2TextareaComponent,
 } from '../../../../../../../shared/ui-v2';
-import { fadeAnimation } from '../../../realizar-plan.animations';
 
 @Component({
   selector: 'app-feedback-global-form',
@@ -25,9 +24,11 @@ import { fadeAnimation } from '../../../realizar-plan.animations';
     Ui2SectionLabelComponent,
     Ui2TextareaComponent,
   ],
-  animations: [fadeAnimation],
   templateUrl: './feedback-global-form.component.html',
-  styleUrl: './feedback-global-form.component.css',
+  styleUrls: [
+    './feedback-global-form.component.css',
+    '../../../realizar-plan.animaciones.css',
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FeedbackGlobalFormComponent {

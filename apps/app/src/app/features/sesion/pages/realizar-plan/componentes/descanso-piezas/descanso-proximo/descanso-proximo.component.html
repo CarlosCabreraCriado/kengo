@@ -2,7 +2,6 @@
   <button
     type="button"
     class="next-exercise-trigger"
-    @fade
     (click)="previewClick.emit()"
   >
     <ui2-card [padding]="16" [radius]="22">
@@ -48,7 +47,7 @@
     </ui2-card>
   </button>
 } @else {
-  <div class="next-series-wrapper" @fade>
+  <div class="next-series-wrapper">
     <ui2-card [padding]="14" [radius]="22">
       <div class="next-series-card">
         <div class="next-label">

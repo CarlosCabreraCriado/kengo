@@ -11,10 +11,6 @@ import { FormsModule } from '@angular/forms';
 import { SesionStateService } from '../../../../data-access/sesion-state.service';
 import { EscalaDolorComponent } from '../../componentes/escala-dolor/escala-dolor.component';
 import {
-  checkmarkAnimation,
-  fadeAnimation,
-} from '../../realizar-plan.animations';
-import {
   Ui2ButtonComponent,
   Ui2CardComponent,
   Ui2ProgressBarComponent,
@@ -33,7 +29,7 @@ import {
     Ui2ProgressBarComponent,
     Ui2TextareaComponent,
   ],
-  animations: [checkmarkAnimation, fadeAnimation],
+  styleUrl: '../../realizar-plan.animaciones.css',
   template: `
     <div class="feedback-ejercicio-container">
       <!-- Indicador de progreso -->
@@ -51,7 +47,7 @@ import {
       </div>
 
       <!-- Checkmark animado -->
-      <div class="celebracion" @checkmark>
+      <div class="celebracion" animate.enter="rp-anim-check">
         <div class="checkmark-circle">
           <span class="material-symbols-outlined" aria-hidden="true"
             >check</span
@@ -62,7 +58,7 @@ import {
       </div>
 
       <!-- Escala de dolor -->
-      <div class="escala-wrapper" @fade>
+      <div class="escala-wrapper" animate.enter="rp-anim-aparece">
         <app-escala-dolor
           label="¿Sentiste dolor durante el ejercicio?"
           [valor]="dolorSeleccionado()"
@@ -71,7 +67,7 @@ import {
       </div>
 
       <!-- Notas opcionales -->
-      <div class="notas-wrapper" @fade>
+      <div class="notas-wrapper" animate.enter="rp-anim-aparece">
         <ui2-card [padding]="14">
           <ui2-textarea
             label="Notas (opcional)"

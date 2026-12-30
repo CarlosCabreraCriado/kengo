@@ -13,7 +13,6 @@ import {
   Ui2SectionLabelComponent,
   Ui2TextareaComponent,
 } from '../../../../../../../shared/ui-v2';
-import { fadeAnimation } from '../../../realizar-plan.animations';
 
 export interface EjercicioFeedback {
   planItemId: string;
@@ -32,9 +31,11 @@ export interface EjercicioFeedback {
     Ui2SectionLabelComponent,
     Ui2TextareaComponent,
   ],
-  animations: [fadeAnimation],
   templateUrl: './feedback-detallado-form.component.html',
-  styleUrl: './feedback-detallado-form.component.css',
+  styleUrls: [
+    './feedback-detallado-form.component.css',
+    '../../../realizar-plan.animaciones.css',
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FeedbackDetalladoFormComponent {

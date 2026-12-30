@@ -8,11 +8,6 @@ import {
 } from '@angular/core';
 import { SesionStateService } from '../../../../data-access/sesion-state.service';
 import {
-  celebrateAnimation,
-  fadeAnimation,
-  slideUpAnimation,
-} from '../../realizar-plan.animations';
-import {
   Ui2BigTitleComponent,
   Ui2ButtonComponent,
   Ui2CardComponent,
@@ -31,11 +26,11 @@ import {
     Ui2SectionLabelComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  animations: [celebrateAnimation, fadeAnimation, slideUpAnimation],
+  styleUrl: '../../realizar-plan.animaciones.css',
   template: `
     <div class="sesion-completada-container">
       <!-- Celebración -->
-      <div class="celebracion" @celebrate>
+      <div class="celebracion" animate.enter="rp-anim-celebra">
         <span
           class="material-symbols-outlined celebracion-icon"
           aria-hidden="true"
@@ -48,7 +43,7 @@ import {
       </div>
 
       <!-- Estadísticas -->
-      <div class="kpis" @slideUp>
+      <div class="kpis" animate.enter="rp-anim-sube">
         <ui2-kpi-card
           icon="schedule"
           label="Tiempo total"
@@ -64,7 +59,7 @@ import {
 
       <!-- Resumen de dolor por ejercicio -->
       @if (registros().length > 0) {
-        <div class="resumen-dolor" @fade>
+        <div class="resumen-dolor" animate.enter="rp-anim-aparece">
           <ui2-section-label color="var(--ink-700)"
             >Resumen de dolor</ui2-section-label
           >
@@ -96,7 +91,7 @@ import {
       }
 
       <!-- Mensaje motivacional -->
-      <div class="motivacional" @fade>
+      <div class="motivacional" animate.enter="rp-anim-aparece">
         <ui2-card [padding]="14">
           <p class="motivacional-text">
             Tu fisioterapeuta verá tu progreso y podrá ajustar tu plan según tus

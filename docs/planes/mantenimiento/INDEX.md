@@ -71,10 +71,10 @@ vigente. Se actualiza solo según las reglas del final.
 | D7 | Nx | ✅ Resuelta | Se queda con `nx`, `@nx/angular` y `@nx/eslint` a la misma versión; fuera `@nx/workspace`, `js`, `web`, `jest` y `eslint-plugin` como dependencias directas — usuario 2026-12-30 |
 | D8 | Formato | ✅ Resuelta | `singleQuote: true`, con comillas dobles en `convex/**`; un commit solo de formato en `.git-blame-ignore-revs` — usuario 2026-12-30 |
 | D9 | Motor de tests | ✅ Resuelta | Vitest como único motor — usuario 2026-12-30 |
-| D10 | Zoneless | ⬜ Por defecto | Sí; se confirma en S06 con la medida real |
+| D10 | Zoneless | ✅ Resuelta | Sí, con la medida real de S06 — usuario 2026-12-30 |
 | D11 | Efecto de better-auth 1.6 | ✅ Resuelta | Antes de subirlo, marcar como verificados en better-auth a quienes ya demostraron su email en Kengo; la migración la lanza el usuario, primero en simulación — usuario 2026-12-30 |
 | D12 | Release nativa | ✅ Resuelta | 1.2.3 (10) no se publica: tras las optimizaciones sale directamente una versión nueva, preparada y etiquetada en S06; Capacitor sigue en la 8.x — usuario 2026-12-30 |
-| D13 | Número de la release nativa | ⬜ Por defecto | 1.3.0 (11); se confirma en S06 |
+| D13 | Número de la release nativa | ✅ Resuelta | 1.3.0 (11) — usuario 2026-12-30 |
 
 Estados: `✅ Resuelta` · `⬜ Abierta` · `⬜ Por defecto` (propuesta pendiente de confirmar en la sesión que la aplica)
 · `✅ Superada` (indicar «La sustituye Dn»). Toda resolución termina con quién y cuándo. Las filas solo se añaden;
@@ -89,7 +89,7 @@ nunca se reescribe una resuelta: se supera con otra.
 | S03 | [better-auth 1.6](sesiones/S03-better-auth.md) | — | S02 | ✅ Completada · 2026-12-30 | La IP sale de `x-real-ip`: sin ella, la 1.6 aplica un solo límite de peticiones a todos los usuarios. Recuperar la contraseña cierra las sesiones previas de una cuenta sin verificar. `convex` 1.52: su deploy regenera `_generated` y hay que commitearlo. Se ignora también `@grpc/grpc-js`; `websocket-driver` ya no. |
 | S04 | [Angular 22, TypeScript 6 y Nx 24](sesiones/S04-angular-22.md) | — | S03 | ✅ Completada · 2026-12-30 | Bundle inicial: app 899 → 926 KB (comprimida, de 233 a 218); landing 353 → 371 KB. Presupuestos sin tocar. Nx 24 no enseña la salida de builds y tests: usar `--output-style=static`. `nx migrate` hace commits propios si lo lanza un agente (`CLAUDE.md`). Al tocar `vitest`, pnpm puede duplicar `better-auth` y meter avisos críticos en `pnpm audit --prod`: debe seguir en 8. |
 | S05 | [Karma a Vitest](sesiones/S05-karma-a-vitest.md) | B | S04 | ✅ Completada · 2026-12-30 | Las specs que miden layout son `*.browser.spec.ts` y corren en Chromium (`pnpm run test:navegador`): S06 prueba las dos configuraciones. `jsdom` se queda en la 27: Vitest 4 falla con la 28 o posterior al crear URLs de `Blob`. |
-| S06 | [Zoneless y fin de @angular/animations](sesiones/S06-zoneless-animaciones.md) | B | S05 | ⬜ Pendiente | |
+| S06 | [Zoneless y fin de @angular/animations](sesiones/S06-zoneless-animaciones.md) | B | S05 | 🔄 En curso · 2026-12-30 | |
 | S07 | [Cierre del plan](sesiones/S07-cierre.md) | — | S01–S06 | ⬜ Pendiente | |
 
 Estados: `⬜ Pendiente` · `🔄 En curso · YYYY-MM-DD` (se marca AL EMPEZAR) · `✅ Completada · YYYY-MM-DD` ·

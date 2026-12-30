@@ -12,7 +12,6 @@ import {
   withPreloading,
 } from '@angular/router';
 import { routes } from './app.routes';
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { provideServiceWorker } from '@angular/service-worker';
 import { IMAGE_LOADER } from '@angular/common';
@@ -41,7 +40,6 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes, withPreloading(SessionPreloadStrategy)),
     provideHttpClient(withFetch()),
-    provideAnimationsAsync(), // Still needed for CDK animations
     // Errores no capturados → Sentry (no-op sin DSN). Ver core/telemetry/sentry.ts.
     { provide: ErrorHandler, useClass: SentryErrorHandler },
     { provide: RouteReuseStrategy, useClass: CustomRouteReuseStrategy },

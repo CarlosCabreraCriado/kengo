@@ -6,6 +6,7 @@ import {
   OnInit,
   computed,
   HostListener,
+  linkedSignal,
   signal,
 } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -35,9 +36,6 @@ import {
   Ui2IconBadgeComponent,
 } from '../../../../shared/ui-v2';
 
-// Animaciones
-import { slideAnimation, fadeAnimation } from './realizar-plan.animations';
-
 @Component({
   selector: 'app-realizar-plan',
   standalone: true,
@@ -50,18 +48,22 @@ import { slideAnimation, fadeAnimation } from './realizar-plan.animations';
     Ui2ButtonComponent,
     Ui2IconBadgeComponent,
   ],
-  animations: [slideAnimation, fadeAnimation],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './realizar-plan.animaciones.css',
   template: `
     <section class="rp-shell">
-      <main class="rp-main" [@slide]="pantallaIndex()">
+      <main class="rp-main">
         @switch (estadoPantalla()) {
           @case ('resumen') {
-            <app-resumen-sesion (comenzar)="onComenzar()" />
+            <app-resumen-sesion
+              [animate.enter]="animacionPantalla()"
+              (comenzar)="onComenzar()"
+            />
           }
           @case ('ejercicio') {
             @defer (when estadoPantalla() === 'ejercicio'; prefetch on idle) {
               <app-ejercicio-activo
+                [animate.enter]="animacionPantalla()"
                 (completarSerie)="onCompletarSerie()"
                 (pausar)="onPausar()"
                 (salir)="onIntentarSalir()"
@@ -75,6 +77,7 @@ import { slideAnimation, fadeAnimation } from './realizar-plan.animations';
           @case ('descanso') {
             @defer (when estadoPantalla() === 'descanso'; prefetch on idle) {
               <app-descanso
+                [animate.enter]="animacionPantalla()"
                 (saltar)="onSaltarDescanso()"
                 (tiempoAgotado)="onDescansoTerminado()"
                 (agregarTiempo)="onAgregarTiempo($event)"
@@ -92,6 +95,7 @@ import { slideAnimation, fadeAnimation } from './realizar-plan.animations';
               prefetch on idle
             ) {
               <app-feedback-final
+                [animate.enter]="animacionPantalla()"
                 (enviarFeedback)="onEnviarFeedbackFinal($event)"
               />
             } @placeholder {
@@ -110,7 +114,11 @@ import { slideAnimation, fadeAnimation } from './realizar-plan.animations';
       }
 
       @if (diaDescanso()) {
-        <div class="rp-overlay rp-overlay--error" @fade>
+        <div
+          class="rp-overlay rp-overlay--error"
+          animate.enter="rp-anim-aparece"
+          [animate.leave]="diaDescanso() ? '' : 'rp-anim-desaparece'"
+        >
           <div class="rp-state">
             <ui2-icon-badge
               icon="bedtime"
@@ -152,7 +160,11 @@ import { slideAnimation, fadeAnimation } from './realizar-plan.animations';
       }
 
       @if (error()) {
-        <div class="rp-overlay rp-overlay--error" @fade>
+        <div
+          class="rp-overlay rp-overlay--error"
+          animate.enter="rp-anim-aparece"
+          [animate.leave]="error() ? '' : 'rp-anim-desaparece'"
+        >
           <div class="rp-state">
             <ui2-icon-badge
               icon="sentiment_dissatisfied"
@@ -184,7 +196,13 @@ import { slideAnimation, fadeAnimation } from './realizar-plan.animations';
       }
 
       @if (mostrarConfirmacionSalida()) {
-        <div class="rp-overlay rp-overlay--confirm" @fade>
+        <div
+          class="rp-overlay rp-overlay--confirm"
+          animate.enter="rp-anim-aparece"
+          [animate.leave]="
+            mostrarConfirmacionSalida() ? '' : 'rp-anim-desaparece'
+          "
+        >
           <!-- Solo para el puntero: con teclado, «Continuar sesión» hace lo mismo. -->
           <button
             type="button"
@@ -375,10 +393,21 @@ export class RealizarPlanComponent implements OnInit, OnDestroy {
   // Timeline drawer
   readonly timelineAbierto = signal(false);
 
-  // Para la animación de slide
-  readonly pantallaIndex = computed(() => {
+  private readonly pantallaIndex = computed(() => {
     const estados = ['resumen', 'ejercicio', 'descanso', 'feedback-final'];
     return estados.indexOf(this.estadoPantalla());
+  });
+
+  /**
+   * Clase con la que entra cada pantalla: desde la derecha al avanzar y desde
+   * la izquierda al volver. La primera no se anima.
+   */
+  readonly animacionPantalla = linkedSignal<number, string>({
+    source: this.pantallaIndex,
+    computation: (actual, previa) => {
+      if (!previa) return '';
+      return actual > previa.source ? 'rp-anim-avanza' : 'rp-anim-retrocede';
+    },
   });
 
   // Gestos táctiles

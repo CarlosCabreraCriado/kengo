@@ -15,7 +15,7 @@
     [class.completed]="
       dolorPorEjercicio().get(ejercicio.planItemId) !== undefined
     "
-    @fade
+    animate.enter="rp-anim-aparece"
   >
     <ui2-card [padding]="20" [radius]="22">
       <article class="exercise-card-inner">
@@ -77,7 +77,15 @@
           </button>
 
           @if (notasExpandidas().has(ejercicio.planItemId)) {
-            <div class="note-input-container" @fade>
+            <div
+              class="note-input-container"
+              animate.enter="rp-anim-aparece"
+              [animate.leave]="
+                notasExpandidas().has(ejercicio.planItemId)
+                  ? ''
+                  : 'rp-anim-desaparece'
+              "
+            >
               <ui2-textarea
                 placeholder="Describe cómo te sentiste durante este ejercicio..."
                 [rows]="3"
@@ -92,7 +100,7 @@
   </div>
 }
 
-<div class="observations-wrapper" @fade>
+<div class="observations-wrapper" animate.enter="rp-anim-aparece">
   <ui2-card [padding]="20" [radius]="22">
     <div class="observations-header">
       <ui2-icon-badge
