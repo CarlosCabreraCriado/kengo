@@ -8,8 +8,8 @@ packages:
 nodeLinker: isolated
 
 overrides:
-  # `convex` y `@module-federation/dts-plugin` fijan una `ws` 8.x exacta con avisos
-  # de seguridad abiertos. Quitar cuando ambos pidan >= 8.23.
+  # `convex` fija una `ws` 8.x exacta con avisos de seguridad abiertos. Quitar
+  # cuando pida >= 8.23.4.
   'ws@8': ^8.23.4
 
 # Únicos paquetes autorizados a ejecutar scripts de instalación. Uno sin declarar
@@ -24,10 +24,8 @@ allowBuilds:
   nx: true
   # Binario de @capacitor/assets (iconos y splash nativos).
   sharp: true
-  unrs-resolver: true
   # Solo comprobaciones o autoconfiguración que Kengo no usa.
   '@firebase/util': false
-  less: false
   protobufjs: false
 
 # Avisos de `pnpm audit` que no aplican a Kengo. Cada uno lleva su motivo; si deja

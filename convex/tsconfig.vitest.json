@@ -3,7 +3,7 @@
    * excluidos del tsconfig de despliegue. */
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "types": ["vite/client"]
+    "types": ["node", "vite/client"]
   },
   "include": ["./**/*"],
   "exclude": ["./_generated", "./convex", "./node_modules", "./**/*.test.ts"]

@@ -429,7 +429,7 @@ Datos gestionables:
 
 | Tecnología              | Uso                                           |
 | ----------------------- | --------------------------------------------- |
-| **Angular 20**          | Framework principal con standalone components |
+| **Angular 22**          | Framework principal con standalone components |
 | **Angular Material 20** | Componentes UI                                |
 | **Tailwind CSS 4**      | Estilos utility-first                         |
 | **Signals**             | Gestión de estado reactivo                    |

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
@@ -11,24 +11,24 @@ import { Ui2InputComponent } from './input.component';
     label="Email"
     type="email"
     [formControl]="control"
-    [error]="error"
+    [error]="error()"
   />`,
 })
 class HostComponent {
   control = new FormControl<string | number | null>('inicial', {
     nonNullable: false,
   });
-  error: string | null = null;
+  readonly error = signal<string | null>(null);
 }
 
 @Component({
   standalone: true,
   imports: [Ui2InputComponent],
-  template: `<ui2-input [type]="tipo" [spellcheck]="sc" />`,
+  template: `<ui2-input [type]="tipo()" [spellcheck]="sc()" />`,
 })
 class SpellcheckHostComponent {
-  tipo: 'text' | 'email' | 'password' = 'email';
-  sc: boolean | null = null;
+  readonly tipo = signal<'text' | 'email' | 'password'>('email');
+  readonly sc = signal<boolean | null>(null);
 }
 
 /**
@@ -116,7 +116,7 @@ describe('Ui2InputComponent (CVA)', () => {
   });
 
   it('el mensaje de error se monta dentro de la zona de mensajes', () => {
-    host.error = 'Email no válido';
+    host.error.set('Email no válido');
     fixture.detectChanges();
     const msg = fixture.nativeElement.querySelector(
       '.ui2-input__msg-zone .ui2-input__msg--error',
@@ -141,23 +141,23 @@ describe('Ui2InputComponent (spellcheck por defecto)', () => {
   });
 
   it('emite spellcheck="false" para email y password', () => {
-    host.tipo = 'email';
+    host.tipo.set('email');
     fixture.detectChanges();
     expect(inputEl().getAttribute('spellcheck')).toBe('false');
-    host.tipo = 'password';
+    host.tipo.set('password');
     fixture.detectChanges();
     expect(inputEl().getAttribute('spellcheck')).toBe('false');
   });
 
   it('no emite el atributo para type text sin valor explícito', () => {
-    host.tipo = 'text';
+    host.tipo.set('text');
     fixture.detectChanges();
     expect(inputEl().hasAttribute('spellcheck')).toBeFalse();
   });
 
   it('el valor explícito del consumidor gana sobre el default', () => {
-    host.tipo = 'email';
-    host.sc = true;
+    host.tipo.set('email');
+    host.sc.set(true);
     fixture.detectChanges();
     expect(inputEl().getAttribute('spellcheck')).toBe('true');
   });

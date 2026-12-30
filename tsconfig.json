@@ -1,7 +1,7 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
-    "baseUrl": ".",
+    "rootDir": ".",
     "outDir": "./dist/out-tsc",
     "forceConsistentCasingInFileNames": true,
     "strict": true,
@@ -23,10 +23,10 @@
     "useDefineForClassFields": false,
     "lib": ["ES2022", "dom"],
     "paths": {
-      "@kengo/shared-models": ["libs/shared/models/src/index.ts"],
-      "@kengo/legal": ["libs/shared/legal/src/index.ts"],
+      "@kengo/shared-models": ["./libs/shared/models/src/index.ts"],
+      "@kengo/legal": ["./libs/shared/legal/src/index.ts"],
       "@kengo/legal/metadata": [
-        "libs/shared/legal/src/lib/legal-docs.metadata.ts"
+        "./libs/shared/legal/src/lib/legal-docs.metadata.ts"
       ]
     }
   },
