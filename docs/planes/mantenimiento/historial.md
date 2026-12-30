@@ -8,6 +8,9 @@
 - [x] Exportación de Convex hecha por el usuario el 2026-12-30: `backups/kengo-prod-pre-better-auth-1.6.zip`; ZIP íntegro, con las cuentas, contraseñas y sesiones de better-auth. Si S03 se retrasa, repetirla (S02)
 - [x] `RAILWAY_TOKEN` renovado por el usuario el 2026-12-30 y probado a mano: el workflow «Redeploy semanal Convex Backend» termina en verde (run 52753199527) y el backend responde (S02)
 - [x] Convex desplegado por el usuario el 2026-12-30, sin borrar índices; después, login, panel del fisio, pacientes y ejercicios cargan sin errores — verificado por Claude (Playwright en local, solo lectura) (S02)
+- [x] Fase 1 de S03 desplegada y migración `marcarEmailsVerificados` aplicada por el usuario el 2026-12-30: 482 revisados, 20 marcados y simulación final a 0 (S03)
+- [x] Fase 2 de S03 (better-auth 1.6.35) desplegada por el usuario el 2026-12-30 (S03)
+- [x] QA: en producción, con la web anterior y con la nueva, login del fisio, sesión abierta antes de los dos despliegues que sigue viva al recargar y URL de subida a R2 firmada — verificado por Claude (Playwright, solo lectura) (S03)
 
 ## S01
 
@@ -27,3 +30,14 @@
 - **CI**: los comandos del workflow se probaron en un clon limpio con `CI=true`, en verde y con un error de lint a propósito en la app y en Convex. En GitHub, verde en `master` (`f50cc8dd`) y rojo solo en el trabajo de lint en la PR de prueba #2, ya cerrada y sin rama.
 - **Prettier no siempre converge a la primera**: tras un `--write` masivo, pasar `format:check` y repetir si queda algún archivo.
 - **Primer deploy de Convex con pnpm**: falló al empaquetar, sin llegar al servidor. El CLI recorre también `convex/node_modules` y pnpm había apartado ahí las carpetas de npm (`.ignored_convex`, `esbuild`, `@esbuild`). Los paquetes de pnpm son enlaces y no los sigue. Si vuelve a salir «Could not resolve» con rutas de `convex/node_modules/`, buscar carpetas reales ahí.
+
+## S03
+
+- **Quién sigue sin verificar**: 73 cuentas sin ninguna prueba de su email. La 1.6 solo afecta a quien entra por enlace mágico, y tienen uno activo 16 (15 pacientes y 1 sin clínica); al usarlo pierden la contraseña y crean otra. El personal de clínica no tiene enlaces. Hay 1 paciente con un email en `users` distinto al de su cuenta: no se tocó.
+- **`onUpdate` no existía**: la sincronización solo ocurre en `onCreate`, y solo podía degradar el email al revincular una fila `pending-*`.
+- **Límite de peticiones**: probado en modo producción con seis usuarios distintos y un `x-forwarded-for` de varias IP: sin `x-real-ip`, los tres últimos reciben 429.
+- **Guía de migración**: la página de la 0.12 ya redirige a la de la 0.13 con better-auth 1.7. Los cambios se sacaron comparando el código de los paquetes.
+- **Compatibilidad**: `authDatosPrevios.vitest.ts` guarda una sesión, un hash y una clave de firma escritos por la 1.5.3, y `authApps.vitest.ts` una copia del lector de cookies de las apps instaladas. No se regeneran al actualizar.
+- **Tamaño**: `http.ts` empaquetado pasa de 1.449 a 1.642 KB; vigilar la memoria del backend si vuelve a crecer.
+- **Vuelta atrás**: el último commit con la 1.5.3 es `ffe71e8a` (fase 1).
+- **Avisos**: `pnpm audit --prod` pasa de 62 a 8, ninguno alto ni crítico, con 5 ignorados. Activar un login social exige antes la 1.7 (`GHSA-965c-763c-88jm`).
