@@ -14,7 +14,7 @@ desarrollo, y con ellos una rama entera de dependencias vulnerables.
 | Archivo · símbolo | Trabajo |
 | --- | --- |
 | `apps/app/project.json` · `test` | De `@angular/build:karma` a `@angular/build:unit-test` con runner Vitest. DOM simulado por defecto; navegador real (Playwright) solo para las specs que midan layout. |
-| Versión de `vitest` | 4.x, una sola en el repo (Angular 22 admite `^4.0.8` y `^5`; better-auth 1.6 solo hasta la 4): subir también `vitest.convex.config.ts` y comprobar `@edge-runtime/vm` y `convex-test`. |
+| Versión de `vitest` | 4.x, una sola en el repo (Angular 22 admite `^4.0.8` y `^5`; better-auth 1.6 solo hasta la 4): subir también `vitest.convex.config.ts` y comprobar `@edge-runtime/vm` y `convex-test`. `better-auth` lo lleva como peer: si pnpm lo duplica, `pnpm audit --prod` pasa de 8 avisos (S04). |
 | 34 archivos `apps/app/src/**/*.spec.ts` (224 tests) | Primero el schematic `refactor-jasmine-vitest` de `@schematics/angular`. Equivalencias: `jasmine.createSpy` → `vi.fn` (63), `jasmine.Spy` → `Mock` (54), `createSpyObj`, `spyOn` → `vi.spyOn`, `objectContaining` → `expect.objectContaining`. |
 | Specs con `fakeAsync` o `jasmine.clock` | `session.service`, `better-auth.service`, `ejercicio-info-panel`, `temporizador` y `sesion-cola.service`: `vi.useFakeTimers`. Deja preparado S06, porque `fakeAsync` necesita `zone.js`. |
 | `apps/app/tsconfig.spec.json` | `types` de Vitest en lugar de `jasmine`. |

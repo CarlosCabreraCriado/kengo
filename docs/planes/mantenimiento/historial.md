@@ -11,6 +11,8 @@
 - [x] Fase 1 de S03 desplegada y migración `marcarEmailsVerificados` aplicada por el usuario el 2026-12-30: 482 revisados, 20 marcados y simulación final a 0 (S03)
 - [x] Fase 2 de S03 (better-auth 1.6.35) desplegada por el usuario el 2026-12-30 (S03)
 - [x] QA: en producción, con la web anterior y con la nueva, login del fisio, sesión abierta antes de los dos despliegues que sigue viva al recargar y URL de subida a R2 firmada — verificado por Claude (Playwright, solo lectura) (S03)
+- [x] QA: `master` y la rama con Angular 22 se ven iguales, píxel a píxel, en 42 capturas de la app y 16 de la landing, sin errores nuevos de consola; un toast sigue por encima de un diálogo abierto — verificado por Claude (Playwright sobre los builds de producción en local, solo lectura) (S04)
+- [x] QA: en un Chromium 99 real, la rama arranca, inicia sesión, recorre nueve pantallas, abre un diálogo y carga todos sus chunks igual que `master` — verificado por Claude (Playwright) (S04)
 
 ## S01
 
@@ -41,3 +43,14 @@
 - **Tamaño**: `http.ts` empaquetado pasa de 1.449 a 1.642 KB; vigilar la memoria del backend si vuelve a crecer.
 - **Vuelta atrás**: el último commit con la 1.5.3 es `ffe71e8a` (fase 1).
 - **Avisos**: `pnpm audit --prod` pasa de 62 a 8, ninguno alto ni crítico, con 5 ignorados. Activar un login social exige antes la 1.7 (`GHSA-965c-763c-88jm`).
+
+## S04
+
+- **Diálogos**: desde la 21, el CDK los pinta en el «top layer» del navegador, por encima de los toasts y de `connection-error`. Se desactiva con `OVERLAY_DEFAULT_CONFIG` (`usePopover: false`) en `app.config.ts`.
+- **Tamaño**: con Angular 21, la app pasó a 911 KB y la landing a 359 KB; el resto llega con la 22. La landing sigue en aviso (límite de 350 KB, error en 450).
+- **`nx migrate` con un agente**: Nx 24 creó por su cuenta un commit con todo el árbol, incluido un documento sin versionar. No llegó a subirse y se deshizo. Se lanza con `--no-agentic --create-commits=false`.
+- **Migraciones descartadas**: ESLint 10, configuración plana y narrowing estricto de `?.` (apagaba diagnósticos). La de `?.` en plantillas no encontró nada que cambiar en 200 plantillas.
+- **Tests**: con OnPush por defecto, el anfitrión de `input.component.spec.ts` pasa a signals; las aserciones no cambian.
+- **Lockfile**: resuelto partiendo del de `master`. La primera resolución dejaba dos copias de `better-auth`, una con `vitest` como dependencia de producción: 29 avisos, 4 críticos. Con la definitiva, los de `master` (8) y las dependencias de Convex intactas.
+- **pnpm 12**: el lector de Nx 24 ya entiende su lockfile (probado en una copia aparte). El salto no se ha hecho.
+- **Previo, no es de la rama**: en móvil, volver a `/ejercicios` desde un ejercicio lleva la lista arriba del todo; pasa igual en `master`.

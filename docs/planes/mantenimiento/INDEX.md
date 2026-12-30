@@ -87,7 +87,7 @@ nunca se reescribe una resuelta: se supera con otra.
 | S01 | [Parches, entrega web y Capacitor](sesiones/S01-parches-entrega-capacitor.md) | A | — | ✅ Completada · 2026-12-30 | `pnpm audit`: 428 → 387; `--prod`: 95 → 62 (4 críticos: better-auth y `websocket-driver`, para S03). Sin etiqueta nativa (D12). La landing avisa por presupuesto: 353 KB de 350, por el parche de Angular; el límite no se ha subido. |
 | S02 | [Lint, formato y CI](sesiones/S02-lint-formato-ci.md) | A | S01 | ✅ Completada · 2026-12-30 | El control automático bloquea a Claude `convex:deploy`: lo lanza el usuario (en S03 serán dos). `docs/**` queda fuera de Prettier. |
 | S03 | [better-auth 1.6](sesiones/S03-better-auth.md) | — | S02 | ✅ Completada · 2026-12-30 | La IP sale de `x-real-ip`: sin ella, la 1.6 aplica un solo límite de peticiones a todos los usuarios. Recuperar la contraseña cierra las sesiones previas de una cuenta sin verificar. `convex` 1.52: su deploy regenera `_generated` y hay que commitearlo. Se ignora también `@grpc/grpc-js`; `websocket-driver` ya no. |
-| S04 | [Angular 22, TypeScript 6 y Nx 24](sesiones/S04-angular-22.md) | — | S03 | 🔄 En curso · 2026-12-30 | |
+| S04 | [Angular 22, TypeScript 6 y Nx 24](sesiones/S04-angular-22.md) | — | S03 | ✅ Completada · 2026-12-30 | Bundle inicial: app 899 → 926 KB (comprimida, de 233 a 218); landing 353 → 371 KB. Presupuestos sin tocar. Nx 24 no enseña la salida de builds y tests: usar `--output-style=static`. `nx migrate` hace commits propios si lo lanza un agente (`CLAUDE.md`). Al tocar `vitest`, pnpm puede duplicar `better-auth` y meter avisos críticos en `pnpm audit --prod`: debe seguir en 8. |
 | S05 | [Karma a Vitest](sesiones/S05-karma-a-vitest.md) | B | S04 | ⬜ Pendiente | |
 | S06 | [Zoneless y fin de @angular/animations](sesiones/S06-zoneless-animaciones.md) | B | S05 | ⬜ Pendiente | |
 | S07 | [Cierre del plan](sesiones/S07-cierre.md) | — | S01–S06 | ⬜ Pendiente | |
@@ -110,6 +110,9 @@ Angular, un solo motor de tests y zoneless.
 - [ ] Recomendable: fijar en Railway una imagen reciente de `convex-backend` y `convex-dashboard`, ambas con el mismo tag (el backend ya usa la del 2026-12-21, por `:latest` con actualización automática; fijarla evita que cambie sola)
 - [ ] QA: con el build nativo nuevo (D12) instalado en iOS y Android, probar cámara y galería, notificación push, teclado en formularios, enlace mágico e invitación desde el correo y hoja de compartir (S01)
 - [ ] QA: con la app publicada hoy en las tiendas (cliente 1.5.3), sin actualizarla: login, una sesión que ya estuviera abierta sigue entrando, y un paciente con contraseña y email verificado entra por su QR y después su contraseña sigue valiendo (S03)
+- [ ] QA de la rama `chore/angular-22` y merge a `master` del PR #3. En local: `git switch chore/angular-22 && pnpm install && pnpm exec nx serve app --port 4210`. Escribe en producción, así que con pacientes de prueba: enlace mágico, crear y editar un plan arrastrando ejercicios, detalle del plan y PDF, sesión guiada completa, foto con recorte, chat y cambio de clínica → S05
+- [ ] QA: tras desplegar Angular 22, el aviso «Hay una versión nueva» sale en un navegador que ya tuviera la app abierta (S04)
+- [ ] QA: con el siguiente build nativo, arranque en una WebView antigua (Huawei sin servicios de Google) (S04)
 
 ## Reglas de actualización de este INDEX
 
