@@ -255,7 +255,7 @@ interface DialogClosedResult {
                   [bare]="true"
                 />
               } @placeholder {
-                <div class="pd2-defer pd2-defer--card"></div>
+                <div class="pd2-defer pd2-defer--bars"></div>
               }
             </ui2-collapsible>
 
@@ -409,6 +409,9 @@ interface DialogClosedResult {
       }
       .pd2-defer--card {
         min-height: 220px;
+      }
+      .pd2-defer--bars {
+        min-height: 174px;
       }
       .pd2-defer--timeline {
         min-height: 480px;
