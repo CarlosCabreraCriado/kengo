@@ -13,6 +13,8 @@
 - [x] QA: en producción, con la web anterior y con la nueva, login del fisio, sesión abierta antes de los dos despliegues que sigue viva al recargar y URL de subida a R2 firmada — verificado por Claude (Playwright, solo lectura) (S03)
 - [x] QA: `master` y la rama con Angular 22 se ven iguales, píxel a píxel, en 42 capturas de la app y 16 de la landing, sin errores nuevos de consola; un toast sigue por encima de un diálogo abierto — verificado por Claude (Playwright sobre los builds de producción en local, solo lectura) (S04)
 - [x] QA: en un Chromium 99 real, la rama arranca, inicia sesión, recorre nueve pantallas, abre un diálogo y carga todos sus chunks igual que `master` — verificado por Claude (Playwright) (S04)
+- [x] QA de la rama `chore/angular-22` con dos cuentas y dos clínicas de prueba en producción: registro, crear clínica con logo recortado, alta de paciente, enlace mágico y primera contraseña, crear y editar un plan arrastrando (ratón y dedo), detalle y PDF, sesión guiada completa con reanudación, temporizador y feedback, foto de perfil, chat en vivo, cambio de clínica y borrado de cuenta — verificado por Claude (Playwright; fisio en Chromium, paciente en WebKit móvil) (S04)
+- [x] QA: el aviso «Hay una versión nueva» sale al pasar de `master` a la rama y «Actualizar» carga Angular 22 sin perder la sesión — verificado por Claude (Playwright con el service worker real y un despliegue simulado en local) (S04)
 
 ## S01
 
@@ -54,3 +56,5 @@
 - **Lockfile**: resuelto partiendo del de `master`. La primera resolución dejaba dos copias de `better-auth`, una con `vitest` como dependencia de producción: 29 avisos, 4 críticos. Con la definitiva, los de `master` (8) y las dependencias de Convex intactas.
 - **pnpm 12**: el lector de Nx 24 ya entiende su lockfile (probado en una copia aparte). El salto no se ha hecho.
 - **Previo, no es de la rama**: en móvil, volver a `/ejercicios` desde un ejercicio lleva la lista arriba del todo; pasa igual en `master`.
+- **Datos de prueba**: las dos cuentas se borraron desde la app, con sus clínicas, y sus dos suscripciones de Stripe quedaron canceladas, sin tarjeta. Quedan los dos clientes de Stripe y las filas de `consents`, que no se borran nunca. Los correos fueron a `delivered+…@resend.dev`, la dirección de pruebas de Resend.
+- **Previo, no es de la rama**: en el registro, el primer clic en la casilla de los términos justo después de escribir la contraseña puede perderse: al salir del campo el formulario sube 11 px entre pulsar y soltar. Pasa igual en `master`.

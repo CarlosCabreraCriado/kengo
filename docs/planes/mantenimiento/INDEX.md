@@ -110,8 +110,7 @@ Angular, un solo motor de tests y zoneless.
 - [ ] Recomendable: fijar en Railway una imagen reciente de `convex-backend` y `convex-dashboard`, ambas con el mismo tag (el backend ya usa la del 2026-12-21, por `:latest` con actualización automática; fijarla evita que cambie sola)
 - [ ] QA: con el build nativo nuevo (D12) instalado en iOS y Android, probar cámara y galería, notificación push, teclado en formularios, enlace mágico e invitación desde el correo y hoja de compartir (S01)
 - [ ] QA: con la app publicada hoy en las tiendas (cliente 1.5.3), sin actualizarla: login, una sesión que ya estuviera abierta sigue entrando, y un paciente con contraseña y email verificado entra por su QR y después su contraseña sigue valiendo (S03)
-- [ ] QA de la rama `chore/angular-22` y merge a `master` del PR #3. En local: `git switch chore/angular-22 && pnpm install && pnpm exec nx serve app --port 4210`. Escribe en producción, así que con pacientes de prueba: enlace mágico, crear y editar un plan arrastrando ejercicios, detalle del plan y PDF, sesión guiada completa, foto con recorte, chat y cambio de clínica → S05
-- [ ] QA: tras desplegar Angular 22, el aviso «Hay una versión nueva» sale en un navegador que ya tuviera la app abierta (S04)
+- [ ] Merge a `master` del PR #3 (`chore/angular-22`): el QA que escribe datos ya está hecho, con cuentas de prueba → S05
 - [ ] QA: con el siguiente build nativo, arranque en una WebView antigua (Huawei sin servicios de Google) (S04)
 
 ## Reglas de actualización de este INDEX
