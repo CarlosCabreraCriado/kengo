@@ -86,7 +86,7 @@ nunca se reescribe una resuelta: se supera con otra.
 | --- | --- | --- | --- | --- | --- |
 | S01 | [Parches, entrega web y Capacitor](sesiones/S01-parches-entrega-capacitor.md) | A | — | ✅ Completada · 2026-12-30 | `pnpm audit`: 428 → 387; `--prod`: 95 → 62 (4 críticos: better-auth y `websocket-driver`, para S03). Sin etiqueta nativa (D12). La landing avisa por presupuesto: 353 KB de 350, por el parche de Angular; el límite no se ha subido. |
 | S02 | [Lint, formato y CI](sesiones/S02-lint-formato-ci.md) | A | S01 | ✅ Completada · 2026-12-30 | El control automático bloquea a Claude `convex:deploy`: lo lanza el usuario (en S03 serán dos). `docs/**` queda fuera de Prettier. |
-| S03 | [better-auth 1.6](sesiones/S03-better-auth.md) | — | S02 | 🔄 En curso · 2026-12-30 | |
+| S03 | [better-auth 1.6](sesiones/S03-better-auth.md) | — | S02 | 🔄 En curso · 2026-12-30 | Fase 1 en `master` sin push, a falta de deploy y migración. Fases 2 y 3 sin empezar. |
 | S04 | [Angular 22, TypeScript 6 y Nx 24](sesiones/S04-angular-22.md) | — | S03 | ⬜ Pendiente | |
 | S05 | [Karma a Vitest](sesiones/S05-karma-a-vitest.md) | B | S04 | ⬜ Pendiente | |
 | S06 | [Zoneless y fin de @angular/animations](sesiones/S06-zoneless-animaciones.md) | B | S05 | ⬜ Pendiente | |
@@ -105,6 +105,7 @@ Angular, un solo motor de tests y zoneless.
 
 ## ⏳ Pendiente del usuario
 
+- [ ] Fase 1 de S03, desde la raíz: `pnpm run convex:deploy`; simulación `npx convex run migrations/marcarEmailsVerificados:run '{}'`; con los recuentos revisados, la misma con `'{"apply":true}'`; y otra simulación, que debe dar `porMarcar: 0` (S03) → S03
 - [ ] **Antes del 2027-01-01**: en Railway, servicio `kengo` → Settings → Build → Builder, elegir Railpack (ahora pone Nixpacks). Lo impone `railway.toml`, que Railway deja de leer ese día; sin el cambio, el siguiente despliegue de la app usaría Nixpacks (S02)
 - [ ] Usar en local el Node del proyecto (24.16.0, ya instalado; ahora se usa el 26.10.0): `nvm use` en la raíz, y `nvm alias default 24.16.0` para dejarlo fijo
 - [ ] Recomendable antes de S03: fijar en Railway una imagen reciente de `convex-backend` y `convex-dashboard`, ambas con el mismo tag (el backend ya usa la del 2026-12-21, por `:latest` con actualización automática; fijarla evita que cambie sola a mitad de S03); condiciona subir el paquete `convex`
