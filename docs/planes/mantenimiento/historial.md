@@ -4,6 +4,7 @@
 
 - [x] QA: la app y la landing con las dependencias nuevas (login, página legal, fuentes e iconos, service worker en estado normal) — verificado por Claude (Playwright sobre el build de producción en local) (S01)
 - [x] Archive y AAB de 1.2.3 (10): descartados por el usuario el 2026-12-30; la release nativa sale con versión nueva (D12). No se crea la etiqueta `nativo-1.2.3-10` (S01)
+- [x] QA: los elementos corregidos por accesibilidad (línea de tiempo, tirador del panel, aviso de salida, subida de imagen, email del PDF) se alcanzan y se activan con el teclado, y recorrido de lectura del panel del fisio — verificado por Claude (Playwright en local; los de la sesión del paciente, montados sueltos para no escribir en producción) (S02)
 
 ## S01
 
@@ -14,3 +15,11 @@
 - **Privacidad en iOS**: sin `@capacitor/filesystem` ningún plugin lee fechas de ficheros, y `FileTimestamp` sale de `PrivacyInfo.xcprivacy`.
 - **Cámara en iOS**: el parche del plugin sube su librería nativa de la 1.0.4 a la 2.0.2; es lo primero que conviene probar en dispositivo.
 - **Bundles**: la app pasa de 898,71 a 902,96 KB y la landing de 348,75 a 353,01 KB, ambas por el framework.
+
+## S02
+
+- **Formato**: Prettier no toca `docs/**` (alinear las tablas las encarece en cada lectura y varias se copian a las tiendas), `diseño/**` ni `.well-known`. Se comparó cada archivo con su versión anterior: el árbol de los 399 TS y JS es idéntico, y en HTML y CSS solo cambian espacios, comillas y ceros finales.
+- **Convex**: el tipado deja el JavaScript igual salvo dos expresiones equivalentes, en `pdf/actions.ts` y `plans/queries.ts`.
+- **`perfil`**: la vista previa del avatar no liberaba su URL temporal; ahora sí, al cambiarla y al salir.
+- **CI**: los comandos del workflow se probaron en un clon limpio con `CI=true`, en verde y con un error de lint a propósito en la app y en Convex.
+- **Prettier no siempre converge a la primera**: tras un `--write` masivo, pasar `format:check` y repetir si queda algún archivo.
