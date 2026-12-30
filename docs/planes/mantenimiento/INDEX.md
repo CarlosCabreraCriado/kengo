@@ -105,7 +105,6 @@ Angular, un solo motor de tests y zoneless.
 
 ## ⏳ Pendiente del usuario
 
-- [ ] **Antes del 2027-01-01**: en Railway, servicio `kengo` → Settings → Build → Builder, elegir Railpack (ahora pone Nixpacks). Lo impone `railway.toml`, que Railway deja de leer ese día; sin el cambio, el siguiente despliegue de la app usaría Nixpacks (S02)
 - [ ] Usar en local el Node del proyecto (24.16.0, ya instalado; ahora se usa el 26.10.0): `nvm use` en la raíz, y `nvm alias default 24.16.0` para dejarlo fijo
 - [ ] Recomendable: fijar en Railway una imagen reciente de `convex-backend` y `convex-dashboard`, ambas con el mismo tag (el backend ya usa la del 2026-12-21, por `:latest` con actualización automática; fijarla evita que cambie sola)
 - [ ] QA: con el build nativo nuevo (D12) instalado en iOS y Android, probar cámara y galería, notificación push, teclado en formularios, enlace mágico e invitación desde el correo y hoja de compartir (S01)
