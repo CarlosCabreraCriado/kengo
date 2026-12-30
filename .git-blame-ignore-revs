@@ -1,0 +1,5 @@
+# Commits que solo cambian el formato: `git blame` los salta.
+# GitHub lo aplica solo; en local: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Prettier a todo el repo, 2026-12-30
+ab2edf9ced2deccfd44a201cb66fdb955a9b964b
