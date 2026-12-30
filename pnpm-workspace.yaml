@@ -32,3 +32,21 @@ allowBuilds:
   # Solo comprobaciones o autoconfiguración que Kengo no usa.
   '@firebase/util': false
   protobufjs: false
+
+# Avisos de `pnpm audit` que no aplican a Kengo. Cada uno lleva su motivo; si deja
+# de cumplirse, se quita de aquí. Los de better-auth solo se corrigen en la 1.7.
+auditConfig:
+  ignoreGhsas:
+    # better-auth: el `state` de OAuth vale como enlace mágico. Exige un proveedor
+    # social u OAuth y `convex/auth.ts` no tiene ninguno. ANTES DE ACTIVAR UNO
+    # (Google, Apple…) hay que subir a la 1.7: Kengo sí usa enlaces mágicos.
+    - GHSA-965c-763c-88jm
+    # better-auth: solo con el plugin OAuth Proxy, que no se usa.
+    - GHSA-r4xp-prcw-77qf
+    # better-auth: solo con el plugin `deviceAuthorization`, que no se usa.
+    - GHSA-q84f-53jg-9ppm
+    # better-auth: solo con el plugin de teléfono, que no se usa.
+    - GHSA-q747-mqgr-4gh7
+    # @grpc/grpc-js: servidores gRPC que leen `getAuthContext`. Llega por
+    # `firebase` → Firestore; Kengo solo usa Messaging y no se empaqueta.
+    - GHSA-m9gg-hp2v-232j

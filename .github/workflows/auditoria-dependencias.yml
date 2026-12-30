@@ -1,0 +1,60 @@
+name: Auditoría semanal de dependencias
+
+# Avisos de seguridad altos o críticos en lo que llega a producción. Va aparte de
+# «Comprobaciones» para no bloquear los push: un aviso nuevo puede salir sin que
+# cambie el código. Los que no aplican a Kengo se ignoran, con su motivo, en
+# `auditConfig` de pnpm-workspace.yaml.
+
+on:
+  schedule:
+    # Lunes 06:00 UTC.
+    - cron: '0 6 * * 1'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  # Para avisar del fallo (último paso).
+  issues: write
+
+jobs:
+  auditar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      # Versión de pnpm: el campo `packageManager` del package.json raíz.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      # Solo lee el lockfile: no hace falta instalar.
+      - name: pnpm audit
+        run: |
+          set -o pipefail
+          pnpm audit --prod --audit-level=high | tee auditoria.txt
+
+      - name: Avisar en una issue
+        if: failure() || cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITULO: Avisos de seguridad altos en las dependencias
+          EJECUCION: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          cuerpo="La auditoría del $(date -u +%F) ha fallado: $EJECUCION
+
+          Si hay un aviso, sube la dependencia; si no aplica a Kengo, añádelo con su motivo a \`auditConfig\` de \`pnpm-workspace.yaml\`.
+
+          \`\`\`
+          $(tail -c 3000 auditoria.txt 2>/dev/null || true)
+          \`\`\`"
+          abierta=$(gh issue list --state open --limit 200 --json number,title \
+            --jq '[.[] | select(.title == env.TITULO)][0].number // empty')
+          if [ -n "$abierta" ]; then
+            gh issue comment "$abierta" --body "$cuerpo"
+          else
+            gh issue create --title "$TITULO" --body "$cuerpo"
+          fi
