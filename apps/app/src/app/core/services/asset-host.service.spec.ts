@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
@@ -12,19 +13,19 @@ import { NetworkService } from './network.service';
 describe('AssetHostService', () => {
   let online: ReturnType<typeof signal<boolean>>;
   let service: AssetHostService;
-  let fetchSpy: jasmine.Spy;
+  let fetchSpy: Mock;
 
   /** Mapa host → resuelve (true) o rechaza (false). */
   function mockFetch(reachable: Record<string, boolean>): void {
-    fetchSpy = spyOn(window, 'fetch').and.callFake(
-      (input: RequestInfo | URL) => {
+    fetchSpy = vi
+      .spyOn(window, 'fetch')
+      .mockImplementation((input: RequestInfo | URL) => {
         const url = String(input);
         const host = Object.keys(reachable).find((h) => url.startsWith(h));
         if (host && reachable[host])
           return Promise.resolve(new Response(null, { status: 404 }));
         return Promise.reject(new TypeError('Failed to fetch'));
-      },
-    );
+      });
   }
 
   beforeEach(() => {
@@ -48,7 +49,7 @@ describe('AssetHostService', () => {
     mockFetch({ [ASSETS_PRIMARY_BASE]: true, [ASSETS_FALLBACK_BASE]: true });
     await service.probe();
     expect(service.base()).toBe(ASSETS_PRIMARY_BASE);
-    expect(service.fallbackActivo()).toBeFalse();
+    expect(service.fallbackActivo()).toBe(false);
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -56,7 +57,7 @@ describe('AssetHostService', () => {
     mockFetch({ [ASSETS_PRIMARY_BASE]: false, [ASSETS_FALLBACK_BASE]: true });
     await service.probe();
     expect(service.base()).toBe(ASSETS_FALLBACK_BASE);
-    expect(service.fallbackActivo()).toBeTrue();
+    expect(service.fallbackActivo()).toBe(true);
   });
 
   it('no conmuta si tampoco responde el fallback (fallo de red general)', async () => {
@@ -68,13 +69,13 @@ describe('AssetHostService', () => {
   it('vuelve al primario en cuanto responde de nuevo', async () => {
     mockFetch({ [ASSETS_PRIMARY_BASE]: false, [ASSETS_FALLBACK_BASE]: true });
     await service.probe();
-    expect(service.fallbackActivo()).toBeTrue();
+    expect(service.fallbackActivo()).toBe(true);
 
-    fetchSpy.and.callFake(() =>
+    fetchSpy.mockImplementation(() =>
       Promise.resolve(new Response(null, { status: 404 })),
     );
     await service.probe();
-    expect(service.fallbackActivo()).toBeFalse();
+    expect(service.fallbackActivo()).toBe(false);
   });
 
   it('no sondea sin red', async () => {
@@ -97,9 +98,9 @@ describe('AssetHostService', () => {
     try {
       mockFetch({ [ASSETS_PRIMARY_BASE]: false, [ASSETS_FALLBACK_BASE]: true });
       await service.probe();
-      expect(service.fallbackActivo()).toBeTrue();
-      const init = fetchSpy.calls.mostRecent().args[1] as RequestInit;
-      expect(init.signal).toEqual(jasmine.any(AbortSignal));
+      expect(service.fallbackActivo()).toBe(true);
+      const init = fetchSpy.mock.lastCall![1] as RequestInit;
+      expect(init.signal).toEqual(expect.any(AbortSignal));
     } finally {
       AbortSignal.timeout = original;
     }

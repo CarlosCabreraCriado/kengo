@@ -1,4 +1,5 @@
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import type { Mock } from 'vitest';
+import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 
 import { CARGAR_USUARIO_TIMEOUT_MS, SessionService } from './session.service';
@@ -12,10 +13,10 @@ const MODO_KEY = 'kengo:modo';
 
 describe('SessionService — sincronizador de modo', () => {
   let hasStoredSession: boolean;
-  let convexStub: { query: jasmine.Spy };
+  let convexStub: { query: Mock };
 
   function setup(clinicaActiva: string | null): SessionService {
-    convexStub = { query: jasmine.createSpy('query') };
+    convexStub = { query: vi.fn() };
     TestBed.configureTestingModule({
       providers: [
         { provide: ConvexService, useValue: convexStub },
@@ -77,7 +78,7 @@ describe('SessionService — sincronizador de modo', () => {
     TestBed.tick();
 
     hasStoredSession = true;
-    convexStub.query.and.resolveTo(usuarioConvex(['paciente', 'fisio']));
+    convexStub.query.mockResolvedValue(usuarioConvex(['paciente', 'fisio']));
     await session.cargarMiUsuario();
     TestBed.tick();
 
@@ -90,7 +91,7 @@ describe('SessionService — sincronizador de modo', () => {
     TestBed.tick();
 
     hasStoredSession = true;
-    convexStub.query.and.resolveTo(usuarioConvex(['paciente']));
+    convexStub.query.mockResolvedValue(usuarioConvex(['paciente']));
     await session.cargarMiUsuario();
     TestBed.tick();
 
@@ -98,23 +99,25 @@ describe('SessionService — sincronizador de modo', () => {
     expect(localStorage.getItem(MODO_KEY)).toBeNull();
   });
 
-  it('no se queda colgado si la query del usuario no responde: rechaza a los 8 s sin purgar la sesión', fakeAsync(() => {
+  it('no se queda colgado si la query del usuario no responde: rechaza a los 8 s sin purgar la sesión', async () => {
+    vi.useFakeTimers();
     const session = setup(null);
     TestBed.tick();
 
     hasStoredSession = true;
-    convexStub.query.and.returnValue(new Promise(() => undefined));
+    convexStub.query.mockReturnValue(new Promise(() => undefined));
     let resuelto = false;
     void session.cargarMiUsuario().then(() => (resuelto = true));
 
-    tick(CARGAR_USUARIO_TIMEOUT_MS - 1);
-    expect(resuelto).toBeFalse();
-    expect(session.sesionInicializada()).toBeFalse();
+    await vi.advanceTimersByTimeAsync(CARGAR_USUARIO_TIMEOUT_MS - 1);
+    expect(resuelto).toBe(false);
+    expect(session.sesionInicializada()).toBe(false);
 
-    tick(1);
-    expect(resuelto).toBeTrue();
-    expect(session.sesionInicializada()).toBeTrue();
-    expect(session.errorConexion()).toBeTrue();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(resuelto).toBe(true);
+    expect(session.sesionInicializada()).toBe(true);
+    expect(session.errorConexion()).toBe(true);
     expect(localStorage.getItem(MODO_KEY)).toBe('fisio');
-  }));
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });

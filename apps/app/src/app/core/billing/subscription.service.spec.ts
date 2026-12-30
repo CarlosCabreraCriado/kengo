@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 
@@ -12,33 +13,31 @@ import { ToastService } from '../../shared/services/toast/toast.service';
 
 describe('SubscriptionService — guard de pagos en nativo', () => {
   let convexStub: {
-    watchQuery: jasmine.Spy;
-    action: jasmine.Spy;
+    watchQuery: Mock;
+    action: Mock;
   };
   let toastStub: {
-    info: jasmine.Spy;
-    error: jasmine.Spy;
-    success: jasmine.Spy;
+    info: Mock;
+    error: Mock;
+    success: Mock;
   };
-  let browserStub: { redirect: jasmine.Spy };
+  let browserStub: { redirect: Mock };
 
   function setup(isNative: boolean): SubscriptionService {
     convexStub = {
-      watchQuery: jasmine.createSpy('watchQuery').and.returnValue({
+      watchQuery: vi.fn().mockReturnValue({
         value: signal(undefined),
         isLoading: signal(false),
         error: signal(null),
       }),
-      action: jasmine
-        .createSpy('action')
-        .and.resolveTo({ url: 'https://stripe.test/session' }),
+      action: vi.fn().mockResolvedValue({ url: 'https://stripe.test/session' }),
     };
     toastStub = {
-      info: jasmine.createSpy('info'),
-      error: jasmine.createSpy('error'),
-      success: jasmine.createSpy('success'),
+      info: vi.fn(),
+      error: vi.fn(),
+      success: vi.fn(),
     };
-    browserStub = { redirect: jasmine.createSpy('redirect').and.resolveTo() };
+    browserStub = { redirect: vi.fn().mockResolvedValue(undefined) };
 
     TestBed.configureTestingModule({
       providers: [
@@ -53,7 +52,7 @@ describe('SubscriptionService — guard de pagos en nativo', () => {
         { provide: PlatformService, useValue: { isNative: signal(isNative) } },
         {
           provide: LoggerService,
-          useValue: { error: jasmine.createSpy('error') },
+          useValue: { error: vi.fn() },
         },
       ],
     });
@@ -63,7 +62,7 @@ describe('SubscriptionService — guard de pagos en nativo', () => {
   describe('en build nativo', () => {
     it('pagosSoloWeb() es true', () => {
       const service = setup(true);
-      expect(service.pagosSoloWeb()).toBeTrue();
+      expect(service.pagosSoloWeb()).toBe(true);
     });
 
     it('iniciarCheckout es no-op con toast informativo', async () => {
@@ -92,7 +91,7 @@ describe('SubscriptionService — guard de pagos en nativo', () => {
     it('cambiarVariante devuelve false sin llamar al backend', async () => {
       const service = setup(true);
       const resultado = await service.cambiarVariante('clinic-1', 'ilimitada');
-      expect(resultado).toBeFalse();
+      expect(resultado).toBe(false);
       expect(convexStub.action).not.toHaveBeenCalled();
       expect(toastStub.info).toHaveBeenCalled();
     });
@@ -108,7 +107,7 @@ describe('SubscriptionService — guard de pagos en nativo', () => {
   describe('en web', () => {
     it('pagosSoloWeb() es false', () => {
       const service = setup(false);
-      expect(service.pagosSoloWeb()).toBeFalse();
+      expect(service.pagosSoloWeb()).toBe(false);
     });
 
     it('iniciarCheckout llega al backend y redirige', async () => {
@@ -123,7 +122,7 @@ describe('SubscriptionService — guard de pagos en nativo', () => {
 
     it('iniciarCheckout con SUSCRIPCION_A_MEDIDA avisa sin redirigir', async () => {
       const service = setup(false);
-      convexStub.action.and.rejectWith({
+      convexStub.action.mockRejectedValue({
         data: { code: 'SUSCRIPCION_A_MEDIDA' },
       });
       await service.iniciarCheckout('clinic-1');
@@ -143,7 +142,7 @@ describe('SubscriptionService — guard de pagos en nativo', () => {
     it('cambiarVariante llega al backend', async () => {
       const service = setup(false);
       const resultado = await service.cambiarVariante('clinic-1', 'ilimitada');
-      expect(resultado).toBeTrue();
+      expect(resultado).toBe(true);
       expect(convexStub.action).toHaveBeenCalled();
     });
   });

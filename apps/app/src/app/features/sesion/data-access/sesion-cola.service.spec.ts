@@ -1,9 +1,5 @@
-import {
-  TestBed,
-  fakeAsync,
-  flushMicrotasks,
-  tick,
-} from '@angular/core/testing';
+import type { Mock } from 'vitest';
+import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { ConvexError } from 'convex/values';
 import { FunctionReference, getFunctionName } from 'convex/server';
@@ -44,8 +40,8 @@ function nombre(ref: unknown): string {
 }
 
 describe('SesionColaService', () => {
-  let mutation: jasmine.Spy;
-  let query: jasmine.Spy;
+  let mutation: Mock;
+  let query: Mock;
   let online: ReturnType<typeof signal<boolean>>;
   let usuario: ReturnType<typeof signal<{ id: string } | null>>;
 
@@ -58,8 +54,8 @@ describe('SesionColaService', () => {
         {
           provide: LoggerService,
           useValue: {
-            warn: jasmine.createSpy('warn'),
-            error: jasmine.createSpy('error'),
+            warn: vi.fn(),
+            error: vi.fn(),
           },
         },
       ],
@@ -73,8 +69,8 @@ describe('SesionColaService', () => {
 
   beforeEach(() => {
     localStorage.removeItem(SESION_COLA_STORAGE_KEY);
-    mutation = jasmine.createSpy('mutation');
-    query = jasmine.createSpy('query').and.resolveTo([]);
+    mutation = vi.fn();
+    query = vi.fn().mockResolvedValue([]);
     // Sin red al arrancar: el efecto no drena solo y el test decide cuándo.
     online = signal(false);
     usuario = signal<{ id: string } | null>({ id: USER });
@@ -83,52 +79,53 @@ describe('SesionColaService', () => {
   afterEach(() => localStorage.removeItem(SESION_COLA_STORAGE_KEY));
 
   it('un envío fallido queda en la cola persistida', async () => {
-    mutation.and.rejectWith(new Error('WebSocket closed'));
+    mutation.mockRejectedValue(new Error('WebSocket closed'));
     const cola = crear();
 
     cola.encolarCrear(USER, payload(PE1));
-    expect(await cola.drenar()).toBeFalse();
+    expect(await cola.drenar()).toBe(false);
 
     expect(cola.pendientes()).toBe(1);
-    expect(persistida().map((o) => o.tipo)).toEqual(['crear']);
+    expect(persistida().map((o) => o.tipo)).toStrictEqual(['crear']);
   });
 
-  it('una mutation que no responde (sin red) vence el timeout y sigue en cola', fakeAsync(() => {
-    mutation.and.returnValue(new Promise(() => undefined));
+  it('una mutation que no responde (sin red) vence el timeout y sigue en cola', async () => {
+    vi.useFakeTimers();
+    mutation.mockReturnValue(new Promise(() => undefined));
     const cola = crear();
     cola.encolarCrear(USER, payload(PE1));
 
     let resultado: boolean | undefined;
     void cola.drenar().then((r) => (resultado = r));
-    tick(SESION_COLA_TIMEOUT_MS);
-    flushMicrotasks();
+    await vi.advanceTimersByTimeAsync(SESION_COLA_TIMEOUT_MS);
 
-    expect(resultado).toBeFalse();
+    expect(resultado).toBe(false);
     expect(cola.pendientes()).toBe(1);
-  }));
+    expect(vi.getTimerCount()).toBe(0);
+  });
 
   it('sobrevive a cerrar y reabrir la app: se rehidrata desde localStorage y se drena', async () => {
-    mutation.and.rejectWith(new Error('red'));
+    mutation.mockRejectedValue(new Error('red'));
     const primera = crear();
     primera.encolarCrear(USER, payload(PE1, 5_000));
     await primera.drenar();
 
     // «Reabrir la app»: inyector nuevo, mismo localStorage.
     TestBed.resetTestingModule();
-    mutation = jasmine.createSpy('mutation').and.resolveTo('exec-1');
+    mutation = vi.fn().mockResolvedValue('exec-1');
     const segunda = crear();
     expect(segunda.pendientes()).toBe(1);
 
-    expect(await segunda.drenar()).toBeTrue();
+    expect(await segunda.drenar()).toBe(true);
     // `realizadoEn` viaja intacto: nunca se recalcula al reintentar.
-    expect(mutation.calls.mostRecent().args[1].realizadoEn).toBe(5_000);
-    expect(persistida()).toEqual([]);
+    expect(mutation.mock.lastCall![1].realizadoEn).toBe(5_000);
+    expect(persistida()).toStrictEqual([]);
   });
 
   it('drena en orden crear → feedback → completar y se para en el primer fallo', async () => {
     const llamadas: string[] = [];
     let fallarFeedback = true;
-    mutation.and.callFake(async (ref: unknown) => {
+    mutation.mockImplementation(async (ref: unknown) => {
       const n = nombre(ref);
       llamadas.push(n);
       if (n === 'feedback' && fallarFeedback) throw new Error('red');
@@ -144,18 +141,26 @@ describe('SesionColaService', () => {
       fechaFin: 'x',
     });
 
-    expect(await cola.drenar()).toBeFalse();
+    expect(await cola.drenar()).toBe(false);
     // El completar no se adelanta al feedback que falló.
-    expect(llamadas).toEqual(['create', 'feedback']);
-    expect(persistida().map((o) => o.tipo)).toEqual(['feedback', 'completar']);
+    expect(llamadas).toStrictEqual(['create', 'feedback']);
+    expect(persistida().map((o) => o.tipo)).toStrictEqual([
+      'feedback',
+      'completar',
+    ]);
 
     fallarFeedback = false;
-    expect(await cola.drenar()).toBeTrue();
-    expect(llamadas).toEqual(['create', 'feedback', 'feedback', 'complete']);
+    expect(await cola.drenar()).toBe(true);
+    expect(llamadas).toStrictEqual([
+      'create',
+      'feedback',
+      'feedback',
+      'complete',
+    ]);
   });
 
   it('el feedback de un ejercicio aún sin crear se fusiona en su creación', async () => {
-    mutation.and.rejectWith(new Error('red'));
+    mutation.mockRejectedValue(new Error('red'));
     const cola = crear();
     cola.encolarCrear(USER, payload(PE1));
     await cola.drenar();
@@ -165,26 +170,25 @@ describe('SesionColaService', () => {
         dolorEscala: 7,
         notaPaciente: 'duele',
       }),
-    ).toBeTrue();
+    ).toBe(true);
     expect(cola.pendientes()).toBe(1);
 
-    mutation.and.resolveTo('exec-1');
+    mutation.mockResolvedValue('exec-1');
     const creadas: string[] = [];
     cola.alCrear((pe, id) => creadas.push(`${pe}:${id}`));
-    expect(await cola.drenar()).toBeTrue();
+    expect(await cola.drenar()).toBe(true);
 
-    const enviado = mutation.calls.mostRecent().args[1] as CrearPayload;
+    const enviado = mutation.mock.lastCall![1] as CrearPayload;
     expect(enviado.dolorEscala).toBe(7);
     expect(enviado.notaPaciente).toBe('duele');
-    expect(creadas).toEqual(['pe1:exec-1']);
+    expect(creadas).toStrictEqual(['pe1:exec-1']);
   });
 
   it('el feedback fusionado mientras la creación viajaba no se pierde', async () => {
     let resolver!: (id: string) => void;
-    mutation.and.returnValues(
-      new Promise<string>((r) => (resolver = r)),
-      Promise.resolve('exec-1'),
-    );
+    mutation
+      .mockReturnValueOnce(new Promise<string>((r) => (resolver = r)))
+      .mockResolvedValueOnce('exec-1');
     const cola = crear();
     cola.encolarCrear(USER, payload(PE1));
 
@@ -193,12 +197,10 @@ describe('SesionColaService', () => {
     cola.encolarFeedback(USER, PE1, undefined, { dolorEscala: 4 });
     resolver('exec-1');
 
-    expect(await drenado).toBeTrue();
+    expect(await drenado).toBe(true);
     // Se reenvía la versión con feedback (create es idempotente en servidor).
-    expect(mutation.calls.count()).toBe(2);
-    expect(
-      (mutation.calls.mostRecent().args[1] as CrearPayload).dolorEscala,
-    ).toBe(4);
+    expect(mutation).toHaveBeenCalledTimes(2);
+    expect((mutation.mock.lastCall![1] as CrearPayload).dolorEscala).toBe(4);
   });
 
   it('reencolar el mismo ejercicio no duplica la operación', () => {
@@ -209,7 +211,7 @@ describe('SesionColaService', () => {
   });
 
   it('descarta lo que el servidor rechaza por antigüedad y lo cuenta', async () => {
-    mutation.and.callFake(async (_ref: unknown, args: CrearPayload) => {
+    mutation.mockImplementation(async (_ref: unknown, args: CrearPayload) => {
       if (args.planExerciseId === PE1) {
         throw new ConvexError({ code: 'REGISTRO_CADUCADO', message: '48 h' });
       }
@@ -219,7 +221,7 @@ describe('SesionColaService', () => {
     cola.encolarCrear(USER, payload(PE1));
     cola.encolarCrear(USER, payload(PE2));
 
-    expect(await cola.drenar()).toBeTrue();
+    expect(await cola.drenar()).toBe(true);
     expect(cola.descartados()).toBe(1);
     expect(cola.pendientes()).toBe(0);
 
@@ -228,8 +230,8 @@ describe('SesionColaService', () => {
   });
 
   it('completar sin sessionId localiza la sesión por fecha y clínica', async () => {
-    mutation.and.resolveTo(null);
-    query.and.resolveTo([{ _id: 's-hoy' }]);
+    mutation.mockResolvedValue(null);
+    query.mockResolvedValue([{ _id: 's-hoy' }]);
     const cola = crear();
     cola.encolarCompletar(USER, {
       fecha: '2026-12-14',
@@ -238,13 +240,13 @@ describe('SesionColaService', () => {
       observacionesGenerales: 'bien',
     });
 
-    expect(await cola.drenar()).toBeTrue();
-    expect(query.calls.mostRecent().args[1]).toEqual({
+    expect(await cola.drenar()).toBe(true);
+    expect(query.mock.lastCall![1]).toStrictEqual({
       fecha: '2026-12-14',
       clinicId: 'c1',
     });
-    expect(mutation.calls.mostRecent().args[1]).toEqual(
-      jasmine.objectContaining({
+    expect(mutation.mock.lastCall![1]).toEqual(
+      expect.objectContaining({
         sessionId: 's-hoy',
         observacionesGenerales: 'bien',
       }),
@@ -252,18 +254,18 @@ describe('SesionColaService', () => {
   });
 
   it('solo drena las operaciones del usuario actual', async () => {
-    mutation.and.resolveTo('exec');
+    mutation.mockResolvedValue('exec');
     const cola = crear();
     cola.encolarCrear('otro', payload(PE1));
     cola.encolarCrear(USER, payload(PE2));
 
-    expect(await cola.drenar()).toBeTrue();
-    expect(mutation.calls.count()).toBe(1);
+    expect(await cola.drenar()).toBe(true);
+    expect(mutation).toHaveBeenCalledTimes(1);
     expect(persistida().length).toBe(1);
   });
 
   it('drena sola al volver la red', async () => {
-    mutation.and.resolveTo('exec');
+    mutation.mockResolvedValue('exec');
     const cola = crear();
     cola.encolarCrear(USER, payload(PE1));
 

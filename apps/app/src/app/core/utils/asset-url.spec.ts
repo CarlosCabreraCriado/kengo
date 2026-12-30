@@ -70,9 +70,9 @@ describe('assetUrl + asset-host.store', () => {
   });
 
   it('isAssetsUrl reconoce ambas bases', () => {
-    expect(isAssetsUrl(`${ASSETS_PRIMARY_BASE}/x.webp`)).toBeTrue();
-    expect(isAssetsUrl(`${ASSETS_FALLBACK_BASE}/x.webp`)).toBeTrue();
-    expect(isAssetsUrl('https://otro.example/x.webp')).toBeFalse();
+    expect(isAssetsUrl(`${ASSETS_PRIMARY_BASE}/x.webp`)).toBe(true);
+    expect(isAssetsUrl(`${ASSETS_FALLBACK_BASE}/x.webp`)).toBe(true);
+    expect(isAssetsUrl('https://otro.example/x.webp')).toBe(false);
   });
 });
 
@@ -81,7 +81,7 @@ describe('parseAssetUrl', () => {
     const p = parseAssetUrl(
       'https://assets.kengoapp.com/cdn-cgi/image/width=400,height=300,fit=cover,format=webp,onerror=redirect/planes/abc.webp',
     );
-    expect(p).toEqual({
+    expect(p).toStrictEqual({
       base: 'https://assets.kengoapp.com',
       key: 'planes/abc.webp',
       opts: { width: 400, height: 300, fit: 'cover', format: 'webp' },
@@ -92,7 +92,7 @@ describe('parseAssetUrl', () => {
     const p = parseAssetUrl(
       'https://media.kengoapp.com/abc.webp?w=100&h=50&fit=cover&q=70&key=x',
     );
-    expect(p).toEqual({
+    expect(p).toStrictEqual({
       base: 'https://media.kengoapp.com',
       key: 'abc.webp',
       opts: { width: 100, height: 50, fit: 'cover', quality: 70 },
@@ -100,11 +100,13 @@ describe('parseAssetUrl', () => {
   });
 
   it('devuelve opts vacías para URLs planas y null para relativas', () => {
-    expect(parseAssetUrl('https://assets.kengoapp.com/abc.webp')).toEqual({
-      base: 'https://assets.kengoapp.com',
-      key: 'abc.webp',
-      opts: {},
-    });
+    expect(parseAssetUrl('https://assets.kengoapp.com/abc.webp')).toStrictEqual(
+      {
+        base: 'https://assets.kengoapp.com',
+        key: 'abc.webp',
+        opts: {},
+      },
+    );
     expect(parseAssetUrl('/assets/logo.svg')).toBeNull();
   });
 });

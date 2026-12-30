@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { Dialog } from '@angular/cdk/dialog';
@@ -16,18 +17,16 @@ describe('AnadirAlCarritoService', () => {
   let service: AnadirAlCarritoService;
   let rutinaActiva: ReturnType<typeof signal<boolean>>;
   let paciente: ReturnType<typeof signal<Usuario | null>>;
-  let planAdd: jasmine.Spy;
-  let rutinaAdd: jasmine.Spy;
-  let dialogOpen: jasmine.Spy;
+  let planAdd: Mock;
+  let rutinaAdd: Mock;
+  let dialogOpen: Mock;
 
   function configurar(resultadoSelector: Usuario | undefined) {
     rutinaActiva = signal(false);
     paciente = signal<Usuario | null>(null);
-    planAdd = jasmine.createSpy('addEjercicio').and.returnValue(true);
-    rutinaAdd = jasmine.createSpy('add').and.returnValue(true);
-    dialogOpen = jasmine
-      .createSpy('open')
-      .and.returnValue({ closed: of(resultadoSelector) });
+    planAdd = vi.fn().mockReturnValue(true);
+    rutinaAdd = vi.fn().mockReturnValue(true);
+    dialogOpen = vi.fn().mockReturnValue({ closed: of(resultadoSelector) });
 
     TestBed.configureTestingModule({
       providers: [
@@ -64,13 +63,13 @@ describe('AnadirAlCarritoService', () => {
 
     const ok = await service.anadir(EJ, undefined, { abrirDrawer: 'si-vacio' });
 
-    expect(ok).toBeTrue();
+    expect(ok).toBe(true);
     expect(rutinaAdd).toHaveBeenCalledWith(EJ, undefined, {
       abrirDrawer: 'si-vacio',
     });
     expect(dialogOpen).not.toHaveBeenCalled();
     expect(planAdd).not.toHaveBeenCalled();
-    expect(service.idsEnCarrito().has('r1')).toBeTrue();
+    expect(service.idsEnCarrito().has('r1')).toBe(true);
   });
 
   it('sin paciente, si se cancela el selector no añade nada', async () => {
@@ -78,7 +77,7 @@ describe('AnadirAlCarritoService', () => {
 
     const ok = await service.anadir(EJ);
 
-    expect(ok).toBeFalse();
+    expect(ok).toBe(false);
     expect(dialogOpen).toHaveBeenCalled();
     expect(planAdd).not.toHaveBeenCalled();
     expect(paciente()).toBeNull();
@@ -89,7 +88,7 @@ describe('AnadirAlCarritoService', () => {
 
     const ok = await service.anadir(EJ, { series: 2 });
 
-    expect(ok).toBeTrue();
+    expect(ok).toBe(true);
     expect(paciente()).toBe(PACIENTE);
     expect(CarritoPointers.read()?.pacienteId).toBe('pac1');
     expect(planAdd).toHaveBeenCalledWith(EJ, { series: 2 }, undefined);

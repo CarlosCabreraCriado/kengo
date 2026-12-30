@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 
@@ -9,23 +10,23 @@ import { LoggerService } from '../../../core/services/logger.service';
 
 describe('PlanesService — eliminar plan y actividad', () => {
   let convexStub: {
-    watchQuery: jasmine.Spy;
-    query: jasmine.Spy;
-    mutation: jasmine.Spy;
+    watchQuery: Mock;
+    query: Mock;
+    mutation: Mock;
   };
-  let loggerStub: { error: jasmine.Spy };
+  let loggerStub: { error: Mock };
 
   function setup(): PlanesService {
     convexStub = {
-      watchQuery: jasmine.createSpy('watchQuery').and.returnValue({
+      watchQuery: vi.fn().mockReturnValue({
         value: signal(undefined),
         isLoading: signal(false),
         error: signal(null),
       }),
-      query: jasmine.createSpy('query'),
-      mutation: jasmine.createSpy('mutation'),
+      query: vi.fn(),
+      mutation: vi.fn(),
     };
-    loggerStub = { error: jasmine.createSpy('error') };
+    loggerStub = { error: vi.fn() };
 
     TestBed.configureTestingModule({
       providers: [
@@ -44,25 +45,25 @@ describe('PlanesService — eliminar plan y actividad', () => {
   describe('updateEstado', () => {
     it('devuelve el mismo id al cambiar el estado en sitio', async () => {
       const service = setup();
-      convexStub.mutation.and.resolveTo({ planId: 'kx7a' });
+      convexStub.mutation.mockResolvedValue({ planId: 'kx7a' });
       expect(await service.updateEstado('kx7a', 'cancelado')).toBe('kx7a');
     });
 
     it('devuelve el id de la versión nueva al reabrir un plan cerrado', async () => {
       const service = setup();
-      convexStub.mutation.and.resolveTo({ planId: 'kx7nuevo' });
+      convexStub.mutation.mockResolvedValue({ planId: 'kx7nuevo' });
       expect(await service.updateEstado('kx7a', 'activo')).toBe('kx7nuevo');
     });
 
     it('si el backend antiguo no devuelve nada, asume el mismo plan', async () => {
       const service = setup();
-      convexStub.mutation.and.resolveTo(null);
+      convexStub.mutation.mockResolvedValue(null);
       expect(await service.updateEstado('kx7a', 'completado')).toBe('kx7a');
     });
 
     it('devuelve null y loguea si la mutación falla', async () => {
       const service = setup();
-      convexStub.mutation.and.rejectWith(new Error('boom'));
+      convexStub.mutation.mockRejectedValue(new Error('boom'));
       expect(await service.updateEstado('kx7a', 'activo')).toBeNull();
       expect(loggerStub.error).toHaveBeenCalled();
     });
@@ -73,29 +74,31 @@ describe('PlanesService — eliminar plan y actividad', () => {
       const service = setup();
       // Backend: `predecesorRestaurado` sigue en la respuesta por compatibilidad,
       // siempre null; ya no se expone.
-      convexStub.mutation.and.resolveTo({
+      convexStub.mutation.mockResolvedValue({
         softDeleted: true,
         predecesorRestaurado: null,
       });
 
       const result = await service.removePlan('kx7v2');
 
-      expect(result).toEqual({ softDeleted: true });
+      expect(result).toStrictEqual({ softDeleted: true });
     });
 
     it('mapea un borrado físico', async () => {
       const service = setup();
-      convexStub.mutation.and.resolveTo({
+      convexStub.mutation.mockResolvedValue({
         softDeleted: false,
         predecesorRestaurado: null,
       });
 
-      expect(await service.removePlan('kx7v1')).toEqual({ softDeleted: false });
+      expect(await service.removePlan('kx7v1')).toStrictEqual({
+        softDeleted: false,
+      });
     });
 
     it('devuelve null y loguea si la mutación falla', async () => {
       const service = setup();
-      convexStub.mutation.and.rejectWith(new Error('boom'));
+      convexStub.mutation.mockRejectedValue(new Error('boom'));
 
       const result = await service.removePlan('kx7x');
 
@@ -107,16 +110,18 @@ describe('PlanesService — eliminar plan y actividad', () => {
   describe('checkPlanHasActivity', () => {
     it('propaga true/false del backend', async () => {
       const service = setup();
-      convexStub.query.and.resolveTo(true);
-      expect(await service.checkPlanHasActivity('kx7a')).toBeTrue();
-      convexStub.query.and.resolveTo(false);
-      expect(await service.checkPlanHasActivity('kx7a')).toBeFalse();
+      convexStub.query.mockResolvedValue(true);
+      expect(await service.checkPlanHasActivity('kx7a')).toBe(true);
+      convexStub.query.mockResolvedValue(false);
+      expect(await service.checkPlanHasActivity('kx7a')).toBe(false);
     });
 
     it('re-lanza el error para que el caller aplique su fallback', async () => {
       const service = setup();
-      convexStub.query.and.rejectWith(new Error('sin red'));
-      await expectAsync(service.checkPlanHasActivity('kx7a')).toBeRejected();
+      convexStub.query.mockRejectedValue(new Error('sin red'));
+      await expect(service.checkPlanHasActivity('kx7a')).rejects.toThrow(
+        'sin red',
+      );
     });
   });
 });

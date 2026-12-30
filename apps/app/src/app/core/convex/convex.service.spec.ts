@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import {
   EnvironmentInjector,
@@ -10,26 +11,24 @@ import { CONVEX_CLIENT, ConvexService } from './convex.service';
 import { api } from '../../../../../../convex/_generated/api';
 
 describe('ConvexService — watchQuery', () => {
-  let bajas: jasmine.Spy[];
+  let bajas: Mock[];
   let clientFake: {
-    subscribeToConnectionState: jasmine.Spy;
-    onUpdate: jasmine.Spy;
-    setAuth: jasmine.Spy;
+    subscribeToConnectionState: Mock;
+    onUpdate: Mock;
+    setAuth: Mock;
   };
   let service: ConvexService;
 
   beforeEach(() => {
     bajas = [];
     clientFake = {
-      subscribeToConnectionState: jasmine
-        .createSpy('subscribeToConnectionState')
-        .and.returnValue(() => undefined),
-      onUpdate: jasmine.createSpy('onUpdate').and.callFake(() => {
-        const baja = jasmine.createSpy(`baja${bajas.length}`);
+      subscribeToConnectionState: vi.fn().mockReturnValue(() => undefined),
+      onUpdate: vi.fn().mockImplementation(() => {
+        const baja = vi.fn();
         bajas.push(baja);
         return baja;
       }),
-      setAuth: jasmine.createSpy('setAuth'),
+      setAuth: vi.fn(),
     };
     TestBed.configureTestingModule({
       providers: [{ provide: CONVEX_CLIENT, useValue: clientFake }],
@@ -119,29 +118,27 @@ describe('ConvexService — watchQuery', () => {
 
 describe('ConvexService — watchPaginatedQuery', () => {
   let clientFake: {
-    subscribeToConnectionState: jasmine.Spy;
-    onPaginatedUpdate_experimental: jasmine.Spy;
-    setAuth: jasmine.Spy;
+    subscribeToConnectionState: Mock;
+    onPaginatedUpdate_experimental: Mock;
+    setAuth: Mock;
   };
   let emitir: (r: unknown) => void;
-  let baja: jasmine.Spy;
+  let baja: Mock;
   let service: ConvexService;
 
   beforeEach(() => {
-    baja = jasmine.createSpy('baja');
+    baja = vi.fn();
     clientFake = {
-      subscribeToConnectionState: jasmine
-        .createSpy('subscribeToConnectionState')
-        .and.returnValue(() => undefined),
-      onPaginatedUpdate_experimental: jasmine
-        .createSpy('onPaginatedUpdate_experimental')
-        .and.callFake(
+      subscribeToConnectionState: vi.fn().mockReturnValue(() => undefined),
+      onPaginatedUpdate_experimental: vi
+        .fn()
+        .mockImplementation(
           (_q: unknown, _a: unknown, _o: unknown, cb: (r: unknown) => void) => {
             emitir = cb;
             return baja;
           },
         ),
-      setAuth: jasmine.createSpy('setAuth'),
+      setAuth: vi.fn(),
     };
     TestBed.configureTestingModule({
       providers: [{ provide: CONVEX_CLIENT, useValue: clientFake }],
@@ -165,13 +162,13 @@ describe('ConvexService — watchPaginatedQuery', () => {
 
     expect(clientFake.onPaginatedUpdate_experimental).toHaveBeenCalledTimes(1);
     const [, args, opts] =
-      clientFake.onPaginatedUpdate_experimental.calls.mostRecent().args;
-    expect(args).toEqual({ conversationId: 'c1' });
-    expect(opts).toEqual({ initialNumItems: 50 });
+      clientFake.onPaginatedUpdate_experimental.mock.lastCall!;
+    expect(args).toStrictEqual({ conversationId: 'c1' });
+    expect(opts).toStrictEqual({ initialNumItems: 50 });
     expect(r.status()).toBe('LoadingFirstPage');
-    expect(r.loadMore(50)).toBeFalse();
+    expect(r.loadMore(50)).toBe(false);
 
-    const loadMore = jasmine.createSpy('loadMore').and.returnValue(true);
+    const loadMore = vi.fn().mockReturnValue(true);
     emitir({
       results: [{ _id: 'm2' }, { _id: 'm1' }],
       status: 'CanLoadMore',
@@ -180,9 +177,9 @@ describe('ConvexService — watchPaginatedQuery', () => {
 
     expect(r.results().length).toBe(2);
     expect(r.status()).toBe('CanLoadMore');
-    expect(r.isLoading()).toBeFalse();
-    expect(r.loadMore(50)).toBeTrue();
-    expect(loadMore).toHaveBeenCalledOnceWith(50);
+    expect(r.isLoading()).toBe(false);
+    expect(r.loadMore(50)).toBe(true);
+    expect(loadMore).toHaveBeenCalledExactlyOnceWith(50);
 
     hijo.destroy();
     expect(baja).toHaveBeenCalledTimes(1);

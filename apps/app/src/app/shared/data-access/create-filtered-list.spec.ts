@@ -39,7 +39,7 @@ describe('createFilteredList', () => {
     list.setBusqueda('sentadilla');
 
     expect(list.total()).toBe(2);
-    expect(list.items().map((i) => i.id)).toEqual(['1', '3']);
+    expect(list.items().map((i) => i.id)).toStrictEqual(['1', '3']);
   });
 
   it('no filtra si searchPredicate está ausente (caso server-side)', () => {

@@ -112,7 +112,7 @@ describe('Ui2InputComponent (CVA)', () => {
   it('control.disable() deshabilita el input', () => {
     host.control.disable();
     fixture.detectChanges();
-    expect(inputEl.disabled).toBeTrue();
+    expect(inputEl.disabled).toBe(true);
   });
 
   it('el mensaje de error se monta dentro de la zona de mensajes', () => {
@@ -152,7 +152,7 @@ describe('Ui2InputComponent (spellcheck por defecto)', () => {
   it('no emite el atributo para type text sin valor explícito', () => {
     host.tipo.set('text');
     fixture.detectChanges();
-    expect(inputEl().hasAttribute('spellcheck')).toBeFalse();
+    expect(inputEl().hasAttribute('spellcheck')).toBe(false);
   });
 
   it('el valor explícito del consumidor gana sobre el default', () => {

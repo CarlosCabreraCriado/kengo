@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { ChatThreadComponent } from './chat-thread.component';
@@ -31,12 +32,12 @@ describe('ChatThreadComponent — paginación', () => {
   let fixture: ComponentFixture<ChatThreadComponent>;
   let canLoadOlder: ReturnType<typeof signal<boolean>>;
   let loadingOlder: ReturnType<typeof signal<boolean>>;
-  let loadOlder: jasmine.Spy;
+  let loadOlder: Mock;
 
   beforeEach(async () => {
     canLoadOlder = signal(true);
     loadingOlder = signal(false);
-    loadOlder = jasmine.createSpy('loadOlder').and.callFake(() => {
+    loadOlder = vi.fn().mockImplementation(() => {
       loadingOlder.set(true);
       return true;
     });

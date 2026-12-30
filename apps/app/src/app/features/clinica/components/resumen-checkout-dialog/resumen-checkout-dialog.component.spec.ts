@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 
@@ -12,10 +13,10 @@ const TRIAL_END = Date.UTC(2026, 9, 9, 22, 30);
 
 describe('ResumenCheckoutDialogComponent', () => {
   let fixture: ComponentFixture<ResumenCheckoutDialogComponent>;
-  let closeSpy: jasmine.Spy;
+  let closeSpy: Mock;
 
   async function crear(data: ResumenCheckoutDialogData): Promise<void> {
-    closeSpy = jasmine.createSpy('close');
+    closeSpy = vi.fn();
     await TestBed.configureTestingModule({
       imports: [ResumenCheckoutDialogComponent],
       providers: [
@@ -114,8 +115,8 @@ describe('ResumenCheckoutDialogComponent', () => {
     const cancelar = botones().find((b) =>
       (b.textContent ?? '').includes('Cancelar'),
     );
-    expect(continuar).withContext('botón continuar').toBeTruthy();
-    expect(cancelar).withContext('botón cancelar').toBeTruthy();
+    expect(continuar, 'botón continuar').toBeTruthy();
+    expect(cancelar, 'botón cancelar').toBeTruthy();
 
     continuar!.click();
     expect(closeSpy).toHaveBeenCalledWith(true);

@@ -64,9 +64,9 @@ describe('PricingCardsComponent', () => {
     fixture.componentRef.setInput('variante', 'base');
     fixture.detectChanges();
 
-    expect(textos('.pricing-card__amount')).toEqual(['89', '249', '449']);
+    expect(textos('.pricing-card__amount')).toStrictEqual(['89', '249', '449']);
     const chips = textos('.pricing-card__alt-chip');
-    expect(chips).toEqual([
+    expect(chips).toStrictEqual([
       'Ilimitado 109 €/mes',
       'Ilimitado 279 €/mes',
       'Ilimitado 489 €/mes',
@@ -78,9 +78,13 @@ describe('PricingCardsComponent', () => {
     fixture.componentRef.setInput('variante', 'ilimitada');
     fixture.detectChanges();
 
-    expect(textos('.pricing-card__amount')).toEqual(['109', '279', '489']);
+    expect(textos('.pricing-card__amount')).toStrictEqual([
+      '109',
+      '279',
+      '489',
+    ]);
     const chips = textos('.pricing-card__alt-chip');
-    expect(chips).toEqual([
+    expect(chips).toStrictEqual([
       'Base hasta 150 pacientes 89 €/mes',
       'Base hasta 300 pacientes 249 €/mes',
       'Base hasta 500 pacientes 449 €/mes',

@@ -1,9 +1,4 @@
-import {
-  ComponentFixture,
-  TestBed,
-  fakeAsync,
-  tick,
-} from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { EjercicioInfoPanelComponent } from './ejercicio-info-panel.component';
 import { TemporizadorComponent } from '../../temporizador/temporizador.component';
@@ -25,20 +20,16 @@ describe('EjercicioInfoPanelComponent', () => {
   }
 
   beforeEach(() => {
-    const haptics = jasmine.createSpyObj('HapticsService', ['impact']);
-    haptics.impact.and.resolveTo();
-
     TestBed.configureTestingModule({
       imports: [EjercicioInfoPanelComponent],
       providers: [
-        { provide: HapticsService, useValue: haptics },
+        {
+          provide: HapticsService,
+          useValue: { impact: vi.fn().mockResolvedValue(undefined) },
+        },
         {
           provide: AudioCuesService,
-          useValue: jasmine.createSpyObj('AudioCuesService', [
-            'cuenta',
-            'inicio',
-            'fin',
-          ]),
+          useValue: { cuenta: vi.fn(), inicio: vi.fn(), fin: vi.fn() },
         },
       ],
     });
@@ -61,17 +52,24 @@ describe('EjercicioInfoPanelComponent', () => {
 
   afterEach(() => fixture.destroy());
 
-  it('no destruye el temporizador al ampliar el vídeo: la preparación y el tiempo siguen corriendo', fakeAsync(() => {
+  /** Falla si queda un intervalo vivo, como hacía `fakeAsync` al terminar. */
+  async function sinIntervalosVivos(): Promise<void> {
+    await vi.runOnlyPendingTimersAsync();
+    expect(vi.getTimerCount()).toBe(0);
+  }
+
+  it('no destruye el temporizador al ampliar el vídeo: la preparación y el tiempo siguen corriendo', async () => {
+    vi.useFakeTimers();
     const original = timer();
     original.solicitarInicio();
-    tick(1000);
+    await vi.advanceTimersByTimeAsync(1000);
 
     setVideoExpandido(true);
     expect(timer()).toBe(original);
     expect(component.metaCompacta()).toBe('Serie 1/3 · Prepárate · 2');
 
-    tick(2000); // fin de la preparación
-    tick(5000); // 5 s de ejercicio con el vídeo ampliado
+    await vi.advanceTimersByTimeAsync(2000); // fin de la preparación
+    await vi.advanceTimersByTimeAsync(5000); // 5 s de ejercicio con el vídeo ampliado
     fixture.detectChanges();
     expect(component.metaCompacta()).toBe('Serie 1/3 · 25');
 
@@ -79,10 +77,11 @@ describe('EjercicioInfoPanelComponent', () => {
     expect(timer()).toBe(original);
     expect(original.estado()).toBe('corriendo');
     expect(original.tiempoRestante()).toBe(25);
-    expect(component.temporizadorIniciado()).toBeTrue();
+    expect(component.temporizadorIniciado()).toBe(true);
 
     original.detener();
-  }));
+    await sinIntervalosVivos();
+  });
 
   it('oculta el contenido con CSS al ampliar el vídeo', () => {
     const contenido = fixture.debugElement.query(By.css('.panel-content'))
@@ -98,11 +97,13 @@ describe('EjercicioInfoPanelComponent', () => {
     expect(component.metaCompacta()).toBe('Serie 1/3');
   });
 
-  it('indica la pausa en la barra compacta', fakeAsync(() => {
+  it('indica la pausa en la barra compacta', async () => {
+    vi.useFakeTimers();
     const t = timer();
     t.solicitarInicio();
-    tick(3000);
+    await vi.advanceTimersByTimeAsync(3000);
     t.pausar();
     expect(component.estadoTemporizadorCompacto()).toBe('En pausa');
-  }));
+    await sinIntervalosVivos();
+  });
 });

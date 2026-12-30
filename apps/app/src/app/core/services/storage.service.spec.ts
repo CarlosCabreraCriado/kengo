@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ConvexService } from '../convex/convex.service';
@@ -13,7 +14,7 @@ describe('StorageService', () => {
     publicUrl: 'https://assets.kengoapp.com/logos/x.png',
   };
   let isNative: ReturnType<typeof signal<boolean>>;
-  let action: jasmine.Spy;
+  let action: Mock;
   let service: StorageService;
   const file = new File([new Uint8Array([1, 2, 3])], 'logo.png', {
     type: 'image/png',
@@ -21,7 +22,7 @@ describe('StorageService', () => {
 
   beforeEach(() => {
     isNative = signal(false);
-    action = jasmine.createSpy('action').and.resolveTo(signed);
+    action = vi.fn().mockResolvedValue(signed);
     TestBed.configureTestingModule({
       providers: [
         { provide: ConvexService, useValue: { action } },
@@ -39,13 +40,13 @@ describe('StorageService', () => {
   });
 
   it('en web hace PUT con fetch y devuelve la key', async () => {
-    const fetchSpy = spyOn(window, 'fetch').and.resolveTo(
-      new Response(null, { status: 200 }),
-    );
+    const fetchSpy = vi
+      .spyOn(window, 'fetch')
+      .mockResolvedValue(new Response(null, { status: 200 }));
 
     const result = await service.upload(file, 'logos');
 
-    expect(action).toHaveBeenCalledWith(jasmine.anything(), {
+    expect(action).toHaveBeenCalledWith(expect.anything(), {
       filename: 'logo.png',
       contentType: 'image/png',
       size: 3,
@@ -54,45 +55,55 @@ describe('StorageService', () => {
     });
     expect(fetchSpy).toHaveBeenCalledWith(
       signed.uploadUrl,
-      jasmine.objectContaining({ method: 'PUT' }),
+      expect.objectContaining({ method: 'PUT' }),
     );
-    expect(result).toEqual({ key: 'logos/x.png', url: signed.publicUrl });
+    expect(result).toStrictEqual({ key: 'logos/x.png', url: signed.publicUrl });
   });
 
   it('en web un fallo de red/CORS se reporta como UploadError de red', async () => {
-    spyOn(window, 'fetch').and.rejectWith(new TypeError('Failed to fetch'));
+    vi.spyOn(window, 'fetch').mockRejectedValue(
+      new TypeError('Failed to fetch'),
+    );
 
-    await expectAsync(service.upload(file, 'logos')).toBeRejectedWith(
-      jasmine.objectContaining({ name: 'UploadError', stage: 'network' }),
+    await expect(service.upload(file, 'logos')).rejects.toEqual(
+      expect.objectContaining({ name: 'UploadError', stage: 'network' }),
     );
   });
 
   it('un status no 2xx se reporta como UploadError http con el código', async () => {
-    spyOn(window, 'fetch').and.resolveTo(new Response(null, { status: 403 }));
+    vi.spyOn(window, 'fetch').mockResolvedValue(
+      new Response(null, { status: 403 }),
+    );
 
-    await expectAsync(service.upload(file, 'logos')).toBeRejectedWith(
-      jasmine.objectContaining({ stage: 'http', status: 403 }),
+    await expect(service.upload(file, 'logos')).rejects.toEqual(
+      expect.objectContaining({ stage: 'http', status: 403 }),
     );
   });
 
   it('en nativo usa CapacitorHttp con el binario en base64 y sin recodificar la URL firmada', async () => {
     isNative.set(true);
-    const fetchSpy = spyOn(window, 'fetch');
-    const httpSpy = spyOn(
-      service as unknown as { nativeRequest: StorageService['nativeRequest'] },
-      'nativeRequest',
-    ).and.resolveTo({
-      status: 200,
-      data: '',
-      headers: {},
-      url: signed.uploadUrl,
-    });
+    const fetchSpy = vi
+      .spyOn(window, 'fetch')
+      .mockRejectedValue(new Error('En nativo no se usa fetch'));
+    const httpSpy = vi
+      .spyOn(
+        service as unknown as {
+          nativeRequest: StorageService['nativeRequest'];
+        },
+        'nativeRequest',
+      )
+      .mockResolvedValue({
+        status: 200,
+        data: '',
+        headers: {},
+        url: signed.uploadUrl,
+      });
 
     const result = await service.upload(file, 'avatars');
 
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(httpSpy).toHaveBeenCalledWith(
-      jasmine.objectContaining({
+      expect.objectContaining({
         url: signed.uploadUrl,
         method: 'PUT',
         headers: { 'Content-Type': 'image/png' },
@@ -105,12 +116,13 @@ describe('StorageService', () => {
   });
 
   it('si la action de firma falla, el error conserva el motivo del backend', async () => {
-    action.and.rejectWith(
+    action.mockRejectedValue(
       new Error('Uncaught Error: Tipo de archivo no permitido: text/plain'),
     );
 
-    await expectAsync(service.upload(file, 'logos')).toBeRejectedWithError(
-      UploadError,
+    const error = await service.upload(file, 'logos').catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(UploadError);
+    expect((error as UploadError).message).toMatch(
       /Tipo de archivo no permitido/,
     );
   });

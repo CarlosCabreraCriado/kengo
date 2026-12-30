@@ -10,7 +10,6 @@
  * termina con código 1 si algo ha fallado.
  */
 import { spawn } from 'node:child_process';
-import { globSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,30 +27,6 @@ const TSCONFIGS = [
   'convex/tsconfig.json',
   'convex/tsconfig.vitest.json',
 ];
-
-/**
- * Karma, un proceso por carpeta de `apps/app/src/app`. Se reparte a partir de
- * los specs que existen, para que uno en una carpeta nueva no se quede fuera.
- */
-function pasosKarma() {
-  const base = 'apps/app/src/';
-  const grupos = new Map();
-  for (const ruta of globSync(`${base}**/*.spec.ts`, { cwd: RAIZ })) {
-    const [app, carpeta, ...resto] = ruta.slice(base.length).split('/');
-    const enCarpeta = app === 'app' && resto.length > 0;
-    const nombre = enCarpeta ? carpeta : 'raíz';
-    const patron = enCarpeta ? `${base}app/${carpeta}/**/*.spec.ts` : ruta;
-    grupos.set(nombre, (grupos.get(nombre) ?? new Set()).add(patron));
-  }
-  return [...grupos].map(([nombre, patrones]) => ({
-    grupo: 'tests',
-    nombre: `app · ${nombre}`,
-    cmd: [
-      ...['nx', 'test', 'app', '--watch=false', '--browsers=ChromeHeadless'],
-      ...[...patrones].map((patron) => `--include=${patron}`),
-    ],
-  }));
-}
 
 const paso = (grupo, nombre, ...cmd) => ({ grupo, nombre, cmd });
 
@@ -82,7 +57,16 @@ const TANDAS = [
   ],
   [
     paso('build', 'app', 'nx', 'build', 'app', '--configuration=production'),
-    ...pasosKarma(),
+    paso('tests', 'app', 'nx', 'test', 'app', '--watch=false'),
+    paso(
+      'tests',
+      'app en navegador',
+      'nx',
+      'test',
+      'app',
+      '--configuration=navegador',
+      '--watch=false',
+    ),
     paso(
       'build',
       'landing',
@@ -105,7 +89,7 @@ function ejecutar({ grupo, nombre, cmd }) {
     const hijo = spawn(cmd[0], cmd.slice(1), {
       cwd: RAIZ,
       // Grupo de procesos propio: al cortar hay que parar también a sus hijos
-      // (el Chrome de Karma, los workers de esbuild).
+      // (el Chromium de los tests, los workers de esbuild).
       detached: true,
       env: {
         ...process.env,

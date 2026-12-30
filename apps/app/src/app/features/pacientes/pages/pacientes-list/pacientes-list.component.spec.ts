@@ -110,7 +110,7 @@ describe('PacientesListComponent — cargas HTTP (S04)', () => {
     asignaciones[1].next([asignacion('p1', 'Nueva')]);
     asignaciones[0].next([asignacion('p1', 'Vieja')]);
     expect(c.getFisioResponsableNombre('p1')).toBe('Nueva');
-    expect(asignaciones[0].observed).toBeFalse();
+    expect(asignaciones[0].observed).toBe(false);
 
     metricas[1].next({
       p1: { adherencia: 80 },
@@ -119,6 +119,6 @@ describe('PacientesListComponent — cargas HTTP (S04)', () => {
       p1: { adherencia: 10 },
     } as unknown as MetricasPacientesBulk);
     expect(c.metricasMap()['p1']?.adherencia).toBe(80);
-    expect(metricas[0].observed).toBeFalse();
+    expect(metricas[0].observed).toBe(false);
   });
 });

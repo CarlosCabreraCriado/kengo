@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { ActivatedRoute, provideRouter, Router } from '@angular/router';
@@ -57,24 +58,24 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
   let builder: {
     isEditMode: ReturnType<typeof signal<boolean>>;
     items: ReturnType<typeof signal<unknown[]>>;
-    resetForNewPlan: jasmine.Spy;
-    loadFromPlan: jasmine.Spy;
-    countItemsFor: jasmine.Spy;
-    navigateAndOpenDrawer: jasmine.Spy;
-    getPacienteById: jasmine.Spy;
+    resetForNewPlan: Mock;
+    loadFromPlan: Mock;
+    countItemsFor: Mock;
+    navigateAndOpenDrawer: Mock;
+    getPacienteById: Mock;
   };
   let dialogService: {
-    openSheet: jasmine.Spy;
-    confirm: jasmine.Spy;
-    openForm: jasmine.Spy;
+    openSheet: Mock;
+    confirm: Mock;
+    openForm: Mock;
   };
-  let cdkDialog: { open: jasmine.Spy };
-  let toast: { success: jasmine.Spy; error: jasmine.Spy; warning: jasmine.Spy };
+  let cdkDialog: { open: Mock };
+  let toast: { success: Mock; error: Mock; warning: Mock };
   let planes: {
-    getPlanById: jasmine.Spy;
-    checkPlanHasActivity: jasmine.Spy;
-    updateEstado: jasmine.Spy;
-    removePlan: jasmine.Spy;
+    getPlanById: Mock;
+    checkPlanHasActivity: Mock;
+    updateEstado: Mock;
+    removePlan: Mock;
   };
   let session: {
     puedeEditarRecursos: ReturnType<typeof signal<boolean>>;
@@ -93,48 +94,40 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
     } = {},
   ): Promise<void> {
     planes = {
-      getPlanById: jasmine
-        .createSpy()
-        .and.resolveTo(opts.plan ?? planDePrueba()),
-      checkPlanHasActivity: jasmine
-        .createSpy()
-        .and.resolveTo(opts.conActividad ?? false),
-      updateEstado: jasmine
-        .createSpy()
-        .and.resolveTo(
+      getPlanById: vi.fn().mockResolvedValue(opts.plan ?? planDePrueba()),
+      checkPlanHasActivity: vi
+        .fn()
+        .mockResolvedValue(opts.conActividad ?? false),
+      updateEstado: vi
+        .fn()
+        .mockResolvedValue(
           opts.updateEstadoResult === undefined
             ? 'plan1'
             : opts.updateEstadoResult,
         ),
-      removePlan: jasmine
-        .createSpy()
-        .and.resolveTo({ softDeleted: opts.conActividad ?? false }),
+      removePlan: vi
+        .fn()
+        .mockResolvedValue({ softDeleted: opts.conActividad ?? false }),
     };
     builder = {
       isEditMode: signal(opts.editMode ?? false),
       items: signal<unknown[]>([]),
-      resetForNewPlan: jasmine.createSpy('resetForNewPlan'),
-      loadFromPlan: jasmine
-        .createSpy('loadFromPlan')
-        .and.returnValue({ cargados: 1, omitidos: 0 }),
-      countItemsFor: jasmine.createSpy('countItemsFor').and.returnValue(0),
-      navigateAndOpenDrawer: jasmine.createSpy('navigateAndOpenDrawer'),
-      getPacienteById: jasmine
-        .createSpy('getPacienteById')
-        .and.resolveTo(PACIENTE),
+      resetForNewPlan: vi.fn(),
+      loadFromPlan: vi.fn().mockReturnValue({ cargados: 1, omitidos: 0 }),
+      countItemsFor: vi.fn().mockReturnValue(0),
+      navigateAndOpenDrawer: vi.fn(),
+      getPacienteById: vi.fn().mockResolvedValue(PACIENTE),
     };
     dialogService = {
-      openSheet: jasmine
-        .createSpy('openSheet')
-        .and.returnValue({ closed: of('mismo') }),
-      confirm: jasmine.createSpy('confirm').and.resolveTo(true),
-      openForm: jasmine.createSpy('openForm'),
+      openSheet: vi.fn().mockReturnValue({ closed: of('mismo') }),
+      confirm: vi.fn().mockResolvedValue(true),
+      openForm: vi.fn(),
     };
-    cdkDialog = { open: jasmine.createSpy('open') };
+    cdkDialog = { open: vi.fn() };
     toast = {
-      success: jasmine.createSpy('success'),
-      error: jasmine.createSpy('error'),
-      warning: jasmine.createSpy('warning'),
+      success: vi.fn(),
+      error: vi.fn(),
+      warning: vi.fn(),
     };
     session = {
       puedeEditarRecursos: signal(opts.puedeEditar ?? true),
@@ -160,7 +153,7 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
         {
           provide: CumplimientoService,
           useValue: {
-            getCumplimiento: jasmine.createSpy().and.resolveTo({
+            getCumplimiento: vi.fn().mockResolvedValue({
               resumen: { diasProgramados: 0, adherenciaReal: 0 },
               dias: [],
             }),
@@ -173,13 +166,13 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
         {
           provide: PageLoaderService,
           useValue: {
-            register: jasmine.createSpy(),
-            unregister: jasmine.createSpy(),
+            register: vi.fn(),
+            unregister: vi.fn(),
           },
         },
         {
           provide: LoggerService,
-          useValue: { warn: jasmine.createSpy(), error: jasmine.createSpy() },
+          useValue: { warn: vi.fn(), error: vi.fn() },
         },
       ],
     }).compileComponents();
@@ -234,7 +227,7 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
 
       expect(builder.getPacienteById).toHaveBeenCalledWith('pac1');
       expect(builder.loadFromPlan).toHaveBeenCalledWith(
-        jasmine.objectContaining({ id: 'plan1' }),
+        expect.objectContaining({ id: 'plan1' }),
         PACIENTE,
       );
       expect(dialogService.confirm).not.toHaveBeenCalled();
@@ -245,14 +238,14 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
     it('para otro paciente abre el selector y usa el elegido', async () => {
       await crear();
       const otra = { ...PACIENTE, id: 'pac2', first_name: 'Ana' } as Usuario;
-      dialogService.openSheet.and.returnValue({ closed: of('otro') });
-      cdkDialog.open.and.returnValue({ closed: of(otra) });
+      dialogService.openSheet.mockReturnValue({ closed: of('otro') });
+      cdkDialog.open.mockReturnValue({ closed: of(otra) });
 
       await fixture.componentInstance.copiarPlan();
 
       expect(cdkDialog.open).toHaveBeenCalled();
       expect(builder.loadFromPlan).toHaveBeenCalledWith(
-        jasmine.anything(),
+        expect.anything(),
         otra,
       );
       expect(builder.navigateAndOpenDrawer).toHaveBeenCalled();
@@ -261,7 +254,7 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
     it('con carrito previo pide confirmación y no carga si se cancela', async () => {
       await crear();
       builder.items.set([{}, {}]);
-      dialogService.confirm.and.resolveTo(false);
+      dialogService.confirm.mockResolvedValue(false);
 
       await fixture.componentInstance.copiarPlan();
 
@@ -272,7 +265,7 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
 
     it('no hace nada si el fisio cierra el sheet', async () => {
       await crear();
-      dialogService.openSheet.and.returnValue({ closed: of(null) });
+      dialogService.openSheet.mockReturnValue({ closed: of(null) });
 
       await fixture.componentInstance.copiarPlan();
 
@@ -281,7 +274,7 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
 
     it('avisa de los omitidos y no navega si no se copió nada', async () => {
       await crear();
-      builder.loadFromPlan.and.returnValue({ cargados: 0, omitidos: 1 });
+      builder.loadFromPlan.mockReturnValue({ cargados: 0, omitidos: 1 });
 
       await fixture.componentInstance.copiarPlan();
 
@@ -299,13 +292,13 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
         } as Partial<PlanCompleto>),
         conActividad: true,
       });
-      const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(
-        true,
-      );
+      const navigate = vi
+        .spyOn(TestBed.inject(Router), 'navigate')
+        .mockResolvedValue(true);
 
       await fixture.componentInstance.eliminarPlan();
 
-      const { message } = dialogService.confirm.calls.mostRecent().args[0];
+      const { message } = dialogService.confirm.mock.lastCall![0];
       expect(message).toContain('plan completo');
       expect(message).not.toContain('volverá a estar disponible');
       expect(planes.removePlan).toHaveBeenCalledWith('plan1');
@@ -321,7 +314,7 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
       await crear();
       await fixture.componentInstance.cambiarEstado('cancelado');
 
-      const { message } = dialogService.confirm.calls.mostRecent().args[0];
+      const { message } = dialogService.confirm.mock.lastCall![0];
       expect(message).toContain('desde hoy');
       expect(planes.updateEstado).toHaveBeenCalledWith('plan1', 'cancelado');
       expect(fixture.componentInstance.plan()?.estado).toBe('cancelado');
@@ -332,9 +325,9 @@ describe('PlanDetailComponent — copiar plan y reset del carrito', () => {
         plan: planDePrueba({ estado: 'cancelado', fechaFin: '2099-12-31' }),
         updateEstadoResult: 'plan2',
       });
-      const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(
-        true,
-      );
+      const navigate = vi
+        .spyOn(TestBed.inject(Router), 'navigate')
+        .mockResolvedValue(true);
 
       await fixture.componentInstance.cambiarEstado('activo');
 

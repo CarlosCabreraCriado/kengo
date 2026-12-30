@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 
@@ -8,10 +9,10 @@ import {
 
 describe('CopiarPlanSheetComponent', () => {
   let fixture: ComponentFixture<CopiarPlanSheetComponent>;
-  let closeSpy: jasmine.Spy;
+  let closeSpy: Mock;
 
   async function crear(data: CopiarPlanSheetData): Promise<void> {
-    closeSpy = jasmine.createSpy('close');
+    closeSpy = vi.fn();
     await TestBed.configureTestingModule({
       imports: [CopiarPlanSheetComponent],
       providers: [

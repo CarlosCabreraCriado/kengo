@@ -21,6 +21,9 @@ jobs:
     name: ${{ matrix.nombre }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # El Chrome que ya trae el runner, para no descargar el de Playwright.
+      CHROME_BIN: /usr/bin/google-chrome
     strategy:
       # Que un fallo no oculte los demás.
       fail-fast: false
@@ -31,7 +34,7 @@ jobs:
           - nombre: Tipos
             comando: pnpm run typecheck
           - nombre: Tests de la app
-            comando: pnpm run test --watch=false --browsers=ChromeHeadless
+            comando: pnpm run test --watch=false && pnpm run test:navegador --watch=false
           - nombre: Tests de Convex y landing
             comando: pnpm run test:convex && pnpm run test:landingpage
           - nombre: Build de app y landing

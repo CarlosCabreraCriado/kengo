@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { ToastService } from '../../shared/services/toast';
 import { LoggerService } from './logger.service';
@@ -32,16 +33,16 @@ describe('parseChromiumVersion', () => {
 });
 
 describe('WebviewCompatService', () => {
-  let toast: { warning: jasmine.Spy };
+  let toast: { warning: Mock };
 
   function crear(platform: 'android' | 'ios' | 'web', chromium: number | null) {
-    toast = { warning: jasmine.createSpy('warning') };
+    toast = { warning: vi.fn() };
     TestBed.configureTestingModule({
       providers: [
         { provide: ToastService, useValue: toast },
         {
           provide: LoggerService,
-          useValue: jasmine.createSpyObj('LoggerService', ['warn']),
+          useValue: { warn: vi.fn() },
         },
         {
           provide: PlatformService,

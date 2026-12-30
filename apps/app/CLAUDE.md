@@ -166,6 +166,13 @@ La lógica de roles vive en `SessionService` (modo paciente vs fisio, permisos p
 
 Importa desde `@kengo/shared-models` para tipos compartidos del monorepo. Para utilidades y componentes locales usa rutas relativas o el barrel `apps/app/src/app/shared/index.ts`.
 
+## Tests
+
+Vitest a través de `@angular/build:unit-test`, con `describe`, `it`, `expect` y `vi` globales. Por defecto corren en jsdom (`pnpm run test`), que no calcula layout: una spec que mida scroll, tamaños o posiciones se llama `*.browser.spec.ts` y corre en Chromium (`pnpm run test:navegador`).
+
+- Tiempo simulado con `vi.useFakeTimers()` dentro del test que lo necesita, nunca con `fakeAsync` (depende de `zone.js`). `src/test-setup.ts` devuelve el reloj y los `vi.spyOn` a su estado tras cada test.
+- Para comparar objetos, `toStrictEqual`: `toEqual` da por iguales `{ a: undefined }` y `{}`.
+
 ## Splash screen nativo
 
 - Assets fuente en `apps/app/assets/`: `splash.png` (**2732×2732**), `icon-only.png` (1024×1024, icono legacy e iOS) y, para el icono adaptativo de Android, `icon-foreground.png` (transparente) + `icon-background.png`. **Sin los dos últimos, `@capacitor/assets` no genera el icono adaptativo** y el launcher de Android 8+ se queda con el placeholder de Capacitor.

@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
@@ -76,13 +77,13 @@ function plan(items: EjercicioPlan[], pacienteId = 'pac1'): PlanCompleto {
 describe('PlanBuilderService — copiar plan al carrito', () => {
   let service: PlanBuilderService;
   let clinicaActivaId: ReturnType<typeof signal<string | null>>;
-  let getRutinaById: jasmine.Spy;
+  let getRutinaById: Mock;
 
   beforeEach(() => {
     localStorage.clear();
     CarritoPointers.clear();
     clinicaActivaId = signal<string | null>('clin1');
-    getRutinaById = jasmine.createSpy('getRutinaById');
+    getRutinaById = vi.fn();
 
     TestBed.configureTestingModule({
       providers: [
@@ -90,9 +91,9 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
         {
           provide: ConvexService,
           useValue: {
-            query: jasmine.createSpy('query'),
-            mutation: jasmine.createSpy('mutation'),
-            watchQuery: jasmine.createSpy('watchQuery'),
+            query: vi.fn(),
+            mutation: vi.fn(),
+            watchQuery: vi.fn(),
           },
         },
         {
@@ -109,16 +110,16 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
         },
         {
           provide: AsignacionesService,
-          useValue: { autoAsignar: jasmine.createSpy() },
+          useValue: { autoAsignar: vi.fn() },
         },
         { provide: RutinasService, useValue: { getRutinaById } },
         {
           provide: PlanesService,
-          useValue: { getPlanById: jasmine.createSpy() },
+          useValue: { getPlanById: vi.fn() },
         },
         {
           provide: LoggerService,
-          useValue: { error: jasmine.createSpy(), warn: jasmine.createSpy() },
+          useValue: { error: vi.fn(), warn: vi.fn() },
         },
       ],
     });
@@ -147,12 +148,12 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
 
       const res = service.loadFromPlan(p, usuario('pac2', 'Otro'));
 
-      expect(res).toEqual({ cargados: 2, omitidos: 0 });
+      expect(res).toStrictEqual({ cargados: 2, omitidos: 0 });
       const items = service.items();
-      expect(items.map((i) => i.ejercicio.id)).toEqual(['e1', 'e2']);
-      expect(items.map((i) => i.sort)).toEqual([1, 2]);
+      expect(items.map((i) => i.ejercicio.id)).toStrictEqual(['e1', 'e2']);
+      expect(items.map((i) => i.sort)).toStrictEqual([1, 2]);
       expect(items[1]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           tipo: 'repeticiones',
           series: 4,
           repeticiones: 8,
@@ -181,8 +182,8 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
 
       const res = service.loadFromPlan(p, usuario('pac1'));
 
-      expect(res).toEqual({ cargados: 1, omitidos: 2 });
-      expect(service.items().map((i) => i.ejercicio.id)).toEqual(['e1']);
+      expect(res).toStrictEqual({ cargados: 1, omitidos: 2 });
+      expect(service.items().map((i) => i.ejercicio.id)).toStrictEqual(['e1']);
     });
 
     it('aplica defaults y respeta la invariante de una sola métrica por tipo', () => {
@@ -204,7 +205,7 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
 
       const [reps, dur, dur2] = service.items();
       expect(reps).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           tipo: 'repeticiones',
           series: 3,
           repeticiones: 12,
@@ -234,10 +235,10 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
         usuario('pac1'),
       );
 
-      expect(service.isEditMode()).toBeFalse();
+      expect(service.isEditMode()).toBe(false);
       expect(service.planId()).toBeNull();
-      expect(service.isDirty()).toBeFalse();
-      expect(service.hasActivity()).toBeFalse();
+      expect(service.isDirty()).toBe(false);
+      expect(service.hasActivity()).toBe(false);
       expect(service.currentVersion()).toBe(1);
       expect(service.titulo()).toBe('');
       expect(service.descripcion()).toBe('');
@@ -254,7 +255,7 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
       );
 
       expect(service.paciente()?.id).toBe('pac2');
-      expect(CarritoPointers.read()).toEqual({
+      expect(CarritoPointers.read()).toStrictEqual({
         pacienteId: 'pac2',
         fisioId: FISIO_ID,
       });
@@ -270,9 +271,11 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
         usuario('pac2'),
       );
 
-      expect(res).toEqual({ cargados: 0, omitidos: 1 });
+      expect(res).toStrictEqual({ cargados: 0, omitidos: 1 });
       expect(service.paciente()?.id).toBe('pac1');
-      expect(service.items().map((i) => i.ejercicio.id)).toEqual(['previo']);
+      expect(service.items().map((i) => i.ejercicio.id)).toStrictEqual([
+        'previo',
+      ]);
       expect(service.planId()).toBe('plan_editando');
       expect(CarritoPointers.read()).toBeNull();
     });
@@ -296,10 +299,10 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
   });
 
   describe('updatePlan', () => {
-    let mutation: jasmine.Spy;
+    let mutation: Mock;
 
     beforeEach(() => {
-      mutation = TestBed.inject(ConvexService).mutation as jasmine.Spy;
+      mutation = TestBed.inject(ConvexService).mutation as Mock;
       service.loadFromPlan(
         plan([itemPlan(ejercicio('e1'), 1)]),
         usuario('pac1'),
@@ -308,18 +311,18 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
     });
 
     it('devuelve el id de la versión nueva cuando el servidor versiona', async () => {
-      mutation.and.resolveTo('plan_v2');
+      mutation.mockResolvedValue('plan_v2');
       expect(await service.updatePlan()).toBe('plan_v2');
-      expect(mutation.calls.mostRecent().args[1].planId).toBe('plan_origen');
+      expect(mutation.mock.lastCall![1].planId).toBe('plan_origen');
     });
 
     it('devuelve el mismo id cuando se guarda en el mismo plan', async () => {
-      mutation.and.resolveTo('plan_origen');
+      mutation.mockResolvedValue('plan_origen');
       expect(await service.updatePlan()).toBe('plan_origen');
     });
 
     it('cae al id editado si un backend antiguo no devuelve nada', async () => {
-      mutation.and.resolveTo(undefined);
+      mutation.mockResolvedValue(undefined);
       expect(await service.updatePlan()).toBe('plan_origen');
     });
   });
@@ -369,7 +372,7 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
 
   describe('discardCarrito (eliminar asignación)', () => {
     beforeEach(() => {
-      getRutinaById.and.resolveTo({
+      getRutinaById.mockResolvedValue({
         status: 'ok',
         rutina: {
           id: 'rut1',
@@ -400,7 +403,7 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
       service.prepareForPaciente(usuario('pac1'));
       await flushAutosave();
 
-      expect(service.items()).toEqual([]);
+      expect(service.items()).toStrictEqual([]);
       expect(service.titulo()).toBe('');
       expect(service.descripcion()).toBe('');
     });
@@ -422,13 +425,13 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
       expect(aparcado).not.toBeNull();
       expect(JSON.parse(aparcado as string).items.length).toBe(1);
       expect(service.paciente()).toBeNull();
-      expect(service.items()).toEqual([]);
+      expect(service.items()).toStrictEqual([]);
       expect(localStorage.getItem('carrito:last_paciente_id')).toBeNull();
 
       // En la clínica nueva no se restaura.
       await service.tryRestoreFor('pac1');
       expect(service.paciente()).toBeNull();
-      expect(service.items()).toEqual([]);
+      expect(service.items()).toStrictEqual([]);
       expect(localStorage.getItem(STORAGE_KEY('pac1', 'clin2'))).toBeNull();
     });
 
@@ -447,7 +450,7 @@ describe('PlanBuilderService — copiar plan al carrito', () => {
       service.prepareForPaciente(usuario('pac1'));
       await Promise.resolve();
 
-      expect(service.items().map((i) => i.ejercicio.id)).toEqual(['e1']);
+      expect(service.items().map((i) => i.ejercicio.id)).toStrictEqual(['e1']);
       expect(service.titulo()).toBe('Plan de A');
     });
   });

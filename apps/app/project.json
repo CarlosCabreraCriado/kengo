@@ -107,22 +107,18 @@
       }
     },
     "test": {
-      "executor": "@angular/build:karma",
+      "executor": "@angular/build:unit-test",
       "options": {
-        "polyfills": ["zone.js", "zone.js/testing"],
         "tsConfig": "apps/app/tsconfig.spec.json",
-        "inlineStyleLanguage": "css",
-        "assets": [
-          "apps/app/src/favicon.ico",
-          "apps/app/src/assets",
-          {
-            "glob": "**/*",
-            "input": "apps/app/public",
-            "output": "/"
-          }
-        ],
-        "styles": ["apps/app/src/styles.css"],
-        "scripts": []
+        "setupFiles": ["apps/app/src/test-setup.ts"],
+        "exclude": ["**/*.browser.spec.ts"]
+      },
+      "configurations": {
+        "navegador": {
+          "include": ["**/*.browser.spec.ts"],
+          "exclude": [],
+          "browsers": ["ChromiumHeadless"]
+        }
       }
     },
     "lint": {

@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 
@@ -16,35 +17,35 @@ const PE = 'k17abcdefghijklmnopqrstuvwxyz01';
 describe('SesionStateService — cierre con la cola de envíos', () => {
   let cola: {
     pendientes: ReturnType<typeof signal<number>>;
-    alCrear: jasmine.Spy;
-    encolarCrear: jasmine.Spy;
-    encolarFeedback: jasmine.Spy;
-    encolarCompletar: jasmine.Spy;
-    drenar: jasmine.Spy;
+    alCrear: Mock;
+    encolarCrear: Mock;
+    encolarFeedback: Mock;
+    encolarCompletar: Mock;
+    drenar: Mock;
   };
   let persistencia: {
-    limpiar: jasmine.Spy;
-    guardarHint: jasmine.Spy;
-    restaurarHint: jasmine.Spy;
+    limpiar: Mock;
+    guardarHint: Mock;
+    restaurarHint: Mock;
   };
 
   function crear(pendientesTrasDrenar: number): SesionStateService {
     const pendientes = signal(0);
     cola = {
       pendientes,
-      alCrear: jasmine.createSpy('alCrear'),
-      encolarCrear: jasmine.createSpy('encolarCrear'),
-      encolarFeedback: jasmine.createSpy('encolarFeedback'),
-      encolarCompletar: jasmine.createSpy('encolarCompletar'),
-      drenar: jasmine.createSpy('drenar').and.callFake(async () => {
+      alCrear: vi.fn(),
+      encolarCrear: vi.fn(),
+      encolarFeedback: vi.fn(),
+      encolarCompletar: vi.fn(),
+      drenar: vi.fn().mockImplementation(async () => {
         pendientes.set(pendientesTrasDrenar);
         return pendientesTrasDrenar === 0;
       }),
     };
     persistencia = {
-      limpiar: jasmine.createSpy('limpiar'),
-      guardarHint: jasmine.createSpy('guardarHint'),
-      restaurarHint: jasmine.createSpy('restaurarHint').and.returnValue(null),
+      limpiar: vi.fn(),
+      guardarHint: vi.fn(),
+      restaurarHint: vi.fn().mockReturnValue(null),
     };
 
     TestBed.configureTestingModule({
@@ -63,7 +64,7 @@ describe('SesionStateService — cierre con la cola de envíos', () => {
         { provide: PlanesService, useValue: {} },
         {
           provide: LoggerService,
-          useValue: { error: jasmine.createSpy(), warn: jasmine.createSpy() },
+          useValue: { error: vi.fn(), warn: vi.fn() },
         },
       ],
     });
@@ -87,7 +88,7 @@ describe('SesionStateService — cierre con la cola de envíos', () => {
       observacionesGenerales: 'obs',
     });
 
-    expect(ok).toBeFalse();
+    expect(ok).toBe(false);
     expect(persistencia.limpiar).not.toHaveBeenCalled();
     // El feedback va a la cola (fusionado en la creación o por id) y después
     // el cierre de la sesión.
@@ -97,7 +98,7 @@ describe('SesionStateService — cierre con la cola de envíos', () => {
     });
     expect(cola.encolarCompletar).toHaveBeenCalledWith(
       'u1',
-      jasmine.objectContaining({
+      expect.objectContaining({
         sessionId: 's1',
         clinicId: 'c1',
         observacionesGenerales: 'obs',
@@ -108,7 +109,7 @@ describe('SesionStateService — cierre con la cola de envíos', () => {
   it('con todo enviado limpia la persistencia', async () => {
     const svc = crear(0);
     const ok = await svc.aplicarFeedbackFinal({ feedbacks: [] });
-    expect(ok).toBeTrue();
+    expect(ok).toBe(true);
     expect(persistencia.limpiar).toHaveBeenCalled();
   });
 
@@ -119,7 +120,7 @@ describe('SesionStateService — cierre con la cola de envíos', () => {
 
     expect(cola.drenar).toHaveBeenCalled();
     expect(persistencia.limpiar).not.toHaveBeenCalled();
-    expect(svc.registrosSesion()).toEqual([]);
+    expect(svc.registrosSesion()).toStrictEqual([]);
     expect(cola.pendientes()).toBe(1);
   });
 });
