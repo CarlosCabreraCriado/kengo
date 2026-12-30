@@ -8,7 +8,7 @@ import { Usuario } from './users';
 import { Ejercicio, TipoEjercicio } from './exercises';
 
 // Re-export de EstadoPlan desde records/plans.record
-export { EstadoPlan } from '../records/plans.record';
+export type { EstadoPlan } from '../records/plans.record';
 
 /**
  * Plan transformado para uso en la aplicación

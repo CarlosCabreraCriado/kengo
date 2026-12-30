@@ -16,6 +16,7 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { provideServiceWorker } from '@angular/service-worker';
 import { IMAGE_LOADER } from '@angular/common';
+import { OVERLAY_DEFAULT_CONFIG } from '@angular/cdk/overlay';
 
 // Core imports
 import { CustomRouteReuseStrategy, provideConvex } from './core';
@@ -45,6 +46,10 @@ export const appConfig: ApplicationConfig = {
     { provide: ErrorHandler, useClass: SentryErrorHandler },
     { provide: RouteReuseStrategy, useClass: CustomRouteReuseStrategy },
     { provide: IMAGE_LOADER, useValue: kengoImageLoader },
+    // Diálogos sin la API Popover del navegador: pintados en el «top layer»
+    // taparían los toasts y connection-error, que se apilan con --z-toast y
+    // --z-critical (styles.css).
+    { provide: OVERLAY_DEFAULT_CONFIG, useValue: { usePopover: false } },
     // Sonda no bloqueante del host de assets: conmuta a media.kengoapp.com
     // cuando el operador bloquea Cloudflare (partidos de LaLiga).
     provideAppInitializer(() => inject(AssetHostService).init()),
