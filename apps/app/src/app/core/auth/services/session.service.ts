@@ -470,8 +470,11 @@ export class SessionService {
       this._usuario.set(usuario);
 
       // Sincronizar la TZ del dispositivo (define el "día" del usuario en
-      // backend). Best-effort en background: no bloquea el arranque.
-      void this.timezone.syncWithBackend();
+      // backend). Best-effort en background: no bloquea el arranque. La del
+      // técnico que impersona no es la del usuario.
+      if (!this.estaImpersonando()) {
+        void this.timezone.syncWithBackend(usuario.timezone ?? null);
+      }
 
       if (usuario.esFisio) {
         CarritoPointers.set({ fisioId: usuario.id });

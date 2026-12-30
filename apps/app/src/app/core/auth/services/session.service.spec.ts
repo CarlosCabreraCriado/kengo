@@ -14,9 +14,11 @@ const MODO_KEY = 'kengo:modo';
 describe('SessionService — sincronizador de modo', () => {
   let hasStoredSession: boolean;
   let convexStub: { query: Mock };
+  let syncWithBackend: Mock;
 
   function setup(clinicaActiva: string | null): SessionService {
     convexStub = { query: vi.fn() };
+    syncWithBackend = vi.fn().mockResolvedValue(undefined);
     TestBed.configureTestingModule({
       providers: [
         { provide: ConvexService, useValue: convexStub },
@@ -37,7 +39,7 @@ describe('SessionService — sincronizador de modo', () => {
         },
         {
           provide: TimezoneService,
-          useValue: { syncWithBackend: () => Promise.resolve() },
+          useValue: { syncWithBackend },
         },
       ],
     });
@@ -97,6 +99,33 @@ describe('SessionService — sincronizador de modo', () => {
 
     expect(session.rolUsuario()).toBe('paciente');
     expect(localStorage.getItem(MODO_KEY)).toBeNull();
+  });
+
+  it('sincroniza la zona horaria con la que ya tiene guardada el usuario', async () => {
+    const session = setup('c1');
+    hasStoredSession = true;
+    convexStub.query.mockResolvedValue({
+      ...usuarioConvex(['fisio']),
+      timezone: 'Atlantic/Canary',
+    });
+    await session.cargarMiUsuario();
+
+    expect(syncWithBackend).toHaveBeenCalledExactlyOnceWith('Atlantic/Canary');
+  });
+
+  it('impersonando no toca la zona horaria del usuario', async () => {
+    const session = setup('c1');
+    hasStoredSession = true;
+    convexStub.query.mockResolvedValue(usuarioConvex(['paciente']));
+    session.setImpersonacion({
+      targetExternalId: 'x1',
+      targetEmail: 'ana@test.local',
+      targetNombre: 'Ana',
+    });
+    await session.cargarMiUsuario();
+    session.clearImpersonacion();
+
+    expect(syncWithBackend).not.toHaveBeenCalled();
   });
 
   it('no se queda colgado si la query del usuario no responde: rechaza a los 8 s sin purgar la sesión', async () => {

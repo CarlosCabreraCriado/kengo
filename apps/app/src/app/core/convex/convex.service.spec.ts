@@ -114,6 +114,49 @@ describe('ConvexService — watchQuery', () => {
     expect(bajas[0]).toHaveBeenCalledTimes(1);
     expect(bajas[1]).toHaveBeenCalledTimes(1);
   });
+
+  it('no vuelve a suscribirse si los args son otro objeto con el mismo contenido', () => {
+    // El usuario llega dos veces al arrancar: de la caché local y del servidor.
+    const usuario = signal({ id: 'u1' });
+    const r = TestBed.runInInjectionContext(() =>
+      service.watchQuery(
+        api.users.queries.getById,
+        () => ({ userId: usuario().id as never }),
+        { requireAuth: false },
+      ),
+    );
+    TestBed.tick();
+    const [, , alLlegar] = clientFake.onUpdate.mock.lastCall!;
+    alLlegar({ _id: 'u1' });
+
+    usuario.set({ id: 'u1' });
+    TestBed.tick();
+
+    expect(clientFake.onUpdate).toHaveBeenCalledTimes(1);
+    expect(bajas[0]).not.toHaveBeenCalled();
+    expect(r.value()).toStrictEqual({ _id: 'u1' });
+  });
+
+  it('al cambiar de identidad vacía los datos y se suscribe de nuevo, con los mismos args', async () => {
+    const tokenDe = (token: string) => () =>
+      Promise.resolve({ ok: true as const, token });
+    await service.setAuth(tokenDe('tecnico'));
+    const r = TestBed.runInInjectionContext(() =>
+      service.watchQuery(api.clinics.queries.myClinicsList, () => ({})),
+    );
+    TestBed.tick();
+    const [, , alLlegar] = clientFake.onUpdate.mock.lastCall!;
+    alLlegar([{ _id: 'clinica-del-tecnico' }]);
+    expect(r.value()).toBeDefined();
+
+    // Impersonar: `isAuthenticated` sigue a true todo el rato.
+    await service.setAuth(tokenDe('impersonado'));
+    TestBed.tick();
+
+    expect(bajas[0]).toHaveBeenCalledTimes(1);
+    expect(clientFake.onUpdate).toHaveBeenCalledTimes(2);
+    expect(r.value()).toBeUndefined();
+  });
 });
 
 describe('ConvexService — watchPaginatedQuery', () => {

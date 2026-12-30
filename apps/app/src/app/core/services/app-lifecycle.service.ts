@@ -72,8 +72,10 @@ export class AppLifecycleService {
       void this.pushNotifications.refreshPermissionState();
       void this.pushNotifications.init();
       // La TZ del dispositivo puede haber cambiado en background (viaje,
-      // ajustes). Solo re-sincroniza si difiere de la última enviada.
-      void this.timezone.syncWithBackend();
+      // ajustes). Solo re-sincroniza si difiere de la última enviada, y nunca
+      // la del técnico sobre la cuenta que está impersonando.
+      if (this.sessionService.estaImpersonando()) this.timezone.detectar();
+      else void this.timezone.syncWithBackend();
     }
 
     // Si quedó visible el overlay de error de conexión, reintentar

@@ -12,16 +12,12 @@
 <!-- Gate de primer paint: hasta que la sesión esté resuelta solo se muestra
      el fondo cream V2, sin nav ni contenido, para evitar el flash del shell
      legacy del modo fisio cuando el rol por defecto aún no se ha sustituido. -->
-@if (mostrarNavegacion() && !sessionService.sesionInicializada()) {
+@if (mostrarNavegacion() && !shellListo()) {
   <ui2-cream-bg></ui2-cream-bg>
 }
 
 <!-- Modo paciente con navegación: shell V2 cream wellness (responsive) -->
-@if (
-  mostrarNavegacion() &&
-  sessionService.sesionInicializada() &&
-  sessionService.enModoPaciente()
-) {
+@if (mostrarNavegacion() && shellListo() && sessionService.enModoPaciente()) {
   <ui2-cream-bg></ui2-cream-bg>
 
   @if (esDesktop()) {
@@ -72,11 +68,7 @@
 }
 
 <!-- Modo fisio con navegación: shell V2 cream wellness (responsive) -->
-@if (
-  mostrarNavegacion() &&
-  sessionService.sesionInicializada() &&
-  sessionService.enModoFisio()
-) {
+@if (mostrarNavegacion() && shellListo() && sessionService.enModoFisio()) {
   <ui2-cream-bg></ui2-cream-bg>
 
   <!-- Carrito V2 (overlay flotante). Diferido: solo lo usa el fisio y no

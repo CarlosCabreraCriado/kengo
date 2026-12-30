@@ -20,6 +20,7 @@ import type {
   PaginationOptions,
   PaginationResult,
 } from 'convex/server';
+import { convexToJson, type Value } from 'convex/values';
 import { environment } from '../../../environments/environment';
 import type { ConvexTokenResult } from '../auth/services/better-auth.service';
 import { SubscriptionGateService } from '../billing/subscription-gate.service';
@@ -90,6 +91,19 @@ export const CONVEX_CLIENT = new InjectionToken<ConvexClient>('CONVEX_CLIENT', {
   factory: () => new ConvexClient(environment.CONVEX_URL),
 });
 
+/**
+ * Mismos argumentos por contenido. Los `argsFn` devuelven un objeto nuevo cada
+ * vez que cambia un signal que leen, aunque el resultado sea idéntico.
+ */
+function mismosArgs(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (a === 'skip' || b === 'skip') return false;
+  return (
+    JSON.stringify(convexToJson(a as Value)) ===
+    JSON.stringify(convexToJson(b as Value))
+  );
+}
+
 // Timeout por defecto al esperar a que el cliente reciba token. Coincide con
 // el timeout de `getConvexToken` para que ambos caduquen juntos y el caller
 // reciba un único error.
@@ -118,11 +132,19 @@ export class ConvexService {
   private _isAuthenticated = signal(false);
   readonly isAuthenticated = this._isAuthenticated.asReadonly();
 
-  // Refleja el último error recuperable al obtener token (timeout/network/5xx).
-  // null cuando la auth está OK o cuando el fallo es por sesión real inválida.
+  /**
+   * Cambia con cada `setAuth`, es decir, con cada identidad. Al empezar o
+   * terminar una impersonación `isAuthenticated` no se mueve y muchas queries
+   * no llevan el usuario en sus args: sin esto seguirían enseñando los datos
+   * de la identidad anterior.
+   */
+  private readonly identidad = signal(0);
+
   // Funciones de baja de las `watchQuery` autenticadas vivas.
   private readonly bajasAutenticadas = new Set<() => void>();
 
+  // Refleja el último error recuperable al obtener token (timeout/network/5xx).
+  // null cuando la auth está OK o cuando el fallo es por sesión real inválida.
   private _tokenError = signal<ConvexTokenError | null>(null);
   readonly tokenError = this._tokenError.asReadonly();
 
@@ -146,6 +168,7 @@ export class ConvexService {
   ): Promise<ConvexTokenResult> {
     const firstResult = await tokenFn();
     this.applyAuthResult(firstResult);
+    this.identidad.update((n) => n + 1);
 
     // El primer resultado se cachea para que el cliente Convex no haga otro
     // fetch redundante en cuanto se le pase el callback. En llamadas
@@ -231,7 +254,8 @@ export class ConvexService {
 
   /**
    * Crea una suscripción reactiva a un query de Convex.
-   * Se re-suscribe automáticamente cuando cambian las señales en argsFn.
+   * Se re-suscribe automáticamente cuando cambia el contenido de los args que
+   * devuelve argsFn (que cambien sus señales sin cambiar los args no cuenta).
    * Pasar 'skip' como retorno de argsFn para pausar la suscripción.
    *
    * **Auth gate**: por defecto la suscripción se pausa automáticamente cuando
@@ -341,12 +365,18 @@ export class ConvexService {
     };
     if (requireAuth) this.bajasAutenticadas.add(darDeBaja);
 
+    // Al arrancar, el usuario llega dos veces (caché local y servidor): sin
+    // comparar por contenido, cada query se pedía dos veces y se vaciaba entre
+    // medias.
+    const args = computed<Args | 'skip'>(argsFn, { equal: mismosArgs });
+
     const effectRef = effect(
       (onCleanup) => {
         // Lectura reactiva: cuando el estado de auth cambia el effect re-corre
         // y desuscribe (logout) o re-suscribe (login) automáticamente.
         const authed = requireAuth ? this._isAuthenticated() : true;
-        const currentArgs = argsFn();
+        if (requireAuth) this.identidad();
+        const currentArgs = args();
 
         untracked(() => {
           // Limpiar suscripción anterior

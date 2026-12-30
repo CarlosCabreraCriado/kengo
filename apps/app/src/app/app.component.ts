@@ -8,12 +8,14 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { Location } from '@angular/common';
 import {
   RouterOutlet,
   Router,
   RouteReuseStrategy,
   NavigationCancel,
   NavigationEnd,
+  NavigationError,
 } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -43,6 +45,7 @@ import { BadgeSyncService } from './core/services/badge-sync.service';
 import { WebviewCompatService } from './core/services/webview-compat.service';
 import { ConvexService } from './core/convex/convex.service';
 import { CustomRouteReuseStrategy } from './core/config/route-reuse-strategy';
+import { esRutaSinNavegacion } from './core/config/rutas-sin-navegacion';
 import {
   ScrollContainerDirective,
   ScrollContainerService,
@@ -102,6 +105,7 @@ export class AppComponent implements OnInit {
   title = 'kengo';
 
   private router = inject(Router);
+  private location = inject(Location);
   private authService = inject(AuthService);
   private destroyRef = inject(DestroyRef);
   private platform = inject(PlatformService);
@@ -131,6 +135,20 @@ export class AppComponent implements OnInit {
   ) as CustomRouteReuseStrategy;
 
   public readonly mostrarNavegacion = signal(false);
+
+  /** La navegación con la que arranca la app ya ha terminado. */
+  private readonly navegacionInicialResuelta = signal(false);
+
+  /**
+   * El shell puede pintarse. Al arrancar sin usuario se espera a saber si el
+   * guard redirige a `/login`: antes se veía el menú del fisio hasta entonces.
+   * Después no depende del usuario, para que no parpadee al cerrar sesión.
+   */
+  public readonly shellListo = computed(
+    () =>
+      this.sessionService.sesionInicializada() &&
+      (this.sessionService.isLoggedIn() || this.navegacionInicialResuelta()),
+  );
 
   /**
    * El overlay de error de conexión se muestra tanto cuando `iniciarApp` no
@@ -256,24 +274,6 @@ export class AppComponent implements OnInit {
     typeof window !== 'undefined' &&
       window.matchMedia('(min-width: 768px)').matches,
   );
-
-  // Rutas donde NO se debe mostrar la navegación.
-  //
-  // `/legal` entra aquí porque es público: lo abre gente sin sesión (entre
-  // otros, los revisores de App Store y Play). Con el shell puesto se vería
-  // una barra lateral con "Mi plan" o "Hola Usuario" sobre datos vacíos, que
-  // es desconcertante y no corresponde a lo que es: un documento.
-  private rutasSinNavegacion = [
-    '/login',
-    '/registro',
-    '/magic',
-    '/mi-plan',
-    '/establecer-password',
-    '/recuperar-password',
-    '/reset-password',
-    '/seleccionar-clinica',
-    '/legal',
-  ];
 
   constructor() {
     // Cola persistente de la sesión de ejercicios: se instancia al arrancar
@@ -557,8 +557,9 @@ export class AppComponent implements OnInit {
   }
 
   private observarRutas() {
-    // Verificar ruta inicial
-    this.actualizarNavegacion(this.router.url);
+    // Ruta inicial: la del navegador. `router.url` es `/` hasta que termina la
+    // primera navegación, así que `/login` se pintaba con el shell puesto.
+    this.actualizarNavegacion(this.location.path() || '/');
 
     // El <main> del shell persiste entre navegaciones (envuelve al
     // router-outlet), así que el scroll se heredaría de la página anterior.
@@ -572,11 +573,18 @@ export class AppComponent implements OnInit {
       .pipe(
         filter(
           (event) =>
-            event instanceof NavigationEnd || event instanceof NavigationCancel,
+            event instanceof NavigationEnd ||
+            event instanceof NavigationCancel ||
+            event instanceof NavigationError,
         ),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((event) => {
+        // Un `NavigationCancel` no cuenta: es lo que emite la redirección de un
+        // guard, y detrás viene la navegación buena.
+        if (!(event instanceof NavigationCancel)) {
+          this.navegacionInicialResuelta.set(true);
+        }
         if (event instanceof NavigationEnd) {
           const url = event.urlAfterRedirects || event.url;
           this.actualizarNavegacion(url);
@@ -592,8 +600,6 @@ export class AppComponent implements OnInit {
   }
 
   private actualizarNavegacion(url: string) {
-    this.mostrarNavegacion.set(
-      !this.rutasSinNavegacion.some((ruta) => url.startsWith(ruta)),
-    );
+    this.mostrarNavegacion.set(!esRutaSinNavegacion(url));
   }
 }
