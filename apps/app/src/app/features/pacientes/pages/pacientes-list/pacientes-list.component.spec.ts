@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
+import { WritableSignal, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Subject } from 'rxjs';
+import { EMPTY, Subject } from 'rxjs';
+import { type FunctionReference, getFunctionName } from 'convex/server';
 import { PacientesListComponent } from './pacientes-list.component';
 import { SessionService } from '../../../../core/auth/services/session.service';
 import { ClinicaActivaService } from '../../../../core/auth/services/clinica-activa.service';
@@ -120,5 +121,103 @@ describe('PacientesListComponent — cargas HTTP (S04)', () => {
     } as unknown as MetricasPacientesBulk);
     expect(c.metricasMap()['p1']?.adherencia).toBe(80);
     expect(metricas[0].observed).toBe(false);
+  });
+});
+
+describe('PacientesListComponent — listas vacías', () => {
+  let respuesta: WritableSignal<unknown>;
+  let cargando: WritableSignal<boolean>;
+
+  beforeEach(() => {
+    localStorage.clear();
+    respuesta = signal({ results: [], total: 0 });
+    cargando = signal(false);
+    TestBed.configureTestingModule({
+      imports: [PacientesListComponent],
+      providers: [
+        {
+          provide: SessionService,
+          useValue: {
+            usuario: signal({ id: 'yo' }),
+            nombreCompleto: signal('Yo'),
+            enModoFisio: signal(true),
+            esAdmin: signal(false),
+            transformarUsuarioConvex: (u: unknown) => u,
+          },
+        },
+        {
+          provide: ClinicaActivaService,
+          useValue: { selectedClinicaId: signal('c1') },
+        },
+        {
+          provide: SubscriptionService,
+          useValue: { bloqueada: signal(false) },
+        },
+        {
+          provide: ConvexService,
+          useValue: {
+            watchQuery: (q: FunctionReference<'query'>) =>
+              getFunctionName(q) === 'users/queries:listPatientsByClinic'
+                ? {
+                    value: respuesta,
+                    isLoading: cargando,
+                    error: signal(null),
+                  }
+                : {
+                    value: signal(undefined),
+                    isLoading: signal(false),
+                    error: signal(null),
+                  },
+          },
+        },
+        {
+          provide: AsignacionesService,
+          useValue: { listarAsignaciones: () => EMPTY },
+        },
+        {
+          provide: MetricasPacientesService,
+          useValue: { getMetricasBulk: () => EMPTY },
+        },
+        {
+          provide: PageLoaderService,
+          useValue: { register: () => undefined, unregister: () => undefined },
+        },
+        { provide: Router, useValue: {} },
+        { provide: PlanBuilderService, useValue: {} },
+        {
+          provide: ClinicasService,
+          useValue: { misClinicasRes: { value: signal([]) } },
+        },
+        { provide: DialogService, useValue: {} },
+      ],
+    });
+  });
+
+  it('una búsqueda sin resultados no dice que no hay pacientes, y se puede limpiar', () => {
+    vi.useFakeTimers();
+    const fixture = TestBed.createComponent(PacientesListComponent);
+    const texto = () => fixture.nativeElement.textContent as string;
+    TestBed.tick();
+    expect(texto()).toContain('Sin pacientes');
+    expect(texto()).toContain('Añadir primer paciente');
+
+    fixture.componentInstance.busquedaControl.setValue('zzz ');
+    vi.advanceTimersByTime(300);
+    TestBed.tick();
+    expect(texto()).toContain('Sin coincidencias');
+    expect(texto()).toContain('«zzz»');
+    expect(texto()).not.toContain('Sin pacientes');
+
+    // Al limpiarla se vuelve a pedir la lista: relleno, no «Sin pacientes».
+    respuesta.set(undefined);
+    cargando.set(true);
+    const limpiar = [...fixture.nativeElement.querySelectorAll('button')].find(
+      (b: HTMLElement) => b.textContent!.includes('Limpiar búsqueda'),
+    ) as HTMLButtonElement;
+    limpiar.click();
+    TestBed.tick();
+    expect(fixture.componentInstance.busquedaControl.value).toBe('');
+    expect(texto()).not.toContain('Sin');
+    expect(fixture.nativeElement.querySelector('ui2-skeleton')).not.toBeNull();
   });
 });

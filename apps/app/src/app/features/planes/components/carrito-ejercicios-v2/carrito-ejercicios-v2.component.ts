@@ -124,7 +124,9 @@ export class Ui2CarritoEjerciciosComponent
 
   readonly subjectSubtitle = computed(() => {
     const n = this.total();
-    return `${n} ${n === 1 ? 'ejercicio' : 'ejercicios'} seleccionados`;
+    return n === 1
+      ? '1 ejercicio seleccionado'
+      : `${n} ejercicios seleccionados`;
   });
 
   readonly canConfigurarPlan = computed(

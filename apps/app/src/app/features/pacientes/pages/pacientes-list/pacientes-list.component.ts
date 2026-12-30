@@ -177,7 +177,7 @@ export class PacientesListComponent implements OnInit, OnDestroy {
     () => this.sessionService.enModoFisio() && this.subs.bloqueada(),
   );
 
-  private readonly busqueda = signal('');
+  readonly busqueda = signal('');
   readonly busquedaControl = new FormControl<string>('', { nonNullable: true });
   readonly filtroActividad = signal<FiltroActividad>(this.leerFiltroGuardado());
   readonly metricasMap = signal<MetricasPacientesBulk>({});
@@ -283,7 +283,7 @@ export class PacientesListComponent implements OnInit, OnDestroy {
       if (!cid || cid.length === 0) return 'skip';
       return {
         clinicIds: cid as never,
-        search: this.busqueda().trim() || undefined,
+        search: this.busqueda() || undefined,
         limit: 200,
       };
     },
@@ -426,6 +426,11 @@ export class PacientesListComponent implements OnInit, OnDestroy {
     if (value === 'card' || value === 'lista') {
       this.vista.set(value);
     }
+  }
+
+  limpiarBusqueda(): void {
+    this.busquedaControl.setValue('');
+    this.busqueda.set('');
   }
 
   setFiltro(value: string) {

@@ -180,7 +180,9 @@
       actionIcon="refresh"
       (action)="reload()"
     ></ui2-empty-state>
-  } @else if (totalPacientes() === 0) {
+  } @else if (
+    totalPacientes() === 0 && !busqueda() && !pacientesRes.isLoading()
+  ) {
     <ui2-empty-state
       icon="group_off"
       title="Sin pacientes"
@@ -217,7 +219,16 @@
       <!-- ======================================================== -->
       <!-- Empty filtrado                                            -->
       <!-- ======================================================== -->
-      @if (pacientes().length === 0) {
+      @if (totalPacientes() === 0) {
+        <ui2-empty-state
+          icon="search_off"
+          title="Sin coincidencias"
+          [message]="'Ningún paciente coincide con «' + busqueda() + '».'"
+          actionLabel="Limpiar búsqueda"
+          actionIcon="close"
+          (action)="limpiarBusqueda()"
+        ></ui2-empty-state>
+      } @else if (pacientes().length === 0) {
         <ui2-empty-state
           [icon]="
             filtroActividad() === 'activos' ? 'heart_broken' : 'person_off'

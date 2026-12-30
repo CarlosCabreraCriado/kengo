@@ -9,6 +9,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../../core/auth/services/auth.service';
 import { SessionService } from '../../../../core/auth/services/session.service';
 import { ClinicaActivaService } from '../../../../core/auth/services/clinica-activa.service';
+import { rawAssetUrl } from '../../../../core/utils/asset-url';
 import { ClinicasService } from '../../data-access/clinicas.service';
 import {
   Ui2AvatarComponent,
@@ -314,7 +315,7 @@ export class SeleccionarClinicaComponent {
       clinicId: c.id,
       nombre: c.nombre,
       puesto: membresias.find((m) => m.clinicId === c.id)?.puesto ?? '',
-      logo: c.logo ?? null,
+      logo: c.logo ? rawAssetUrl(c.logo) : null,
     }));
   });
 
