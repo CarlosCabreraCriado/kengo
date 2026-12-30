@@ -872,7 +872,9 @@ function imagenValida(
   }
 }
 
-export async function buildPdfBuffer(data: PlanPdfData): Promise<Buffer> {
+export async function buildPdfBuffer(
+  data: PlanPdfData,
+): Promise<Buffer<ArrayBuffer>> {
   const doc = new PDFDocument({
     size: "A4",
     margins: {

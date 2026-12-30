@@ -8,7 +8,7 @@ import { Usuario } from './users';
 import { Ejercicio, TipoEjercicio } from './exercises';
 
 // Re-exportado desde el payload (que es donde se define ahora)
-export { VisibilidadRutina } from '../payloads/routines.payload';
+export type { VisibilidadRutina } from '../payloads/routines.payload';
 
 /**
  * Rutina transformada para uso en la aplicación

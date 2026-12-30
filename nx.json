@@ -40,5 +40,19 @@
       "style": "css",
       "unitTestRunner": "none"
     }
-  }
+  },
+  "plugins": [
+    {
+      "plugin": "@nx/eslint/plugin",
+      "options": {
+        "cwd": "workspaceRoot",
+        "targetName": "lint"
+      },
+      "include": [
+        "apps/landingpage/**/*",
+        "libs/shared/legal/**/*",
+        "libs/shared/models/**/*"
+      ]
+    }
+  ]
 }

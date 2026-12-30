@@ -17,6 +17,9 @@ yarn-error.log
 .nx/cache
 .nx/workspace-data
 .nx/installation
+.nx/migrate-runs
+.nx/polygraph
+.nx/self-healing
 nxcloud.env
 
 # Claude Code

@@ -8,11 +8,8 @@ packages:
 nodeLinker: isolated
 
 overrides:
-  # @swc-node/core >= 1.14 exige @swc/core >= 1.13.3, incompatible con el ~1.5.7
-  # que fija Nx.
-  '@swc-node/core': 1.13.3
-  # `convex` y `@module-federation/dts-plugin` fijan una `ws` 8.x exacta con avisos
-  # de seguridad abiertos. Quitar cuando ambos pidan >= 8.23.
+  # `convex` fija una `ws` 8.x exacta con avisos de seguridad abiertos. Quitar
+  # cuando pida >= 8.23.4.
   'ws@8': ^8.23.4
 
 # Únicos paquetes autorizados a ejecutar scripts de instalación. Uno sin declarar
@@ -21,14 +18,12 @@ allowBuilds:
   '@parcel/watcher': true
   # Comprueba que @sentry/angular y @sentry/capacitor van emparejados.
   '@sentry/capacitor': true
-  '@swc/core': true
   esbuild: true
   lmdb: true
   msgpackr-extract: true
   nx: true
   # Binario de @capacitor/assets (iconos y splash nativos).
   sharp: true
-  unrs-resolver: true
   # Solo comprobaciones o autoconfiguración que Kengo no usa.
   '@firebase/util': false
   protobufjs: false

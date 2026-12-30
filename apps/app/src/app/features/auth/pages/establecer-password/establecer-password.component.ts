@@ -83,7 +83,7 @@ export class EstablecerPasswordComponent implements OnInit {
   }
 
   ngOnInit() {
-    const nav = this.router.getCurrentNavigation();
+    const nav = this.router.currentNavigation();
     this.email = nav?.extras.state?.['email'] ?? '';
 
     if (!this.email) {

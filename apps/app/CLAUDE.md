@@ -1,6 +1,6 @@
 # apps/app — Convenciones Angular + UI
 
-Reglas específicas para la app Angular 20. El CLAUDE.md raíz cubre el monorepo entero; este documento se aplica solo a `apps/app/`.
+Reglas específicas para la app Angular 22. El CLAUDE.md raíz cubre el monorepo entero; este documento se aplica solo a `apps/app/`.
 
 ## Estilo Angular obligatorio
 

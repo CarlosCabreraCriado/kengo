@@ -10,7 +10,7 @@
 // ============================================
 
 // Tipos base y utilitarios
-export {
+export type {
   ID,
   UUID,
   Timestamp,
@@ -21,7 +21,7 @@ export {
 // Tipos *Record que describen la forma del record expandido del backend
 // (snake_case, ids numéricos, objetos anidados). Convex es la fuente de
 // persistencia; estos tipos son el contrato de datos en frontend.
-export {
+export type {
   UsuarioRecord,
   EjercicioRecord,
   EstadoPlan,
@@ -30,7 +30,7 @@ export {
 } from '@kengo/shared-models';
 
 // Tipos de dominio
-export {
+export type {
   Usuario,
   DetalleUsuario,
   Puesto,
@@ -88,7 +88,7 @@ export {
 } from '@kengo/shared-models';
 
 // Payloads
-export {
+export type {
   CreatePlanPayload,
   CreatePlanEjercicioPayload,
   UpdatePlanPayload,

@@ -2,11 +2,11 @@
 
 ## Project Overview
 
-Kengo is a healthcare/physiotherapy management platform built with Angular 20. It provides exercise catalog management, patient/client management, treatment plan configuration, and clinic administration for physiotherapists. This application should prioritize viewing on mobile devices using tailwindcss for styling. Data and server logic live in Convex (see «Backend Integration»).
+Kengo is a healthcare/physiotherapy management platform built with Angular 22. It provides exercise catalog management, patient/client management, treatment plan configuration, and clinic administration for physiotherapists. This application should prioritize viewing on mobile devices using tailwindcss for styling. Data and server logic live in Convex (see «Backend Integration»).
 
 ## Architecture
 
-- **apps/app/** — Angular 20 (standalone components, signals, OnPush). Has its own CLAUDE.md with Angular-specific rules.
+- **apps/app/** — Angular 22 (standalone components, signals, OnPush). Has its own CLAUDE.md with Angular-specific rules.
 - **convex/** — backend (queries, mutations, actions, HTTP endpoints and crons).
 - **libs/shared/models/** — shared TypeScript interfaces. Import as `@kengo/shared-models`.
 
@@ -36,11 +36,13 @@ kengo/
 
 ## Gestor de paquetes: pnpm
 
-El monorepo usa **pnpm 11** (versión fijada en `packageManager`; Node en `.nvmrc` y `engines`). No subir a pnpm 12 mientras Nx siga en la 21: su lockfile lleva dos documentos YAML y Nx falla con «expected a single document in the stream». Nunca `npm install`: `package-lock.json` está ignorado y Railway y CI instalan con `pnpm install --frozen-lockfile`, así que todo cambio de dependencias va con su `pnpm-lock.yaml`. La configuración vive en `pnpm-workspace.yaml`:
+El monorepo usa **pnpm 11** (versión fijada en `packageManager`; Node en `.nvmrc` y `engines`). El lector de Nx 24 ya entiende el lockfile de pnpm 12 (dos documentos YAML), pero ese salto es una decisión aparte: no subirlo de paso. Nunca `npm install`: `package-lock.json` está ignorado y Railway y CI instalan con `pnpm install --frozen-lockfile`, así que todo cambio de dependencias va con su `pnpm-lock.yaml`. La configuración vive en `pnpm-workspace.yaml`:
 
 - `nodeLinker: isolated` — cada paquete solo ve lo que declara su `package.json`; si algo se importa, se declara. No pasar a `hoisted`: pnpm deja sin elevar el paquete `convex` porque se llama igual que la carpeta del workspace `convex/`, y la app no compila. `cap sync` escribe rutas `.pnpm/…@versión` en `Package.swift` y `capacitor.settings.gradle`: es normal que cambien al actualizar un plugin, y se versionan.
 - `allowBuilds` — un paquete nuevo con script de instalación aborta la instalación hasta declararlo ahí (`true`/`false`).
 - `overrides` — el campo `overrides` de `package.json` no lo lee pnpm.
+
+`nx migrate --run-migrations` lanzado por un agente hace commits propios con todo el árbol, incluido lo que está sin versionar: pasarle siempre `--no-agentic --create-commits=false`.
 
 Los servicios de Railway arrancan con `npm run railway:start:*` a propósito: `pnpm run` comprueba las dependencias antes de ejecutar y podría lanzar una instalación al arrancar el contenedor.
 
