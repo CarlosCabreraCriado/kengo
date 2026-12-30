@@ -1,101 +1,28 @@
-<div class="ip-page">
-  <!-- ========================================================== -->
-  <!-- HERO mobile (compact)                                       -->
-  <!-- ========================================================== -->
-  <section
-    class="ip-hero ip-hero--mobile"
-    [class.ip-hero--sin-plan]="sinPlanesActivos()"
-  >
-    <div class="ip-hero__text">
-      <p class="ip-hero__overline">Hola {{ userName() }},</p>
-      <h1 class="ip-hero__title">{{ heroTitle() }}</h1>
-      <p class="ip-hero__sub" [innerHTML]="heroSub()"></p>
-      @if (sinPlanesActivos() && !cargandoFisio() && fisioAsignado()) {
-        <ui2-button
-          class="ip-hero__cta hidden! md:block!"
-          variant="primary"
-          size="md"
-          iconLeft="chat"
-          (clicked)="enviarMensajeAFisio()"
-        >
-          Enviar mensaje
-        </ui2-button>
-      }
-    </div>
-    @if (!sinPlanesActivos() && !esDescanso()) {
-      <ui2-progress-ring
-        [size]="130"
-        [stroke]="14"
-        [value]="progresoRatio()"
-        trackColor="rgba(var(--kengo-primary-rgb), 0.1)"
-      >
-        <div class="ip-hero__ring-num">
-          {{ progreso().completados
-          }}<span class="ip-hero__ring-den">/{{ progreso().total }}</span>
-        </div>
-        <div class="ip-hero__ring-label">hoy</div>
-      </ui2-progress-ring>
-    }
-  </section>
-
-  <!-- ========================================================== -->
-  <!-- HERO desktop (expanded block: ring + text + CTAs + stats)   -->
-  <!-- ========================================================== -->
-  <section
-    class="ip-hero-web"
-    [class.ip-hero-web--sin-plan]="sinPlanesActivos()"
-  >
-    @if (!sinPlanesActivos() && !esDescanso()) {
-      <div class="ip-hero-web__ring-col">
-        <ui2-progress-ring
-          [size]="170"
-          [stroke]="16"
-          [value]="progresoRatio()"
-          trackColor="rgba(var(--kengo-primary-rgb), 0.12)"
-        >
-          <div class="ip-hero-web__ring-num">
-            {{ progreso().completados
-            }}<span class="ip-hero-web__ring-den">/{{ progreso().total }}</span>
-          </div>
-          <div class="ip-hero-web__ring-label">hoy</div>
-        </ui2-progress-ring>
-      </div>
-    }
-
-    <div class="ip-hero-web__main">
-      <span class="ip-hero-web__eyebrow">{{
-        sinPlanesActivos() ? 'Panel del paciente' : 'Tu sesión de hoy'
-      }}</span>
-      <h1 class="ip-hero-web__title">{{ heroTitle() }}</h1>
-      <p class="ip-hero-web__sub" [innerHTML]="heroSubDesktop()"></p>
-
-      @if (hayActividadHoy() && !todoCompletado()) {
-        <div class="ip-hero-web__ctas">
-          <button
-            type="button"
-            class="ip-hero-web__cta-primary"
-            (click)="iniciarSesionHoy()"
-          >
-            <span class="material-symbols-outlined" aria-hidden="true"
-              >play_arrow</span
-            >
-            <span>{{
-              progreso().completados > 0 ? 'Continuar sesión' : 'Empezar sesión'
-            }}</span>
-          </button>
-          <button
-            type="button"
-            class="ip-hero-web__cta-secondary"
-            (click)="irAActividad()"
-          >
-            Ver plan completo
-          </button>
-        </div>
-      }
-
-      @if (sinPlanesActivos() && !cargandoFisio() && fisioAsignado()) {
-        <div class="ip-hero-web__ctas">
+<!-- Sin la actividad del día se pintaría «SIN PLAN ACTIVO» bajo el overlay y
+     todo saltaría al llegar. -->
+@if (contenidoMontado()) {
+  <div class="ip-page">
+    <!-- ========================================================== -->
+    <!-- HERO mobile (compact)                                       -->
+    <!-- ========================================================== -->
+    <section
+      class="ip-hero ip-hero--mobile"
+      [class.ip-hero--sin-plan]="sinPlanesActivos()"
+    >
+      <div class="ip-hero__text">
+        <p class="ip-hero__overline">Hola {{ userName() }},</p>
+        <h1 class="ip-hero__title">{{ heroTitle() }}</h1>
+        @if (cargandoRacha()) {
+          <p class="ip-hero__sub">
+            <ui2-skeleton width="120px" height="1em"></ui2-skeleton><br />
+            <ui2-skeleton width="70px" height="1em"></ui2-skeleton>
+          </p>
+        } @else {
+          <p class="ip-hero__sub" [innerHTML]="heroSub()"></p>
+        }
+        @if (sinPlanesActivos() && !cargandoFisio() && fisioAsignado()) {
           <ui2-button
+            class="ip-hero__cta hidden! md:block!"
             variant="primary"
             size="md"
             iconLeft="chat"
@@ -103,202 +30,331 @@
           >
             Enviar mensaje
           </ui2-button>
+        }
+      </div>
+      @if (!sinPlanesActivos() && !esDescanso()) {
+        <ui2-progress-ring
+          [size]="130"
+          [stroke]="14"
+          [value]="progresoRatio()"
+          trackColor="rgba(var(--kengo-primary-rgb), 0.1)"
+        >
+          <div class="ip-hero__ring-num">
+            {{ progreso().completados
+            }}<span class="ip-hero__ring-den">/{{ progreso().total }}</span>
+          </div>
+          <div class="ip-hero__ring-label">hoy</div>
+        </ui2-progress-ring>
+      }
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- HERO desktop (expanded block: ring + text + CTAs + stats)   -->
+    <!-- ========================================================== -->
+    <section
+      class="ip-hero-web"
+      [class.ip-hero-web--sin-plan]="sinPlanesActivos()"
+    >
+      @if (!sinPlanesActivos() && !esDescanso()) {
+        <div class="ip-hero-web__ring-col">
+          <ui2-progress-ring
+            [size]="170"
+            [stroke]="16"
+            [value]="progresoRatio()"
+            trackColor="rgba(var(--kengo-primary-rgb), 0.12)"
+          >
+            <div class="ip-hero-web__ring-num">
+              {{ progreso().completados
+              }}<span class="ip-hero-web__ring-den"
+                >/{{ progreso().total }}</span
+              >
+            </div>
+            <div class="ip-hero-web__ring-label">hoy</div>
+          </ui2-progress-ring>
         </div>
       }
-    </div>
 
-    <div class="ip-hero-web__stats">
-      <ui2-mini-stat
-        icon="local_fire_department"
-        label="Racha"
-        [value]="rachaActual() + ' días'"
-        color="#d9a832"
-      ></ui2-mini-stat>
-      <ui2-mini-stat
-        icon="trending_up"
-        label="Adherencia"
-        [value]="adherenciaTexto()"
-        color="#22c55e"
-      ></ui2-mini-stat>
-      <ui2-mini-stat
-        icon="favorite"
-        label="Dolor"
-        [value]="dolorActualTexto()"
-        [sub]="dolorSub()"
-        color="#22c55e"
-      ></ui2-mini-stat>
-    </div>
-  </section>
-
-  <!-- Registros de sesión sin enviar (cola persistente) -->
-  <app-envios-pendientes-aviso class="ip-envios-pendientes" />
-
-  <!-- ========================================================== -->
-  <!-- CTA BAR mobile (hero desktop ya tiene sus propios CTAs)     -->
-  <!-- ========================================================== -->
-  @if (hayActividadHoy() && !todoCompletado()) {
-    <ui2-section [padding]="'4px 20px 14px'" class="ip-mobile-only">
-      <ui2-cta-bar
-        [title]="progreso().completados > 0 ? 'CONTINUAR' : 'COMENZAR'"
-        [subtitle]="
-          progreso().completados +
-          '/' +
-          progreso().total +
-          ' · ' +
-          tiempoEstimadoHoy() +
-          ' estimado'
-        "
-        icon="play_arrow"
-        (clicked)="iniciarSesionHoy()"
-      ></ui2-cta-bar>
-    </ui2-section>
-  }
-
-  <!-- ========================================================== -->
-  <!-- CONTENIDO: 1-col (mobile) / 2-col (desktop)                 -->
-  <!-- ========================================================== -->
-  <div class="ip-grid">
-    <div class="ip-col-left">
-      <!-- Ejercicios de hoy: una sola lista en el DOM (scroller móvil o grid desktop) -->
-      <ng-template #tarjetaEjercicio let-ej let-i="index" let-fluid="fluid">
-        <ui2-exercise-card
-          [class.ip-exercises-web__card]="fluid"
-          [name]="ej.nombre"
-          [sets]="ej.sets"
-          [imageUrl]="ej.imageUrl"
-          [done]="ej.done"
-          [index]="i"
-          [fluid]="fluid"
-          (cardClick)="irAActividad()"
-        ></ui2-exercise-card>
-      </ng-template>
-
-      @if (ejerciciosHoy().length > 0) {
-        @if (esMobile()) {
-          <ui2-horizontal-scroller
-            label="Ejercicios de hoy"
-            action="Ver todo →"
-            (actionClick)="irAActividad()"
-          >
-            @for (ej of ejerciciosHoy(); track ej.id; let i = $index) {
-              <ng-container
-                *ngTemplateOutlet="
-                  tarjetaEjercicio;
-                  context: { $implicit: ej, index: i, fluid: false }
-                "
-              ></ng-container>
-            }
-          </ui2-horizontal-scroller>
+      <div class="ip-hero-web__main">
+        <span class="ip-hero-web__eyebrow">{{
+          sinPlanesActivos() ? 'Panel del paciente' : 'Tu sesión de hoy'
+        }}</span>
+        <h1 class="ip-hero-web__title">{{ heroTitle() }}</h1>
+        @if (cargandoRacha()) {
+          <p class="ip-hero-web__sub">
+            <ui2-skeleton width="320px" height="1em"></ui2-skeleton><br />
+            <ui2-skeleton width="180px" height="1em"></ui2-skeleton>
+          </p>
         } @else {
-          <section class="ip-exercises-web">
-            <header class="ip-exercises-web__head">
-              <div>
-                <span class="ip-exercises-web__eyebrow">Ejercicios de hoy</span>
-                <h3 class="ip-exercises-web__title">
-                  {{ ejerciciosHoy().length }} EJERCICIOS · ~{{
-                    tiempoEstimadoHoy()
-                  }}
-                </h3>
-              </div>
-              <button
-                type="button"
-                class="ip-exercises-web__link"
-                (click)="irAActividad()"
+          <p class="ip-hero-web__sub" [innerHTML]="heroSubDesktop()"></p>
+        }
+
+        @if (hayActividadHoy() && !todoCompletado()) {
+          <div class="ip-hero-web__ctas">
+            <button
+              type="button"
+              class="ip-hero-web__cta-primary"
+              (click)="iniciarSesionHoy()"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >play_arrow</span
               >
-                Ver plan completo →
-              </button>
-            </header>
-            <div class="ip-exercises-web__grid">
+              <span>{{
+                progreso().completados > 0
+                  ? 'Continuar sesión'
+                  : 'Empezar sesión'
+              }}</span>
+            </button>
+            <button
+              type="button"
+              class="ip-hero-web__cta-secondary"
+              (click)="irAActividad()"
+            >
+              Ver plan completo
+            </button>
+          </div>
+        }
+
+        @if (sinPlanesActivos() && (cargandoFisio() || fisioAsignado())) {
+          <div class="ip-hero-web__ctas">
+            @if (cargandoFisio()) {
+              <ui2-skeleton
+                variant="block"
+                width="170px"
+                height="44px"
+                radius="14px"
+              ></ui2-skeleton>
+            } @else {
+              <ui2-button
+                variant="primary"
+                size="md"
+                iconLeft="chat"
+                (clicked)="enviarMensajeAFisio()"
+              >
+                Enviar mensaje
+              </ui2-button>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="ip-hero-web__stats">
+        <ui2-mini-stat
+          icon="local_fire_department"
+          label="Racha"
+          [value]="rachaActual() + ' días'"
+          [isLoading]="!rachaService.cargada()"
+          color="#d9a832"
+        ></ui2-mini-stat>
+        <ui2-mini-stat
+          icon="trending_up"
+          label="Adherencia"
+          [value]="adherenciaTexto()"
+          [isLoading]="!estadisticasCargadas()"
+          color="#22c55e"
+        ></ui2-mini-stat>
+        <ui2-mini-stat
+          icon="favorite"
+          label="Dolor"
+          [value]="dolorActualTexto()"
+          [isLoading]="!estadisticasCargadas()"
+          [sub]="dolorSub()"
+          color="#22c55e"
+        ></ui2-mini-stat>
+      </div>
+    </section>
+
+    <!-- Registros de sesión sin enviar (cola persistente) -->
+    <app-envios-pendientes-aviso class="ip-envios-pendientes" />
+
+    <!-- ========================================================== -->
+    <!-- CTA BAR mobile (hero desktop ya tiene sus propios CTAs)     -->
+    <!-- ========================================================== -->
+    @if (hayActividadHoy() && !todoCompletado()) {
+      <ui2-section [padding]="'4px 20px 14px'" class="ip-mobile-only">
+        <ui2-cta-bar
+          [title]="progreso().completados > 0 ? 'CONTINUAR' : 'COMENZAR'"
+          [subtitle]="
+            progreso().completados +
+            '/' +
+            progreso().total +
+            ' · ' +
+            tiempoEstimadoHoy() +
+            ' estimado'
+          "
+          icon="play_arrow"
+          (clicked)="iniciarSesionHoy()"
+        ></ui2-cta-bar>
+      </ui2-section>
+    }
+
+    <!-- ========================================================== -->
+    <!-- CONTENIDO: 1-col (mobile) / 2-col (desktop)                 -->
+    <!-- ========================================================== -->
+    <div class="ip-grid">
+      <div class="ip-col-left">
+        <!-- Ejercicios de hoy: una sola lista en el DOM (scroller móvil o grid desktop) -->
+        <ng-template #tarjetaEjercicio let-ej let-i="index" let-fluid="fluid">
+          <ui2-exercise-card
+            [class.ip-exercises-web__card]="fluid"
+            [name]="ej.nombre"
+            [sets]="ej.sets"
+            [imageUrl]="ej.imageUrl"
+            [done]="ej.done"
+            [index]="i"
+            [fluid]="fluid"
+            (cardClick)="irAActividad()"
+          ></ui2-exercise-card>
+        </ng-template>
+
+        @if (ejerciciosHoy().length > 0) {
+          @if (esMobile()) {
+            <ui2-horizontal-scroller
+              label="Ejercicios de hoy"
+              action="Ver todo →"
+              (actionClick)="irAActividad()"
+            >
               @for (ej of ejerciciosHoy(); track ej.id; let i = $index) {
                 <ng-container
                   *ngTemplateOutlet="
                     tarjetaEjercicio;
-                    context: { $implicit: ej, index: i, fluid: true }
+                    context: { $implicit: ej, index: i, fluid: false }
                   "
                 ></ng-container>
               }
-            </div>
-          </section>
-        }
-      }
-
-      <!-- Activity chart — datos reales vía EstadisticasService -->
-      <ui2-section
-        [padding]="'6px 20px 10px'"
-        class="ip-activity-chart-section"
-      >
-        <ui2-web-activity-chart
-          [data]="actividad10dias()"
-          [delta]="adherenciaDeltaTexto()"
-          [deltaColor]="adherenciaDeltaColor()"
-          [pillLabel]="periodoLabel()"
-        ></ui2-web-activity-chart>
-      </ui2-section>
-    </div>
-
-    <div class="ip-col-right">
-      <!-- Mi fisio — card de presentación con CTA "Enviar mensaje" -->
-      @if (!cargandoFisio() && fisioAsignado()) {
-        <ui2-section class="ip-mi-fisio-section" [padding]="'6px 20px 10px'">
-          <ui2-card class="ip-mi-fisio-card" [padding]="18">
-            <div class="ip-mi-fisio">
-              <ui2-avatar
-                [name]="fisioNombreCompleto()"
-                [src]="fisioAvatarUrl()"
-                size="lg"
-                gradient="coral"
-                [border]="true"
-              ></ui2-avatar>
-              <div class="ip-mi-fisio__text">
-                <span class="ip-mi-fisio__overline">Tu fisio responsable</span>
-                <h3 class="ip-mi-fisio__name">{{ fisioNombreCompleto() }}</h3>
+            </ui2-horizontal-scroller>
+          } @else {
+            <section class="ip-exercises-web">
+              <header class="ip-exercises-web__head">
+                <div>
+                  <span class="ip-exercises-web__eyebrow"
+                    >Ejercicios de hoy</span
+                  >
+                  <h3 class="ip-exercises-web__title">
+                    {{ ejerciciosHoy().length }} EJERCICIOS · ~{{
+                      tiempoEstimadoHoy()
+                    }}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  class="ip-exercises-web__link"
+                  (click)="irAActividad()"
+                >
+                  Ver plan completo →
+                </button>
+              </header>
+              <div class="ip-exercises-web__grid">
+                @for (ej of ejerciciosHoy(); track ej.id; let i = $index) {
+                  <ng-container
+                    *ngTemplateOutlet="
+                      tarjetaEjercicio;
+                      context: { $implicit: ej, index: i, fluid: true }
+                    "
+                  ></ng-container>
+                }
               </div>
-            </div>
-            <ui2-button
-              class="ip-mi-fisio__cta"
-              variant="primary"
-              size="md"
-              iconLeft="chat"
-              [fullWidth]="true"
-              (clicked)="enviarMensajeAFisio()"
-            >
-              Enviar mensaje
-            </ui2-button>
-          </ui2-card>
-        </ui2-section>
-      }
+            </section>
+          }
+        }
 
-      <!-- Próxima sesión — siguiente día con entrenamiento programado -->
-      @if (proximaSesion(); as ps) {
+        <!-- Activity chart — datos reales vía EstadisticasService -->
         <ui2-section
           [padding]="'6px 20px 10px'"
-          class="ip-next-appointment-section"
+          class="ip-activity-chart-section"
         >
-          <ui2-next-appointment
-            [data]="ps"
-            (planClick)="irAPlan()"
-          ></ui2-next-appointment>
+          <ui2-web-activity-chart
+            [data]="actividad10dias()"
+            [delta]="adherenciaDeltaTexto()"
+            [deltaColor]="adherenciaDeltaColor()"
+            [pillLabel]="periodoLabel()"
+            [isLoading]="!estadisticasCargadas()"
+          ></ui2-web-activity-chart>
         </ui2-section>
-      }
+      </div>
 
-      <!-- Clínica hero — card con imagen de fondo de la clínica -->
-      @if (clinicaActual(); as clinica) {
-        <ui2-section [padding]="'0 20px 14px'" class="ip-clinica-section">
-          <div class="ip-clinica-card-wrap">
-            <ui2-clinic-hero-card
-              [name]="clinica.nombre"
-              [imageUrl]="clinicaImagenUrl()"
-              [address]="clinica.direccion ?? null"
-              [phone]="clinica.telefono ?? null"
-              (cardClick)="irAClinica()"
-            ></ui2-clinic-hero-card>
-            <ui2-clinica-switch-trigger
-              placement="top"
-              (clinicaCambiada)="onClinicaCambiada($event)"
-            ></ui2-clinica-switch-trigger>
-          </div>
-        </ui2-section>
-      }
+      <div class="ip-col-right">
+        @if (!columnaDerechaLista()) {
+          <ui2-section class="ip-mi-fisio-section" [padding]="'6px 20px 10px'">
+            <ui2-skeleton variant="block" height="156px"></ui2-skeleton>
+          </ui2-section>
+          <ui2-section
+            class="ip-next-appointment-section"
+            [padding]="'6px 20px 10px'"
+          >
+            <ui2-skeleton variant="block" height="168px"></ui2-skeleton>
+          </ui2-section>
+        } @else {
+          <!-- Mi fisio — card de presentación con CTA "Enviar mensaje" -->
+          @if (!cargandoFisio() && fisioAsignado()) {
+            <ui2-section
+              class="ip-mi-fisio-section"
+              [padding]="'6px 20px 10px'"
+            >
+              <ui2-card class="ip-mi-fisio-card" [padding]="18">
+                <div class="ip-mi-fisio">
+                  <ui2-avatar
+                    [name]="fisioNombreCompleto()"
+                    [src]="fisioAvatarUrl()"
+                    size="lg"
+                    gradient="coral"
+                    [border]="true"
+                  ></ui2-avatar>
+                  <div class="ip-mi-fisio__text">
+                    <span class="ip-mi-fisio__overline"
+                      >Tu fisio responsable</span
+                    >
+                    <h3 class="ip-mi-fisio__name">
+                      {{ fisioNombreCompleto() }}
+                    </h3>
+                  </div>
+                </div>
+                <ui2-button
+                  class="ip-mi-fisio__cta"
+                  variant="primary"
+                  size="md"
+                  iconLeft="chat"
+                  [fullWidth]="true"
+                  (clicked)="enviarMensajeAFisio()"
+                >
+                  Enviar mensaje
+                </ui2-button>
+              </ui2-card>
+            </ui2-section>
+          }
+
+          <!-- Próxima sesión — siguiente día con entrenamiento programado -->
+          @if (proximaSesion(); as ps) {
+            <ui2-section
+              [padding]="'6px 20px 10px'"
+              class="ip-next-appointment-section"
+            >
+              <ui2-next-appointment
+                [data]="ps"
+                (planClick)="irAPlan()"
+              ></ui2-next-appointment>
+            </ui2-section>
+          }
+
+          <!-- Clínica hero — card con imagen de fondo de la clínica -->
+          @if (clinicaActual(); as clinica) {
+            <ui2-section [padding]="'0 20px 14px'" class="ip-clinica-section">
+              <div class="ip-clinica-card-wrap">
+                <ui2-clinic-hero-card
+                  [name]="clinica.nombre"
+                  [imageUrl]="clinicaImagenUrl()"
+                  [address]="clinica.direccion ?? null"
+                  [phone]="clinica.telefono ?? null"
+                  (cardClick)="irAClinica()"
+                ></ui2-clinic-hero-card>
+                <ui2-clinica-switch-trigger
+                  placement="top"
+                  (clinicaCambiada)="onClinicaCambiada($event)"
+                ></ui2-clinica-switch-trigger>
+              </div>
+            </ui2-section>
+          }
+        }
+      </div>
     </div>
   </div>
-</div>
+}

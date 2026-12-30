@@ -45,6 +45,7 @@ const DEFAULT_WIDTH: Record<Ui2SkeletonVariant, string> = {
   selector: 'ui2-skeleton',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[style.display]': "variant() === 'block' ? 'block' : null" },
   template: `
     <span
       class="ui2-skeleton"
@@ -59,6 +60,8 @@ const DEFAULT_WIDTH: Record<Ui2SkeletonVariant, string> = {
       :host {
         display: inline-block;
         line-height: 0;
+        /* Dentro de un texto no debe estirar su línea. */
+        vertical-align: top;
       }
       .ui2-skeleton {
         display: inline-block;

@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { finalize } from 'rxjs';
 import { assetUrl } from '../../../../core/utils/asset-url';
 import { useResponsive } from '../../../../shared';
 
@@ -121,7 +122,7 @@ interface DialogClosedResult {
   template: `
     <section class="pd2-page" [class.pd2-page--mobile]="isMovil()">
       <main class="pd2-main" [class.pd2-main--mobile]="isMovil()">
-        @if (isLoadingPaciente()) {
+        @if (!pageReady()) {
           <div class="pd2-state">
             <ui2-spinner />
             <p>Cargando paciente…</p>
@@ -156,7 +157,10 @@ interface DialogClosedResult {
             (volver)="volver()"
           />
 
-          <app-pd-kpi-strip [kpis]="kpisVm()" />
+          <app-pd-kpi-strip
+            [kpis]="kpisVm()"
+            [isLoading]="isLoadingEstadisticas()"
+          />
 
           <app-pd-inactivity-banner
             [dias]="diasUltimaActividad()"
@@ -171,6 +175,7 @@ interface DialogClosedResult {
                   <app-pd-weekly-bars-card
                     [weeks]="estadisticas()?.adherenciaSemanal ?? []"
                     [rangoLabel]="rangoLabel"
+                    [isLoading]="isLoadingEstadisticas()"
                   />
                 } @placeholder {
                   <div class="pd2-defer pd2-defer--card"></div>
@@ -200,6 +205,7 @@ interface DialogClosedResult {
               <aside class="pd2-col pd2-col--side">
                 <app-pd-active-plan-card
                   [plan]="planActivo()"
+                  [isLoading]="isLoadingPlanes()"
                   [patientTz]="paciente()?.timezone ?? null"
                   (verPlan)="verPlan($event)"
                   (crearPlan)="crearPlan()"
@@ -232,6 +238,7 @@ interface DialogClosedResult {
             <ui2-collapsible title="Plan activo" [defaultOpen]="true">
               <app-pd-active-plan-card
                 [plan]="planActivo()"
+                [isLoading]="isLoadingPlanes()"
                 [bare]="true"
                 [patientTz]="paciente()?.timezone ?? null"
                 (verPlan)="verPlan($event)"
@@ -244,6 +251,7 @@ interface DialogClosedResult {
                 <app-pd-weekly-bars-card
                   [weeks]="estadisticas()?.adherenciaSemanal ?? []"
                   [rangoLabel]="rangoLabel"
+                  [isLoading]="isLoadingEstadisticas()"
                   [bare]="true"
                 />
               } @placeholder {
@@ -432,11 +440,20 @@ export class PacienteDetailComponent implements OnInit, OnDestroy {
   private readonly PAGE_LOADER_KEY = 'paciente-detail';
 
   /**
-   * Datos críticos del primer paint: paciente cargado. El resto de cargas
-   * (planes, comentarios, snapshots) se hacen en paralelo y muestran su
+   * Datos críticos del primer paint: los de la cabecera completa (paciente,
+   * última actividad, responsable y clínica). Sus chips ocupan una o varias
+   * líneas y, si entraban de uno en uno, empujaban toda la ficha. El resto de
+   * cargas (planes, comentarios, snapshots) se hacen en paralelo y muestran su
    * propio estado dentro de la página.
    */
-  readonly pageReady = computed(() => !this.isLoadingPaciente());
+  readonly pageReady = computed(
+    () =>
+      this.error() !== null ||
+      (!this.isLoadingPaciente() &&
+        !this.isLoadingUltimaActividad() &&
+        !this.isLoadingResponsable() &&
+        !this.clinicasService.misClinicasRes.isLoading()),
+  );
 
   private readonly responsive = useResponsive();
   readonly isMovil = this.responsive.esMobile;
@@ -461,6 +478,8 @@ export class PacienteDetailComponent implements OnInit, OnDestroy {
   readonly ultimaActividad = signal<UltimaActividad | null>(null);
 
   readonly isLoadingPaciente = signal(true);
+  readonly isLoadingUltimaActividad = signal(true);
+  readonly isLoadingResponsable = signal(true);
   readonly isLoadingPlanes = signal(true);
   readonly isLoadingSesiones = signal(true);
   readonly isLoadingEstadisticas = signal(true);
@@ -669,6 +688,8 @@ export class PacienteDetailComponent implements OnInit, OnDestroy {
     } catch (err) {
       this.logger.error('Error cargando la última actividad:', err);
       this.ultimaActividad.set(null);
+    } finally {
+      this.isLoadingUltimaActividad.set(false);
     }
   }
 
@@ -859,10 +880,16 @@ export class PacienteDetailComponent implements OnInit, OnDestroy {
     // El responsable es por clínica: el de la clínica activa, no el de la
     // primera clínica del fisio (que puede no ser la del paciente).
     const clinicId = this.clinicaActiva.selectedClinicaId();
-    if (!clinicId) return;
+    if (!clinicId) {
+      this.isLoadingResponsable.set(false);
+      return;
+    }
     this.asignacionesService
       .getFisioResponsable(pacienteId, String(clinicId))
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        finalize(() => this.isLoadingResponsable.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: (asignacion) => {
           if (asignacion) {

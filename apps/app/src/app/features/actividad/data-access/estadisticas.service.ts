@@ -98,6 +98,11 @@ export class EstadisticasService {
   private logger = inject(LoggerService);
 
   readonly cargando = signal<boolean>(false);
+  /**
+   * La primera carga ya ha terminado, bien o con error. Hasta entonces la
+   * pantalla enseña relleno en vez de ceros o huecos.
+   */
+  readonly cargada = signal<boolean>(false);
   readonly error = signal<string | null>(null);
   readonly periodo = signal<PeriodoEstadisticas>('semana');
 
@@ -329,7 +334,10 @@ export class EstadisticasService {
     if (this.cargando()) return;
 
     const convexId = this.resolveUserConvexId();
-    if (!convexId) return;
+    if (!convexId) {
+      this.cargada.set(true);
+      return;
+    }
     const clinicId = this.clinicaActiva.selectedClinicaId();
     const clinicArg = clinicId ? { clinicId: clinicId as Id<'clinics'> } : {};
 
@@ -399,6 +407,7 @@ export class EstadisticasService {
       this.error.set('No se pudieron cargar las estadísticas.');
     } finally {
       this.cargando.set(false);
+      this.cargada.set(true);
     }
   }
 

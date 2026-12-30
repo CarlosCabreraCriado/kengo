@@ -264,6 +264,7 @@ export class ConvexService {
    * error "No autenticado" en consola. Cuando el usuario vuelve a iniciar
    * sesión la suscripción se reactiva sin recarga. Pasar
    * `{ requireAuth: false }` en options para queries explícitamente públicas.
+   * Mientras espera a la sesión, `isLoading` es true; con 'skip', false.
    *
    * Si se invoca fuera de un constructor o injection context,
    * pasar { injector } en options.
@@ -382,8 +383,17 @@ export class ConvexService {
           // Limpiar suscripción anterior
           darDeBaja();
 
-          if (!authed || currentArgs === 'skip') {
+          if (currentArgs === 'skip') {
             isLoading.set(false);
+            value.set(undefined);
+            return;
+          }
+
+          // Hay algo que pedir, pero el token aún no ha llegado: con el usuario
+          // en caché la pantalla se monta antes. Darlo por cargado enseñaba
+          // "sin plan" o ceros hasta que empezaba la petición.
+          if (!authed) {
+            isLoading.set(true);
             value.set(undefined);
             return;
           }

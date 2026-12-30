@@ -49,10 +49,14 @@ export class NextSessionService {
   private logger = inject(LoggerService);
 
   readonly cargando = signal<boolean>(false);
+  /**
+   * La primera carga ya ha terminado, bien o con error. Hasta entonces la
+   * pantalla enseña relleno en vez de ceros o huecos.
+   */
+  readonly cargada = signal<boolean>(false);
   readonly error = signal<string | null>(null);
 
   private rawNext = signal<NextSessionPayload | null>(null);
-  private datosCargados = signal<boolean>(false);
   /** Clave (userId|clinicId) usada para detectar cuándo recargar. */
   private lastLoadKey: string | null = null;
 
@@ -92,14 +96,16 @@ export class NextSessionService {
 
   recargar(): void {
     this.lastLoadKey = null;
-    this.datosCargados.set(false);
     void this.cargar(this.clinicaActiva.selectedClinicaId());
   }
 
   private async cargar(clinicId: string | null): Promise<void> {
     if (this.cargando()) return;
     const convexId = this.sessionService.usuario()?.convexId;
-    if (!convexId) return;
+    if (!convexId) {
+      this.cargada.set(true);
+      return;
+    }
 
     this.cargando.set(true);
     this.error.set(null);
@@ -112,7 +118,6 @@ export class NextSessionService {
         },
       );
       this.rawNext.set(r as NextSessionPayload | null);
-      this.datosCargados.set(true);
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       this.logger.error(
@@ -123,6 +128,7 @@ export class NextSessionService {
       this.error.set('No se pudo cargar la próxima sesión.');
     } finally {
       this.cargando.set(false);
+      this.cargada.set(true);
     }
   }
 }

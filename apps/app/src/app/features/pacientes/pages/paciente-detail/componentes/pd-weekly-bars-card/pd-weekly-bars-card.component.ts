@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import {
   Ui2CardComponent,
+  Ui2SkeletonComponent,
   Ui2WeeklyBar,
   Ui2WeeklyBarsComponent,
 } from '../../../../../../shared/ui-v2';
@@ -14,7 +15,12 @@ import {
 @Component({
   selector: 'app-pd-weekly-bars-card',
   standalone: true,
-  imports: [NgTemplateOutlet, Ui2CardComponent, Ui2WeeklyBarsComponent],
+  imports: [
+    NgTemplateOutlet,
+    Ui2CardComponent,
+    Ui2SkeletonComponent,
+    Ui2WeeklyBarsComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (bare()) {
@@ -24,7 +30,13 @@ import {
         <header class="wbc-head">
           <div class="wbc-head__text">
             <span class="wbc-overline">Adherencia</span>
-            <h3 class="wbc-title">Últimas {{ weeks().length }} semanas</h3>
+            <h3 class="wbc-title">
+              @if (isLoading()) {
+                <ui2-skeleton width="150px" height="22px" />
+              } @else {
+                Últimas {{ weeks().length }} semanas
+              }
+            </h3>
           </div>
           @if (rangoLabel()) {
             <span class="wbc-range">{{ rangoLabel() }}</span>
@@ -35,13 +47,20 @@ import {
     }
 
     <ng-template #content>
-      @if (weeks().length > 0) {
+      @if (isLoading()) {
+        <ui2-skeleton variant="block" height="143px" />
+      } @else if (weeks().length > 0) {
         <ui2-weekly-bars [data]="bars()" />
       } @else {
         <p class="wbc-empty">Sin datos para este período.</p>
       }
       <p class="wbc-footer">
-        Promedio del período: <strong>{{ promedio() }}%</strong>
+        Promedio del período:
+        @if (isLoading()) {
+          <ui2-skeleton width="28px" height="1em" />
+        } @else {
+          <strong>{{ promedio() }}%</strong>
+        }
       </p>
     </ng-template>
   `,
@@ -101,6 +120,7 @@ import {
 export class PdWeeklyBarsCardComponent {
   readonly weeks = input<{ semana: string; porcentaje: number }[]>([]);
   readonly rangoLabel = input<string | null>(null);
+  readonly isLoading = input<boolean>(false);
   readonly bare = input<boolean>(false);
 
   readonly bars = computed<Ui2WeeklyBar[]>(() =>

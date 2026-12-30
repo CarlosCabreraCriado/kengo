@@ -12,6 +12,7 @@ import {
   Ui2EmptyStateComponent,
   Ui2PillComponent,
   Ui2PillVariant,
+  Ui2SkeletonComponent,
   Ui2SpinnerComponent,
 } from '../../../../../../shared/ui-v2';
 import {
@@ -28,6 +29,7 @@ import { ymdToDateForDisplay } from '../../../../../../shared/utils/date-tz.util
     Ui2CardComponent,
     Ui2EmptyStateComponent,
     Ui2PillComponent,
+    Ui2SkeletonComponent,
     Ui2SpinnerComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,7 +40,13 @@ import { ymdToDateForDisplay } from '../../../../../../shared/utils/date-tz.util
       <ui2-card [padding]="20">
         <header class="pln-head">
           <span class="pln-overline">Planes asignados</span>
-          <h3 class="pln-title">{{ title() }}</h3>
+          <h3 class="pln-title">
+            @if (isLoading()) {
+              <ui2-skeleton width="100px" height="1em" />
+            } @else {
+              {{ title() }}
+            }
+          </h3>
         </header>
         <ng-container [ngTemplateOutlet]="content"></ng-container>
       </ui2-card>

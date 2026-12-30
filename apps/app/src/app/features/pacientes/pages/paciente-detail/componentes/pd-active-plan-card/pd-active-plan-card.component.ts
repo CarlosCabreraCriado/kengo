@@ -23,6 +23,7 @@ import {
   Ui2CardComponent,
   Ui2EmptyStateComponent,
   Ui2ProgressRingComponent,
+  Ui2SkeletonComponent,
 } from '../../../../../../shared/ui-v2';
 import {
   daysBetweenYMD,
@@ -40,6 +41,7 @@ import {
     Ui2CardComponent,
     Ui2EmptyStateComponent,
     Ui2ProgressRingComponent,
+    Ui2SkeletonComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -53,7 +55,16 @@ import {
     }
 
     <ng-template #content>
-      @if (!plan()) {
+      @if (isLoading()) {
+        <div class="apc-body">
+          <ui2-skeleton variant="circle" width="92px" height="92px" />
+          <div class="apc-meta">
+            <ui2-skeleton width="140px" height="17px" /><br />
+            <ui2-skeleton class="apc-dates" width="90px" height="11px" />
+          </div>
+        </div>
+        <ui2-skeleton variant="block" height="44px" radius="14px" />
+      } @else if (!plan()) {
         <ui2-empty-state
           icon="event_note"
           title="Sin plan activo"
@@ -166,6 +177,7 @@ import {
 })
 export class PdActivePlanCardComponent {
   readonly plan = input<Plan | null>(null);
+  readonly isLoading = input<boolean>(false);
   readonly bare = input<boolean>(false);
   /** TZ IANA del paciente dueño del plan (su "hoy"); null → fallback Madrid. */
   readonly patientTz = input<string | null>(null);

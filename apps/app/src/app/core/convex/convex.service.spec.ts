@@ -115,6 +115,32 @@ describe('ConvexService — watchQuery', () => {
     expect(bajas[1]).toHaveBeenCalledTimes(1);
   });
 
+  it('mientras no hay token sigue cargando, y con «skip» no', async () => {
+    // Con el usuario en caché la pantalla se monta antes de que haya sesión.
+    const usuario = signal<string | null>('u1');
+    const r = TestBed.runInInjectionContext(() =>
+      service.watchQuery(api.users.queries.getById, () =>
+        usuario() ? { userId: usuario() as never } : 'skip',
+      ),
+    );
+    TestBed.tick();
+    expect(clientFake.onUpdate).not.toHaveBeenCalled();
+    expect(r.isLoading()).toBe(true);
+
+    await service.setAuth(() => Promise.resolve({ ok: true, token: 't' }));
+    TestBed.tick();
+    const [, , alLlegar] = clientFake.onUpdate.mock.lastCall!;
+    alLlegar({ _id: 'u1' });
+    expect(r.isLoading()).toBe(false);
+
+    // Cierre de sesión: no hay nada que pedir.
+    service.clearAuth();
+    usuario.set(null);
+    TestBed.tick();
+    expect(r.isLoading()).toBe(false);
+    expect(r.value()).toBeUndefined();
+  });
+
   it('no vuelve a suscribirse si los args son otro objeto con el mismo contenido', () => {
     // El usuario llega dos veces al arrancar: de la caché local y del servidor.
     const usuario = signal({ id: 'u1' });

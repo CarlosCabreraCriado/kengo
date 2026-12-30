@@ -88,10 +88,8 @@ export class ActividadHoyService {
     () => this.planesSub.isLoading() || this.registrosSub.isLoading(),
   );
   /**
-   * Una vez ambas suscripciones han resuelto al menos un valor (o entrado en
-   * `'skip'` por falta de auth), liberamos el gate de `pageReady` para que
-   * la UI no quede bloqueada en spinner. Si la query falla, Convex setea
-   * `error` pero también `isLoading=false`, así que esto se libera igualmente.
+   * Ambas suscripciones han respondido. Libera el gate de `pageReady`, también
+   * si fallan o no hay usuario (`'skip'`): la UI no queda bloqueada en spinner.
    */
   readonly cargada = computed(() => !this.cargando());
 

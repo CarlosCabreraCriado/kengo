@@ -123,14 +123,12 @@ export interface PdHeroMeta {
         />
 
         <div class="pd-hero__info">
-          @if (meta()?.joined || meta()?.fisio) {
-            <span class="pd-hero__overline">
-              Paciente
-              @if (meta()?.joined) {
-                · desde {{ meta()!.joined }}
-              }
-            </span>
-          }
+          <span class="pd-hero__overline">
+            Paciente
+            @if (meta()?.joined) {
+              · desde {{ meta()!.joined }}
+            }
+          </span>
           <h1 class="pd-hero__name">{{ fullName() || 'Paciente' }}</h1>
           <div class="pd-hero__pills">
             @if (lastActivityDays() !== null) {

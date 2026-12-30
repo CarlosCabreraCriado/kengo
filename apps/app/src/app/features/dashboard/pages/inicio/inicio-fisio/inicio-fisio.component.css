@@ -173,6 +173,8 @@
   }
 
   .if-hero-web__eyebrow {
+    /* El nombre de la clínica llega después: su línea ya ocupa. */
+    min-height: 12px;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 1px;

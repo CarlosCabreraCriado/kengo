@@ -6,6 +6,7 @@ import {
 } from '@angular/core';
 import { Ui2CardComponent } from '../card/card.component';
 import { Ui2PillComponent } from '../pill/pill.component';
+import { Ui2SkeletonComponent } from '../skeleton/skeleton.component';
 
 export interface Ui2ActivityDay {
   label: string;
@@ -21,15 +22,25 @@ export interface Ui2ActivityDay {
 @Component({
   selector: 'ui2-web-activity-chart',
   standalone: true,
-  imports: [Ui2CardComponent, Ui2PillComponent],
+  imports: [Ui2CardComponent, Ui2PillComponent, Ui2SkeletonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ui2-card [padding]="20">
       <header class="ui2-wac__head">
         <div class="ui2-wac__head-text">
           <span class="ui2-wac__eyebrow">{{ eyebrow() }}</span>
-          <h3 class="ui2-wac__title">{{ title() ?? autoTitle() }}</h3>
-          @if (delta()) {
+          <h3 class="ui2-wac__title">
+            @if (isLoading() && !title()) {
+              <ui2-skeleton width="150px" height="28px"></ui2-skeleton>
+            } @else {
+              {{ title() ?? autoTitle() }}
+            }
+          </h3>
+          @if (isLoading()) {
+            <span class="ui2-wac__delta"
+              ><ui2-skeleton width="120px" height="12px"></ui2-skeleton
+            ></span>
+          } @else if (delta()) {
             <span class="ui2-wac__delta" [style.color]="deltaColor()">{{
               delta()
             }}</span>
@@ -46,8 +57,8 @@ export interface Ui2ActivityDay {
           <div class="ui2-wac__bar-col">
             <div
               class="ui2-wac__bar"
-              [style.height.%]="barHeight(d.value)"
-              [style.background]="barFill(d)"
+              [style.height.%]="isLoading() ? 40 : barHeight(d.value)"
+              [style.background]="isLoading() ? VACIA : barFill(d)"
             ></div>
             <span
               class="ui2-wac__day-label"
@@ -139,6 +150,10 @@ export class Ui2WebActivityChartComponent {
   readonly deltaColor = input<string>('var(--success)');
   readonly pillLabel = input<string | null>(null);
   readonly data = input.required<Ui2ActivityDay[]>();
+  /** Los datos aún no han llegado: relleno en vez de «0 DE 10 DÍAS». */
+  readonly isLoading = input<boolean>(false);
+
+  protected readonly VACIA = 'rgba(0, 0, 0, 0.06)';
 
   readonly autoTitle = computed<string>(() => {
     const items = this.data();
@@ -152,7 +167,7 @@ export class Ui2WebActivityChartComponent {
   }
 
   barFill(d: Ui2ActivityDay): string {
-    if (d.value === 0) return 'rgba(0, 0, 0, 0.06)';
+    if (d.value === 0) return this.VACIA;
     if (d.today) {
       return 'repeating-linear-gradient(45deg, var(--kengo-primary), var(--kengo-primary) 4px, var(--kengo-primary-light) 4px, var(--kengo-primary-light) 8px)';
     }

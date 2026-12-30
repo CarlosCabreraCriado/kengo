@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { Ui2IconBadgeComponent } from '../icon-badge/icon-badge.component';
+import { Ui2SkeletonComponent } from '../skeleton/skeleton.component';
 
 /**
  * Mini stat V2 — fila con icon badge + label uppercase + valor grande (KengoDisplay) + sub-delta opcional.
@@ -8,7 +9,7 @@ import { Ui2IconBadgeComponent } from '../icon-badge/icon-badge.component';
 @Component({
   selector: 'ui2-mini-stat',
   standalone: true,
-  imports: [Ui2IconBadgeComponent],
+  imports: [Ui2IconBadgeComponent, Ui2SkeletonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="ui2-mini-stat">
@@ -20,11 +21,21 @@ import { Ui2IconBadgeComponent } from '../icon-badge/icon-badge.component';
       ></ui2-icon-badge>
       <div class="ui2-mini-stat__text">
         <span class="ui2-mini-stat__label">{{ label() }}</span>
-        <span class="ui2-mini-stat__value">{{ value() }}</span>
+        <span class="ui2-mini-stat__value">
+          @if (isLoading()) {
+            <ui2-skeleton width="48px" height="1em"></ui2-skeleton>
+          } @else {
+            {{ value() }}
+          }
+        </span>
         @if (sub()) {
-          <span class="ui2-mini-stat__sub" [style.color]="subColor()">{{
-            sub()
-          }}</span>
+          <span class="ui2-mini-stat__sub" [style.color]="subColor()">
+            @if (isLoading()) {
+              <ui2-skeleton width="56px" height="1em"></ui2-skeleton>
+            } @else {
+              {{ sub() }}
+            }
+          </span>
         }
       </div>
     </div>
@@ -76,4 +87,5 @@ export class Ui2MiniStatComponent {
   readonly sub = input<string | null>(null);
   readonly color = input<string>('var(--kengo-primary)');
   readonly subColor = input<string>('var(--success)');
+  readonly isLoading = input<boolean>(false);
 }

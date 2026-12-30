@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import {
   Ui2ProgressRingComponent,
+  Ui2SkeletonComponent,
   Ui2TrendComponent,
 } from '../../../../../../shared/ui-v2';
 
@@ -22,10 +23,21 @@ export interface PdKpiVm {
 @Component({
   selector: 'app-pd-kpi-strip',
   standalone: true,
-  imports: [Ui2ProgressRingComponent, Ui2TrendComponent],
+  imports: [Ui2ProgressRingComponent, Ui2SkeletonComponent, Ui2TrendComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="pd-kpis">
+      @if (isLoading()) {
+        @for (i of [0, 1, 2, 3]; track i) {
+          <div class="pd-kpi">
+            <ui2-skeleton variant="circle" width="64px" height="64px" />
+            <div class="pd-kpi__meta">
+              <ui2-skeleton width="56px" height="10px" />
+              <ui2-skeleton width="44px" height="26px" />
+            </div>
+          </div>
+        }
+      }
       @for (kpi of kpis(); track kpi.label) {
         <article class="pd-kpi">
           <ui2-progress-ring
@@ -123,6 +135,8 @@ export interface PdKpiVm {
 })
 export class PdKpiStripComponent {
   readonly kpis = input<PdKpiVm[]>([]);
+  /** Cuatro tarjetas de relleno: los KPIs llegan después que el paciente. */
+  readonly isLoading = input<boolean>(false);
 
   ringIcon(label: string): string {
     const norm = label.toLowerCase();

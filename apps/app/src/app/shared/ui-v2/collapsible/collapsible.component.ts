@@ -1,21 +1,17 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
-  ElementRef,
-  computed,
-  effect,
-  inject,
   input,
+  linkedSignal,
   output,
-  signal,
-  viewChild,
 } from '@angular/core';
 
 let collapsibleCounter = 0;
 
 /**
- * Acordeón genérico V2 — header con título + chevron + body animado por max-height.
+ * Acordeón genérico V2 — header con título + chevron + body que se despliega.
+ * Solo se anima al pulsar: si el contenido crece al llegar sus datos, el alto
+ * cambia de golpe (animarlo arrastraba todo lo de debajo durante 380 ms).
  * Reutilizable como contenedor colapsable en pantallas (móvil acordeones, paneles, FAQ, etc.).
  */
 @Component({
@@ -48,14 +44,11 @@ let collapsibleCounter = 0;
           >expand_more</span
         >
       </button>
-      <div
-        class="ui2-coll__body"
-        [id]="bodyId"
-        [attr.aria-hidden]="!isOpen()"
-        [style.max-height.px]="isOpen() ? contentHeight() : 0"
-      >
-        <div class="ui2-coll__inner" #inner>
-          <ng-content></ng-content>
+      <div class="ui2-coll__body" [id]="bodyId" [attr.aria-hidden]="!isOpen()">
+        <div class="ui2-coll__clip">
+          <div class="ui2-coll__inner">
+            <ng-content></ng-content>
+          </div>
         </div>
       </div>
     </section>
@@ -132,9 +125,17 @@ let collapsibleCounter = 0;
         transform: rotate(180deg);
       }
       .ui2-coll__body {
-        max-height: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 380ms cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .ui2-coll--open .ui2-coll__body {
+        grid-template-rows: 1fr;
+      }
+      .ui2-coll__clip {
+        min-height: 0;
         overflow: hidden;
-        transition: max-height 380ms cubic-bezier(0.4, 0, 0.2, 1);
       }
       .ui2-coll__inner {
         padding: 0 14px 14px;
@@ -170,38 +171,8 @@ export class Ui2CollapsibleComponent {
   readonly openChange = output<boolean>();
 
   readonly bodyId = `ui2-coll-body-${++collapsibleCounter}`;
-  private readonly _open = signal<boolean>(false);
-  readonly isOpen = computed(() => this._open());
-  readonly contentHeight = signal<number>(0);
-
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly innerRef = viewChild<ElementRef<HTMLDivElement>>('inner');
-  private resizeObserver?: ResizeObserver;
-
-  constructor() {
-    effect(
-      () => {
-        this._open.set(this.defaultOpen());
-      },
-      { allowSignalWrites: true },
-    );
-
-    effect(() => {
-      const el = this.innerRef()?.nativeElement;
-      if (!el || typeof ResizeObserver === 'undefined') return;
-
-      this.resizeObserver?.disconnect();
-      this.resizeObserver = new ResizeObserver(() => {
-        this.contentHeight.set(el.scrollHeight);
-      });
-      this.resizeObserver.observe(el);
-      this.contentHeight.set(el.scrollHeight);
-    });
-
-    this.destroyRef.onDestroy(() => {
-      this.resizeObserver?.disconnect();
-    });
-  }
+  private readonly _open = linkedSignal<boolean>(() => this.defaultOpen());
+  readonly isOpen = this._open.asReadonly();
 
   toggle(): void {
     if (this.disabled()) return;

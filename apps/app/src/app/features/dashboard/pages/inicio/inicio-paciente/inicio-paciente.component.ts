@@ -35,6 +35,7 @@ import type {
 } from '../../../../../../types/global';
 import { NgTemplateOutlet } from '@angular/common';
 import { rawAssetUrl } from '../../../../../core/utils/asset-url';
+import { useOnceTrue } from '../../../../../shared/composables/use-once-true';
 import { useResponsive } from '../../../../../shared/composables/use-responsive';
 import {
   Ui2AvatarComponent,
@@ -49,6 +50,7 @@ import {
   Ui2NextAppointmentComponent,
   Ui2ProgressRingComponent,
   Ui2SectionComponent,
+  Ui2SkeletonComponent,
   Ui2WebActivityChartComponent,
 } from '../../../../../shared/ui-v2';
 
@@ -88,6 +90,7 @@ function formatSets(ej: EjercicioUnificadoHoy): string {
     Ui2NextAppointmentComponent,
     Ui2ProgressRingComponent,
     Ui2SectionComponent,
+    Ui2SkeletonComponent,
     Ui2WebActivityChartComponent,
     NgTemplateOutlet,
   ],
@@ -121,6 +124,11 @@ export class InicioPacienteComponent implements OnInit, OnDestroy {
       this.sessionService.usuario() != null &&
       this.actividadHoyService.cargada(),
   );
+
+  /** Tras la primera carga no se desmonta: el overlay cubre las siguientes. */
+  readonly contenidoMontado = useOnceTrue(this.pageReady);
+
+  readonly estadisticasCargadas = this.estadisticasService.cargada;
 
   hayActividadHoy = this.actividadHoyService.hayActividadHoy;
   todoCompletado = this.actividadHoyService.todoCompletado;
@@ -176,6 +184,14 @@ export class InicioPacienteComponent implements OnInit, OnDestroy {
     this.fisioResponsableQuery.isLoading(),
   );
 
+  /**
+   * Fisio y próxima sesión ya han respondido. Hasta entonces no se sabe si
+   * habrá tarjeta, y al entrar empujarían la de la clínica.
+   */
+  readonly columnaDerechaLista = useOnceTrue(
+    () => !this.cargandoFisio() && this.nextSessionService.cargada(),
+  );
+
   // Clínica a mostrar en la card "Mi clínica" del paciente. Preferimos la
   // clínica donde el usuario está registrado como paciente; si no existe
   // (caso de un fisio que ha activado el modo paciente y solo tiene puesto
@@ -200,6 +216,13 @@ export class InicioPacienteComponent implements OnInit, OnDestroy {
   });
 
   rachaActual = computed(() => this.rachaService.rachaActual());
+
+  /** El texto del hero depende de la racha solo si queda sesión por hacer. */
+  readonly cargandoRacha = computed(
+    () =>
+      this.actividadHoyService.badgeType() === 'pending' &&
+      !this.rachaService.cargada(),
+  );
 
   heroTitle = computed(() => {
     const t = this.actividadHoyService.badgeType();

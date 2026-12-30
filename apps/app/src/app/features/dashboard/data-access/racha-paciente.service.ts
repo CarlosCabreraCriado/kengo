@@ -59,9 +59,13 @@ export class RachaPacienteService {
   );
 
   readonly cargando = signal<boolean>(false);
+  /**
+   * La primera carga ya ha terminado, bien o con error. Hasta entonces la
+   * pantalla enseña relleno en vez de ceros o huecos.
+   */
+  readonly cargada = signal<boolean>(false);
   readonly rachaActual = signal<number>(0);
   private diasCumplimiento = signal<CumplimientoDia[]>([]);
-  private datosCargados = signal<boolean>(false);
   /** Clave (userId|clinicId) usada para forzar recarga al cambiar de contexto. */
   private lastLoadKey: string | null = null;
 
@@ -214,7 +218,6 @@ export class RachaPacienteService {
 
       this.diasCumplimiento.set(resp.dias);
       this.rachaActual.set(this.calcularRacha(resp.dias));
-      this.datosCargados.set(true);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       this.logger.error(
@@ -224,6 +227,7 @@ export class RachaPacienteService {
       );
     } finally {
       this.cargando.set(false);
+      this.cargada.set(true);
     }
   }
 

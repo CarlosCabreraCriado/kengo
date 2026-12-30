@@ -34,6 +34,7 @@ import {
   offsetTodayYmd,
   ymdFromInstant,
 } from '../../../../../shared/utils/date-tz.util';
+import { useOnceTrue } from '../../../../../shared/composables/use-once-true';
 import {
   Ui2CardComponent,
   Ui2ClinicaSwitchTriggerComponent,
@@ -45,6 +46,7 @@ import {
   Ui2MiniStatComponent,
   Ui2PillComponent,
   Ui2SectionComponent,
+  Ui2SkeletonComponent,
   Ui2WebActivityChartComponent,
 } from '../../../../../shared/ui-v2';
 
@@ -62,6 +64,7 @@ import {
     Ui2MiniStatComponent,
     Ui2PillComponent,
     Ui2SectionComponent,
+    Ui2SkeletonComponent,
     Ui2WebActivityChartComponent,
   ],
   templateUrl: './inicio-fisio.component.html',
@@ -96,6 +99,18 @@ export class InicioFisioComponent implements OnInit, OnDestroy {
     () => this.dashboardService.planesProximosAExpirar().length,
   );
 
+  /** Faltan datos para el resumen y el botón principal. */
+  readonly cargandoResumen = computed(
+    () =>
+      this.dashboardService.cargando() || this.notificacionesService.cargando(),
+  );
+
+  /**
+   * Ya se sabe si hay avisos y planes por vencer. Se espera a tenerlos para
+   * pintar las listas y la clínica: al entrar después la empujarían.
+   */
+  readonly listasCargadas = useOnceTrue(() => !this.cargandoResumen());
+
   /** Hay al menos un plan que vence en ≤2 días (urgencia alta). */
   hayPlanesUrgentes = computed(() =>
     this.dashboardService
@@ -113,14 +128,7 @@ export class InicioFisioComponent implements OnInit, OnDestroy {
     return 'tranquilo';
   });
 
-  heroTitle = computed(() => {
-    const e = this.estadoSituacion();
-    if (e === 'cargando') return '';
-    return 'PANEL DEL FISIO';
-  });
-
   heroSub = computed<string>(() => {
-    if (this.estadoSituacion() === 'cargando') return 'Cargando…';
     const partes: string[] = [];
     const pacientes = this.dashboardService.pacientesActivos();
     if (pacientes > 0) {
@@ -141,11 +149,6 @@ export class InicioFisioComponent implements OnInit, OnDestroy {
     return partes.length > 0
       ? partes.join(' · ')
       : 'Sin alertas. Disfruta del día.';
-  });
-
-  heroSubDesktop = computed<string>(() => {
-    if (this.estadoSituacion() === 'cargando') return 'Cargando…';
-    return 'Crea planes, asigna rutinas y sigue la adherencia de tus pacientes en tiempo real.';
   });
 
   // --- KPIs ---

@@ -10,6 +10,7 @@ import { SesionAgrupada } from '../../../../data-access/paciente-detail.types';
 import {
   Ui2CardComponent,
   Ui2EmptyStateComponent,
+  Ui2SkeletonComponent,
   Ui2SpinnerComponent,
 } from '../../../../../../shared/ui-v2';
 
@@ -37,6 +38,7 @@ const TIPO_ICON: Record<string, string> = {
     NgTemplateOutlet,
     Ui2CardComponent,
     Ui2EmptyStateComponent,
+    Ui2SkeletonComponent,
     Ui2SpinnerComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,13 +51,21 @@ const TIPO_ICON: Record<string, string> = {
           <div class="atl-head__text">
             <span class="atl-overline">Últimos {{ rangoLabel() }}</span>
             <h3 class="atl-title">
-              {{ totalSesiones() }}
-              {{ totalSesiones() === 1 ? 'sesión' : 'sesiones' }}
+              @if (isLoading()) {
+                <ui2-skeleton width="120px" height="1em" />
+              } @else {
+                {{ totalSesiones() }}
+                {{ totalSesiones() === 1 ? 'sesión' : 'sesiones' }}
+              }
             </h3>
             <p class="atl-subtitle">
-              {{ diasProgramados() }} días programados
-              @if (diasSinActividad() > 0) {
-                , {{ diasSinActividad() }} sin actividad
+              @if (isLoading()) {
+                <ui2-skeleton width="160px" height="1em" />
+              } @else {
+                {{ diasProgramados() }} días programados
+                @if (diasSinActividad() > 0) {
+                  , {{ diasSinActividad() }} sin actividad
+                }
               }
             </p>
           </div>

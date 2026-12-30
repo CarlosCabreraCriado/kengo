@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { Ui2CardComponent } from '../card/card.component';
 import { Ui2IconBadgeComponent } from '../icon-badge/icon-badge.component';
+import { Ui2SkeletonComponent } from '../skeleton/skeleton.component';
 
 /**
  * KPI card V2 — Card + IconBadge + label uppercase + número grande KengoDisplay + delta opcional.
@@ -8,7 +9,7 @@ import { Ui2IconBadgeComponent } from '../icon-badge/icon-badge.component';
 @Component({
   selector: 'ui2-kpi-card',
   standalone: true,
-  imports: [Ui2CardComponent, Ui2IconBadgeComponent],
+  imports: [Ui2CardComponent, Ui2IconBadgeComponent, Ui2SkeletonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ui2-card>
@@ -21,14 +22,22 @@ import { Ui2IconBadgeComponent } from '../icon-badge/icon-badge.component';
         <span class="ui2-kpi__label">{{ label() }}</span>
       </div>
       <div class="ui2-kpi__value">
-        {{ value() }}
-        @if (unit()) {
-          <span class="ui2-kpi__unit">{{ unit() }}</span>
+        @if (isLoading()) {
+          <ui2-skeleton width="1.6em" height="0.8em"></ui2-skeleton>
+        } @else {
+          {{ value() }}
+          @if (unit()) {
+            <span class="ui2-kpi__unit">{{ unit() }}</span>
+          }
         }
       </div>
       @if (delta()) {
         <div class="ui2-kpi__delta" [style.color]="deltaColor()">
-          {{ delta() }}
+          @if (isLoading()) {
+            <ui2-skeleton width="56px" height="1em"></ui2-skeleton>
+          } @else {
+            {{ delta() }}
+          }
         </div>
       }
     </ui2-card>
@@ -84,4 +93,6 @@ export class Ui2KpiCardComponent {
   readonly unit = input<string | null>(null);
   readonly delta = input<string | null>(null);
   readonly deltaColor = input<string>('var(--success)');
+  /** Relleno en el valor y el delta, con el mismo alto. */
+  readonly isLoading = input<boolean>(false);
 }
