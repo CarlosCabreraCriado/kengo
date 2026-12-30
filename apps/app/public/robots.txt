@@ -1,0 +1,4 @@
+# Se deja rastrear todo a propósito: las páginas que no deben salir en los
+# buscadores (/legal/*) llevan `noindex`, y solo se obedece si se pueden leer.
+User-agent: *
+Allow: /

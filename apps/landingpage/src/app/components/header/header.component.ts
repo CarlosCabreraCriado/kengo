@@ -160,7 +160,7 @@ import { environment } from '../../../environments/environment';
       }
 
       .nav-links a:hover {
-        color: var(--color-primary);
+        color: var(--color-primary-text);
       }
 
       .nav-actions {
@@ -177,7 +177,7 @@ import { environment } from '../../../environments/environment';
       }
 
       .login:hover {
-        color: var(--color-primary);
+        color: var(--color-primary-text);
       }
 
       .burger {

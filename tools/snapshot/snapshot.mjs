@@ -18,6 +18,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import { precomprimir } from '../../scripts/precomprimidos.js';
 import { RAIZ, hoyEnMadrid, preparar } from './base.mjs';
 import { capturar } from './capturas.mjs';
 import { escribirGaleria, tablasMarkdown } from './galeria.mjs';
@@ -88,7 +89,7 @@ async function snapshot(nombre) {
   const salida = carpetaDe(nombre);
   mkdirSync(salida, { recursive: true });
 
-  if (!op['sin-build'])
+  if (!op['sin-build']) {
     execFileSync(
       'npx',
       [
@@ -108,6 +109,9 @@ async function snapshot(nombre) {
         env: { ...process.env, NODE_ENV: 'production' },
       },
     );
+    for (const app of ['app', 'landingpage'])
+      await precomprimir(path.join(RAIZ, 'dist/apps', app, 'browser'));
+  }
 
   const fichero = path.join(salida, 'metricas.json');
   const metricas = existsSync(fichero) ? leerJson(fichero) : {};

@@ -170,7 +170,7 @@ import {
       }
 
       .platforms a {
-        color: var(--color-primary-dark);
+        color: var(--color-primary-text);
         font-weight: 700;
       }
 

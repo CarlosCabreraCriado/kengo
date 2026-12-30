@@ -294,7 +294,7 @@ const TELEFONO_PATTERN = /^\+?[\d\s\-.()]{9,20}$/;
       .chip input:checked + span {
         border-color: var(--color-primary);
         background: var(--color-peach);
-        color: var(--color-primary-dark);
+        color: var(--color-primary-text);
       }
 
       .chip input:focus-visible + span {
@@ -330,7 +330,7 @@ const TELEFONO_PATTERN = /^\+?[\d\s\-.()]{9,20}$/;
 
       .rgpd a,
       .state a {
-        color: var(--color-primary-dark);
+        color: var(--color-primary-text);
         font-weight: 600;
       }
 

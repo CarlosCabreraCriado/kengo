@@ -221,7 +221,7 @@ const CANONICAL = 'https://www.kengoapp.com/eliminar-cuenta';
       }
 
       .cuenta-block a:not(.cuenta-btn) {
-        color: var(--color-primary-dark);
+        color: var(--color-primary-text);
       }
 
       .cuenta-btn {

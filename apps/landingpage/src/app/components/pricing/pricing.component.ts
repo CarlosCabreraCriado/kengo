@@ -249,7 +249,7 @@ const eurDecimal = new Intl.NumberFormat('es-ES', {
         margin: 6px 0 0;
         font-size: 13px;
         font-weight: 700;
-        color: var(--color-primary-dark);
+        color: var(--color-primary-text);
       }
 
       .plan .ticks {

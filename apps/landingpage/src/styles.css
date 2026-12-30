@@ -4,6 +4,9 @@
   /* Marca */
   --color-primary: #e0704f;
   --color-primary-dark: #c9563a;
+  /* Texto coral pequeño sobre blanco y las bandas claras: el coral de marca no
+     llega al contraste AA (4,5:1). Titulares y botones siguen con el suyo. */
+  --color-primary-text: #b84a30;
   --color-primary-soft: #f2a184;
   --color-tertiary: #efc048;
   --color-success: #22c55e;
@@ -14,7 +17,7 @@
      corto de contraste sobre el verde claro. */
   --color-ink-strong: #2b2620;
   --color-ink-700: #6f5d54;
-  --color-ink-500: #9c8b82;
+  --color-ink-500: #7a6960;
   --color-ink-200: #ece1d8;
 
   /* Bandas de fondo */

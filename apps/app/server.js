@@ -1,6 +1,7 @@
 const express = require('express');
 const path = require('path');
 const compression = require('compression');
+const { servirPrecomprimidos } = require('../../scripts/precomprimidos');
 
 const app = express();
 const PORT = process.env.PORT || 4200;
@@ -46,10 +47,6 @@ app.use('/.well-known', (req, res) => {
   res.status(404).type('text/plain').send('Not found');
 });
 
-// Compresión gzip/brotli negociada vía Accept-Encoding. Va después de
-// `.well-known` a propósito: esos ficheros se sirven siempre tal cual.
-app.use(compression());
-
 // Política de caché de los estáticos, según si el nombre cambia con el contenido:
 // - Con hash (`main-5AXYYP6X.js`, `chunk-65LWG5r_.js`): inmutables, un año.
 // - Los que deciden qué versión de la app se carga: se revalidan siempre. Con
@@ -72,6 +69,12 @@ function cacheControl(filePath) {
   if (name.endsWith('.html') || REVALIDATED_FILES.has(name)) return 'no-cache';
   return 'public, max-age=86400';
 }
+
+// Compresión negociada vía Accept-Encoding: primero los `.br` creados al
+// compilar y, para lo demás, al vuelo. Va después de `.well-known` a propósito:
+// esos ficheros se sirven siempre tal cual.
+app.use(servirPrecomprimidos(staticDir, cacheControl));
+app.use(compression());
 
 app.use(
   express.static(staticDir, {

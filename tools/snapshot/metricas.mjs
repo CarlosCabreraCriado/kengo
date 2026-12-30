@@ -566,7 +566,8 @@ export function pesarBuild(app) {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
       const ruta = path.join(dir, e.name);
       if (e.isDirectory()) recorrer(ruta);
-      else {
+      // Las copias `.br` no son recursos nuevos.
+      else if (!e.name.endsWith('.br')) {
         const ext = path.extname(e.name).slice(1) || 'sin extensión';
         const r = (recursos[ext] ??= { archivos: 0, kb: 0 });
         r.archivos++;

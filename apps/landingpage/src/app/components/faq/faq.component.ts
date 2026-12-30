@@ -73,7 +73,7 @@ const JSON_LD_ID = 'faq-jsonld';
 
       .head a,
       .legal a {
-        color: var(--color-primary-dark);
+        color: var(--color-primary-text);
         font-weight: 700;
       }
 

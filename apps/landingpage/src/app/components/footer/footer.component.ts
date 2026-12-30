@@ -74,7 +74,7 @@ import { CONTACT_EMAIL, SOCIAL } from '../../shared/site-config';
           </div>
           <div class="foot-cols">
             <div class="foot-col">
-              <h5>Producto</h5>
+              <h2>Producto</h2>
               <!-- routerLink + fragment en vez de href="#...": desde una
                    página legal el ancla suelta no lleva a ninguna parte. -->
               <a routerLink="/" fragment="fisios">Para fisios</a>
@@ -84,14 +84,14 @@ import { CONTACT_EMAIL, SOCIAL } from '../../shared/site-config';
               <a routerLink="/" fragment="faq">Preguntas frecuentes</a>
             </div>
             <div class="foot-col">
-              <h5>Empresa</h5>
+              <h2>Empresa</h2>
               <a routerLink="/" fragment="equipo">Sobre Kengo</a>
               <a routerLink="/" fragment="demo">Pide una demo</a>
               <a routerLink="/" fragment="contacto">Contacto</a>
               <a routerLink="/soporte">Soporte</a>
             </div>
             <div class="foot-col">
-              <h5>Legal</h5>
+              <h2>Legal</h2>
               <a routerLink="/legal/privacidad">Privacidad</a>
               <a routerLink="/legal/terminos">Términos</a>
               <a routerLink="/legal/cookies">Cookies</a>
@@ -153,7 +153,7 @@ import { CONTACT_EMAIL, SOCIAL } from '../../shared/site-config';
         flex-wrap: wrap;
       }
 
-      .foot-col h5 {
+      .foot-col h2 {
         margin: 0 0 14px;
         font-size: 11px;
         letter-spacing: 0.16em;
@@ -170,7 +170,7 @@ import { CONTACT_EMAIL, SOCIAL } from '../../shared/site-config';
       }
 
       .foot-col a:hover {
-        color: var(--color-primary);
+        color: var(--color-primary-text);
       }
 
       .foot-bot {
@@ -186,7 +186,7 @@ import { CONTACT_EMAIL, SOCIAL } from '../../shared/site-config';
       .mail {
         display: inline-block;
         margin-top: 14px;
-        color: var(--color-primary-dark);
+        color: var(--color-primary-text);
         font-weight: 700;
         text-decoration: none;
       }

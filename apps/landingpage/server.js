@@ -2,6 +2,7 @@ const express = require('express');
 const path = require('path');
 const fs = require('fs');
 const compression = require('compression');
+const { servirPrecomprimidos } = require('../../scripts/precomprimidos');
 
 const app = express();
 const PORT = process.env.PORT || 4202;
@@ -11,16 +12,21 @@ app.disable('x-powered-by');
 // Directorio de archivos estáticos
 const staticDir = path.join(__dirname, '../../dist/apps/landingpage/browser');
 
-// Compresión gzip/brotli negociada vía Accept-Encoding
+// Los JS/CSS llevan hash (outputHashing: all) → cache inmutable de 1 año.
+// Ojo: los archivos de public/assets NO llevan hash; si se reemplaza uno hay que renombrarlo.
+const cacheControl = (filePath) =>
+  filePath.endsWith('.html')
+    ? 'no-cache'
+    : 'public, max-age=31536000, immutable';
+
+// Compresión negociada vía Accept-Encoding: primero los `.br` creados al
+// compilar y, para lo demás, al vuelo.
+app.use(servirPrecomprimidos(staticDir, cacheControl));
 app.use(compression());
 
 // Servir archivos estáticos.
-// Los JS/CSS llevan hash (outputHashing: all) → cache inmutable de 1 año.
-// Ojo: los archivos de public/assets NO llevan hash; si se reemplaza uno hay que renombrarlo.
 app.use(
   express.static(staticDir, {
-    maxAge: '1y',
-    immutable: true,
     index: false,
     etag: true,
     // Sin esto, una ruta que coincide con un directorio del build
@@ -30,9 +36,7 @@ app.use(
     // directas desde el handler de abajo.
     redirect: false,
     setHeaders: (res, filePath) => {
-      if (filePath.endsWith('.html')) {
-        res.setHeader('Cache-Control', 'no-cache');
-      }
+      res.setHeader('Cache-Control', cacheControl(filePath));
     },
   }),
 );

@@ -25,7 +25,7 @@ interface Step {
           @for (step of steps; track step.label) {
             <div class="step">
               <b class="font-display">{{ step.label }}</b>
-              <h4>{{ step.title }}</h4>
+              <h3>{{ step.title }}</h3>
               <p>{{ step.copy }}</p>
             </div>
           }
@@ -67,7 +67,7 @@ interface Step {
         margin-bottom: 12px;
       }
 
-      .step h4 {
+      .step h3 {
         margin: 0;
         font-size: 19px;
         font-weight: 700;

@@ -39,7 +39,7 @@ interface FeatureRow {
         <div class="wrap feat-in scroll-reveal" webScrollAnimate>
           <div>
             <span class="num font-display">{{ f.num }}</span>
-            <h3 class="font-display" [innerHTML]="f.titleHtml"></h3>
+            <h2 class="font-display" [innerHTML]="f.titleHtml"></h2>
             <p>{{ f.copy }}</p>
             <ul class="ticks">
               @for (t of f.ticks; track t) {
@@ -103,7 +103,7 @@ interface FeatureRow {
         text-transform: none;
       }
 
-      h3 {
+      h2 {
         margin: 14px 0 0;
         font-size: clamp(28px, 3.2vw, 44px);
         line-height: 1.02;

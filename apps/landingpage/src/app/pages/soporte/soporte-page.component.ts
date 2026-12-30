@@ -245,7 +245,7 @@ const CANONICAL = 'https://www.kengoapp.com/soporte';
       }
 
       .soporte-contact a {
-        color: var(--color-primary-dark);
+        color: var(--color-primary-text);
         text-decoration: none;
       }
 

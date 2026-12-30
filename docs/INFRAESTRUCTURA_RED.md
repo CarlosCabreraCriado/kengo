@@ -43,6 +43,10 @@ curl -sI https://kengoapp.com | grep -iE '^server|cf-ray'   # server: railway-hi
    sondea `https://assets.kengoapp.com/health.txt` al arrancar (no bloqueante,
    `mode: 'no-cors'`, timeout 3 s), cada 5 min, al recuperar la red y al
    volver del background (`AppLifecycleService.onResume`).
+   Es un fichero de texto en la raíz del bucket `kengo-assets` (contenido:
+   `ok`). Si falta, R2 responde 404: el sondeo sigue funcionando, porque con
+   `no-cors` basta con que alguien conteste, pero cada carga deja un error en
+   la consola del navegador.
 2. Si el primario no responde **y** `media.` sí, escribe la base de respaldo
    en el signal `assetsBase` (`core/utils/asset-host.store.ts`). `assetUrl()`
    y `kengoImageLoader()` leen ese signal, así que todas las imágenes y vídeos
